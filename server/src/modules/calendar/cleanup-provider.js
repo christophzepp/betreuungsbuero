@@ -5,7 +5,7 @@ const secrets = require('../../security/crypto');
 const caldav = require('../../integrations/calendar/caldav');
 const { snapshot } = require('./plan-links');
 const {hash}=require('./privacy');
-const DAV = new Set(['nextcloud','icloud','vikunja']);
+const DAV = new Set(['nextcloud','icloud','vikunja','caldav','opentodo']);
 const supported = provider => DAV.has(provider) || ['google','microsoft'].includes(provider);
 const bad = () => { throw new Error('Das Ziel lieferte keinen eindeutigen Originalstand.'); };
 function address(item) {

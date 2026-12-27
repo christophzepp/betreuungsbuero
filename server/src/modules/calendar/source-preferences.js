@@ -23,11 +23,11 @@ function create(db) {
   function targets(userId, kind) {
     const connections = db.prepare("SELECT * FROM calendar_connections WHERE enabled = 1 AND (visibility <> 'private' OR owner_user_id = ?) ORDER BY display_name, id").all(userId);
     return connections.flatMap(connection => {
-      if (kind === 'event' && ['openproject', 'vikunja-api', 'vikunja'].includes(connection.provider)) return [];
+      if (kind === 'event' && ['openproject', 'vikunja-api', 'vikunja', 'opentodo'].includes(connection.provider)) return [];
       const rows = db.prepare('SELECT id, remote_id, name, color FROM connection_calendars WHERE connection_id = ? AND kind = ? AND selected = 1 ORDER BY position, name').all(connection.id, kind);
       // Nur echte Altbestände ohne entdeckte Listen dürfen auf das frühere Einzelfeld zurückfallen.
       if (!rows.length && !db.prepare('SELECT 1 FROM connection_calendars WHERE connection_id = ? AND kind = ?').get(connection.id, kind)) {
-        const caldav = ['nextcloud', 'icloud', 'vikunja'].includes(connection.provider);
+        const caldav = ['nextcloud', 'icloud', 'vikunja', 'caldav', 'opentodo'].includes(connection.provider);
         const ref = kind === 'event' ? (caldav ? connection.calendar_url : connection.calendar_id) : (caldav ? connection.todo_url : connection.task_list_id);
         if (ref) rows.push({ remote_id: ref, name: kind === 'event' ? 'Kalender' : 'Aufgabenliste' });
       }

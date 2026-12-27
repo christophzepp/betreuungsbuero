@@ -45,8 +45,8 @@ function initialize(db) {
 function capabilities(connection, kind) {
   const { provider } = connection;
   const event = kind === 'event';
-  const supported = ['google','microsoft','nextcloud','icloud'].includes(provider) ||
-    !event && ['vikunja','vikunja-api','openproject'].includes(provider);
+  const supported = ['google','microsoft','nextcloud','icloud','caldav'].includes(provider) ||
+    !event && ['vikunja','vikunja-api','openproject','opentodo'].includes(provider);
   return { read: supported, create: supported, update: supported && provider!=='vikunja-api', delete: supported && !['openproject','vikunja-api'].includes(provider),
     free: supported && event, series: supported && event, reminders: supported && event, exceptions: false, verified: false };
 }

@@ -1,0 +1,35 @@
+#actual-budget{--ab-paper:#fff;--ab-tint:#edf5fa;--ab-ink:#193648;--ab-secondary:#465f70;--ab-line:#c5d5df;--ab-warn:#983b19;color:var(--ab-ink);background:var(--ab-paper);box-sizing:border-box;width:min(760px,96vw);max-width:96vw;max-height:90dvh;padding:0 22px 14px;border:1px solid var(--ab-line);border-radius:16px;box-shadow:0 10px 60px #10283842;font:14px/1.5 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;white-space:normal;text-align:left}
+html[data-theme=dark] #actual-budget{--ab-paper:#152936;--ab-tint:#233f51;--ab-ink:#e7f2f7;--ab-secondary:#bdd0db;--ab-line:#486674;--ab-warn:#ffb696;color-scheme:dark}
+#actual-budget::backdrop{background:#091e2c70}
+#actual-budget :is(section,.ab-section,details[open]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+#actual-budget :is(h2,h3,p,label){color:inherit;margin:0;text-align:left;line-height:1.45}
+#actual-budget h2{font-size:20px}#actual-budget h3{margin-top:5px;font-size:16px}
+#actual-budget header,#actual-budget .ab-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#actual-budget header{justify-content:space-between;position:sticky;top:0;padding:16px 0 10px;background:var(--ab-paper);z-index:1}
+#actual-budget .ab-case{padding:10px 12px;background:var(--ab-tint);border-radius:8px;margin:0 0 16px;font-weight:600}
+#actual-budget :is(.ab-status,.ab-muted){font-size:13px;color:var(--ab-secondary)}
+#actual-budget .ab-status:not(:empty){position:sticky;bottom:0;padding:12px;background:var(--ab-tint);border-radius:8px;font-weight:600}
+#actual-budget .ab-warn{color:var(--ab-warn)}#actual-budget :empty:is(.ab-section,section){display:none}
+#actual-budget label{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);font-weight:600;font-size:14px}
+#actual-budget :is(input,select,button){border:1px solid var(--ab-line);border-radius:8px;font:inherit;line-height:1.4;background:var(--ab-paper);color:var(--ab-ink);padding:9px 12px;box-sizing:border-box;min-width:0;max-width:100%;height:auto;margin:0}
+#actual-budget :is(input,select){width:100%;font-weight:400}
+#actual-budget :is(button,summary){width:fit-content;font-weight:600;cursor:pointer;white-space:normal}
+#actual-budget button.ab-primary{background:#175c84;color:white;border-color:#175c84}
+#actual-budget button:hover{box-shadow:inset 0 0 0 1px var(--ab-line)}
+#actual-budget table{width:100%;border-collapse:collapse;min-width:0;table-layout:fixed;font-size:14px;font-variant-numeric:tabular-nums}
+#actual-budget :is(th,td){position:static;color:var(--ab-ink);text-align:right;padding:8px 6px;background:var(--ab-paper);border:0;border-bottom:1px solid var(--ab-line);white-space:normal}
+#actual-budget thead th{background:var(--ab-tint)}#actual-budget th:first-child{width:33%;text-align:left}
+#actual-budget details{border:1px solid var(--ab-line);padding:12px;border-radius:10px}
+#actual-budget details[open]>*+*{margin-top:10px}
+@media(max-width:600px){
+ #actual-budget{padding:0 12px 12px;max-height:94dvh}
+ #actual-budget :is(input,select){font-size:16px}
+ #actual-budget :is(table,tbody,tr,th){display:block;width:100%}
+ #actual-budget thead{display:none}
+ #modalBody #actual-budget table :is(th,td){font-size:14px;padding:8px!important;box-sizing:border-box}
+ #actual-budget tr+tr{margin-top:10px}
+ #actual-budget th:first-child{width:auto;background:var(--ab-tint)}
+ #actual-budget td{width:auto;display:flex;justify-content:space-between;gap:10px}
+ #actual-budget td:before{content:attr(data-label);color:var(--ab-secondary)}
+ #actual-budget .ab-actions button{flex:1 1 135px}
+}

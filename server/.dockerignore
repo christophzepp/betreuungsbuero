@@ -1,4 +1,5 @@
 node_modules/
+frontend/notes/node_modules/
 data/
 _backups/
 _restore-rollback/

@@ -226,6 +226,7 @@ app.use('/api/calendar', calendarRoutes);
 app.use('/api/todos', todosRoutes);
 app.use('/api/betreuungsuebersicht', betreuungsuebersichtRoutes);
 app.use('/api/controlling', controllingRoutes);
+app.use('/api/actual', require('./src/modules/finance/actual-routes'));
 app.use('/api/finance', financeRoutes);
 // Banking ueber Hibiscus Payment Server (2026-07-26): Routen + zeitgesteuerter Umsatzabruf.
 const bankRoutes = require('./src/modules/finance/bank-routes');
@@ -265,6 +266,7 @@ app.use('/api/map-settings', mapSettingsRoutes);
 // Multi-User-Zugangsdaten (Nutzerwunsch): Selbstbedienung eigener Overrides je Einstellungsbereich
 // (KI/Versand/Mail/Karten) - Status + Setzen/Zuruecksetzen, jeweils rechte-gegatet (siehe Route).
 app.use('/api/my-settings', require('./src/modules/settings/my-settings-routes'));
+app.use('/api/note-backups', require('./src/modules/notes/routes'));
 // Kleine benutzerbezogene Oberflaechenzustaende, derzeit die Mehrfachfilter der Falluebersicht.
 app.use('/api/user-prefs', require('./src/modules/settings/user-preference-routes'));
 // Indikator-Zahlen fuer die Navigation des einheitlichen Einstellungsmenues (27.08.2026).
@@ -414,6 +416,7 @@ httpServer.listen(PORT, () => {
   } else {
     startAutoSync();
     require('./src/modules/calendar/reminder-push').start();
+    require('./src/modules/notes/service').start();
     // Automatische Sicherung des Dokumentenspeichers (Plan D8): Minutentakt ueber doc_backup_jobs.
     require('./src/modules/backup/document-backup').start();
     // Automatisch gepflegte, ohne die Software lesbare Fall-/Büroabbilder. Die

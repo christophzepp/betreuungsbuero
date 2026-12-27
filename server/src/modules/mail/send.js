@@ -5,14 +5,10 @@
 
 const identity = require('./identity');
 const nodemailer = require('nodemailer');
-const MailComposer = require('nodemailer/lib/mail-composer');
+const { smtpMessage } = require('./smtp-message');
 const cryptoHelper = require('../../security/crypto');
 const imapEngine = require('../../integrations/mail/imap');
 const microsoftMail = require('../../integrations/mail/microsoft-mail');
-
-function splitAddresses(v) {
-  return String(v || '').split(/[,;]+/).map((x) => x.trim()).filter(Boolean);
-}
 
 // m: { to, cc, bcc, subject, html, text, replyTo, attachments:[{filename,mimeType,content:Buffer}] }
 async function sendViaAccount(acc, m) {
@@ -40,15 +36,15 @@ async function sendViaAccount(acc, m) {
     subject: m.subject || '', html: m.html || undefined, text: m.text || undefined,
     attachments: (m.attachments || []).map((a) => ({ filename: a.filename, content: a.content, contentType: a.mimeType }))
   };
-  const raw = await new MailComposer(mailOptions).compile().build();
+  const message = await smtpMessage(mailOptions);
   const transport = nodemailer.createTransport({
     host: acc.smtp_host, port: Number(acc.smtp_port) || 587, secure: !!acc.smtp_secure,
     auth: acc.smtp_user ? { user: acc.smtp_user, pass: cryptoHelper.decrypt(acc.smtp_pass_encrypted || '') } : undefined
   });
-  await transport.sendMail({ raw, envelope: { from: fromAddr, to: [...splitAddresses(m.to), ...splitAddresses(m.cc), ...splitAddresses(m.bcc)] } });
+  await transport.sendMail(message);
   let sentCopy = false;
-  try { sentCopy = (await imapEngine.appendSent(acc, raw)).ok === true; } catch (_e) { /* Kopie ist nice-to-have */ }
+  try { sentCopy = (await imapEngine.appendSent(acc, message.raw)).ok === true; } catch (_e) { /* Kopie ist nice-to-have */ }
   return { sentVia: 'smtp', sentCopy, messageId, dispatchId, accountId: acc.id };
 }
 
-module.exports = { sendViaAccount, splitAddresses };
+module.exports = { sendViaAccount };

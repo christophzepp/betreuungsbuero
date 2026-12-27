@@ -46,7 +46,7 @@ async function response(res){const data=await res.json().catch(()=>({}));if(!res
 function scoped(url,base){const u=new URL(url),b=new URL(base);if(u.origin!==b.origin||u.pathname!==b.pathname)throw Error('Der Anbieter lieferte eine unerwartete Kontakt-Fortsetzung.');return u.href}
 async function list(conn,book){
  const refresh=require('./sync').tokenRefreshPersister(conn.id);
- if(['nextcloud','icloud'].includes(conn.provider))return (await dav.fetchVcards(conn,book,true)).map(c=>{
+ if(require('./sync').isCaldavProvider(conn.provider))return (await dav.fetchVcards(conn,book,true)).map(c=>{
   // Read ordinary fields even when another client preserved an older app extension.
   const unfolded=c.rawVcard.replace(/\r\n[ \t]/g,''),extraLine=unfolded.split(/\r?\n/).find(l=>l.startsWith('X-ADDRESSBOOK-SYNC:')),extra=extraLine?json(extraLine.slice(19).replace(/\\n/g,'\n').replace(/\\([,;\\])/g,'$1')):null;
   const current=davNative(unfolded,extra?.addressIds);return {uid:c.uid,href:c.href,etag:c.etag,marker:extra?.bindingId||'',data:unpack(extra,current),rawVcard:c.rawVcard};
@@ -58,7 +58,8 @@ async function list(conn,book){
 }
 async function save(conn,book,binding,data,remote){
  const refresh=require('./sync').tokenRefreshPersister(conn.id);
- if(['nextcloud','icloud'].includes(conn.provider)){
+ if(require('./sync').isCaldavProvider(conn.provider)){
+  dav.assertCollection(conn,book);
   const uid=remote?.uid||binding.id,base=new URL(book.endsWith('/')?book:book+'/'),href=new URL(remote?.href||encodeURIComponent(uid)+'.vcf',base);if(href.origin!==base.origin||!href.pathname.startsWith(base.pathname))throw Error('Der CardDAV-Kontakt liegt außerhalb des gewählten Adressbuchs.');if(remote&&!remote.etag)throw Error('Der Online-Kontakt hat keine Versionskennung. Bitte den Anbieter prüfen.');
   const vcard=codec.stringify({...data,id:uid});
   // Native baseline comes from the exact standard representation, with folded extension removed.

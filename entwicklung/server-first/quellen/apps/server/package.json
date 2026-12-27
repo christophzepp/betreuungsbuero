@@ -1,0 +1,19 @@
+{
+  "name": "@betreuungsbuero/server",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./server": "./server.ts"
+  },
+  "dependencies": {
+    "@betreuungsbuero/application": "0.8.0-dev.1",
+    "@betreuungsbuero/http-context": "0.8.0-dev.1",
+    "@react-router/express": "8.5.5",
+    "express": "4.22.3",
+    "react-router": "8.5.5",
+    "@betreuungsbuero/resources": "0.8.0-dev.1",
+    "@betreuungsbuero/contracts": "0.8.0-dev.1"
+  }
+}

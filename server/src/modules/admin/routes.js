@@ -18,6 +18,7 @@ const googleCal = require('../../integrations/calendar/google-calendar');
 const microsoftCal = require('../../integrations/calendar/microsoft-calendar');
 const contactsSync = require('../contacts/sync');
 const themePrefs = require('../settings/theme-preferences');
+const { getTextEditorMode } = require('../settings/user-preferences');
 const { createDocumentMigration } = require('../documents/migration');
 const backupData = require('../backup/portable-data');
 const secureJson = require('../../security/secure-json');
@@ -192,6 +193,7 @@ function publicUser(u) {
     calendarColor: u.calendar_color || '',
     themePreference: theme.preference,
     themeScheduleEnabled: theme.scheduleEnabled,
+    textEditorMode: getTextEditorMode(u.id),
     allowLocal: !!u.allow_local,
     allowOnline: !!u.allow_online,
     isAdmin: !!u.is_admin,
@@ -709,8 +711,8 @@ function oauthRedirectUri(provider) {
 const listConnectionsStmt = db.prepare('SELECT * FROM calendar_connections ORDER BY created_at');
 const getConnectionStmt = db.prepare('SELECT * FROM calendar_connections WHERE id = ?');
 const insertConnectionStmt = db.prepare(`
-  INSERT INTO calendar_connections (id, provider, display_name, username, password_encrypted, calendar_url, todo_url, client_id, client_secret_encrypted, owner_user_id, visibility)
-  VALUES (@id, @provider, @displayName, @username, @passwordEncrypted, @calendarUrl, @todoUrl, @clientId, @clientSecretEncrypted, @ownerUserId, @visibility)
+  INSERT INTO calendar_connections (id, provider, display_name, username, password_encrypted, calendar_url, todo_url, client_id, client_secret_encrypted, owner_user_id, visibility, dav_url)
+  VALUES (@id, @provider, @displayName, @username, @passwordEncrypted, @calendarUrl, @todoUrl, @clientId, @clientSecretEncrypted, @ownerUserId, @visibility, @davUrl)
 `);
 const deleteConnectionStmt = db.prepare('DELETE FROM calendar_connections WHERE id = ?');
 
@@ -732,7 +734,7 @@ function publicConnection(row) {
     id: row.id, provider: row.provider, displayName: row.display_name || row.provider,
     enabled: !!row.enabled, accountLabel: row.account_label || '',
     // CalDAV-Felder
-    username: row.username || '', calendarUrl: row.calendar_url || '', todoUrl: row.todo_url || '',
+    username: row.username || '', calendarUrl: row.calendar_url || '', todoUrl: row.todo_url || '', davUrl: row.dav_url || '',
     hasPassword: !!row.password_encrypted,
     // OAuth-Felder
     hasClientCredentials: !!(row.client_id && row.client_secret_encrypted),
@@ -801,14 +803,16 @@ function upsertDiscovered(connId, kind, items) {
 // Provider-Fetch/Push-Fallback + publicConnection.calendarId konsistent).
 function setSelectedCalendars(conn, selectedIds) {
   const sel = new Set(selectedIds || []);
-  const all = db.prepare('SELECT id FROM connection_calendars WHERE connection_id = ?').all(conn.id);
+  const all = db.prepare("SELECT id FROM connection_calendars WHERE connection_id = ? AND kind IN ('event','task')").all(conn.id);
   const upd = db.prepare("UPDATE connection_calendars SET selected=?, updated_at=datetime('now') WHERE id=?");
   db.transaction(() => { for (const r of all) upd.run(sel.has(r.id) ? 1 : 0, r.id); })();
   const firstOf = (kind) => db.prepare("SELECT remote_id FROM connection_calendars WHERE connection_id=? AND kind=? AND selected=1 ORDER BY position, name LIMIT 1").get(conn.id, kind);
   const ev = firstOf('event')?.remote_id || '';
   const tk = firstOf('task')?.remote_id || '';
   if (isCaldavProvider(conn.provider)) {
-    db.prepare("UPDATE calendar_connections SET calendar_url=?, todo_url=?, updated_at=datetime('now') WHERE id=?").run(ev, tk, conn.id);
+    // Auch nach Abwahl der letzten Liste muss die Erkennung erreichbar bleiben.
+    const root = conn.dav_url || (conn.provider==='nextcloud' ? conn.calendar_url || conn.todo_url : '') || '';
+    db.prepare("UPDATE calendar_connections SET calendar_url=?, todo_url=?, dav_url=?, updated_at=datetime('now') WHERE id=?").run(ev, tk, root, conn.id);
   } else {
     db.prepare("UPDATE calendar_connections SET calendar_id=?, task_list_id=?, updated_at=datetime('now') WHERE id=?").run(ev, tk, conn.id);
   }
@@ -819,9 +823,9 @@ router.get('/calendar-connections', (req, res) => {
   res.json({ connections: rows.map((r) => ({ ...publicConnection(r), canManage: canManageConnection(req, r) })) });
 });
 
-router.post('/calendar-connections', (req, res) => {
+router.post('/calendar-connections', async (req, res) => {
   const { provider, displayName, username, password, calendarUrl, todoUrl, clientId, clientSecret, scope, visibility } = req.body || {};
-  if (!['nextcloud', 'icloud', 'google', 'microsoft', 'vikunja', 'openproject', 'vikunja-api'].includes(provider)) {
+  if (!isCaldavProvider(provider) && !isOauthProvider(provider) && !isTaskApiProvider(provider)) {
     return res.status(400).json({ error: 'Unbekannter Kalenderanbieter.' });
   }
   // Multi-User: nur Admins dürfen BÜRO-Verbindungen (scope=office, owner NULL) anlegen; alle anderen
@@ -831,12 +835,24 @@ router.post('/calendar-connections', (req, res) => {
   const vis = (visibility === 'private' || visibility === 'public') ? visibility : (wantsOffice ? 'public' : 'private');
   const id = crypto.randomUUID();
   if (isCaldavProvider(provider)) {
-    if (!username || !password) return res.status(400).json({ error: 'Benutzername und Passwort erforderlich.' });
-    const caldavName = provider === 'nextcloud' ? 'Nextcloud' : provider === 'vikunja' ? 'Vikunja (CalDAV)' : 'iCloud';
+    if (typeof username!=='string' || !username.trim() || /[:\r\n]/.test(username) || typeof password!=='string' || !password.trim()) {
+      return res.status(400).json({ error: 'Benutzername und App-Passwort erforderlich.' });
+    }
+    const caldavName = {nextcloud:'Nextcloud',caldav:'CalDAV / CardDAV',opentodo:'OpenTodo',vikunja:'Vikunja (CalDAV)',icloud:'iCloud'}[provider];
+    let davUrl='';
+    const passwordEncrypted=cryptoHelper.encrypt(password);
+    if (['caldav','opentodo'].includes(provider) || provider==='nextcloud' && req.body.davUrl!=null) {
+      try { davUrl=caldav.davRoot(provider,req.body.davUrl); }
+      catch (error) { return res.status(400).json({error:error.message}); }
+      const check=await caldav.testConnection({provider,dav_url:davUrl,username:username.trim(),password_encrypted:passwordEncrypted});
+      if (!check.ok) return res.status(400).json({error:check.error});
+      const live=getUserStmt.get(req.session.userId);
+      if (!liveAdminRoutePermission(req,live) || (wantsOffice && !live.is_admin)) return res.status(403).json({error:'Berechtigung für die Verbindung fehlt.'});
+    }
     insertConnectionStmt.run({
       id, provider, displayName: displayName || caldavName,
-      username: username.trim(), passwordEncrypted: cryptoHelper.encrypt(password),
-      calendarUrl: (calendarUrl || '').trim(), todoUrl: (todoUrl || '').trim(), clientId: '', clientSecretEncrypted: '',
+      username: username.trim(), passwordEncrypted, davUrl,
+      calendarUrl: davUrl?'':String(calendarUrl || '').trim(), todoUrl: davUrl?'':String(todoUrl || '').trim(), clientId: '', clientSecretEncrypted: '',
       ownerUserId, visibility: vis
     });
   } else if (isTaskApiProvider(provider)) {
@@ -845,7 +861,7 @@ router.post('/calendar-connections', (req, res) => {
     if (!password || !calendarUrl) return res.status(400).json({ error: 'Basis-URL und API-Token erforderlich.' });
     insertConnectionStmt.run({
       id, provider, displayName: displayName || (provider === 'openproject' ? 'OpenProject' : 'Vikunja'),
-      username: '', passwordEncrypted: cryptoHelper.encrypt(password),
+      username: '', passwordEncrypted: cryptoHelper.encrypt(password), davUrl:'',
       calendarUrl: calendarUrl.trim().replace(/\/+$/, ''), todoUrl: '', clientId: '', clientSecretEncrypted: '',
       ownerUserId, visibility: vis
     });
@@ -853,7 +869,7 @@ router.post('/calendar-connections', (req, res) => {
     if (!clientId || !clientSecret) return res.status(400).json({ error: 'Client-ID und Client-Secret erforderlich (aus der Google-Cloud-Console bzw. dem Azure-Portal).' });
     insertConnectionStmt.run({
       id, provider, displayName: displayName || (provider === 'google' ? 'Google Kalender' : 'Outlook-Kalender'),
-      username: '', passwordEncrypted: '', calendarUrl: '', todoUrl: '',
+      username: '', passwordEncrypted: '', calendarUrl: '', todoUrl: '', davUrl:'',
       clientId: clientId.trim(), clientSecretEncrypted: cryptoHelper.encrypt(clientSecret),
       ownerUserId, visibility: vis
     });
@@ -884,6 +900,9 @@ router.put('/calendar-connections/:id', (req, res) => {
   const vis = (visibility === 'private' || visibility === 'public') ? visibility : (row.visibility === 'private' ? 'private' : 'public');
   const destinationChanged = [[username,row.username],[calendarUrl,row.calendar_url],
     [todoUrl,row.todo_url],[clientId,row.client_id]].some(([value,old])=>value!=null && String(value).trim()!==(old||''));
+  if (row.dav_url && (destinationChanged || req.body?.davUrl!=null && row.dav_url!==req.body.davUrl)) {
+    return res.status(409).json({error:'Für einen anderen DAV-Server oder Benutzer bitte eine neue Verbindung einrichten. Listen über die Auswahl ändern.'});
+  }
   if ((destinationChanged || (vis==='public' && row.visibility==='private')) && boundCalendarData(row.id)) {
     return res.status(409).json({error:'Die Verbindung enthält gebundene Termine oder Aufgaben. Bestand und Freigabe prüfen und für ein anderes Ziel eine neue Verbindung einrichten.'});
   }
@@ -920,9 +939,15 @@ router.delete('/calendar-connections/:id', (req, res) => {
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   if (!canManageConnection(req, row)) return res.status(403).json({ error: 'Keine Berechtigung für diese Verbindung.' });
   if (boundCalendarData(row.id)) return res.status(409).json({error:'Die Verbindung enthält gebundene Termine oder Aufgaben. Bitte deaktivieren und den Bestand prüfen.'});
+  if (db.prepare(`SELECT 1 FROM office_contact_imports WHERE connection_id=?
+      UNION ALL SELECT 1 FROM addressbook_sync_bindings WHERE connection_id=?
+      UNION ALL SELECT 1 FROM connection_case_projects WHERE connection_id=? LIMIT 1`).get(row.id,row.id,row.id)) {
+    return res.status(409).json({error:'Diese Verbindung enthält noch Kontakte oder Projektzuordnungen. Bitte deaktivieren und den Bestand prüfen.'});
+  }
   const tx = db.transaction(() => {
     db.prepare('UPDATE calendar_events SET connection_id = NULL WHERE connection_id = ?').run(row.id);
     db.prepare('UPDATE todos SET connection_id = NULL WHERE connection_id = ?').run(row.id);
+    db.prepare('DELETE FROM connection_calendars WHERE connection_id=?').run(row.id);
     deleteConnectionStmt.run(row.id);
   });
   tx();
@@ -970,6 +995,11 @@ router.get('/calendar-connections/oauth/callback/:provider', async (req, res) =>
 
 function assertDiscoverySource(row) {
   const current=getConnectionStmt.get(row.id);
+  if (isCaldavProvider(row.provider)) {
+    if (!current || ['provider','enabled','owner_user_id','visibility','username','password_encrypted','dav_url','calendar_url','todo_url']
+        .some(k=>current[k]!==row[k])) throw Error('DAV-Verbindung geändert. Bitte erneut abrufen.');
+    return;
+  }
   if (!current || ['provider','enabled','client_id','client_secret_encrypted','owner_user_id','visibility',
       'username','account_label','access_token_encrypted','refresh_token_encrypted','calendar_id','task_list_id']
       .some(k=>current[k]!==row[k])) throw new Error('Das Microsoft-Konto wurde zwischenzeitlich geändert. Bitte erneut abrufen.');
@@ -1016,12 +1046,13 @@ router.get('/calendar-connections/:id/available-calendars', async (req, res) => 
     }
     // Entdeckte Listen persistieren (selected-Zustand bleibt erhalten), dann MIT Auswahlzustand + Farbe zurueckgeben.
     db.transaction(()=>{
-      if (row.provider==='microsoft') assertDiscoverySource(row);
+      if (row.provider==='microsoft' || isCaldavProvider(row.provider)) assertDiscoverySource(row);
       for (const [kind,items] of [['event',calendars],['task',taskLists]]) {
         // Bei der ersten Erkennung die bisherige Einzelauswahl beibehalten.
         // Ein späteres ausdrückliches Abwählen bleibt davon unberührt.
-        const legacy=row.provider==='microsoft' && !ccCountStmt.get(row.id,kind).n &&
-          (kind==='event'?row.calendar_id:row.task_list_id);
+        const legacy=!ccCountStmt.get(row.id,kind).n && (isCaldavProvider(row.provider)
+          ? (kind==='event'?row.calendar_url:row.todo_url)
+          : row.provider==='microsoft' && (kind==='event'?row.calendar_id:row.task_list_id));
         upsertDiscovered(row.id,kind,items);
         if (legacy && items.some(item=>item.remoteId===legacy)) {
           db.prepare('UPDATE connection_calendars SET selected=1 WHERE connection_id=? AND kind=? AND remote_id=?').run(row.id,kind,legacy);
@@ -1060,6 +1091,10 @@ router.put('/calendar-connections/:id/select', (req, res) => {
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   if (!canManageConnection(req, row)) return res.status(403).json({ error: 'Keine Berechtigung für diese Verbindung.' });
   const { calendarId, taskListId } = req.body || {};
+  if (isCaldavProvider(row.provider) && (calendarId && !ccFindStmt.get(row.id,'event',calendarId) ||
+      taskListId && !ccFindStmt.get(row.id,'task',taskListId))) {
+    return res.status(400).json({error:'Bitte eine bekannte DAV-Liste auswählen.'});
+  }
   if (calendarId) upsertDiscovered(row.id, 'event', [{ remoteId: calendarId, name: '', color: '' }]);
   if (taskListId) upsertDiscovered(row.id, 'task', [{ remoteId: taskListId, name: '', color: '' }]);
   const ids = [];
@@ -1215,13 +1250,15 @@ router.get('/feed-tokens', (req, res) => {
 });
 router.post('/feed-tokens', (req, res) => {
   const label = String((req.body || {}).label || '').slice(0, 120);
-  const token = crypto.randomBytes(32).toString('base64url');
+  // Das Präfix ist Teil der gehashten Vollmacht. Entfernen führt zu 401.
+  const readOnly=req.body?.readOnly===true;
+  const token = (readOnly?'read.':'') + crypto.randomBytes(32).toString('base64url');
   const id = crypto.randomUUID();
   db.prepare('INSERT INTO feed_tokens (id, label, token_hash, created_by) VALUES (?, ?, ?, ?)')
     .run(id, label, crypto.createHash('sha256').update(token, 'utf8').digest('hex'), req.session.userId);
   logAction(req, 'feed-token.create', 'feed-token', id, { label });
   // Klartext nur in dieser Antwort - danach existiert serverseitig ausschliesslich der Hash.
-  res.status(201).json({ id, label, token, feedUrl: `${publicBaseUrl()}/dav-feed/${token}/` });
+  res.set('Cache-Control','no-store').status(201).json({ id, label, token, readOnly, feedUrl: `${publicBaseUrl()}/dav-feed/${readOnly?'readonly':token}/` });
 });
 router.post('/feed-tokens/:id/revoke', (req, res) => {
   const result = db.prepare('UPDATE feed_tokens SET revoked=1 WHERE id=?').run(req.params.id);
@@ -1239,6 +1276,7 @@ router.get('/calendar-connections/:id/available-addressbooks', async (req, res) 
   try {
     if (isOauthProvider(row.provider) && !row.refresh_token_encrypted) return res.status(400).json({ error: 'Diese Verbindung ist noch nicht autorisiert. Bitte zuerst "Verbinden".' });
     const books = await contactsSync.discoverAddressbooks(row); // [{remoteId,name,color}]
+    if (isCaldavProvider(row.provider)) assertDiscoverySource(row);
     upsertDiscovered(row.id, 'contact', books);
     res.json({ addressbooks: listConnCalendars(row.id).filter((c) => c.kind === 'contact') });
   } catch (err) {
@@ -1253,12 +1291,18 @@ router.put('/calendar-connections/:id/addressbooks', (req, res) => {
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   if (!canManageConnection(req, row)) return res.status(403).json({ error: 'Keine Berechtigung für diese Verbindung.' });
   const sel = new Set(Array.isArray(req.body?.selectedIds) ? req.body.selectedIds : []);
+  if (!contactsSync.isCaldavProvider(row.provider) && !contactsSync.isOauthProvider(row.provider)) return res.status(400).json({error:'Diese Verbindung unterstützt keine Kontakte.'});
   // Nur die Kontakt-Zeilen dieser Verbindung umschalten (Kalender/Aufgaben unangetastet lassen).
   const rows = db.prepare("SELECT id FROM connection_calendars WHERE connection_id = ? AND kind = 'contact'").all(row.id);
-  const upd = db.prepare("UPDATE connection_calendars SET selected=?, updated_at=datetime('now') WHERE id=?");
-  db.transaction(() => { for (const r of rows) upd.run(sel.has(r.id) ? 1 : 0, r.id); })();
   const mode = ['off', 'manual', 'auto'].includes(req.body?.contactsSyncMode) ? req.body.contactsSyncMode : row.contacts_sync_mode || 'off';
-  db.prepare("UPDATE calendar_connections SET contacts_sync_mode=?, updated_at=datetime('now') WHERE id=?").run(mode, row.id);
+  if (contactsSync.isCaldavProvider(row.provider) && mode!=='off' && !rows.some(r=>sel.has(r.id))) {
+    return res.status(400).json({error:'Bitte mindestens ein Adressbuch wählen oder die Kontaktsynchronisation ausschalten.'});
+  }
+  const upd = db.prepare("UPDATE connection_calendars SET selected=?, updated_at=datetime('now') WHERE id=?");
+  db.transaction(() => {
+    for (const r of rows) upd.run(sel.has(r.id) ? 1 : 0, r.id);
+    db.prepare("UPDATE calendar_connections SET contacts_sync_mode=?, updated_at=datetime('now') WHERE id=?").run(mode, row.id);
+  })();
   res.json({ connection: publicConnection(getConnectionStmt.get(row.id)) });
 });
 

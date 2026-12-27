@@ -17,7 +17,9 @@ const additions = [
   'remuneration-prefill-ui',
   'calendar-plan-script-v1',
   'calendar-reminders-script-v1',
-  'calendar-cleanup-script-v1'
+  'calendar-cleanup-script-v1',
+  'case-notes-script-v1',
+  'actual-budget-script'
 ];
 
 function assertScriptInventory(source, label = 'HTML') {

@@ -1,0 +1,83 @@
+import {monthlyTotals} from '@betreuungsbuero/domain/care-derived';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {fixture,caseId,otherCaseId} from '../tools/test-lab/fixture.ts';
+import {finance} from '@betreuungsbuero/application/finance';
+import {postgresFinance} from '@betreuungsbuero/persistence/postgres-finance';
+import {parseFinance,financeSections,type FinanceCommand} from '@betreuungsbuero/contracts/finance';
+import {cents,decimal,monthly,nextDay} from '@betreuungsbuero/domain/finance-money';
+import {debtTotals,debtMirrors,financeTotals} from '@betreuungsbuero/domain/finance-ledger';
+const status=(n:number)=>(e:unknown)=>(e as {status:number}).status===n;
+test('AP16 exact monetary reference cases, explicit rounding and legacy ambiguity',()=>{
+ assert.equal(decimal(cents('0.10')!+cents('0.20')!),'0.30');assert.equal(decimal(cents('999999999999999.99')!+1n),'1000000000000000.00');
+ assert.equal(cents('1,23'),null);assert.equal(cents(0.1+0.2),null);assert.equal(cents('1.00\n'),null);assert.equal(cents(''),null);assert.equal(cents('0'),0n);
+ assert.equal(decimal(monthly('10.00','jährlich')!),'0.83');assert.equal(decimal(monthly('0.01','halbjährlich')!),'0.00');assert.equal(decimal(monthly('10.00','wöchentlich')!),'43.33');
+ assert.equal(monthlyTotals([{monthly:100000000000000}],[]).income,null);
+ assert.deepEqual(monthlyTotals([{monthly:'1.00'}],Array.from({length:2},()=>({source:'schuldenregulierung',monthly:'0.04',__sfFinanceMonthlyTwelfths:'52'}))),{income:'1.00',expenses:'0.09',available:'0.91'});
+ const annual={source:'schuldenregulierung',monthly:'0.01',__sfFinanceMonthlyTwelfths:'6'};
+ assert.deepEqual(monthlyTotals([{monthly:'1.00'}],[annual]),{income:'1.00',expenses:'0.01',available:'0.99'});
+ assert.deepEqual(monthlyTotals([],[annual]),{income:'0.00',expenses:'0.01',available:'-0.01'});
+ const loan={id:'rate',hauptforderung:'2.00',basisGezahlt:'1.00',status:'ratenzahlung',ratenhoehe:'0.06',ratenintervall:'jährlich'};
+ const book={schuldenregulierung:[loan],livelihood:{expenses:[{monthly:'0.25'}]}};
+ debtMirrors(book,loan);
+ assert.equal(financeTotals(book,'debts').rate,'0.01');
+ assert.equal(book.livelihood.expenses.length,2);
+ loan.basisGezahlt='2.00';
+ debtMirrors(book,loan);
+ assert.deepEqual(book.livelihood.expenses,[{monthly:'0.25'}]);
+ assert.equal(debtTotals(loan).rate,0n);
+ assert.equal(financeTotals(book,'debts').rate,'0.00');
+ assert.equal(financeTotals({schuldenregulierung:[{...loan,hauptforderung:'?'}]},'debts').rate,null);
+ assert.equal(nextDay('2026-01-31','monthly'),'2026-03-03');assert.equal(nextDay('2024-02-29','yearly'),'2025-03-01');
+ assert.deepEqual(debtTotals({hauptforderung:'100.10',mahnkosten:'0.20',basisGezahlt:'20.00',payments:[{betrag:'30.30'}],status:'offen'}),{claim:10030n,paid:5030n,rest:5000n,rate:0n});
+ const c={caseId,mutationId:randomUUID(),expectedRevision:1,section:'cash',parent:'',entry:'new',action:'add',reason:'',changes:{date:'2026-10-01',type:'einnahme',purpose:'Test',amount:'0.10'}};
+ for(const changes of [{...c.changes,amount:0.1},{...c.changes,amount:'0.10\n'},{...c.changes,date:'2026-02-30'},{...c.changes,unknown:'x'}])assert.throws(()=>parseFinance({...c,changes}),status(422));
+});
+test('AP16 financial ownership, debt mirrors, historical values, OCC and durable snapshots',{timeout:90000},async t=>{
+ const db=await fixture();t.after(()=>db.close());const service=finance(postgresFinance(db.writerPool));
+ await db.pool.query("INSERT INTO poc_bank_grants VALUES('editor',true,true)");
+ const initial={healthInfo:{notes:''},banks:[{id:'legacy-bank',institution:'Testbank',iban:'DE001',unknown:{false:false}}],handkasse:[{id:'old-cash',date:'2025-12-31',type:'einnahme',purpose:'Alt',amount:'100.10',extra:0}],assets:{begin:[{amount:1.2,details:'Alt',extra:false}],end:[],debtsBegin:[],debtsEnd:[]},schuldenregulierung:[],livelihood:{income:[{monthly:'200.00'}],expenses:[{id:'manual',monthly:'10.00',extra:'keep'}]},outside:{secret:'untouched'}};
+ await db.pool.query('UPDATE poc_cases SET data=$1 WHERE id=$2',[initial,caseId]);
+ const stored=async()=>(await db.pool.query('SELECT data FROM poc_cases WHERE id=$1',[caseId])).rows[0].data;
+ const cmd=async(section:string,changes:FinanceCommand['changes'],entry='new',action:FinanceCommand['action']='add',parent=''):Promise<FinanceCommand>=>({caseId,mutationId:randomUUID(),expectedRevision:(await service.read('editor',caseId,section,parent)).revision,section,parent,entry,action,changes,reason:action==='add'?'':'Referenzkorrektur'});
+ await t.test('field catalog matches, narrow read, read-only and bank rights, direct SQL writes denied',async()=>{
+  const specs=(await db.pool.query('SELECT * FROM poc_finance_fields')).rows;assert.equal(specs.length,financeSections.length);
+  for(const s of financeSections)assert.deepEqual(specs.find(r=>r.section===s.id).fields,Object.fromEntries(s.fields.map(f=>[f.key,f])));
+  const page=await service.read('reader',caseId,'cash');assert.equal(page.canWrite,false);assert.doesNotMatch(JSON.stringify(page),/secret|keep|legacy-bank/);
+  await assert.rejects(service.read('reader',caseId,'accounts'),status(403));await assert.rejects(service.read('reader',otherCaseId,'cash'),status(404));
+  await assert.rejects(service.change('reader',await cmd('cash',{date:'2026-10-01',type:'ausgabe',purpose:'x',amount:'1.00'})),status(403));
+  await assert.rejects(db.writerPool.query('DELETE FROM poc_finance_history'));await assert.rejects(db.writerPool.query("UPDATE poc_bank_grants SET can_view=true"));
+ });
+ await t.test('cash replay and concurrent correction produce one mutation, retain original id and extras',async()=>{
+  const c=await cmd('cash',{amount:'99.99'},'0','change');const [a,b]=await Promise.all([service.change('editor',c),service.change('editor',c)]);assert.deepEqual(a,b);assert.deepEqual(await service.receipt('editor',caseId,c.mutationId),a);
+  await assert.rejects(service.change('editor',{...c,changes:{amount:'99.98'}}),status(409));await assert.rejects(service.change('editor',{...c,mutationId:randomUUID()}),status(412));
+  assert.equal((await stored()).handkasse[0].id,'old-cash');assert.equal((await stored()).handkasse[0].extra,0);
+  assert.equal((await service.read('reader',caseId,'cash')).totals.balance,'99.99');assert.deepEqual((await stored()).outside,initial.outside);
+ });
+ let debt='';
+ await t.test('debt totals and monthly rate write through exactly once; only cash payments affect the cash book',async()=>{
+  const c=await cmd('debts',{glaeubiger:'Kreditgeber',hauptforderung:'100.10',mahnkosten:'0.20',ratenhoehe:'10.00',ratenintervall:'wöchentlich',ratenbeginn:'2026-10-01',status:'ratenzahlung'});debt=(await service.change('editor',c)).entry;
+  let data=await stored();assert.equal(data.assets.debtsBegin[0].amount,'100.30');assert.equal(data.livelihood.expenses[1].monthly,'43.33');assert.equal(data.livelihood.expenses[0].extra,'keep');
+  const p=await cmd('payments',{datum:'2026-10-01',betrag:'0.30',hinweis:'Bar',ausHandkasse:true},'new','add',debt);await service.change('editor',p);await service.change('editor',p);
+  data=await stored();assert.equal(data.assets.debtsEnd[0].amount,'100.00');assert.equal(data.handkasse.length,2);assert.equal(data.handkasse[1].amount,'0.30');assert.equal((await service.read('editor',caseId,'cash')).totals.balance,'99.69');
+  await service.change('editor',await cmd('payments',{datum:'2026-10-02',betrag:'10.00',ausHandkasse:false},'new','add',debt));assert.equal((await stored()).handkasse.length,2);
+  await assert.rejects(service.change('editor',await cmd('cash',{amount:'1.00'},'1','change')),status(422));
+  await service.change('editor',await cmd('debts',{status:'pausiert'},debt,'change'));assert.equal((await stored()).livelihood.expenses.length,1);
+ });
+ await t.test('unknown historical amount is not silently treated as zero or rewritten',async()=>{
+  await db.pool.query("UPDATE poc_cases SET data=jsonb_set(data,'{assets,end}','[{\"amount\":\"1.234,56\",\"extra\":0}]') WHERE id=$1",[caseId]);
+  const page=await service.read('editor',caseId,'assets-end');assert.equal(page.totals.total,null);
+  await assert.rejects(service.snapshot('editor',{caseId,mutationId:randomUUID(),expectedRevision:page.revision,day:'2026-10-01',label:'Prüfen'}),status(422));
+  await service.change('editor',await cmd('assets-end',{details:'Ungeklärt'},'0','change'));assert.equal((await stored()).assets.end[0].amount,'1.234,56');
+  await service.change('editor',await cmd('assets-end',{amount:'1234.56'},'0','change'));
+ });
+ await t.test('immutable snapshot remains amount-exact after later edits and process restart',async()=>{
+  const c={caseId,mutationId:randomUUID(),expectedRevision:(await service.read('editor',caseId,'assets-end')).revision,day:'2026-09-30',label:'Referenzstand'};
+  const a=await service.snapshot('editor',c);assert.deepEqual(await service.snapshot('editor',c),a);
+  await service.change('editor',await cmd('assets-end',{amount:'0.00'},'0','change'));
+  let snapshots=await service.snapshots('reader',caseId);assert.equal(snapshots.length,1);assert.equal(snapshots[0].totals['assets-end'],'1234.56');assert.equal(snapshots[0].day,'2026-09-30');
+  const report=await service.report('reader',caseId,a.entry,'cash');assert.equal(report.sections[0].rows.length,1);assert.equal(report.sections[0].total,'Summe: 99.99 EUR');
+  await db.restart();snapshots=await finance(postgresFinance(db.writerPool)).snapshots('reader',caseId);assert.equal(snapshots[0].totals['assets-end'],'1234.56');
+ });
+});

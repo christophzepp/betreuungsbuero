@@ -26,7 +26,7 @@ function retire(db) {
     })();
     return;
   }
-  const personal = new Set(['sessions','api_tokens','user_ui_prefs','user_settings_overrides','mail_prefs','chat_user_status','chat_participants','addressbook_preferences','addressbook_views']);
+  const personal = new Set(['sessions','api_tokens','user_ui_prefs','user_settings_overrides','mail_prefs','chat_user_status','chat_participants','addressbook_preferences','addressbook_views','actual_budget_links','note_backup_links','note_case_folders']);
   db.transaction(() => {
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
     for (const {name} of tables) {

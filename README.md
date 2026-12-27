@@ -32,7 +32,10 @@ Entscheidungen.
 
 **Falldokumentation und Planung.** Notizen, Aufnahmen, Anlagen und Transkripte lassen sich mit
 Terminen, Aufgaben, Fristen und Wiedervorlagen verbinden. Kalender können über CalDAV oder
-ICS angebunden werden; weitere Aufgabenintegrationen sind vorbereitet.
+ICS angebunden werden. Pro Fall lassen sich ein privates Joplin-Notizbuch und eine
+Nextcloud-Notes-Kategorie zuordnen. Die [Notizsicherung](docs/schnittstellen/notizen-07.md)
+schreibt einseitig nach außen. Einzelne Notizen können nach Vorschau als neue Einträge
+übernommen werden, auch aus Markdown- und Textdateien.
 
 **Schriftgut und Formulare.** Kuratierte Vorlagen decken typische Schreiben, Berichte,
 Rechnungslegungen und Behördenanträge ab. Amtliche PDF-Vordrucke werden auf ihren
@@ -52,7 +55,9 @@ verwenden.
 
 **Finanzen.** Die Anwendung umfasst Vergütungsabrechnung, Rechnungen, Zahlungsabgleich,
 Fahrtkostennachweise, Controlling und Vermögenssorge. Eine Bankanbindung ist als gesondert
-berechtigtes Modul vorgesehen.
+berechtigtes Modul vorgesehen. Unter Lebensunterhalt vergleicht die optionale Anbindung an
+[Actual Budget](docs/schnittstellen/actual-budget-07.md) den Monatsplan mit gebuchten Beträgen
+und zeigt Abweichungen bei regelmäßigen Zahlungen. Der Zugriff auf Actual ist rein lesend.
 
 **Datenschutz und Nachvollziehbarkeit.** Verzeichnis der Verarbeitungstätigkeiten, technische
 und organisatorische Maßnahmen, Auskunftsersuchen, Datenpannen, Verarbeitungsprotokoll sowie
@@ -70,7 +75,7 @@ Formulare werden niemals automatisch abgesendet. Der Quellcode liegt unter
 
 **Super-Productivity-Plugin.** Das Plugin „Betreuungsbüro Sync“ bindet Aufgaben an Super
 Productivity an. Quellcode und Dokumentation liegen unter
-[`Super-Productivity-Plugin/`](Super-Productivity-Plugin/), aktuelle Version: **0.1.0**.
+[`Super-Productivity-Plugin/`](Super-Productivity-Plugin/), Version **0.2.0**.
 
 **Optionale KI-Unterstützung.** Formulierungshilfen, Dokumentenanalyse und Fallbesprechung
 können mit einem selbst gewählten Anbieter genutzt werden. Anbieter, Modelle und persönliche
@@ -184,10 +189,10 @@ das Container-Image.
 
 ## Veröffentlichungskanäle
 
-Aktuelle Freigabe: [Betreuungsbüro 0.7.12](https://github.com/christophzepp/betreuungsbuero/releases/tag/v0.7.12).
-Die [Release Notes](docs/releases/v0.7.12.md) beschreiben alle Änderungen, insbesondere die
-korrigierte Falldatenspeicherung, den überarbeiteten Vermögensverzeichnis-Export und die
-Verbesserungen an Einstellungen, Demo-Trennung und Kalenderkonten.
+Die aktuelle Freigabe ist [Betreuungsbüro 0.8.0](https://github.com/christophzepp/betreuungsbuero/releases/tag/v0.8.0).
+Die [Release Notes](docs/releases/v0.8.0.md) erklären das Update, den Wechsel von der Beta,
+die zentrale Editorwahl, die [DAV-Verbindungen](docs/schnittstellen/dav-07.md)
+und die neuen Anbindungen an Notizdienste und Actual Budget.
 
 | Kanal | Container-Image | Zweck |
 | --- | --- | --- |

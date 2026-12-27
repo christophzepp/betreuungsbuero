@@ -1,40 +1,23 @@
-# Betreuungsbüro Sync — Super-Productivity-Plugin
+# Betreuungsbüro Sync für Super Productivity
 
-Beidseitiger Aufgaben-Abgleich zwischen Super Productivity (ab v10, Plugin-System) und dem
-Betreuungsbüro-Dokumentenassistenten über dessen `/api/ext`-Fassade (Bearer-Token).
+## Einrichten
 
-## Was es tut
+1. Im Betreuungsbüro online unter **Einstellungen → Kalender, Aufgaben & Kontakte → Super Productivity einrichten** die Plugin-Karte öffnen. Sie ist auch unter **Browser-Erweiterung** erreichbar.
+2. **Plugin herunterladen (ZIP)** wählen. Die ZIP-Datei enthält bereits den ausführbaren Einstieg. In Super Productivity ab Version 20.4 unter **Einstellungen → Plugins** direkt die ZIP auswählen und das Plugin aktivieren. Den Quellordner aus GitHub bitte nicht als ZIP packen. Erst der Büroserver verbindet die beiden JavaScript-Dateien.
+3. Im Büro **Aufgaben-Token erstellen** wählen. Das persönliche Token erscheint einmal. Ein früheres allgemeines Erweiterungs-Token für dieses Plugin in der Liste widerrufen. Den Zugang für die eigentliche Browser-Erweiterung dabei bestehen lassen.
+4. In Super Productivity ein separates, ungeteiltes Projekt anlegen. Über **Büro-Sync** die HTTPS-Adresse des eigenen Büros, das Aufgaben-Token und das Zielprojekt eingeben. **Prüfen und verbinden** fragt die Aufgabenliste ab und importiert offene Einträge. Vor dem ersten Abgleich die Freigabe und die Synchronisation des Zielprojekts prüfen.
+5. Mit einer erfundenen Büroaufgabe prüfen, ob Datum und Erledigung auf beiden Seiten ankommen. Bei bereits synchronisiertem Projekt nur einen Rechner für diesen Abgleich einrichten. Ein parallel eingerichteter Feed oder mehrere unabhängige Importe können Dubletten erzeugen.
 
-- Holt alle büroweiten Aufgaben (offen + kürzlich erledigte) und legt sie in SP an.
-- „Erledigt" in SP → Erledigt-Rückmeldung an das Büro; Titel-/Datumsänderungen aus SP werden
-  zurückgeschrieben, wenn die SP-Seite neuer ist (sonst gewinnt das Büro).
-- **Fristen und Wiedervorlagen kommen schreibgeschützt an** (🔒-Präfix). Änderungen daran werden
-  nie zurückgemeldet — der Server lehnt sie ohnehin ab (Nur-Export, Beschluss 02.08.2026).
-- In SP neu angelegte Aufgaben wandern **nicht automatisch** ins Büro (bewusst: keine privaten
-  Notizen im Bürosystem). `sync-core.js` bringt dafür `newSpTasks()` mit; eine Übertragen-Aktion
-  kann darauf aufsetzen.
+Die App muss den Büroserver über HTTPS mit gültigem Zertifikat erreichen können. Ohne erreichbaren Server bleiben die bisherigen SP-Aufgaben erhalten. Das Plugin prüft den Zugang erneut bei jeder Abfrage. In den Plugin-Einstellungen lässt er sich aktualisieren und trennen. Im Büro kann das Token jederzeit widerrufen werden. Bereits angelegte Kopien bleiben dabei im Projekt.
 
-## Einrichtung
+## Was wird übertragen?
 
-1. Das ZIP aus dem GitHub-Release entpacken oder direkt den Quellordner
-   `Super-Productivity-Plugin` verwenden.
-2. Im Büro-Server: Admin-Panel → API-Token anlegen (dieselben Tokens wie für die
-   Browser-Extension; der Token erbt die Rechte seines Nutzers — `viewCases` zum Lesen,
-   `editCases` zum Zurückmelden).
-3. In Super Productivity: Einstellungen → Plugins → Plugin laden und diesen Ordner wählen
-   (`manifest.json`, `plugin.js`, `sync-core.js`).
-4. Beim ersten Start fragt das Plugin Server-URL + Token ab (falls die Dialog-API der
-   SP-Version das hergibt — sonst einmalig in `plugin.js`/gespeicherte Plugin-Daten eintragen).
-5. Abgleich: automatisch jede Minute, nach Task-Ereignissen entprellt, manuell über den
-   „Büro-Sync"-Knopf in der Kopfleiste.
+- Jede Minute, nach Aufgabenänderungen und über **Büro-Sync** werden sichtbare öffentliche Aufgaben geprüft. Private Büroaufgaben bleiben ausgeschlossen. Die Software prüft die aktuellen Fallrechte bei jedem Lese- und Schreibvorgang. Bei abgeschalteten lokalen Aufgaben nimmt sie nur externe Verbindungen auf.
+- Bei einer lokalen Aufgabe ohne Fallbezug werden Titel, Datum und Erledigung abgeglichen. Eigene Büroänderungen haben bei zwischenzeitlich geänderten Versionen Vorrang. Eine im Büro erledigte Aufgabe wird in Super Productivity ebenfalls abgehakt. Der Rückweg unterstützt das Abhaken. Zum Wiederöffnen die Büroansicht nutzen.
+- Aufgaben mit Fallbezug erhalten einen neutralen Titel. Bei ihnen und bei Aufgaben aus anderen Diensten wird nur das Abhaken zurückgemeldet. Fristen, Wiedervorlagen, Serien und Aufgaben ohne Schreibrecht sind mit 🔒 gekennzeichnet und bleiben schreibgeschützt. Keine Beschreibungen, Anhänge oder Falldokumente werden übertragen.
+- Offene Aufgaben werden neu angelegt. In den letzten 14 Tagen erledigte Aufgaben aktualisieren vorhandene Kopien. Verschobene oder archivierte Kopien werden nicht automatisch neu angelegt. Neue Aufgaben, private Notizen und Löschungen aus Super Productivity gehen nie an das Büro.
+- Das Token ist auf den Aufgabenabgleich beschränkt. Es liegt im gerätelokalen [Secret-Speicher von Super Productivity](https://github.com/super-productivity/super-productivity/blob/master/docs/plugin-development.md#secret-storage). Dieser Speicher wird nicht synchronisiert und ist lokal nicht gesondert verschlüsselt. Den Zugriff auf das Geräteprofil schützen. Das Plugin speichert im synchronisierten Plugin-Speicher nur Zuordnungen und Versionskennungen. Das Zielprojekt selbst unterliegt den Synchronisationseinstellungen von Super Productivity.
 
-## Hinweise
+## Alternative mit CalDAV
 
-- Die Kernlogik (`sync-core.js`) ist SP-frei und wird im Server-Prüfstand getestet
-  (`server/tests/sp-plugin-core.test.cjs`).
-- Die PluginAPI wächst je SP-Version; `plugin.js` prüft jede Methode vor Gebrauch und meldet
-  fehlende Fähigkeiten statt zu raten. Ein kurzer Probelauf in der eigenen SP-Version gehört
-  zur Einrichtung (Etappe 0/6 des Plans).
-- Alternative ohne Plugin: der CalDAV-Aufgaben-Feed des Servers (`/dav-feed/<Token>/`,
-  Admin-Panel → „Aufgaben-Feed (CalDAV)") funktioniert mit SPs eingebautem CalDAV-Provider —
-  lesend plus Erledigt-Rückmeldung.
+Wenn nur eine vorhandene Aufgabenliste benötigt wird, lässt sich direkt in Super Productivity [CalDAV Todo einrichten](https://super-productivity.com/docs/how-to/set-up-caldav/). Für Nextcloud die Konto-URL und den Listennamen verwenden. Für den Büro-Feed gilt der Listenname **Betreuungsbüro Aufgaben**. Der Büro-Feed unterstützt nur die Erledigt-Rückmeldung zu gewöhnlichen Aufgaben. Das ZIP wird in diesem Fall nicht benötigt.

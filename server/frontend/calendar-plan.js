@@ -141,7 +141,7 @@
     const task=t.kind==='task',kind=task?'Aufgabenliste':'Kalender';
     const providers={nextcloud:'Nextcloud',icloud:'Apple iCloud',caldav:'CalDAV',
       google:task?'Google Tasks':'Google Kalender',microsoft:task?'Microsoft To Do':'Microsoft 365 / Outlook',
-      vikunja:'Vikunja (CalDAV)','vikunja-api':'Vikunja (API)',openproject:'OpenProject'};
+      opentodo:'OpenTodo',vikunja:'Vikunja (CalDAV)','vikunja-api':'Vikunja (API)',openproject:'OpenProject'};
     const key=String(t.provider||'').trim().toLowerCase();
     const label=Object.hasOwn(providers,key)?providers[key]:'Externe Verbindung';
     const parts=[label];

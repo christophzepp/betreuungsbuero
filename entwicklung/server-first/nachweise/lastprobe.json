@@ -1,0 +1,66 @@
+[
+  {
+    "berichtSha256": "ad935d3b336ad359ccb72e2875b1e65ceaaf43ebdf6803b44d57e47d61a4d384",
+    "generatedAt": "2026-12-27T11:42:17.742Z",
+    "node": "v22.23.2",
+    "sourceIdentity": "db3c8eda125096329dba7ea6f8d408c8d50ca17f01998fa5e02aabb079a32694",
+    "sourceSha256": "7c563be899b5fd87dfa134273848ee341c3a926ca7a2e74a787a5c5b77111035",
+    "profile": {
+      "cases": 2000,
+      "concurrentActors": 10,
+      "poolConnections": 8,
+      "syntheticCaseJsonBytes": 196,
+      "documents": 0,
+      "warmupReads": 20
+    },
+    "confirmedWritesAfterRestart": 200,
+    "backpressure": {
+      "retries": 81,
+      "includedInWriteLatency": true
+    },
+    "counts": {
+      "cases": 2000,
+      "changed": 200,
+      "audit": 200,
+      "receipts": 200,
+      "outbox": 200,
+      "completed": 200,
+      "jobs": 200,
+      "succeeded": 200
+    },
+    "readCount": 1000,
+    "writeCount": 200
+  },
+  {
+    "berichtSha256": "467c436552b8830ba67c2b0659969a2fa2a4d58d522fffa192c059abe3e5dea4",
+    "generatedAt": "2026-12-27T11:42:25.968Z",
+    "node": "v24.18.0",
+    "sourceIdentity": "db3c8eda125096329dba7ea6f8d408c8d50ca17f01998fa5e02aabb079a32694",
+    "sourceSha256": "7c563be899b5fd87dfa134273848ee341c3a926ca7a2e74a787a5c5b77111035",
+    "profile": {
+      "cases": 2000,
+      "concurrentActors": 10,
+      "poolConnections": 8,
+      "syntheticCaseJsonBytes": 196,
+      "documents": 0,
+      "warmupReads": 20
+    },
+    "confirmedWritesAfterRestart": 200,
+    "backpressure": {
+      "retries": 38,
+      "includedInWriteLatency": true
+    },
+    "counts": {
+      "cases": 2000,
+      "changed": 200,
+      "audit": 200,
+      "receipts": 200,
+      "outbox": 200,
+      "completed": 200,
+      "jobs": 200,
+      "succeeded": 200
+    },
+    "readCount": 1000,
+    "writeCount": 200
+  }
+]

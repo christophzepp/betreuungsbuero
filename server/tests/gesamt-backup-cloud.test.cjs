@@ -38,6 +38,19 @@ test('Externe Dateien sperren lokale Gesamtsicherung vor Staging, auch im Papier
   }
 });
 
+test('Cloud-Vorprüfung einer geschlossenen WAL-Datenbank erhält die Hauptdatei und übersieht keine Cloud-Dateien',t=>{
+  const {db,file,run}=fixture(t);
+  db.pragma('journal_mode=WAL');
+  db.exec("CREATE TABLE doc_files(id TEXT,cloud_mount_id TEXT NOT NULL);INSERT INTO doc_files VALUES('a','extern')");
+  db.close();
+  const before=fs.readFileSync(file);
+  assert.equal(fs.existsSync(file+'-wal'),false);
+  const result=run();
+  assert.equal(result.status,64,result.stderr);
+  assert.match(result.stderr,/Gesamtsicherung gesperrt.+1 Datei.+Cloud-Verknüpfung/);
+  assert.deepEqual(fs.readFileSync(file),before);
+});
+
 test('Altbestand und rein lokale Dateien passieren dieselbe Vorprüfung',t=>{
   const {db,run}=fixture(t);
   db.exec("CREATE TABLE doc_files(id TEXT PRIMARY KEY);INSERT INTO doc_files VALUES('local')");

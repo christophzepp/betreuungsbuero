@@ -49,13 +49,15 @@ function hashToken(token) {
 }
 
 function resolveToken(req, pathToken) {
-  let raw = String(pathToken || '');
+  // Für vdirsyncer ein fester, rein lesender Pfad. Der widerrufliche
+  // Schlüssel bleibt bei dieser Variante vollständig aus der URL heraus.
+  let raw = pathToken==='readonly' ? '' : String(pathToken || '');
   if (!raw) {
     const auth = String(req.headers.authorization || '');
     if (auth.startsWith('Basic ')) {
       try {
         const decoded = Buffer.from(auth.slice(6), 'base64').toString('utf8');
-        raw = decoded.slice(decoded.indexOf(':') + 1);
+        if (decoded.includes(':')) raw = decoded.slice(decoded.indexOf(':') + 1);
       } catch (_e) { /* unten 401 */ }
     }
   }
@@ -64,7 +66,7 @@ function resolveToken(req, pathToken) {
   if (!row) return null;
   const before = lastTouch.get(row.id) || 0;
   if (Date.now() - before > 60000) { lastTouch.set(row.id, Date.now()); try { touchTokenStmt.run(row.id); } catch (_e) { /* Anzeige-Detail */ } }
-  return row;
+  return { ...row, readOnly: raw.startsWith('read.') };
 }
 
 function xmlEscape(v) {
@@ -74,31 +76,33 @@ function xmlEscape(v) {
 }
 
 function todoEtag(row) {
-  return '"' + crypto.createHash('sha1')
-    .update([row.id, row.updated_at, row.done, row.title, row.due_at, row.description].join('|'), 'utf8')
+  return '"' + crypto.createHash('sha256')
+    .update(todoIcs(row), 'utf8')
     .digest('hex') + '"';
 }
 
 function collectionCtag(rows) {
   return crypto.createHash('sha1')
-    .update(rows.map((r) => r.id + r.updated_at + r.done).join('|'), 'utf8')
+    .update(rows.map(todoEtag).sort().join('|'), 'utf8')
     .digest('hex');
 }
 
 function todoIcs(row) {
   const neutral = row.case_id || row.case_label || row.source_type==='frist';
+  const updated=String(row.updated_at||'').replace(' ','T').replace(/[-:]/g,'').slice(0,15);
+  const stamp=/^\d{8}T\d{6}$/.test(updated) ? updated+'Z' : '19700101T000000Z';
   return caldav.buildVtodo({
     uid: row.id,
     title: neutral ? ({deadline:'Frist',followup:'Wiedervorlage'}[row.item_type] || 'Aufgabe') : row.title,
     description: neutral ? '' : row.description,
     dueAt: row.due_at,
     done: !!row.done,
-    priority: row.priority
+    priority: row.priority, stamp
   });
 }
 
 function collectionHref(token) { return `/dav-feed/${token}/`; }
-function itemHref(token, id) { return `/dav-feed/${token}/${id}.ics`; }
+function itemHref(token, id) { return `/dav-feed/${token}/${encodeURIComponent(id)}.ics`; }
 
 function multistatus(inner) {
   return `<?xml version="1.0" encoding="utf-8"?>\n<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:cs="http://calendarserver.org/ns/">${inner}</d:multistatus>`;
@@ -138,6 +142,7 @@ function readBody(req) {
 
 function send(res, status, body, type) {
   res.statusCode = status;
+  res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('DAV', '1, calendar-access');
   if (type) res.setHeader('Content-Type', type);
   res.end(body || '');
@@ -154,16 +159,21 @@ async function handler(req, res) {
     res.setHeader('WWW-Authenticate', 'Basic realm="Aufgaben-Feed"');
     return res.end('Token fehlt oder ist widerrufen.');
   }
-  const itemPart = parts.length > 1 ? decodeURIComponent(parts[parts.length - 1]) : '';
+  const readOnly=pathToken==='readonly' || tokenRow.readOnly;
+  let itemPart='';
+  try { if(parts.length>1) itemPart=decodeURIComponent(parts[1]); }
+  catch { return send(res,400,'Ungültige Adresse.'); }
+  if (parts.length>2 || itemPart && !itemPart.endsWith('.ics')) return send(res,404,'Nicht gefunden.');
   const todoId = itemPart.endsWith('.ics') ? itemPart.slice(0, -4) : '';
   const method = String(req.method || 'GET').toUpperCase();
   const visibleRows=()=>feedTodosStmt.all().filter(row=>permitted(tokenRow,row));
   const visibleItem=()=>{const row=feedTodoStmt.get(todoId);return permitted(tokenRow,row)?row:null;};
 
   if (method === 'OPTIONS') {
-    res.setHeader('Allow', 'OPTIONS, GET, PUT, PROPFIND, REPORT');
+    res.setHeader('Allow', readOnly?'OPTIONS, GET, HEAD, PROPFIND, REPORT':'OPTIONS, GET, HEAD, PUT, PROPFIND, REPORT');
     return send(res, 200, '');
   }
+  if (readOnly && !['GET','HEAD','PROPFIND','REPORT'].includes(method)) return send(res,403,'Dieser Aufgaben-Feed ist nur lesbar.');
 
   if (method === 'PROPFIND') {
     await readBody(req); // Eigenschaftenliste egal - wir liefern immer den vollen Satz.
@@ -188,7 +198,7 @@ async function handler(req, res) {
       const hrefs = [].concat(parsed['calendar-multiget'].href || []).map(String);
       const wanted = new Set(hrefs.map((h) => {
         const file = h.split('/').filter(Boolean).pop() || '';
-        return file.endsWith('.ics') ? decodeURIComponent(file.slice(0, -4)) : '';
+        try { return file.endsWith('.ics') ? decodeURIComponent(file.slice(0, -4)) : ''; } catch { return ''; }
       }).filter(Boolean));
       const hits = rows.filter((r) => wanted.has(r.id));
       return send(res, 207, multistatus(hits.map((r) => itemResponse(pathToken, r, true)).join('')), 'application/xml; charset=utf-8');

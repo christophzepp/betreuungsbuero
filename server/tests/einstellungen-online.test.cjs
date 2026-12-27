@@ -1819,7 +1819,8 @@ test('Kalender: die Verbindung ist eine Karte, „Entfernen" steht abgesetzt', (
   assert.ok(html.includes('<div class="cal-vaktionen conn-actions-row">${aktionen}</div>'), 'Die Aktionen haben kein eigenes Band');
   assert.ok(html.includes('<span class="cal-trenner"></span>'), 'Der Trenner vor „Entfernen" fehlt');
   /* Die Chips zeigen nur, was der Anbieter wirklich kann - erfunden wird nichts. */
-  assert.ok(html.includes("const kannKontakte=canDiscover&&!isTaskApi&&!isVikunjaDav;"),
+  assert.ok(html.includes("const isTaskDav=['vikunja','opentodo'].includes(c.provider);")
+    && html.includes("const kannKontakte=canDiscover&&!isTaskApi&&!isTaskDav;"),
     'Kontakte werden auch bei Aufgaben-Anbietern angeboten');
   assert.ok(html.includes("teile.push(chip('Aufgaben',selCount?`${selCount} aktiv`:'keine',"),
     'Aufgaben-Anbieter bekommen keinen eigenen Chip');

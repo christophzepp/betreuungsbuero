@@ -16,7 +16,7 @@ const googleCal = require('../../integrations/calendar/google-calendar');
 const microsoftCal = require('../../integrations/calendar/microsoft-calendar');
 
 const oauthAdapters = { google: googleCal, microsoft: microsoftCal };
-function isCaldavProvider(p) { return p === 'nextcloud' || p === 'icloud'; }
+function isCaldavProvider(p) { return ['nextcloud','icloud','caldav'].includes(p); }
 function isOauthProvider(p) { return p === 'google' || p === 'microsoft'; }
 
 // Verbindungen, die überhaupt Kontakte abgleichen sollen. wantAuto=true: nur die mit 'auto' (für den Timer).
@@ -26,17 +26,14 @@ function listContactConnections(wantAuto) {
 }
 
 // Ausgewählte Adressbücher einer Verbindung (connection_calendars kind='contact', selected=1).
-// Fallback (nichts entdeckt/ausgewählt): ein synthetisches Standard-Adressbuch (remote_id leer bzw.
-// CalDAV-Collection-URL), damit der Sync auch ohne vorherige Discovery läuft.
+// Nur OAuth-Dienste kennen ein synthetisches Standard-Adressbuch. Kalender-
+// und Aufgaben-URLs dürfen nie als Ziel für Kontakte verwendet werden.
 function listSelectedAddressbooks(connectionId) {
   const rows = db.prepare("SELECT * FROM connection_calendars WHERE connection_id = ? AND kind = 'contact' AND selected = 1 ORDER BY position, name").all(connectionId);
   if (rows.length) return rows;
   const conn = db.prepare('SELECT * FROM calendar_connections WHERE id = ?').get(connectionId);
   if (!conn) return [];
-  if (isCaldavProvider(conn.provider)) {
-    const ref = conn.contacts_url || conn.calendar_url || conn.todo_url;
-    return ref ? [{ id: '', connection_id: connectionId, kind: 'contact', remote_id: ref, name: 'Adressbuch', selected: 1 }] : [];
-  }
+  if (!isOauthProvider(conn.provider)) return [];
   // OAuth: Standard-Adressbuch (Google: 'connections', Microsoft: '')
   return [{ id: '', connection_id: connectionId, kind: 'contact', remote_id: conn.provider === 'google' ? 'connections' : '', name: 'Kontakte', selected: 1 }];
 }
@@ -165,16 +162,28 @@ const syncOneBook = db.transaction((conn, book, remoteContacts) => {
 // auch wenn sie nicht angehakt ist, der ausdrückliche Knopfdruck erzwingt es. ACHTUNG: '' ist ein
 // GÜLTIGES Ref (Microsofts Standardordner) – deshalb der undefined/null-Vergleich, kein Truthiness.
 async function syncConnectionContacts(conn, onlyRef) {
+  if (!isCaldavProvider(conn.provider) && !isOauthProvider(conn.provider)) throw Error('Diese Verbindung unterstützt keine Kontakte.');
+  if (!conn.enabled) throw Error('Diese Verbindung ist deaktiviert.');
   let books = listSelectedAddressbooks(conn.id);
   if (onlyRef !== undefined && onlyRef !== null) {
     const row = db.prepare("SELECT * FROM connection_calendars WHERE connection_id = ? AND kind = 'contact' AND remote_id = ?").get(conn.id, String(onlyRef));
+    if (!row && isCaldavProvider(conn.provider)) throw Error('Bitte ein bekanntes Adressbuch wählen.');
     books = [row || { id: '', connection_id: conn.id, kind: 'contact', remote_id: String(onlyRef), name: '', selected: 1 }];
   }
+  if (!books.length) throw Error('Bitte zuerst ein Adressbuch auswählen und die Auswahl übernehmen.');
   const errors = [];
   let added = 0;
   for (const book of books) {
     try {
       const remote = await fetchContacts(conn, book.remote_id);
+      if (isCaldavProvider(conn.provider)) {
+        const current = db.prepare('SELECT * FROM calendar_connections WHERE id=? AND enabled=1').get(conn.id);
+        const selected = db.prepare("SELECT selected FROM connection_calendars WHERE id=? AND connection_id=? AND kind='contact' AND remote_id=?").get(book.id,conn.id,book.remote_id);
+        if (!current || !selected || (onlyRef == null && !selected.selected) ||
+            ['username','password_encrypted','dav_url','owner_user_id','visibility','contacts_sync_mode'].some(k=>current[k]!==conn[k])) {
+          throw Error('Kontaktverbindung oder Auswahl geändert. Bitte erneut abgleichen.');
+        }
+      }
       added += syncOneBook(conn, book, remote);
     } catch (error) {
       errors.push(`${conn.display_name || conn.provider}${book.name ? ' / ' + book.name : ''}: ${error.message}`);
@@ -190,9 +199,11 @@ async function syncContacts(userId, wantAuto) {
   let added = 0;
   if (!connections.length) return { ran: false, errors, added };
   for (const conn of connections) {
-    const r = await syncConnectionContacts(conn);
-    added += r.added;
-    errors.push(...r.errors);
+    try {
+      const r = await syncConnectionContacts(conn);
+      added += r.added;
+      errors.push(...r.errors);
+    } catch (error) { errors.push(error.message); }
   }
   return { ran: true, errors, added };
 }

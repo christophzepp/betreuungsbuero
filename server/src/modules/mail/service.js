@@ -9,6 +9,7 @@
 // passiert zentral in deliver().
 
 const nodemailer = require('nodemailer');
+const { smtpMessage } = require('./smtp-message');
 const db = require('../../database/index');
 const cryptoHelper = require('../../security/crypto');
 const microsoftMail = require('../../integrations/mail/microsoft-mail');
@@ -86,8 +87,7 @@ async function deliver(cfg, { from, to, cc, bcc, subject, text, html, attachment
     await microsoftMail.sendViaGraph(conn, { to, cc, bcc, subject, body: text, html, attachments });
     return;
   }
-  const transport = buildTransport(cfg);
-  await transport.sendMail({
+  const message = await smtpMessage({
     from: from || cfg.from_address,
     to,
     cc: cc || undefined,
@@ -97,6 +97,7 @@ async function deliver(cfg, { from, to, cc, bcc, subject, text, html, attachment
     html: html || undefined,
     attachments: (attachments || []).map((a) => ({ filename: a.filename, content: a.content, contentType: a.mimeType || undefined }))
   });
+  await buildTransport(cfg).sendMail(message);
 }
 
 // Wird von POST /api/forgot-password aufgerufen - darf die generische, enumerierungssichere

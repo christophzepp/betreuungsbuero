@@ -168,6 +168,12 @@ const TABLE_REGISTRY = Object.freeze([
   { key: 'calendarReminderSent', table: 'calendar_reminder_sent', groups: [], restore: false,
     caseExcludedReason: 'Gerätebezogene Zustellquittungen gehören nur zur ursprünglichen Installation.' },
   { key: 'calendarReminderKeys', table: 'calendar_reminder_keys', groups: [], restore: false },
+  { key: 'actualBudgetLinks', table: 'actual_budget_links', groups: [], restore: false,
+    caseExcludedReason: 'Persönliche Budgetverbindungen bleiben in der SQLite-Vollsicherung der ursprünglichen Installation.' },
+  { key: 'noteBackupLinks', table: 'note_backup_links', groups: [], restore: false,
+    caseExcludedReason: 'Persönliche Sendefreigaben und Anbieterquittungen bleiben auf der ursprünglichen Installation.' },
+  { key: 'noteCaseFolders', table: 'note_case_folders', groups: [], restore: false,
+    caseExcludedReason: 'Persönliche externe Notizbücher bleiben wie die zugehörigen Freigaben nur in der SQLite-Vollsicherung.' },
   { key: 'todos', table: 'todos', groups: ['calendar', 'module', 'case'], caseColumn: 'case_id', order: 'due_at,id' },
   { key: 'calendarEventAttachments', table: 'calendar_event_attachments', groups: ['calendar', 'module', 'case'], caseVia: 'calendar_events', metadataOnly: true },
   { key: 'todoAttachments', table: 'todo_attachments', groups: ['calendar', 'module', 'case'], caseVia: 'todos', metadataOnly: true },
@@ -261,7 +267,7 @@ const RECOVERY_SCHEMA_COLUMNS = Object.freeze({
     ma_kennung joined_at left_at notes active calendar_color permissions_json ist_betreuer
     is_demo
   `),
-  api_tokens: recoveryColumns('id user_id token_hash label created_at last_used_at revoked'),
+  api_tokens: recoveryColumns('id user_id token_hash label created_at last_used_at revoked scope'),
   smtp_config: recoveryColumns(`
     id host port secure username password_encrypted from_address admin_recipient updated_at
     signature transport graph_connection_id send_account_id
@@ -270,7 +276,7 @@ const RECOVERY_SCHEMA_COLUMNS = Object.freeze({
     id provider display_name enabled username password_encrypted calendar_url todo_url client_id
     client_secret_encrypted access_token_encrypted refresh_token_encrypted token_expires_at
     calendar_id task_list_id account_label created_at updated_at owner_user_id visibility
-    contacts_sync_mode deadline_export task_status_open task_status_done ical_url webhook_secret
+    contacts_sync_mode dav_url deadline_export task_status_open task_status_done ical_url webhook_secret
   `),
   caldav_config: recoveryColumns('id username password_encrypted calendar_url todo_url updated_at'),
   office_ai_config: recoveryColumns('provider api_key_encrypted model endpoint updated_at allowed_models'),
@@ -747,6 +753,16 @@ function rehydratePortableSecrets(source, cryptoHelper) {
   const result = { ...source };
   for (const [key, fields] of Object.entries(PORTABLE_SECRET_COLUMNS)) {
     if (Array.isArray(result[key])) result[key] = restorePortableRows(result[key], fields, cryptoHelper, key);
+  }
+  // Für ein authentifiziertes Vor-DAV-Abbild die fehlende Wurzel auch
+  // beim Upsert leeren. Niemals eine neuere Serveradresse übernehmen.
+  if (Array.isArray(result.calendarConnections) && isPreDavSchema(source.recoverySchema)) {
+    result.calendarConnections=result.calendarConnections.map(row=>({...row,dav_url:''}));
+  }
+  // 0.7.13 kannte ausschließlich Erweiterungszugänge. Der Abgleich mit
+  // aktuellen Einschränkungen erfolgt innerhalb der Restore-Transaktion.
+  if (Array.isArray(result.apiTokens) && isPreScopeSchema(source.recoverySchema)) {
+    result.apiTokens = result.apiTokens.map(row => ({ scope: 'extension', ...row }));
   }
   if (Array.isArray(result.docMounts)) {
     result.docMounts = restorePortableMountRows(result.docMounts, cryptoHelper, 'docMounts');
@@ -1363,6 +1379,18 @@ function restoreDefinitions(group, options) {
     .map(({ _order, ...definition }) => definition);
 }
 
+function isPreDavSchema(schema) {
+  const columns=schema?.tables?.calendar_connections;
+  return schema?.scope==='credentials' && Array.isArray(columns) &&
+    stableJson(columns)===stableJson(RECOVERY_SCHEMA_COLUMNS.calendar_connections.filter(k=>k!=='dav_url'));
+}
+
+const PRE_SCOPE_TOKEN_COLUMNS = recoveryColumns('id user_id token_hash label created_at last_used_at revoked');
+function isPreScopeSchema(schema) {
+  return schema?.scope === 'security' && Array.isArray(schema.tables?.api_tokens)
+    && stableJson(schema.tables.api_tokens) === stableJson(PRE_SCOPE_TOKEN_COLUMNS);
+}
+
 function validatePortableRecoveryPayload(payload, group) {
   const scope = group === 'security' ? 'security' : (group === 'credentials' ? 'credentials' : '');
   if (!scope || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -1376,6 +1404,14 @@ function validatePortableRecoveryPayload(payload, group) {
   }
   const expectedSchema = recoverySchemaContract(scope);
   const schema = payload.recoverySchema;
+  // Nur exakt den vorherigen Spaltenvertrag akzeptieren. Die einzelnen
+  // Zeilen müssen weiterhin vollständig zu diesem Vertrag passen.
+  if (scope==='credentials' && isPreDavSchema(schema)) {
+    expectedSchema.tables.calendar_connections=expectedSchema.tables.calendar_connections.filter(k=>k!=='dav_url');
+  }
+  if (scope === 'security' && isPreScopeSchema(schema)) {
+    expectedSchema.tables.api_tokens = PRE_SCOPE_TOKEN_COLUMNS;
+  }
   if (!schema || typeof schema !== 'object' || Array.isArray(schema)
       || Number(schema.version) !== expectedSchema.version
       || schema.scope !== scope
@@ -1447,6 +1483,17 @@ function validatePortableRecoveryPayload(payload, group) {
     }
   }
   if (scope === 'security') {
+    const ids = new Set(), hashes = new Set();
+    for (const token of payload.apiTokens) {
+      if (typeof token.id !== 'string' || !token.id || ids.has(token.id)
+          || typeof token.token_hash !== 'string' || !token.token_hash || hashes.has(token.token_hash)
+          || ![0, 1].includes(token.revoked)
+          || (Object.hasOwn(token, 'scope') && !['extension', 'tasks'].includes(token.scope))) {
+        throw new Error('Das Sicherheitsabbild enthält einen ungültigen oder doppelten API-Zugang.');
+      }
+      ids.add(token.id);
+      hashes.add(token.token_hash);
+    }
     if (!Object.prototype.hasOwnProperty.call(payload, 'caseOwners') || !Array.isArray(payload.caseOwners)) {
       throw new Error('Die authentifizierte Nutzlast enthält keine gültige Liste der Fallzuständigkeiten.');
     }
@@ -1981,6 +2028,22 @@ function restoreSource(payload,definitions) {
   }
   return {...payload};
 }
+// Vor dem Leeren der Tabelle sowohl die Kennung als auch den Token selbst
+// abgleichen. Auch ein älteres Abbild darf weder eine Sperre aufheben noch
+// einen Aufgabenzugang erweitern oder einem anderen Konto zugänglich machen.
+function restrictRestoredApiTokens(db, rows) {
+  if (!rows.length) return rows;
+  const existing = db.prepare('SELECT user_id, scope, revoked FROM api_tokens WHERE id = ? OR token_hash = ?');
+  return rows.map(row => {
+    const result = { ...row };
+    for (const live of existing.all(row.id, row.token_hash)) {
+      if (live.scope === 'tasks') result.scope = 'tasks';
+      if (live.revoked !== 0 || live.user_id !== row.user_id) result.revoked = 1;
+    }
+    return result;
+  });
+}
+
 function restorePayload(db, payload, definitions, options) {
   const opts = options || {};
   const report = { rolledBack: false, tables: {}, totals: {} };
@@ -2056,6 +2119,8 @@ function restorePayload(db, payload, definitions, options) {
       && (definition.mode === 'replace' || definition.restorePolicy === 'explicit-token')
     );
     const replacementStats = new Map();
+    const apiTokens = replacements.find(definition => definition.table === 'api_tokens' && definition.mode === 'replace');
+    const restrictedTokens = apiTokens && restrictRestoredApiTokens(db, source[apiTokens.key]);
     // Erst child-first leeren/neutralisieren, anschließend unten parent-first
     // aus dem authentifizierten Abbild aufbauen. Alles liegt in derselben
     // restorePayload-Transaktion; foreign_keys bleibt durchgehend aktiv.
@@ -2073,7 +2138,10 @@ function restorePayload(db, payload, definitions, options) {
         report.tables[definition.table]=tableReport;
         continue;
       }
-      const sourceRows = definition.table==='addressbook_sync_bindings'?source[definition.key].map(row=>({...row,enabled:0,lock_token:'',lock_until:0})):source[definition.key];
+      let sourceRows = definition === apiTokens ? restrictedTokens : source[definition.key];
+      if (definition.table === 'addressbook_sync_bindings') {
+        sourceRows = sourceRows.map(row => ({ ...row, enabled: 0, lock_token: '', lock_until: 0 }));
+      }
       const tableReport = restoreRows(db, definition.table, sourceRows, definition.mode || 'replace', {
         currentSid: opts.currentSid,
         dryRun: opts.dryRun,

@@ -51,3 +51,6 @@ coverage
 *.tar.gz
 *.zip
 ~$*
+
+# Separater Quellnachtrag der modularen Entwicklung
+entwicklung/

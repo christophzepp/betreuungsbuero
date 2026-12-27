@@ -2,12 +2,14 @@ const express = require('express');
 const db = require('../../database/index');
 const { requireAuth, requireViewCases } = require('../../middleware/authentication');
 const themePrefs = require('./theme-preferences');
+const { getUserPreference, textEditorPrefsValid } = require('./user-preferences');
 
 const router = express.Router();
 // 'briefkopf-eigen' (06.09.2026): persoenliche Abweichung vom Buero-Briefkopf - nur Name, Titel und
 // Funktionszeile (Nutzerentscheidung). Ob sie wirkt, entscheidet der Sperrschalter des Bueros im
 // Client (briefkopf.eigeneErlaubt); gespeichert werden darf sie immer.
-const ALLOWED_KEYS = new Set(['case-overview', 'mobile-navigation', 'dashboard', 'mode-intro', 'briefkopf-eigen']);
+const PERSONAL_KEYS = new Set(['dashboard', 'mode-intro', 'briefkopf-eigen', 'text-editor']);
+const ALLOWED_KEYS = new Set(['case-overview', 'mobile-navigation', ...PERSONAL_KEYS]);
 const BRIEFKOPF_EIGEN_FELDER = ['version', 'name', 'titel', 'funktion'];
 const BRIEFKOPF_EIGEN_MAX = { name: 120, titel: 120, funktion: 160 };
 const MAX_PREFS_BYTES = 32 * 1024;
@@ -18,11 +20,6 @@ const DASHBOARD_PANEL_SIZES = new Set([
   '1x3', '2x3', '3x3', '4x3'
 ]);
 
-const getPrefs = db.prepare(`
-  SELECT data_json, updated_at
-  FROM user_ui_prefs
-  WHERE user_id = ? AND pref_key = ?
-`);
 const upsertPrefs = db.prepare(`
   INSERT INTO user_ui_prefs (user_id, pref_key, data_json, updated_at)
   VALUES (?, ?, ?, datetime('now'))
@@ -50,7 +47,7 @@ router.put('/theme', (req, res) => {
   res.json({ ok: true, prefs });
 });
 
-// Dashboard und Modus-Intro speichern ausschließlich nicht-fachliche Oberflächenzustände. Auch ein
+// Dashboard, Texteditor und Modus-Intro speichern ausschließlich nicht-fachliche Oberflächenzustände. Auch ein
 // Konto ohne Fallansicht darf deshalb sein Dashboard konfigurieren und den einmalig bestätigten
 // Intro-Status speichern. Die Fachrouten prüfen ihre Rechte weiterhin selbst.
 // Fallübersicht/mobile Navigation behalten den bisherigen Fall-Sichtschutz.
@@ -58,7 +55,7 @@ router.put('/theme', (req, res) => {
 // gehört jeder angemeldeten Person - die Briefkopf-Seite ist seit P3 für alle da, die Bürovorgabe
 // ist ebenfalls mit reiner Anmeldung lesbar; ein Konto ohne Fallansicht darf sie deshalb pflegen.
 router.use('/:key', (req, res, next) => {
-  if (req.params.key === 'dashboard' || req.params.key === 'mode-intro' || req.params.key === 'briefkopf-eigen') return next();
+  if (PERSONAL_KEYS.has(req.params.key)) return next();
   return requireViewCases(req, res, next);
 });
 
@@ -116,13 +113,7 @@ function briefkopfEigenPrefsValid(prefs) {
 router.get('/:key', (req, res) => {
   const key = validKey(req, res);
   if (!key) return;
-  const row = getPrefs.get(req.session.userId, key);
-  if (!row) return res.json({ prefs: null, updatedAt: null });
-  try {
-    return res.json({ prefs: JSON.parse(row.data_json), updatedAt: row.updated_at });
-  } catch (_error) {
-    return res.json({ prefs: null, updatedAt: row.updated_at });
-  }
+  return res.json(getUserPreference(req.session.userId, key));
 });
 
 router.put('/:key', (req, res) => {
@@ -138,6 +129,9 @@ router.put('/:key', (req, res) => {
   if (key === 'mode-intro' && !modeIntroPrefsValid(prefs)) {
     return res.status(400).json({ error: 'Der Modus-Intro-Status ist ungueltig.' });
   }
+  if (key === 'text-editor' && (Object.keys(req.body).length !== 1 || !textEditorPrefsValid(prefs))) {
+    return res.status(400).json({ error: 'Bitte Markdown oder Rich-Text als Editor wählen.' });
+  }
   if (key === 'briefkopf-eigen' && !briefkopfEigenPrefsValid(prefs)) {
     return res.status(400).json({ error: 'Die persoenliche Briefkopf-Abweichung ist ungueltig (erlaubt: name, titel, funktion).' });
   }
@@ -147,8 +141,7 @@ router.put('/:key', (req, res) => {
   }
   upsertPrefs.run(req.session.userId, key, data);
   markOfficeMaterialization();
-  const row = getPrefs.get(req.session.userId, key);
-  return res.json({ ok: true, prefs, updatedAt: row && row.updated_at });
+  return res.json({ ok: true, ...getUserPreference(req.session.userId, key) });
 });
 
 module.exports = router;

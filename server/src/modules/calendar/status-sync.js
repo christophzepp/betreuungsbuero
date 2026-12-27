@@ -223,7 +223,7 @@ async function send(job) {
       // Bei einem übernommenen Fremdeintrag ausschließlich den Status
       // senden. Ein gesamtes VTODO ohne Kenntnis der Nebenfelder zu
       // ersetzen würde etwa Erinnerungen, Teilnehmer und Anhänge verlieren.
-      if (sync.isCaldavProvider(conn.provider)) fail('Ursprüngliches VTODO bitte prüfen.',412);
+      if (sync.isCaldavProvider(conn.provider)) data.validateBeforeWrite=validate;
       data.statusOnly=true;
     }
     if (operation === 'create') db.transaction(()=>{

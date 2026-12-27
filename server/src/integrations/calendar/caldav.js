@@ -11,7 +11,7 @@
 // Software (Team-Kalender eines Betreuungsbueros) reicht die einfache Abbildung.
 
 const crypto = require('crypto');
-const { XMLParser } = require('fast-xml-parser');
+const { XMLParser, XMLValidator } = require('fast-xml-parser');
 const db = require('../../database/index');
 const cryptoHelper = require('../../security/crypto');
 const recurrence = require('../../modules/calendar/recurrence');
@@ -23,11 +23,12 @@ function getCaldavConfig() {
 }
 
 function isConfigured(cfg) {
-  return !!(cfg && cfg.username && cfg.password_encrypted && cfg.calendar_url);
+  return !!(cfg && cfg.username && cfg.password_encrypted && (cfg.dav_url || cfg.calendar_url || cfg.todo_url));
 }
 
 function authHeader(cfg) {
-  const pass = cryptoHelper.decrypt(cfg.password_encrypted);
+  const pass = cryptoHelper.decryptStrict(cfg.password_encrypted);
+  if (!pass || !cfg.username) throw Error('Bitte DAV-Anmeldedaten prüfen.');
   return 'Basic ' + Buffer.from(`${cfg.username}:${pass}`).toString('base64');
 }
 
@@ -216,12 +217,12 @@ function buildVevent({ uid, title, description, location, startAt, endAt, allDay
   return lines.join('\r\n');
 }
 
-function buildVtodo({ uid, title, description, dueAt, done, priority }) {
+function buildVtodo({ uid, title, description, dueAt, done, priority, stamp=icsNow() }) {
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Betreuungsbuero-Dokumentenassistent//DE',
     'BEGIN:VTODO',
     `UID:${uid}`,
-    `DTSTAMP:${icsNow()}`,
+    `DTSTAMP:${stamp}`,
     `SUMMARY:${escapeIcsText(title)}`,
     `PRIORITY:${labelToIcsPriority(priority)}`,
     `STATUS:${done ? 'COMPLETED' : 'NEEDS-ACTION'}`
@@ -229,45 +230,84 @@ function buildVtodo({ uid, title, description, dueAt, done, priority }) {
   if (description) lines.push(`DESCRIPTION:${escapeIcsText(description)}`);
   if (/^\d{4}-\d\d-\d\d$/.test(dueAt)) lines.push('DUE;VALUE=DATE:'+isoToIcsDate(dueAt,true));
   else if (dueAt) lines.push(`DUE:${isoToIcsDate(dueAt, false)}`);
-  if (done) lines.push(`PERCENT-COMPLETE:100`, `COMPLETED:${icsNow()}`);
+  if (done) lines.push(`PERCENT-COMPLETE:100`, `COMPLETED:${stamp}`);
   lines.push('END:VTODO', 'END:VCALENDAR');
   return lines.join('\r\n');
 }
 
 // ===== DAV-Transport =====
 
-const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', removeNSPrefix: true });
+const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', removeNSPrefix: true, parseTagValue:false });
+
+function davRoot(provider, input) {
+  let url;
+  try { url = new URL(String(input || '').trim()); } catch (_) { throw Error('Bitte eine gültige DAV-Serveradresse eingeben.'); }
+  if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash) {
+    throw Error('DAV benötigt eine HTTPS-Adresse ohne Zugangsdaten, Abfrage oder Fragment.');
+  }
+  let base = url.pathname.replace(/\/+$/, '');
+  if (provider==='nextcloud') {
+    // Auch den bestehenden vollständigen Kalenderlink oder den aus der
+    // Dateien-App kopierten WebDAV-Link als Startpunkt akzeptieren.
+    base = base.split(/\/remote\.php\/dav(?:\/|$)/i)[0] + '/remote.php/dav';
+  } else if (provider==='opentodo' && !base.endsWith('/dav')) base += '/dav';
+  url.pathname = base+'/';
+  return url.href;
+}
+
+function parseDav(text) {
+  // Ein Login-Formular oder abgeschnittener REPORT ist kein leerer Bestand.
+  if (!text || /<!DOCTYPE/i.test(text) || XMLValidator.validate(text)!==true) throw Error('Unvollständige DAV-Antwort.');
+  const data = xmlParser.parse(text);
+  if (data?.multistatus == null) throw Error('Der Server liefert keine DAV-Antwort. Adresse und App-Passwort prüfen.');
+  return data;
+}
 
 async function davRequest(url, { method, headers, body, signal = AbortSignal.timeout(30000) }) {
-  const res = await fetch(url, { method, headers, body, signal, ...(headers?.['If-Match'] || headers?.['If-None-Match'] ? {redirect:'error'} : {}) });
+  const res = await fetch(url, { method, headers, body, signal, redirect:'error' });
   const text = await res.text();
-  return { status: res.status, ok: res.ok || res.status === 207, text, etag: res.headers?.get?.('etag') || '' };
+  const read = method==='REPORT' || method==='PROPFIND';
+  return { status: res.status, ok: read ? [200,207].includes(res.status) : [200,201,204].includes(res.status), text, etag: res.headers?.get?.('etag') || '' };
 }
 
-function collectionOrigin(url) {
-  try { return new URL(url).origin; } catch (_e) { return ''; }
+function resolveHref(collectionUrl, href, cfg) {
+  const base = new URL(collectionUrl);
+  const url = new URL(href, base);
+  const iCloud = cfg?.provider==='icloud' && [base,url].every(u=>u.protocol==='https:' && !u.port && u.hostname.endsWith('.icloud.com'));
+  if ((!iCloud && url.origin!==base.origin) || url.username || url.password || url.search || url.hash) {
+    throw Error('Unerwartetes DAV-Ziel. Bitte die Serveradresse prüfen.');
+  }
+  return url.href;
 }
-function resolveHref(collectionUrl, href) {
-  if (/^https?:\/\//i.test(href)) return href;
-  return collectionOrigin(collectionUrl) + href;
+function assertCollection(cfg, url) {
+  if (cfg.dav_url) resolveHref(cfg.dav_url, new URL(url).href, cfg);
+}
+function itemHref(cfg, url, href) {
+  assertCollection(cfg, url);
+  const base = new URL(url.replace(/\/?$/, '/'));
+  const target = new URL(resolveHref(base, href));
+  const name = target.pathname.slice(base.pathname.length);
+  if (!name || !target.pathname.startsWith(base.pathname) || /\/|%2f|%5c/i.test(name)) {
+    throw Error('Der DAV-Eintrag gehört nicht zur ausgewählten Liste.');
+  }
+  return target.href;
 }
 
 async function testConnection(cfg, which) {
-  const url = which === 'todo' ? cfg.todo_url : cfg.calendar_url;
+  const url = (which === 'todo' ? cfg.todo_url : cfg.calendar_url) || cfg.dav_url || cfg.todo_url;
   if (!url) return { ok: false, error: `${which === 'todo' ? 'Aufgaben' : 'Kalender'}-URL fehlt.` };
   try {
+    assertCollection(cfg, url);
     const { status, ok, text } = await davRequest(url, {
       method: 'PROPFIND',
       headers: { Authorization: authHeader(cfg), Depth: '0', 'Content-Type': 'application/xml; charset=utf-8' },
-      body: '<?xml version="1.0" encoding="utf-8" ?><D:propfind xmlns:D="DAV:"><D:prop><D:displayname/></D:prop></D:propfind>'
+      body: '<?xml version="1.0" encoding="utf-8" ?><D:propfind xmlns:D="DAV:"><D:prop><D:resourcetype/><D:displayname/><D:current-user-principal/></D:prop></D:propfind>'
     });
-    if (!ok) return { ok: false, error: `Server antwortete mit Status ${status}.` };
-    let displayName = '';
-    try {
-      const parsed = xmlParser.parse(text);
-      displayName = parsed?.multistatus?.response?.propstat?.prop?.displayname || '';
-    } catch (_e) { /* Anzeigename optional - Verbindung ist trotzdem erfolgreich */ }
-    return { ok: true, displayName: String(displayName || '') };
+    if ([401,403].includes(status)) return {ok:false,error:'DAV-Anmeldung abgelehnt. Benutzername und App-Passwort prüfen.'};
+    if (!ok) return { ok: false, error: `DAV nicht erreichbar (HTTP ${status}). Serveradresse und Freigabe prüfen.` };
+    const response = asArray(parseDav(text).multistatus?.response)[0];
+    if (!response?.href || !asArray(response.propstat).some(p=>/\b200\b/.test(p.status))) return {ok:false,error:'DAV-Zugriff nicht bestätigt.'};
+    return { ok: true, displayName: davValue(propOf(response).displayname) };
   } catch (error) {
     return { ok: false, error: error.message || 'Verbindung fehlgeschlagen.' };
   }
@@ -279,6 +319,7 @@ function asArray(v) { return v == null ? [] : Array.isArray(v) ? v : [v]; }
 // alter Kalenderverlauf mitgespiegelt wird), fuer Aufgaben ohne Zeitraum (VTODOs haben nicht immer
 // ein DTSTART, ein Zeitfenster wuerde dort unvollstaendige Ergebnisse liefern).
 async function fetchCollection(cfg, url, compName, timeRange) {
+  assertCollection(cfg,url);
   const filterInner = timeRange
     ? `<C:comp-filter name="${compName}"><C:time-range start="${timeRange.start}" end="${timeRange.end}"/></C:comp-filter>`
     : `<C:comp-filter name="${compName}"/>`;
@@ -292,17 +333,19 @@ async function fetchCollection(cfg, url, compName, timeRange) {
     headers: { Authorization: authHeader(cfg), Depth: '1', 'Content-Type': 'application/xml; charset=utf-8' },
     body
   });
-  if (!ok) throw new Error(`CalDAV-Abfrage fehlgeschlagen (Status ${status}).`);
-  const parsed = xmlParser.parse(text);
+  if (!ok) throw Object.assign(new Error(`CalDAV-Abfrage fehlgeschlagen (Status ${status}).`), {status});
+  const parsed = parseDav(text);
   const responses = asArray(parsed?.multistatus?.response);
   const items = [];
   for (const r of responses) {
     const href = r.href;
-    const propstat = asArray(r.propstat).find((p) => String(p?.status || '').includes('200')) || asArray(r.propstat)[0];
-    const etag = propstat?.prop?.getetag || '';
-    const icsText = propstat?.prop?.['calendar-data'];
-    if (!href || !icsText) continue;
-    items.push({ href: resolveHref(url, href), etag: String(etag || ''), icsText: String(icsText) });
+    const prop = propOf(r);
+    const icsText = prop['calendar-data'];
+    if (!href || typeof icsText!=='string' || !/^END:VCALENDAR\s*$/im.test(icsText) ||
+        !parseIcsComponents(icsText).some(c=>c.type===compName && c.props.UID?.value)) {
+      throw Error('Unvollständiger CalDAV-Bestand. Bitte Kalender oder Liste prüfen.');
+    }
+    items.push({ href: itemHref(cfg,url,href), etag: davValue(prop.getetag), icsText });
   }
   return items;
 }
@@ -335,7 +378,7 @@ async function fetchTodos(cfg) {
 
 async function pushEvent(cfg, event) {
   const uid = event.uid || event.requestId || crypto.randomUUID();
-  const href = event.href || `${cfg.calendar_url.replace(/\/?$/, '/')}${uid}.ics`;
+  const href = itemHref(cfg,cfg.calendar_url,event.href || encodeURIComponent(uid)+'.ics');
   const ics = buildVevent({ ...event, uid });
   const { status, ok, etag } = await davRequest(href, {
     method: 'PUT',
@@ -347,10 +390,47 @@ async function pushEvent(cfg, event) {
   return { uid, href, etag };
 }
 
+// Ein importiertes VTODO behält seine Anbieterfelder, Beziehungen, Formatierung
+// und Alarme. Die gelesene und die bestätigte Version müssen identisch sein.
+async function statusChange(cfg, href, todo) {
+  const conflict = () => { throw Object.assign(Error('Geänderte, wiederkehrende oder nicht eindeutig zuordenbare Aufgabe bitte prüfen.'),{status:412}); };
+  if (!todo.uid || !todo.href || !/^"[^"\r\n]+"$/.test(todo.etag)) conflict();
+  const remote = await davRequest(href,{method:'GET',headers:{Authorization:authHeader(cfg),'If-Match':todo.etag}});
+  if (!remote.ok) throw Object.assign(Error('Ursprüngliche Aufgabe nicht lesbar.'),{status:remote.status});
+  if (remote.etag!==todo.etag) conflict();
+  const parts=parseIcsComponents(remote.text), comp=parts[0];
+  if (parts.length!==1 || comp.type!=='VTODO' || comp.props.UID?.value!==todo.uid ||
+      comp.props.RRULE || comp.props.RDATE || comp.props.EXDATE || comp.props['RECURRENCE-ID'] ||
+      comp.props.ATTENDEE || comp.props.ORGANIZER || comp.props.STATUS?.value==='CANCELLED') conflict();
+  const lines=remote.text.replace(/\r?\n[ \t]/g,'').trimEnd().split(/\r?\n/);
+  const stack=[], out=[];
+  let inserted=false;
+  for (const line of lines) {
+    if (/^BEGIN:/i.test(line)) stack.push(line.slice(6).toUpperCase());
+    if (stack.join('/')==='VCALENDAR/VTODO') {
+      if (/^(STATUS|PERCENT-COMPLETE|COMPLETED|DTSTAMP|LAST-MODIFIED)[;:]/i.test(line)) continue;
+      if (/^BEGIN:VTODO$/i.test(line)) {
+        // Die Eigenschaften des VTODO stehen vor eventuell enthaltenen VALARM-Blöcken.
+        out.push(line);
+        const now=icsNow();
+        out.push('DTSTAMP:'+now,'LAST-MODIFIED:'+now,'STATUS:'+(todo.done?'COMPLETED':'NEEDS-ACTION'),'PERCENT-COMPLETE:'+(todo.done?'100':'0'));
+        if (todo.done) out.push('COMPLETED:'+now);
+        inserted=true;
+        continue;
+      }
+    }
+    if (/^END:/i.test(line) && stack.pop()!==line.slice(4).toUpperCase()) conflict();
+    out.push(line);
+  }
+  if (!inserted || stack.length) conflict();
+  todo.validateBeforeWrite?.();
+  return out.join('\r\n')+'\r\n';
+}
+
 async function pushTodo(cfg, todo) {
   const uid = todo.uid || todo.requestId || crypto.randomUUID();
-  const href = todo.href || `${cfg.todo_url.replace(/\/?$/, '/')}${uid}.ics`;
-  const ics = buildVtodo({ ...todo, uid });
+  const href = itemHref(cfg,cfg.todo_url,todo.href || encodeURIComponent(uid)+'.ics');
+  const ics = todo.statusOnly ? await statusChange(cfg,href,todo) : buildVtodo({ ...todo, uid });
   const { status, ok, etag } = await davRequest(href, {
     method: 'PUT',
     headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/calendar; charset=utf-8',
@@ -361,8 +441,10 @@ async function pushTodo(cfg, todo) {
   return { uid, href, etag };
 }
 
-async function deleteRemote(cfg, href, etag) {
+async function deleteRemote(cfg, href, etag, collection) {
   if (!href) return;
+  if (collection) href=itemHref(cfg,collection,href);
+  else assertCollection(cfg,href);
   const result = await davRequest(href, { method: 'DELETE', headers: { Authorization: authHeader(cfg), ...(etag ? {'If-Match':etag} : {}) } });
   if (!result.ok && ![404, 410].includes(result.status)) throw Object.assign(new Error('Externe Löschung nicht bestätigt.'), { status: result.status });
 }
@@ -409,30 +491,29 @@ async function propfind(cfg, url, depth, propXml) {
     body: `<?xml version="1.0" encoding="utf-8" ?><D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/"><D:prop>${propXml}</D:prop></D:propfind>`
   });
   if (!ok) throw new Error(`PROPFIND fehlgeschlagen (Status ${status}).`);
-  return xmlParser.parse(text);
+  return parseDav(text);
 }
 function propOf(response) {
-  const propstat = asArray(response?.propstat).find((p) => String(p?.status || '').includes('200')) || asArray(response?.propstat)[0];
-  return propstat?.prop || {};
+  return Object.assign({},...asArray(response?.propstat).filter(p=>/\b200\b/.test(p?.status)).map(p=>p.prop));
 }
 
 // Ermittelt alle Kalender-/Aufgaben-Sammlungen eines CalDAV-Kontos.
 // Rueckgabe: { calendars: [{remoteId, name, color}], taskLists: [{remoteId, name, color}] }
 async function discoverCollections(cfg) {
-  const startUrl = cfg.calendar_url || cfg.todo_url;
+  const startUrl = cfg.dav_url || cfg.calendar_url || cfg.todo_url;
   if (!startUrl) throw new Error('Für dieses Konto ist keine CalDAV-URL hinterlegt.');
   let homeUrl = '';
   try {
     const pr = await propfind(cfg, startUrl, 0, '<D:current-user-principal/>');
     const principalHref = firstHref(propOf(asArray(pr?.multistatus?.response)[0])['current-user-principal']);
     if (principalHref) {
-      const principalUrl = resolveHref(startUrl, principalHref);
+      const principalUrl = resolveHref(startUrl, principalHref,cfg);
       const hr = await propfind(cfg, principalUrl, 0, '<C:calendar-home-set/>');
       const homeHref = firstHref(propOf(asArray(hr?.multistatus?.response)[0])['calendar-home-set']);
-      if (homeHref) homeUrl = resolveHref(startUrl, homeHref);
+      if (homeHref) homeUrl = resolveHref(principalUrl, homeHref,cfg);
     }
-  } catch (_e) { /* Principal/Home optional - Fallback greift */ }
-  if (!homeUrl) homeUrl = parentCollection(startUrl);
+  } catch (error) { if (cfg.dav_url) throw error; }
+  if (!homeUrl) homeUrl = cfg.dav_url || parentCollection(startUrl);
 
   const listing = await propfind(cfg, homeUrl, 1,
     '<D:resourcetype/><D:displayname/><C:supported-calendar-component-set/><A:calendar-color/>');
@@ -447,7 +528,7 @@ async function discoverCollections(cfg) {
     const rt = prop.resourcetype;
     const isCalendar = rt && typeof rt === 'object' && Object.prototype.hasOwnProperty.call(rt, 'calendar');
     if (!isCalendar) continue; // Home-Sammlung selbst + Nicht-Kalender (inbox/outbox/notifications) ueberspringen
-    const url = resolveHref(homeUrl, href);
+    const url = resolveHref(homeUrl, href,cfg);
     // Home-Sammlung selbst nicht als Kalender auffuehren
     try { if (new URL(url).pathname.replace(/\/+$/, '') === homePath) continue; } catch (_e) { /* ignore */ }
     const name = davValue(prop.displayname);
@@ -455,7 +536,7 @@ async function discoverCollections(cfg) {
     const comps = asArray(prop['supported-calendar-component-set']?.comp).map((c) => String(c?.['@_name'] || '').toUpperCase());
     const supportsEvent = comps.length === 0 || comps.includes('VEVENT');
     const supportsTodo = comps.length === 0 || comps.includes('VTODO');
-    if (supportsEvent) calendars.push({ remoteId: url, name: name || 'Kalender', color });
+    if (supportsEvent && cfg.provider!=='opentodo') calendars.push({ remoteId: url, name: name || 'Kalender', color });
     if (supportsTodo) taskLists.push({ remoteId: url, name: name || 'Aufgaben', color });
   }
   return { calendars, taskLists };
@@ -471,25 +552,25 @@ async function carddavPropfind(cfg, url, depth, propXml) {
     body: `<?xml version="1.0" encoding="utf-8" ?><D:propfind xmlns:D="DAV:" xmlns:CR="urn:ietf:params:xml:ns:carddav" xmlns:A="http://apple.com/ns/ical/"><D:prop>${propXml}</D:prop></D:propfind>`
   });
   if (!ok) throw new Error(`CardDAV-PROPFIND fehlgeschlagen (Status ${status}).`);
-  return xmlParser.parse(text);
+  return parseDav(text);
 }
 
 // Ermittelt alle Adressbücher eines CardDAV-Kontos. Rückgabe: [{remoteId(url), name, color}].
 async function discoverAddressbooks(cfg) {
-  const startUrl = cfg.contacts_url || cfg.calendar_url || cfg.todo_url;
+  const startUrl = cfg.dav_url || cfg.contacts_url || cfg.calendar_url || cfg.todo_url;
   if (!startUrl) throw new Error('Für dieses Konto ist keine CardDAV-/CalDAV-URL hinterlegt.');
   let homeUrl = '';
   try {
     const pr = await carddavPropfind(cfg, startUrl, 0, '<D:current-user-principal/>');
     const principalHref = firstHref(propOf(asArray(pr?.multistatus?.response)[0])['current-user-principal']);
     if (principalHref) {
-      const principalUrl = resolveHref(startUrl, principalHref);
+      const principalUrl = resolveHref(startUrl, principalHref,cfg);
       const hr = await carddavPropfind(cfg, principalUrl, 0, '<CR:addressbook-home-set/>');
       const homeHref = firstHref(propOf(asArray(hr?.multistatus?.response)[0])['addressbook-home-set']);
-      if (homeHref) homeUrl = resolveHref(startUrl, homeHref);
+      if (homeHref) homeUrl = resolveHref(principalUrl, homeHref,cfg);
     }
-  } catch (_e) { /* Principal/Home optional - Fallback greift */ }
-  if (!homeUrl) homeUrl = parentCollection(startUrl);
+  } catch (error) { if (cfg.dav_url) throw error; }
+  if (!homeUrl) homeUrl = cfg.dav_url || parentCollection(startUrl);
   const listing = await carddavPropfind(cfg, homeUrl, 1, '<D:resourcetype/><D:displayname/><A:calendar-color/>');
   const responses = asArray(listing?.multistatus?.response);
   const books = [];
@@ -501,7 +582,7 @@ async function discoverAddressbooks(cfg) {
     const rt = prop.resourcetype;
     const isBook = rt && typeof rt === 'object' && Object.prototype.hasOwnProperty.call(rt, 'addressbook');
     if (!isBook) continue; // Home-Sammlung + Nicht-Adressbücher überspringen
-    const url = resolveHref(homeUrl, href);
+    const url = resolveHref(homeUrl, href,cfg);
     try { if (new URL(url).pathname.replace(/\/+$/, '') === homePath) continue; } catch (_e) { /* ignore */ }
     books.push({ remoteId: url, name: davValue(prop.displayname) || 'Adressbuch', color: normalizeColor(prop['calendar-color']) });
   }
@@ -539,9 +620,11 @@ function parseVcard(text) {
 
 // Lädt alle Kontakte eines CardDAV-Adressbuchs. Rückgabe: [{...contactFields, uid, href, etag}].
 async function fetchVcards(cfg, url, includeRaw=false) {
+  assertCollection(cfg,url);
   const body = `<?xml version="1.0" encoding="utf-8" ?>
 <CR:addressbook-query xmlns:D="DAV:" xmlns:CR="urn:ietf:params:xml:ns:carddav">
   <D:prop><D:getetag/><CR:address-data/></D:prop>
+  <CR:filter/>
 </CR:addressbook-query>`;
   const { status, ok, text } = await davRequest(url, {
     method: 'REPORT',
@@ -549,18 +632,18 @@ async function fetchVcards(cfg, url, includeRaw=false) {
     body
   });
   if (!ok) throw new Error(`CardDAV-Abfrage fehlgeschlagen (Status ${status}).`);
-  const parsed = xmlParser.parse(text);
+  const parsed = parseDav(text);
   const responses = asArray(parsed?.multistatus?.response);
   const out = [];
   for (const r of responses) {
     const href = r.href;
-    const propstat = asArray(r.propstat).find((p) => String(p?.status || '').includes('200')) || asArray(r.propstat)[0];
-    const etag = propstat?.prop?.getetag || '';
-    const vcardText = propstat?.prop?.['address-data'];
-    if (!href || !vcardText) continue;
-    const c = parseVcard(String(vcardText));
-    if (!c) continue;
-    out.push({ ...c, href: resolveHref(url, href), etag: String(etag || ''), ...(includeRaw?{rawVcard:String(vcardText)}:{}) });
+    const prop = propOf(r);
+    const vcardText = prop['address-data'];
+    if (!href || typeof vcardText!=='string' || !/^BEGIN:VCARD\s*$/im.test(vcardText) || !/^END:VCARD\s*$/im.test(vcardText)) {
+      throw Error('Unvollständiges CardDAV-Adressbuch. Bisherige Importablage bleibt erhalten.');
+    }
+    const c = parseVcard(vcardText);
+    out.push({ ...c, href: itemHref(cfg,url,href), etag: davValue(prop.getetag), ...(includeRaw?{rawVcard:vcardText}:{}) });
   }
   return out;
 }
@@ -590,10 +673,11 @@ function buildVcard(contact, uid) {
 // Legt einen Kontakt als .vcf im CardDAV-Adressbuch an/aktualisiert ihn (PUT).
 async function pushVcard(cfg, addressbookUrl, contact) {
   const { uid, vcard } = buildVcard(contact, contact && contact.uid);
-  const href = (contact && contact.href) || `${String(addressbookUrl).replace(/\/?$/, '/')}${uid}.vcf`;
+  const href = itemHref(cfg,addressbookUrl,contact?.href || encodeURIComponent(uid)+'.vcf');
   const { status, ok } = await davRequest(href, {
     method: 'PUT',
-    headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/vcard; charset=utf-8' },
+    headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/vcard; charset=utf-8',
+      ...(contact?.etag ? {'If-Match':contact.etag} : {'If-None-Match':'*'}) },
     body: vcard
   });
   if (!ok) throw new Error(`Kontakt konnte nicht im Adressbuch gespeichert werden (Status ${status}).`);
@@ -601,6 +685,7 @@ async function pushVcard(cfg, addressbookUrl, contact) {
 }
 
 module.exports = {
+  davRoot, assertCollection,
   contactRequest:davRequest, contactAuth:authHeader, getCaldavConfig, isConfigured, testConnection,
   fetchEvents, fetchTodos, pushEvent, pushTodo, deleteRemote,
   parseIcsComponents, componentToEvent, componentToTodo, icsDateToIso, isoToIcsDate,

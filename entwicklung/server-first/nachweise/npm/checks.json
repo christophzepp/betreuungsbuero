@@ -1,0 +1,136 @@
+{
+  "sourceIdentity": "6b7494b0d31ac1bfe9f357889ea7f0779973e46427312a643b97d2e4117f7c0d",
+  "lockSha256": "ae7e35f1586e274f9ee2715784ba086e42001c13089d9cd45c1473e392770576",
+  "reports": [
+    {
+      "filename": "full.json",
+      "sha256": "d75c906eefd8a2c99e5aa1a7b4e1d7e1c8b0a87a7cd2339e7e337b3a52453044",
+      "findings": 0
+    },
+    {
+      "filename": "production.json",
+      "sha256": "d75c906eefd8a2c99e5aa1a7b4e1d7e1c8b0a87a7cd2339e7e337b3a52453044",
+      "findings": 0
+    },
+    {
+      "filename": "runtime-audit.json",
+      "sha256": "d75c906eefd8a2c99e5aa1a7b4e1d7e1c8b0a87a7cd2339e7e337b3a52453044",
+      "findings": 0
+    }
+  ],
+  "deployments": [
+    {
+      "environment": {
+        "node": "v22.23.2",
+        "npm": "11.16.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "artifacts": 1604,
+      "artifactSha256": "939bba410a858b0047b5af6e632ca3895ed86dc509722518e00bd22ff4985f3c",
+      "byteIdenticalRebuild": true,
+      "clientBytes": 499384,
+      "maximum": 500000,
+      "compiledRuntime": true
+    },
+    {
+      "environment": {
+        "node": "v24.18.0",
+        "npm": "11.16.0",
+        "platform": "darwin",
+        "arch": "arm64"
+      },
+      "artifacts": 1604,
+      "artifactSha256": "939bba410a858b0047b5af6e632ca3895ed86dc509722518e00bd22ff4985f3c",
+      "byteIdenticalRebuild": true,
+      "clientBytes": 499384,
+      "maximum": 500000,
+      "compiledRuntime": true
+    }
+  ],
+  "testTotals": {
+    "architecture22": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "integration22": {
+      "tests": 734,
+      "pass": 734,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focus24": {
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "browser": [
+    {
+      "sha256": "51910c9c602d6f1472813cb78489738feaf5a9cef93baadce258afa9779120f8",
+      "passed": 207,
+      "projects": {
+        "chromium": 72,
+        "chromium-no-js": 63,
+        "webkit-mobile": 72
+      },
+      "files": [
+        "ap01-23-care-actions.browser.ts",
+        "ap01-23-case-catalogue.browser.ts",
+        "ap07-navigation.browser.ts",
+        "ap12-lifecycle.browser.ts",
+        "ap12.browser.ts",
+        "ap15-actions.browser.ts",
+        "ap15-attachments.browser.ts",
+        "ap15-drafts.browser.ts",
+        "ap15-fallback.browser.ts",
+        "ap15-followups.browser.ts",
+        "ap15-linked.browser.ts",
+        "ap15-reports.browser.ts",
+        "ap18-completion.browser.ts",
+        "ap18-extension.browser.ts",
+        "ap18.browser.ts",
+        "ap23.browser.ts",
+        "documentation.browser.ts",
+        "editor.browser.ts",
+        "health.browser.ts",
+        "hydration.browser.ts",
+        "reports.browser.ts",
+        "startup.browser.ts"
+      ]
+    },
+    {
+      "sha256": "1a9b1107f485f7dfd74d572829439967608fc78c129ba34af7c3810e7ea8f7bf",
+      "passed": 60,
+      "projects": {
+        "chromium": 20,
+        "chromium-no-js": 20,
+        "webkit-mobile": 20
+      },
+      "files": [
+        "ap01-23-workbook-proof.browser.ts",
+        "ap15-care-history-workbook.browser.ts",
+        "ap15-contact-workbook.browser.ts",
+        "ap15-file-workbook.browser.ts",
+        "ap15-finance-workbook.browser.ts",
+        "ap15-identity-workbook.browser.ts",
+        "ap15-office-removed-workbook.browser.ts",
+        "ap15-office-workbook.browser.ts",
+        "ap15-scheduling-workbook.browser.ts",
+        "ap15.browser.ts",
+        "ap17-review.browser.ts",
+        "ap19-files.browser.ts"
+      ]
+    }
+  ],
+  "fullBrowserSuite": false
+}

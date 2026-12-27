@@ -28,8 +28,8 @@ const webdav = require('../src/integrations/storage/webdav');
 
 db.prepare(`
   INSERT INTO users
-    (id, username, password_hash, display_name, is_admin, active)
-  VALUES (1, 'barrier-user', 'x', 'Barrier User', 1, 1)
+    (id, username, password_hash, display_name, is_admin, active, allow_online)
+  VALUES (1, 'barrier-user', 'x', 'Barrier User', 1, 1, 1)
 `).run();
 
 const bearer = 'test-bearer-token';

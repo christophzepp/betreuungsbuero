@@ -747,6 +747,9 @@ addColumnIfMissing('todos', 'calendar_ref', "calendar_ref TEXT NOT NULL DEFAULT 
 //   'manual' = nur auf Knopfdruck
 //   'auto'   = zusätzlich automatisch im Timer-Intervall (wie Kalender/Aufgaben)
 addColumnIfMissing('calendar_connections', 'contacts_sync_mode', "contacts_sync_mode TEXT NOT NULL DEFAULT 'off'");
+// Der Discovery-Endpunkt darf selbst bei leerer Auswahl erreichbar bleiben.
+// Er ist kein Standardziel für neu angelegte Termine oder Aufgaben.
+addColumnIfMissing('calendar_connections', 'dav_url', "dav_url TEXT NOT NULL DEFAULT ''");
 
 // ===== Aufgaben-Sync-Ausbau (PLAN-AUFGABEN-SYNC, Etappen 1-6) =====
 // deadline_export: Fristen-/Wiedervorlage-Aufgaben duerfen in diese Verbindung EXPORTIERT werden
@@ -871,7 +874,7 @@ function migrateSingleCalendarSelections() {
   const backfillEv = db.prepare("UPDATE calendar_events SET calendar_ref = @ref WHERE connection_id = @connId AND external_uid != '' AND (calendar_ref IS NULL OR calendar_ref = '')");
   const backfillTd = db.prepare("UPDATE todos SET calendar_ref = @ref WHERE connection_id = @connId AND external_uid != '' AND (calendar_ref IS NULL OR calendar_ref = '')");
   for (const c of conns) {
-    const isCaldav = c.provider === 'nextcloud' || c.provider === 'icloud';
+    const isCaldav = ['nextcloud','icloud','caldav','opentodo'].includes(c.provider);
     const eventRef = isCaldav ? c.calendar_url : c.calendar_id;
     const taskRef = isCaldav ? c.todo_url : c.task_list_id;
     const label = c.display_name || c.account_label || '';
@@ -1349,6 +1352,10 @@ db.exec(`
     fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 `);
+
+// Vorhandene Erweiterungszugänge behalten ihren Zweck. Die eingeschränkte
+// Berechtigung hängt nie vom veränderbaren Anzeigenamen ab.
+addColumnIfMissing('api_tokens', 'scope', "scope TEXT NOT NULL DEFAULT 'extension' CHECK(scope IN ('extension','tasks'))");
 
 // ===== Banking ueber Hibiscus Payment Server (2026-07-26, siehe PLAN-Bankanbindung.md) =====
 // Der 2026-07 entfernte FinTS-Direktweg wird NICHT wiederbelebt; stattdessen spricht der Server
@@ -2191,4 +2198,17 @@ db.exec(`CREATE TABLE IF NOT EXISTS calendar_occurrences (
   PRIMARY KEY(event_id, original_day)
 )`);
 require('../modules/calendar/reminder-schema').install(db);
+require('../modules/notes/schema').install(db);
+// Ein Nutzer kann sein eigenes Budget verknüpfen. Keine Buchungsdaten im Fall.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS actual_budget_links (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+    revision TEXT NOT NULL, budget_key TEXT NOT NULL, sync_key TEXT NOT NULL,
+    config_encrypted TEXT NOT NULL, PRIMARY KEY(user_id,case_id)
+  );
+  CREATE INDEX IF NOT EXISTS actual_links_budget ON actual_budget_links(budget_key);
+  CREATE INDEX IF NOT EXISTS actual_links_sync ON actual_budget_links(sync_key);
+  CREATE INDEX IF NOT EXISTS actual_links_case ON actual_budget_links(case_id);
+`);
 module.exports = db;

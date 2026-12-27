@@ -99,7 +99,7 @@ function requireAuth(req, res, next) {
  * Sitzungslose Bearer-Endpunkte (MCP/Extension/WebDAV) werden hier nicht
  * entschieden und behalten ihre eigene Authentifizierung.
  */
-const sessionAccount = db.prepare('SELECT active,is_demo FROM users WHERE id=?');
+const sessionAccount = db.prepare('SELECT active,is_demo,allow_local FROM users WHERE id=?');
 function requireOnlineMode(req, res, next) {
   if (!req.session || !req.session.userId) return next();
   const account = sessionAccount.get(req.session.userId);
@@ -111,6 +111,10 @@ function requireOnlineMode(req, res, next) {
      Demo-Sitzung erreichen darf - die 20 Vorfuehrkonten sollen miteinander chatten koennen
      (eigener, strikt getrennter Kreis; Aufraeumung beim Ausschalten). Alles andere bleibt zu. */
   if (req.session.mode === 'demo' && /^\/chat(\/|$)/.test(req.path)) return next();
+  // Nur die persönliche Editorwahl darf auch eine lokale Sitzung abgleichen.
+  // Dieser Schlüssel akzeptiert ausschließlich die Versionsnummer und den Modus.
+  if (req.session.mode === 'local' && account?.allow_local && req.path === '/user-prefs/text-editor'
+      && (req.method === 'GET' || req.method === 'PUT')) return next();
   if (req.session.mode !== 'online') {
     return res.status(403).json({
       error: 'Diese Serverfunktion ist nur im Online-Modus verfügbar.',

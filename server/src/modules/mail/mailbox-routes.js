@@ -10,8 +10,6 @@ const db = require('../../database/index');
 const { requireAuth, requireSendMail, requireViewCases, requireEditCases, hasPermission } = require('../../middleware/authentication');
 const { darfSehen } = require('../cases/case-visibility');
 const cryptoHelper = require('../../security/crypto');
-const nodemailer = require('nodemailer');
-const MailComposer = require('nodemailer/lib/mail-composer');
 const imapEngine = require('../../integrations/mail/imap');
 const graphEngine = require('../../integrations/mail/microsoft-graph');
 const microsoftMail = require('../../integrations/mail/microsoft-mail');
@@ -654,8 +652,6 @@ function parseSendBody(body) {
     priority: b.priority === 'high' ? 'high' : (b.priority === 'low' ? 'low' : 'normal')
   };
 }
-
-function splitAddresses(v) { return String(v || '').split(/[,;]+/).map((x) => x.trim()).filter(Boolean); }
 
 router.post('/accounts/:id/send', requireSendMail, async (req, res) => {
   const acc = visibleAccount(req, req.params.id);

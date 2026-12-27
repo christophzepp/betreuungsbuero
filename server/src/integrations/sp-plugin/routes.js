@@ -36,9 +36,18 @@ function pluginFile(name) {
   }
 }
 
+// SP öffnet nur plugin.js. Der geprüfte Kern läuft in derselben Funktion
+// ohne globale Objekte oder Node-Modullader. Die beiden Quellen bleiben
+// im Paket nachvollziehbar.
+function bundleEntry(source, core) {
+  const marker = '/* BB_SYNC_CORE */';
+  if (source.split(marker).length !== 2) throw new Error('Unvollständiger Plugin-Einstieg.');
+  return source.replace(marker, () => core);
+}
+
 function pluginState() {
   const files = PLUGIN_FILES.map(pluginFile).filter(Boolean);
-  const complete = files.length === PLUGIN_FILES.length;
+  let complete = files.length === PLUGIN_FILES.length;
   let version = '';
   let description = '';
   if (complete) {
@@ -46,7 +55,10 @@ function pluginState() {
       const manifest = JSON.parse(fs.readFileSync(path.join(SP_PLUGIN_ROOT, 'manifest.json'), 'utf8'));
       version = String(manifest.version || '');
       description = String(manifest.description || '');
-    } catch (_e) { /* unvollständiges Manifest: Version bleibt leer, der Download geht trotzdem */ }
+      const entry = files.find(f=>f.name==='plugin.js');
+      entry.size = Buffer.byteLength(bundleEntry(fs.readFileSync(entry.file,'utf8'),
+        fs.readFileSync(path.join(SP_PLUGIN_ROOT,'sync-core.js'),'utf8')));
+    } catch (_e) { complete = false; }
   }
   return {
     available: complete,
@@ -75,12 +87,11 @@ router.get('/download', (req, res) => {
   }
   let zip;
   try {
-    zip = zipStore(PLUGIN_FILES.map((name) => ({
-      name,
-      data: fs.readFileSync(path.join(SP_PLUGIN_ROOT, name))
-    })));
-  } catch (error) {
-    return res.status(500).json({ error: `Plugin-Paket konnte nicht erzeugt werden: ${error.message}` });
+    const files = Object.fromEntries(PLUGIN_FILES.map(name=>[name,fs.readFileSync(path.join(SP_PLUGIN_ROOT,name),'utf8')]));
+    files['plugin.js'] = bundleEntry(files['plugin.js'],files['sync-core.js']);
+    zip = zipStore(PLUGIN_FILES.map(name => ({name,data:Buffer.from(files[name])})));
+  } catch {
+    return res.status(500).json({ error: 'Plugin-Paket konnte nicht erzeugt werden.' });
   }
   const filename = zipName(state.version);
   res.setHeader('Content-Type', 'application/zip');

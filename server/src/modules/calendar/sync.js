@@ -19,7 +19,7 @@ const oauthAdapters = { google: googleCal, microsoft: microsoftCal };
 const taskApiAdapters = { openproject, 'vikunja-api': vikunjaApi };
 // 'vikunja' (Etappe 1) ist absichtlich ein CalDAV-Provider: Vikunja spricht Standard-CalDAV mit
 // VTODO, der vorhandene Client passt unveraendert. 'vikunja-api' ist der reichere REST-Weg.
-function isCaldavProvider(p) { return p === 'nextcloud' || p === 'icloud' || p === 'vikunja'; }
+function isCaldavProvider(p) { return ['nextcloud','icloud','vikunja','opentodo','caldav'].includes(p); }
 function isOauthProvider(p) { return p === 'google' || p === 'microsoft'; }
 function isTaskApiProvider(p) { return Object.prototype.hasOwnProperty.call(taskApiAdapters, p); }
 function taskApiAdapter(p) { return taskApiAdapters[p] || null; }
@@ -125,7 +125,7 @@ function tokenRefreshPersister(connectionId, conn=db.prepare('SELECT * FROM cale
 
 function readRef(conn,kind,provided) {
   const dav=isCaldavProvider(conn?.provider);
-  const supported = isOauthProvider(conn?.provider) || dav && (kind==='task' || conn.provider!=='vikunja') ||
+  const supported = isOauthProvider(conn?.provider) || dav && (kind==='task' || !['vikunja','opentodo'].includes(conn.provider)) ||
     kind==='task' && isTaskApiProvider(conn?.provider);
   if (!supported || conn.enabled===0 || conn.enabled===false) {
     throw availabilityError('Verbindung unterstützt den Abruf nicht oder ist deaktiviert.');
@@ -206,6 +206,7 @@ function reminderMinutesBefore(startAt, reminderAt) {
 async function pushEvent(conn, event) {
   const ref = event.calendarRef || primaryRef(conn, 'event');
   const ev = { ...event, reminderMinutes: reminderMinutesBefore(event.startAt, event.reminderAt) };
+  if (['opentodo','vikunja'].includes(conn.provider)) throw availabilityError('Diese Verbindung unterstützt nur Aufgaben.');
   if (isCaldavProvider(conn.provider)) {
     const result = await caldav.pushEvent({ ...conn, calendar_url: ref || conn.calendar_url }, ev);
     return { uid: result.uid, etag: result.etag || '', href: result.href, calendarRef: ref || '' };
@@ -249,7 +250,7 @@ async function deleteRemoteEvent(conn, row) {
     return microsoftRequest(conn,'event',row.calendar_ref || conn.calendar_id,
       (request,persist)=>microsoftCal.deleteRemoteEvent(request,row.external_uid,persist,row.external_etag));
   }
-  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href, row.external_etag);
+  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href, row.external_etag, row.calendar_ref || conn.calendar_url);
   if (isOauthProvider(conn.provider)) return oauthAdapters[conn.provider].deleteRemoteEvent(conn, row.external_uid, tokenRefreshPersister(conn.id,conn), row.external_etag);
 }
 async function deleteRemoteTodo(conn, row) {
@@ -258,7 +259,7 @@ async function deleteRemoteTodo(conn, row) {
     return microsoftRequest(conn,'task',row.calendar_ref || conn.task_list_id,
       (request,persist)=>microsoftCal.deleteRemoteTodo(request,row.external_uid,persist,row.external_etag));
   }
-  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href, row.external_etag);
+  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href, row.external_etag, row.calendar_ref || conn.todo_url);
   if (isTaskApiProvider(conn.provider)) return taskApiAdapter(conn.provider).deleteRemoteTodo(conn, row.external_uid);
   if (isOauthProvider(conn.provider)) return oauthAdapters[conn.provider].deleteRemoteTodo(conn, row.external_uid, tokenRefreshPersister(conn.id,conn), row.external_etag);
 }

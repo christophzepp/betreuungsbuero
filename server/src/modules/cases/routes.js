@@ -192,6 +192,16 @@ const listDokuStmt = db.prepare('SELECT id, data_json FROM live_case_doku_entrie
 const insertDokuStmt = db.prepare(`
   INSERT INTO case_doku_entries (id, case_id, data_json, updated_by) VALUES (@id, @caseId, @dataJson, @userId)
 `);
+// Prüfung und Einfügen im selben SQLite-Statement, auch bei zwei offenen Fenstern.
+// Die Quellfassung dient nur der Duplikaterkennung, nie als Berechtigungsnachweis.
+const importDokuStmt = db.prepare(`
+  INSERT INTO case_doku_entries (id, case_id, data_json, updated_by)
+  SELECT @id, @caseId, @dataJson, @userId
+  WHERE NOT EXISTS (
+    SELECT 1 FROM case_doku_entries WHERE case_id=@caseId
+      AND CASE WHEN json_valid(data_json) THEN json_extract(data_json,'$.noteImport.sourceRevision') END=@revision
+  )
+`);
 const updateDokuStmt = db.prepare(`
   UPDATE case_doku_entries SET data_json = ?, updated_at = datetime('now'), updated_by = ? WHERE id = ? AND case_id = ?
 `);
@@ -615,15 +625,28 @@ router.post('/:id/doku-entries', requireEditCases, (req, res) => {
   if (!getCaseStmt.get(id)) return res.status(404).json({ error: 'Fall nicht gefunden.' });
   const entryId = crypto.randomUUID();
   const data = req.body?.data || {};
-  insertDokuStmt.run({ id: entryId, caseId: id, dataJson: JSON.stringify(data), userId: req.session.userId });
+  const params = { id: entryId, caseId: id, dataJson: JSON.stringify(data), userId: req.session.userId };
+  const revision = data.noteImport?.sourceRevision;
+  if (typeof revision === 'string' && /^[a-f0-9]{64}$/.test(revision)) {
+    if (!importDokuStmt.run({ ...params, revision }).changes) return res.status(409).json({
+      code: 'duplicate_note_import',
+      error: 'Diese Fassung wurde bereits in diesem Fall gespeichert. Bitte die Falldokumentation aktualisieren.'
+    });
+  } else insertDokuStmt.run(params);
   broadcast(id, { type: 'doku-entry', action: 'create', entry: { id: entryId, data }, updatedBy: req.session.displayName }, req);
   res.status(201).json({ id: entryId });
 });
 
 router.put('/:id/doku-entries/:entryId', requireEditCases, (req, res) => {
   const { id, entryId } = req.params;
-  if (!getDokuStmt.get(entryId, id)) return res.status(404).json({ error: 'Eintrag nicht gefunden.' });
+  const old = getDokuStmt.get(entryId, id);
+  if (!old) return res.status(404).json({ error: 'Eintrag nicht gefunden.' });
   const data = req.body?.data || {};
+  // Auch eine manuelle Überarbeitung im älteren Editor behält die Herkunft.
+  if (typeof data === 'object' && old.data_json.includes('"noteImport"')) {
+    const origin = JSON.parse(old.data_json)?.noteImport;
+    if (origin) data.noteImport = origin;
+  }
   updateDokuStmt.run(JSON.stringify(data), req.session.userId, entryId, id);
   broadcast(id, { type: 'doku-entry', action: 'update', entry: { id: entryId, data }, updatedBy: req.session.displayName }, req);
   res.json({ ok: true });

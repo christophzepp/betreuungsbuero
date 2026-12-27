@@ -102,10 +102,18 @@ test('Der Download ist ein auspackbares ZIP mit genau den vier Plugin-Dateien', 
   assert.equal(buffer.readUInt32LE(0), 0x04034b50, 'Keine ZIP-Signatur.');
   const eintraege = zipEintraege(buffer);
   assert.deepEqual([...eintraege.keys()], ['manifest.json', 'plugin.js', 'sync-core.js', 'README.md']);
-  /* Inhalte identisch zum Quellordner - das Paket ist eine Kopie, keine Umschreibung. */
+  // Nur plugin.js erhält zusätzlich den Kern. SP führt genau diese Datei aus.
   for (const [name, daten] of eintraege) {
-    assert.deepEqual(daten, fs.readFileSync(path.join(echterOrdner, name)), `${name} weicht vom Original ab.`);
+    const original = fs.readFileSync(path.join(echterOrdner, name),'utf8');
+    const expected = name==='plugin.js' ? original.replace('/* BB_SYNC_CORE */',()=>eintraege.get('sync-core.js').toString('utf8')) : original;
+    assert.equal(daten.toString('utf8'), expected, `${name} weicht vom Original ab.`);
   }
+  const calls = {};
+  new Function('PluginAPI', eintraege.get('plugin.js').toString('utf8'))({
+    registerHook:(name,fn)=>calls[name]=fn, registerConfigHandler:fn=>calls.configure=fn,
+    registerHeaderButton:cfg=>calls.button=cfg.onClick, onReady:fn=>calls.ready=fn
+  });
+  for (const key of ['configure','button','ready','taskComplete','taskUpdate']) assert.equal(typeof calls[key],'function');
   /* Und es ist wirklich das Plugin: Manifest lesbar, Kennung und Hooks stehen drin. */
   const m = JSON.parse(eintraege.get('manifest.json').toString('utf8'));
   assert.equal(m.id, 'betreuungsbuero-sync');
@@ -168,12 +176,11 @@ test('Server: Route hängt eingebaut und der Plugin-Ordner ist eine eigene Pfad-
 });
 
 test('„Kalender, Aufgaben & Kontakte" weist zu Super Productivity den Weg (Nutzerfrage 30.08.2026)', () => {
-  /* Kein vierter Verbindungsknopf: Super Productivity ist kein Server, den das Büro anbindet,
-     sondern läuft auf dem Rechner der Nutzerin. Der Wegweiser nennt deshalb beide echten Wege. */
+  // Das Plugin verbindet sich vom Gerät aus. Der Knopf führt zum Download und Aufgaben-Token.
   const i = html.indexOf('+ Vikunja (CalDAV)</button>');
   assert.ok(i > 0, 'Die Aufgaben-Verbindungsreihe wurde nicht gefunden.');
   const umfeld = html.slice(i, i + 1400);
-  assert.ok(umfeld.includes('<strong>Super Productivity</strong> wird nicht hier verbunden'),
+  assert.ok(umfeld.includes('Super Productivity einrichten') && umfeld.includes('Aufgaben-Token'),
     'Der Wegweiser fehlt direkt unter den Aufgaben-Verbindungen.');
   assert.ok(umfeld.includes("window.openEinstellungenApp('erweiterung')"),
     'Der Verweis führt nicht zur Seite mit dem Plugin-Download.');

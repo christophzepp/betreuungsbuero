@@ -511,15 +511,30 @@ enthaelt_steuerzeichen "$OFFSITE_REPOSITORY" &&
 # Der zweite Test erfasst auch Neuzugänge während der Vorbereitungen. Anders
 # als eine Bestandsmeldung ist diese Sperre durch keine Ausnahme abschaltbar.
 CLOUD_BYTES=0
+cloud_abfrage() {
+  # Apples sqlite3 -readonly kann bei einer geschlossenen WAL-Datenbank die
+  # fehlenden Hilfsdateien nicht anlegen. Der mitgelieferte Treiber kann dies
+  # auch bei schreibgeschützter Hauptdatei. Niemals WAL-Daten überspringen.
+  if [[ ${OSTYPE:-} == darwin* ]]; then
+    node - "$SCRIPT_DIR" "$1" "$2" <<'NODE'
+const [dir,file,sql]=process.argv.slice(2);
+const Database=require(require.resolve('better-sqlite3',{paths:[dir]}));
+const db=new Database(file,{readonly:true,fileMustExist:true,timeout:30000});
+try { console.log(db.prepare(sql).pluck().get()); } finally { db.close(); }
+NODE
+  else
+    sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$1" "$2"
+  fi
+}
 pruefe_cloud_dateien() {
   local datenbank=$1 spalten anzahl
-  if ! spalten=$(sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$datenbank" \
+  if ! spalten=$(cloud_abfrage "$datenbank" \
       "SELECT count(*) FROM pragma_table_info('doc_files') WHERE name='cloud_mount_id' COLLATE NOCASE;"); then
     fehler "Gesamtsicherung abgebrochen. Die Cloud-Verknüpfungen konnten nicht geprüft werden."
   fi
   [[ $spalten == 0 ]] && return 0
   [[ $spalten == 1 ]] || fehler "Gesamtsicherung abgebrochen. Das Cloud-Schema ist nicht eindeutig."
-  if ! anzahl=$(sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$datenbank" \
+  if ! anzahl=$(cloud_abfrage "$datenbank" \
       "SELECT count(*) FROM doc_files WHERE cloud_mount_id IS NOT '';"); then
     fehler "Gesamtsicherung abgebrochen. Die Anzahl externer Dateien ist unbekannt."
   fi
@@ -531,7 +546,7 @@ pruefe_cloud_dateien() {
     fehler "$sperre Cloud-Prüfwerkzeug oder gültiger Serverschlüssel fehlt."
   fi
   if [[ ${2:-} != sichern ]]; then
-    if ! CLOUD_BYTES=$(sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$datenbank" \
+    if ! CLOUD_BYTES=$(cloud_abfrage "$datenbank" \
         "SELECT coalesce(sum(size + 28),0) FROM doc_files WHERE cloud_mount_id IS NOT '';" 2>/dev/null) ||
         [[ ! $CLOUD_BYTES =~ ^[0-9]{1,17}$ ]]; then
       fehler "$sperre Platzbedarf für Cloud-Objekte nicht bestimmbar."

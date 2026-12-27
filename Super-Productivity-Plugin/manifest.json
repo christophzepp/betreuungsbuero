@@ -2,10 +2,15 @@
   "name": "Betreuungsbüro Sync",
   "id": "betreuungsbuero-sync",
   "manifestVersion": 1,
-  "version": "0.1.0",
-  "minSupVersion": "10.0.0",
-  "description": "Beidseitiger Aufgaben-Abgleich mit dem Betreuungsbüro-Dokumentenassistenten über dessen /api/ext-Fassade (Bearer-Token). Fristen kommen schreibgeschützt an.",
-  "hooks": ["taskComplete", "taskUpdate", "taskDelete"],
-  "permissions": [],
+  "version": "0.2.0",
+  "minSupVersion": "20.4.0",
+  "description": "Sichtbare Büroaufgaben mit einem ausgewählten Projekt abgleichen. Fristen und Wiedervorlagen bleiben schreibgeschützt.",
+  "hooks": ["taskComplete", "taskUpdate"],
+  "permissions": ["getTasks", "getAllProjects", "addTask", "updateTask", "persistDataSynced", "showSnack"],
+  "dataSharing": [{
+    "recipient": "Eigener Betreuungsbüro-Server",
+    "userServer": true,
+    "data": ["credentials", "ids", "taskStatus", "taskTitles", "taskSchedule"]
+  }],
   "iFrame": false
 }

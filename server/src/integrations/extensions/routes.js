@@ -28,7 +28,7 @@ function handshakePayload() {
   return {
     apiLevel: EXT_API_LEVEL,
     minExtensionVersion: EXT_MIN_VERSION,
-    serverAppVersion: '0.7',
+    serverAppVersion: require('../../../package.json').version,
     features: { siteProfiles: true, ai, agent: ai }
   };
 }
@@ -530,19 +530,19 @@ router.post('/cases/:id/form-protocol', requireExtPermission('editCases', 'Keine
 
 const tokensRouter = express.Router();
 
-const listOwnTokensStmt = db.prepare('SELECT id, label, created_at, last_used_at, revoked FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC');
+const listOwnTokensStmt = db.prepare('SELECT id, label, scope, created_at, last_used_at, revoked FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC');
 const listAllTokensStmt = db.prepare(`
-  SELECT t.id, t.label, t.created_at, t.last_used_at, t.revoked, t.user_id, u.username, u.display_name
+  SELECT t.id, t.label, t.scope, t.created_at, t.last_used_at, t.revoked, t.user_id, u.username, u.display_name
   FROM api_tokens t LEFT JOIN users u ON u.id = t.user_id ORDER BY t.created_at DESC
 `);
-const insertTokenStmt = db.prepare('INSERT INTO api_tokens (id, user_id, token_hash, label) VALUES (@id, @userId, @tokenHash, @label)');
+const insertTokenStmt = db.prepare('INSERT INTO api_tokens (id, user_id, token_hash, label, scope) VALUES (@id, @userId, @tokenHash, @label, @scope)');
 const getTokenStmt = db.prepare('SELECT * FROM api_tokens WHERE id = ?');
 const revokeTokenStmt = db.prepare('UPDATE api_tokens SET revoked = 1 WHERE id = ?');
 
 function publicToken(row) {
   return {
     id: row.id, label: row.label || '', createdAt: row.created_at, lastUsedAt: row.last_used_at || null,
-    revoked: !!row.revoked,
+    revoked: !!row.revoked, scope: row.scope,
     ...(row.username !== undefined ? { userId: row.user_id, username: row.username || '', displayName: row.display_name || '' } : {})
   };
 }
@@ -558,10 +558,15 @@ tokensRouter.get('/', requireAuth, requireUseExtension, (req, res) => {
 
 tokensRouter.post('/', requireAuth, requireUseExtension, (req, res) => {
   const label = String(req.body?.label || '').trim().slice(0, 80);
-  const token = generateToken();
+  const scope = req.body?.scope ?? 'extension';
+  if (!['extension', 'tasks'].includes(scope)) return res.status(400).json({error:'Unbekannter Zugangsbereich.'});
+  if (scope === 'tasks' && (req.session.mode !== 'online' || !req.session.isAdmin && !req.session.canViewCases)) {
+    return res.status(403).json({error:'Für den Aufgabenabgleich ist ein Online-Zugang mit Leserecht erforderlich.'});
+  }
+  const token = (scope === 'tasks' ? 'bbtasks_' : '') + generateToken();
   const id = crypto.randomUUID();
-  insertTokenStmt.run({ id, userId: req.session.userId, tokenHash: hashToken(token), label });
-  logAction(req, 'ext-token.create', 'api-token', id, { label });
+  insertTokenStmt.run({ id, userId: req.session.userId, tokenHash: hashToken(token), label, scope });
+  logAction(req, 'ext-token.create', 'api-token', id, { label, scope });
   // Klartext EINMALIG in dieser Response - danach existiert nur noch der Hash.
   res.status(201).json({ token, tokenInfo: publicToken(getTokenStmt.get(id)) });
 });
@@ -578,9 +583,8 @@ tokensRouter.delete('/:id', requireAuth, requireUseExtension, (req, res) => {
 });
 
 // ===== Aufgaben fuer Werkzeug-Anbindungen (PLAN-AUFGABEN-SYNC, Etappe 6: Super-Productivity-
-// Plugin). Dieselbe Bearer-Token-Fassade wie der Rest von /api/ext - das SP-Plugin bekommt einen
-// normalen API-Token und erbt dessen Rechtematrix. Bewusst schmal: Liste, Anlegen, Erledigt/
-// Textaenderung. Fristen/Wiedervorlagen sind Nur-Export und deshalb hier unantastbar.
+// Plugin). Die Erweiterung kann Aufgaben anlegen, das Plugin darf nur
+// freigegebene Aufgaben abrufen und eingeschränkt bearbeiten.
 const extListTodosStmt = db.prepare(`
   SELECT * FROM live_todos
    WHERE visibility != 'private' AND (done = 0 OR updated_at >= datetime('now', '-14 day'))
@@ -595,26 +599,13 @@ const extInsertTodoStmt = db.prepare(`
     'task', @caseId, '', '', '', '',
     'sp-plugin', NULL, '', '', '', '', NULL, 'public', @userId)
 `);
-const extUpdateTodoStmt = db.prepare(`
-  UPDATE todos SET title=@title, description=@description, due_at=@dueAt, done=@done,
-    priority=@priority, updated_at=datetime('now'), updated_by=@userId
-  WHERE id=@id
-`);
-
-function extPublicTodo(row) {
-  return {
-    id: row.id, title: row.title, description: row.description, dueAt: row.due_at,
-    done: !!row.done, priority: row.priority, itemType: row.item_type || 'task',
-    caseLabel: row.case_label || '', readOnly: row.item_type === 'deadline' || row.item_type === 'followup',
-    updatedAt: row.updated_at
-  };
-}
+const taskAccess = require('../sp-plugin/task-access');
 
 router.get('/todos', requireExtPermission('viewCases', 'Keine Berechtigung fuer Aufgaben.'), (req, res) => {
   const since = String(req.query.since || '');
   let rows = extListTodosStmt.all();
   if (since) rows = rows.filter((r) => String(r.updated_at || '') >= since);
-  res.json({ todos: rows.map(extPublicTodo), serverTime: new Date().toISOString() });
+  res.set('Cache-Control', 'no-store').json(taskAccess.list(rows, req.extUser));
 });
 
 router.post('/todos', requireExtPermission('editCases', 'Keine Berechtigung (Fallbearbeitung nötig).'), (req, res) => {
@@ -628,44 +619,10 @@ router.post('/todos', requireExtPermission('editCases', 'Keine Berechtigung (Fal
     dueAt: String(dueAt || '').slice(0, 10), priority: ['low', 'normal', 'high'].includes(priority) ? priority : 'normal',
     caseLabel: '', caseId: '', userId: req.extUser ? req.extUser.id : null
   });
-  res.status(201).json({ todo: extPublicTodo(extGetTodoStmt.get(id)) });
+  res.status(201).json({ todo: taskAccess.projection(extGetTodoStmt.get(id), req.extUser, true) });
 });
 
-router.put('/todos/:id', requireExtPermission('editCases', 'Keine Berechtigung (Fallbearbeitung nötig).'), async (req, res) => {
-  const row = extGetTodoStmt.get(req.params.id);
-  if (!row) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' });
-  if (row.item_type === 'deadline' || row.item_type === 'followup') {
-    return res.status(403).json({ error: 'Fristen/Wiedervorlagen sind Nur-Export und von außen nicht änderbar.' });
-  }
-  const { title, description, dueAt, done, priority } = req.body || {};
-  const next = {
-    id: row.id,
-    title: title != null ? String(title).slice(0, 500) : row.title,
-    description: description != null ? String(description).slice(0, 4000) : row.description,
-    dueAt: dueAt != null ? String(dueAt).slice(0, 10) : row.due_at,
-    done: done != null ? (done ? 1 : 0) : row.done,
-    priority: ['low', 'normal', 'high'].includes(priority) ? priority : row.priority,
-    userId: req.extUser ? req.extUser.id : null
-  };
-  extUpdateTodoStmt.run(next);
-  // Gespiegelte Aufgaben ziehen ihre Aenderung sofort in die verknuepfte Verbindung nach -
-  // gleiche Regel wie die Cookie-Route (PUT /api/todos/:id).
-  if (row.connection_id && !row.recurrence_rule) {
-    const conn = db.prepare('SELECT * FROM calendar_connections WHERE id = ?').get(row.connection_id);
-    if (conn && conn.enabled) {
-      try {
-        const calendarSync = require('../../modules/calendar/sync');
-        await calendarSync.pushTodo(conn, {
-          uid: row.external_uid, href: row.external_href, title: next.title, description: next.description,
-          dueAt: next.dueAt, done: !!next.done, priority: next.priority, caseId: row.case_id, calendarRef: row.calendar_ref || ''
-        });
-      } catch (error) {
-        console.warn('[ext-todos] Änderung konnte nicht gespiegelt werden:', error.message);
-      }
-    }
-  }
-  res.json({ todo: extPublicTodo(extGetTodoStmt.get(row.id)) });
-});
+router.put('/todos/:id', requireExtPermission('viewCases'), requireExtPermission('editCases', 'Keine Berechtigung (Fallbearbeitung nötig).'), taskAccess.update);
 
 router.tokensRouter = tokensRouter;
 module.exports = router;

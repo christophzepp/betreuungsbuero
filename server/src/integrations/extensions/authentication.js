@@ -2,7 +2,7 @@
 // die /api/ext/*-Fassade. Bewusst GETRENNT vom Session-Cookie-Weg (auth.js) - die Extension darf
 // nicht von einem eingeloggten Tab abhaengen, und die bestehenden Routen bleiben unveraendert
 // same-origin/cookie-basiert. Ein Token erbt die ONLINE-Zweig-Rechtematrix seines Nutzers
-// (parseUserPermissions, permissions.js) - kein zweites Rechtesystem, keine eigenen Scopes.
+// (parseUserPermissions, permissions.js). Aufgaben-Tokens dürfen davon nur die Aufgaben-API nutzen.
 
 const crypto = require('crypto');
 const db = require('../../database/index');
@@ -10,7 +10,10 @@ const { parseUserPermissions } = require('../../middleware/authorization');
 const applicationWriteBarrier = require('../../middleware/application-write-barrier');
 
 function hashToken(token) {
-  return crypto.createHash('sha256').update(String(token || ''), 'utf8').digest('hex');
+  const raw = String(token || '');
+  // Ein alter Server ohne Scope-Prüfung soll ein Aufgaben-Token nach
+  // einem Versionswechsel nicht als allgemeinen Erweiterungszugang erkennen.
+  return crypto.createHash('sha256').update(raw.startsWith('bbtasks_') ? 'tasks\0'+raw : raw, 'utf8').digest('hex');
 }
 
 // Klartext-Token: 32 Zufallsbytes, base64url (~43 Zeichen, shell-/URL-sicher). Wird NUR in der
@@ -80,9 +83,17 @@ function requireExtToken(req, res, next) {
   }
   const user = findUserStmt.get(row.user_id);
   // Deaktivierte Konten sperren wie beim Login (routes/auth.js: "Dieses Konto ist deaktiviert").
-  if (!user || (user.active != null && !user.active)) {
+  if (!user || (user.active != null && !user.active) || !user.allow_online || user.is_demo) {
     recordFailure(ip);
     return res.status(401).json({ error: 'Zugehoeriges Nutzerkonto ist deaktiviert oder geloescht.' });
+  }
+  // Auch eine alte Rücksicherung ohne scope darf ein Aufgaben-Token niemals
+  // zum vollen Erweiterungszugang aufwerten.
+  if ((row.scope === 'tasks') !== match[1].trim().startsWith('bbtasks_') ||
+      !['extension', 'tasks'].includes(row.scope) ||
+      (row.scope === 'tasks' && !(req.method === 'GET' && req.path === '/todos' ||
+        req.method === 'PUT' && /^\/todos\/[^/]+$/.test(req.path)))) {
+    return res.status(403).json({ error: 'Dieser Zugang ist auf den Aufgabenabgleich beschränkt.' });
   }
   const now = Date.now();
   tokenNutzungBeruehren(row.id, now);
@@ -93,7 +104,8 @@ function requireExtToken(req, res, next) {
     displayName: user.display_name || user.username,
     isAdmin: !!user.is_admin,
     perms,
-    tokenId: row.id
+    tokenId: row.id,
+    scope: row.scope
   };
   next();
 }

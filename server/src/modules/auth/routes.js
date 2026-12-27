@@ -10,6 +10,7 @@ const { parseUserPermissions } = require('../../middleware/authorization');
 const { demoErlaubt } = require('../demo/routes');
 const userSettings = require('../settings/user-settings');
 const themePrefs = require('../settings/theme-preferences');
+const { getTextEditorMode } = require('../settings/user-preferences');
 const recoveryMode = require('../recovery/mode').ensure(db);
 
 const router = express.Router();
@@ -70,6 +71,7 @@ function publicUser(user, mode) {
     calendarColor: user.calendar_color || '',
     themePreference: theme.preference,
     themeScheduleEnabled: theme.scheduleEnabled,
+    textEditorMode: getTextEditorMode(user.id),
     active: user.active !== 0,
     isAdmin: !!user.is_admin,
     isDemo: !!user.is_demo,

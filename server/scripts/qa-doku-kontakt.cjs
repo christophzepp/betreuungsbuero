@@ -25,7 +25,7 @@ const app=fs.readFileSync(path.resolve(__dirname,'../../outputs/Betreuungsbuero_
     else if(u.pathname==='/api/office-contacts')result={contacts:[{id:'office-1',data:{institution:'Büro-Kontakt',firstName:'Anna',lastName:'Test',role:'Notarin'}}]};
     else if(u.pathname.includes('/doku-entries')&&['POST','PUT'].includes(method)){
      const data=r.request().postDataJSON().data;writes.push({method,url:u.pathname,data});
-     if(failSave)return r.fulfill({status:503,json:{error:'Speichern fehlgeschlagen (Test)'}});
+     if(failSave)return r.fulfill({status:503,json:{code:'backup_write_barrier',error:'Gesamtsicherung läuft (Test)'}});
      const id=method==='POST'?'entry-'+(entries.length+1):u.pathname.split('/').pop();
      const found=entries.find(e=>e.id===id);if(found)found.data=data;else entries.push({id,data});result={id,ok:true};
     }else if(u.pathname.endsWith('/doku-entries'))result={entries};

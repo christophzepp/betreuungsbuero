@@ -8,7 +8,7 @@ services:
     build: .
     # Kein bewegliches "latest": dieselbe Anwendungsfassung erhält eine feste
     # OCI-Referenz. Für eine externe Registry APP_IMAGE vollständig setzen.
-    image: ${APP_IMAGE:-betreuungsbuero-server:0.1.0}
+    image: ${APP_IMAGE:-betreuungsbuero-server:0.8.0}
     restart: unless-stopped
     ports:
       - "8935:8935"
@@ -23,6 +23,8 @@ services:
       - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
       - CALENDAR_SYNC_INTERVAL_SECONDS=${CALENDAR_SYNC_INTERVAL_SECONDS:-60}
       - MAILBOX_WATCH=${MAILBOX_WATCH:-1}
+      - ACTUAL_LAN_HOSTS=${ACTUAL_LAN_HOSTS:-}
+      - NOTE_BACKUP_LAN_HOSTS=${NOTE_BACKUP_LAN_HOSTS:-}
       - REQUEST_TIMEOUT_MS=${REQUEST_TIMEOUT_MS:-3600000}
       - ENABLE_DOCUMENT_MIGRATION=${ENABLE_DOCUMENT_MIGRATION:-0}
       - EXT_AI_PROVIDER=${EXT_AI_PROVIDER:-}
@@ -63,7 +65,7 @@ services:
       # hier read-only; löschfähige Wartungs-Credentials werden nie eingehängt.
       - TOTAL_BACKUP_OFFSITE_MAINTENANCE_STATUS_DIR=/run/betreuungsbuero-offsite-maintenance-status
       - TOTAL_BACKUP_OFFSITE_MAINTENANCE_MAX_AGE_HOURS=${TOTAL_BACKUP_OFFSITE_MAINTENANCE_MAX_AGE_HOURS:-192}
-      - APP_IMAGE_REFERENCE=${APP_IMAGE:-betreuungsbuero-server:0.1.0}
+      - APP_IMAGE_REFERENCE=${APP_IMAGE:-betreuungsbuero-server:0.8.0}
       # Ein unvollständiger Laufzeit-Artefakt-Restore sperrt den App-Start.
       - RUNTIME_ARTIFACT_RESTORE_STATE_DIR=/app/server/_restore-rollback
     volumes:
@@ -118,7 +120,7 @@ services:
   # Haupt-App behält outputs read-only und sieht keinen Snapshot-Schreibzugriff.
   runtime-artifacts-restore:
     profiles: ["restore"]
-    image: ${APP_IMAGE:-betreuungsbuero-server:0.1.0}
+    image: ${APP_IMAGE:-betreuungsbuero-server:0.8.0}
     restart: "no"
     entrypoint: ["node", "/app/server/tools/restore-runtime-artifacts.js"]
     volumes:
@@ -138,7 +140,7 @@ services:
   # zusätzlicher read-only Mount bereitgestellt.
   offsite-maintenance:
     profiles: ["offsite-maintenance"]
-    image: ${APP_IMAGE:-betreuungsbuero-server:0.1.0}
+    image: ${APP_IMAGE:-betreuungsbuero-server:0.8.0}
     restart: "no"
     entrypoint: ["/app/server/tools/offsite-maintenance.sh"]
     command:
