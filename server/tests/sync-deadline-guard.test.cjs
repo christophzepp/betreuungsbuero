@@ -1,10 +1,5 @@
-/* Nur-Export-Wächter für Fristen/Wiedervorlagen (PLAN-AUFGABEN-SYNC, Etappe 1;
- * Nutzerentscheidung 02.08.2026: "Aufgaben + Fristen (nur-Export)").
- *
- * Der Prüfstand fährt eine ECHTE (Wegwerf-)Datenbank hoch und ersetzt nur die Netzschicht
- * (sync.fetchTodos/pushTodo). Damit läuft exakt der produktive Runner-Code - Transaktionen,
- * Wächter, Reparatur, Journal - ohne dass irgendein Server angesprochen wird.
- */
+// Pilot 0.7. Abweichungen zur Prüfung vorlegen und bestehende Verknüpfungen erhalten.
+// Der produktive Runner arbeitet nur mit einer Wegwerfdatenbank und einem simulierten Anbieter.
 'use strict';
 
 const os = require('os');
@@ -58,17 +53,20 @@ function journalActions() {
   return db.prepare('SELECT action FROM sync_journal ORDER BY ts, id').all().map((r) => r.action);
 }
 
-test('Nur-Export-Wächter', async (t) => {
+test('Pilot ohne automatische Altbestandsreparatur', async (t) => {
+  db.exec("INSERT INTO users(id,username,password_hash,is_admin,active,allow_online) VALUES (6,'pilot','x',1,1,1)");
+  const review = id=>db.prepare("SELECT * FROM calendar_plan_links WHERE local_id=? AND status='review'").get(id);
   const originalFetch = sync.fetchTodos;
   const originalPush = sync.pushTodo;
   t.afterEach(() => {
     sync.fetchTodos = originalFetch;
     sync.pushTodo = originalPush;
+    db.prepare('DELETE FROM calendar_plan_links').run();
     db.prepare('DELETE FROM todos').run();
     db.prepare('DELETE FROM sync_journal').run();
   });
 
-  await t.test('eingehende Änderung an einer Frist wird verworfen und zurückgeschrieben', async () => {
+  await t.test('eingehende Änderung an einer Frist wird zur Prüfung vorgelegt', async () => {
     seedConnection();
     const frist = seedTodo({
       title: 'Frist: Jahresbericht einreichen', item_type: 'deadline', due_at: '2026-09-30',
@@ -79,19 +77,19 @@ test('Nur-Export-Wächter', async (t) => {
     sync.fetchTodos = async () => [{ uid: 'uid-frist-1', href: frist.external_href, etag: 'e2', title: 'GEÄNDERT von außen', description: '', dueAt: '2026-12-31', done: true, priority: 'normal' }];
     sync.pushTodo = async (_conn, todo) => { pushed.push(todo); return { uid: 'uid-frist-1', href: frist.external_href, calendarRef: REF }; };
 
-    const result = await runner.syncTodos(null);
+    const result = await runner.syncTodos(6);
     assert.equal(result.ran, true);
 
     const local = db.prepare('SELECT * FROM todos WHERE id = ?').get(frist.id);
     assert.equal(local.title, 'Frist: Jahresbericht einreichen', 'Der Bürostand darf nicht überschrieben werden.');
     assert.equal(local.due_at, '2026-09-30');
     assert.equal(local.done, 0, 'Auch das Abhaken von außen wird verworfen.');
-    assert.equal(pushed.length, 1, 'Der Bürostand muss zurückgeschrieben werden.');
-    assert.equal(pushed[0].title, 'Frist: Jahresbericht einreichen');
-    assert.ok(journalActions().includes('verworfen'), 'Das Verwerfen gehört ins Sync-Journal.');
+    assert.equal(pushed.length, 0);
+    assert.equal(JSON.parse(review(frist.id).remote_json).title,'GEÄNDERT von außen');
+    assert.ok(journalActions().includes('prüfen'));
   });
 
-  await t.test('eine draußen gelöschte Frist wird NICHT lokal gelöscht, sondern neu exportiert', async () => {
+  await t.test('eine draußen fehlende Frist bleibt erhalten und wird im Büro vorgelegt', async () => {
     seedConnection();
     const frist = seedTodo({
       title: 'Frist: Widerspruch', item_type: 'deadline', due_at: '2026-08-15',
@@ -102,16 +100,17 @@ test('Nur-Export-Wächter', async (t) => {
     sync.fetchTodos = async () => []; // draußen: weg
     sync.pushTodo = async (_conn, todo) => { pushed.push(todo); return { uid: 'uid-neu-9', href: REF + 'uid-neu-9.ics', calendarRef: REF }; };
 
-    await runner.syncTodos(null);
+    await runner.syncTodos(6);
 
     const local = db.prepare('SELECT * FROM todos WHERE id = ?').get(frist.id);
     assert.ok(local, 'Die Frist muss lokal überleben.');
-    assert.equal(local.external_uid, 'uid-neu-9', 'Nach der Reparatur zeigt die Verknüpfung auf den neuen Eintrag.');
-    assert.ok(pushed.length >= 1);
-    assert.ok(journalActions().includes('wiederhergestellt'));
+    assert.equal(local.external_uid,'uid-frist-2');
+    assert.equal(pushed.length, 0);
+    assert.match(review(frist.id).reason,/Nicht im Zielbestand/);
+    assert.ok(journalActions().includes('prüfen'));
   });
 
-  await t.test('normale Aufgaben bleiben beidseitig (der Wächter greift NICHT zu weit)', async () => {
+  await t.test('auch bei normalen Aufgaben werden Titel nicht überschrieben', async () => {
     seedConnection();
     const task = seedTodo({
       title: 'Alt', item_type: 'task',
@@ -121,12 +120,13 @@ test('Nur-Export-Wächter', async (t) => {
     sync.fetchTodos = async () => [{ uid: 'uid-task-1', href: task.external_href, etag: 'e9', title: 'Neu von außen', description: '', dueAt: '', done: false, priority: 'normal' }];
     sync.pushTodo = async () => { throw new Error('Für normale Aufgaben darf keine Reparatur laufen.'); };
 
-    await runner.syncTodos(null);
+    await runner.syncTodos(6);
     const local = db.prepare('SELECT * FROM todos WHERE id = ?').get(task.id);
-    assert.equal(local.title, 'Neu von außen', 'Normale Aufgaben übernehmen den entfernten Stand weiterhin.');
+    assert.equal(local.title,'Alt');
+    assert.equal(JSON.parse(review(task.id).remote_json).title,'Neu von außen');
   });
 
-  await t.test('Fristen-Export: unverknüpfte Fristen wandern in die Export-Verbindung', async () => {
+  await t.test('Altoption deadline_export überträgt keine ungeprüften Fristen', async () => {
     seedConnection({ deadlineExport: true });
     const frist = seedTodo({ title: 'Frist: Vermögensverzeichnis', item_type: 'deadline', due_at: '2026-10-01' });
     seedTodo({ title: 'Normale Aufgabe bleibt lokal', item_type: 'task' });
@@ -142,15 +142,13 @@ test('Nur-Export-Wächter', async (t) => {
       return { uid: 'uid-exp-1', href: REF + 'uid-exp-1.ics', calendarRef: REF };
     };
 
-    await runner.syncTodos(null);
+    await runner.syncTodos(6);
 
     const local = db.prepare('SELECT * FROM todos WHERE id = ?').get(frist.id);
-    assert.equal(local.connection_id, CONN_ID, 'Die Frist muss nach dem Export verknüpft sein.');
-    assert.equal(local.external_uid, 'uid-exp-1');
-    assert.equal(pushed.length, 1, 'Nur die Frist wird exportiert, die normale Aufgabe nicht.');
-    assert.equal(pushed[0].title, 'Frist: Vermögensverzeichnis');
-    assert.ok(journalActions().includes('exportiert'));
-    assert.ok(!journalActions().includes('wiederhergestellt'), 'Der eigene Export darf keine Reparatur auslösen.');
+    assert.equal(local.connection_id,null);
+    assert.equal(local.external_uid,'');
+    assert.equal(pushed.length,0);
+    assert.ok(!journalActions().includes('exportiert'));
   });
 
   await t.test('ohne deadline_export exportiert der Lauf nichts', async () => {
@@ -158,7 +156,7 @@ test('Nur-Export-Wächter', async (t) => {
     seedTodo({ title: 'Frist: bleibt im Büro', item_type: 'deadline', due_at: '2026-10-01' });
     sync.fetchTodos = async () => [];
     sync.pushTodo = async () => { throw new Error('Ohne Export-Haken darf nichts hinausgehen.'); };
-    await runner.syncTodos(null);
+    await runner.syncTodos(6);
     const rows = db.prepare("SELECT * FROM todos WHERE connection_id IS NOT NULL").all();
     assert.equal(rows.length, 0);
   });

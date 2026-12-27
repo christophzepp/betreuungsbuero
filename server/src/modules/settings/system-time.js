@@ -3,7 +3,8 @@
 const DEFAULT_TIME_ZONE = 'Europe/Berlin';
 const KEY = 'system_time';
 function validTimeZone(value) {
-  if (typeof value !== 'string' || value.length > 100) return false;
+  // Intl accepts offsets such as +02:00 which the OS does not use as a TZ name.
+  if (typeof value !== 'string' || value.length > 100 || !/^(?:UTC|[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+)$/.test(value)) return false;
   try { new Intl.DateTimeFormat('de-DE', { timeZone: value }).format(); return true; }
   catch (_) { return false; }
 }
@@ -22,6 +23,8 @@ function set(db, timeZone, userId) {
 }
 function utcDayBoundary(day, next = false) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) throw new Error('Ungültiges Datum.');
+  const exact = new Date(day + 'T00:00:00Z');
+  if (!Number.isFinite(exact.getTime()) || exact.toISOString().slice(0, 10) !== day) throw new Error('Ungültiges Datum.');
   const date = new Date(day + 'T00:00:00');
   if (next) date.setDate(date.getDate() + 1);
   return date.toISOString().replace('T', ' ').slice(0, 19);

@@ -4,9 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
+function versionFor(tag) {
+  if (/^v\d+\.\d+\.\d+$/.test(tag)) return tag.slice(1);
+  const beta = /^beta-(\d+\.\d+\.\d+)\.(\d+)$/.exec(tag);
+  if (!beta) throw new Error('Ungültiger Versions-Tag.');
+  return beta[1] + '-beta.' + beta[2];
+}
 function releaseFiles(tag) {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw new Error('Erwartet wird ein Versions-Tag wie v0.7.11.');
-  return [`Betreuungsbuero_Dokumentenassistent_${tag.replaceAll('.', '_')}.html`, 'compose.yaml', 'betreuungsbuero.env.example'];
+  const name = ('v'+versionFor(tag)).replaceAll('.', '_');
+  return [`Betreuungsbuero_Dokumentenassistent_${name}.html`, 'compose.yaml', 'betreuungsbuero.env.example'];
 }
 function digest(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -15,7 +21,7 @@ function prepareRelease(root, tag, destination) {
   const names = releaseFiles(tag);
   const htmlPath = path.join(root, 'outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html');
   const html = fs.readFileSync(htmlPath);
-  if (!html.includes(Buffer.from(`const APP_VERSION='${tag.slice(1)}';`))) {
+  if (!html.includes(Buffer.from(`const APP_VERSION='${versionFor(tag)}';`))) {
     throw new Error('Programmversion und Versions-Tag stimmen nicht überein.');
   }
   const notes = fs.readFileSync(path.join(root, 'docs/releases', `${tag}.md`), 'utf8');
@@ -24,6 +30,15 @@ function prepareRelease(root, tag, destination) {
   }
   // Fail on missing inputs before creating a partial release directory.
   const inputs = [html, fs.readFileSync(path.join(root, 'compose.yaml')), fs.readFileSync(path.join(root, '.env.example'))];
+  if (tag.startsWith('beta-')) {
+    for (const index of [1,2]) {
+      const file = inputs[index].toString('utf8');
+      if (!file.includes('ghcr.io/christophzepp/betreuungsbuero:stable')) throw new Error('Container-Vorgabe fehlt.');
+      inputs[index] = Buffer.from(file.replaceAll('ghcr.io/christophzepp/betreuungsbuero:stable',
+        'ghcr.io/christophzepp/betreuungsbuero-beta:' + tag)
+        .replace('# Freigegebener Kanal:', '# Geprüfte Vorabversion').replace('# Privater Beta-Kanal für Vorabversionen:', '# Laufender Beta-Kanal'));
+    }
+  }
   fs.mkdirSync(destination, { recursive: true });
   names.forEach((name, index) => fs.writeFileSync(path.join(destination, name), inputs[index]));
   const sums = names.map(name => `${digest(path.join(destination, name))}  ${name}\n`).join('');

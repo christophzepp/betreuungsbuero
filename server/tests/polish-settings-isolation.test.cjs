@@ -47,6 +47,9 @@ test('Admin zone persists; invalid zone and non-admin changes are rejected; DST 
  assert.equal((await call('/admin/system-time')).data.timeZone,'Europe/Berlin');
  assert.equal((await call('/admin/system-time','PUT',{timeZone:'Invalid/Nowhere'})).status,400);
  assert.equal((await call('/admin/system-time','PUT',{timeZone:'Europe/Berlin'})).status,200);
+ assert.equal((await call('/admin/system-time','PUT',{timeZone:'+02:00'})).status,400);
+ assert.equal((await call('/admin/audit-log?von=2026-02-30')).status,400);
+ assert.equal((await call('/admin/audit-log?bis=2026-13-01')).status,400);
  assert.equal(systemTime.get(db).timeZone,'Europe/Berlin');
  assert.equal(systemTime.utcDayBoundary('2026-03-29'),'2026-03-28 23:00:00');
  assert.equal(systemTime.utcDayBoundary('2026-03-29',true),'2026-03-29 22:00:00');

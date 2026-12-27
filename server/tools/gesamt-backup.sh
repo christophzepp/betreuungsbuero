@@ -4,8 +4,8 @@
 #
 # Das Skript hat bewusst keine Vorgabepfade fuer Datenbank oder Datenverzeichnis.
 # Dadurch kann ein manueller Test nicht versehentlich zur Sicherung der laufenden
-# Installation werden. Die Quelldatenbank wird ausschliesslich durch SQLite ".backup"
-# geoeffnet; alle Auswertungen erfolgen danach auf der Sicherungskopie.
+# Installation werden. Die Quelldatenbank wird für die Vorprüfungen nur gelesen.
+# Die konsistente Sicherungskopie entsteht über SQLite ".backup".
 
 set -euo pipefail
 IFS=$'\n\t'
@@ -117,7 +117,10 @@ Aufruf:
                     [--resume-offsite-only --resume-snapshot NAME]
 
 Pflichtargumente:
-  --db            SQLite-Datenbank der Anwendung. Sie wird nur mit ".backup" gelesen.
+  --db            SQLite-Datenbank der Anwendung. Konsistente Kopie mit ".backup".
+                  Bei Cloud-Dateien einschließlich Papierkorb werden die verschlüsselten
+                  Originale per HTTPS abgerufen. Der Lauf benötigt ENCRYPTION_KEY
+                  und gültigen Lesezugriff für jedes verwendete Speicherziel.
   --data-dir      Datenwurzel (normalerweise runtime/data). Sie wird vollstaendig gesichert.
   --destination   Uebergeordneter Zielordner fuer atomar veroeffentlichte Snapshots.
 
@@ -411,6 +414,19 @@ if [[ -n $ERWARTETER_RECOVERY_FP && ! $ERWARTETER_RECOVERY_FP =~ ^[0-9a-fA-F]{24
 fi
 [[ $OFFSITE_MODE == none || $OFFSITE_MODE == restic ]] ||
   fehler "--offsite-mode unterstuetzt nur 'restic'."
+stat_kennzahl() {
+  local wert
+  # GNU stat -f kann trotz Fehler bereits Dateisystemtext ausgeben. Erst einen
+  # vollständig erfolgreichen, numerischen Einzelwert nach außen übernehmen.
+  if wert=$(stat -f "$1" "$3" 2>/dev/null) && [[ $wert =~ ^[0-9]+$ ]]; then
+    printf '%s\n' "$wert"
+    return 0
+  fi
+  wert=$(stat -c "$2" "$3" 2>/dev/null) || return 1
+  [[ $wert =~ ^[0-9]+$ ]] || return 1
+  printf '%s\n' "$wert"
+}
+
 if [[ $OFFSITE_MODE == restic ]]; then
   [[ -n $OFFSITE_REPOSITORY ]] || fehler "Aktives restic-Offsiteprofil braucht --offsite-repository."
   [[ -n $OFFSITE_PASSWORD_FILE ]] || fehler "Aktives restic-Offsiteprofil braucht --offsite-password-file."
@@ -490,8 +506,69 @@ done
 enthaelt_steuerzeichen "$OFFSITE_REPOSITORY" &&
   fehler "Das Offsite-Repository enthaelt Tabulator oder Zeilenumbruch."
 
+# Eine Providerreferenz ist kein wiederherstellbarer Dateiinhalt. Vor jeder
+# lokalen Sicherung zuerst die Quelle und dann die konsistente Kopie prüfen.
+# Der zweite Test erfasst auch Neuzugänge während der Vorbereitungen. Anders
+# als eine Bestandsmeldung ist diese Sperre durch keine Ausnahme abschaltbar.
+CLOUD_BYTES=0
+pruefe_cloud_dateien() {
+  local datenbank=$1 spalten anzahl
+  if ! spalten=$(sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$datenbank" \
+      "SELECT count(*) FROM pragma_table_info('doc_files') WHERE name='cloud_mount_id' COLLATE NOCASE;"); then
+    fehler "Gesamtsicherung abgebrochen. Die Cloud-Verknüpfungen konnten nicht geprüft werden."
+  fi
+  [[ $spalten == 0 ]] && return 0
+  [[ $spalten == 1 ]] || fehler "Gesamtsicherung abgebrochen. Das Cloud-Schema ist nicht eindeutig."
+  if ! anzahl=$(sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$datenbank" \
+      "SELECT count(*) FROM doc_files WHERE cloud_mount_id IS NOT '';"); then
+    fehler "Gesamtsicherung abgebrochen. Die Anzahl externer Dateien ist unbekannt."
+  fi
+  [[ $anzahl =~ ^[0-9]+$ ]] || fehler "Gesamtsicherung abgebrochen. Die Cloud-Prüfung lieferte kein gültiges Ergebnis."
+  [[ $anzahl == 0 ]] && return 0
+  local sperre="Gesamtsicherung gesperrt. $anzahl Datei(en) mit Cloud-Verknüpfung einschließlich Papierkorb."
+  local helper=$SCRIPT_DIR/cloud-backup.js ergebnis
+  if [[ ! -f $helper || -L $helper || ! ${ENCRYPTION_KEY:-} =~ ^[0-9a-fA-F]{64}$ ]]; then
+    fehler "$sperre Cloud-Prüfwerkzeug oder gültiger Serverschlüssel fehlt."
+  fi
+  if [[ ${2:-} != sichern ]]; then
+    if ! CLOUD_BYTES=$(sqlite3 -batch -readonly -noheader -cmd '.timeout 30000' "$datenbank" \
+        "SELECT coalesce(sum(size + 28),0) FROM doc_files WHERE cloud_mount_id IS NOT '';" 2>/dev/null) ||
+        [[ ! $CLOUD_BYTES =~ ^[0-9]{1,17}$ ]]; then
+      fehler "$sperre Platzbedarf für Cloud-Objekte nicht bestimmbar."
+    fi
+    return 0
+  fi
+  if ! ergebnis=$(node "$helper" save "$datenbank" "$STAGE/cloud-wiederherstellung" "$anzahl" 2>/dev/null) ||
+      [[ $ergebnis != "CLOUD_VERIFIED=$anzahl" ]]; then
+    fehler "$sperre Cloud-Inhalte nicht vollständig verifiziert. Schlüssel, HTTPS-Verbindung und aktuellen Anbieterzugriff in der Anwendung prüfen."
+  fi
+  cat > "$STAGE/CLOUD-WIEDERHERSTELLUNG.txt" <<EOF
+Cloud-Wiederherstellung für $anzahl verschlüsselte Dateien
+
+Den ursprünglichen ENCRYPTION_KEY getrennt aufbewahren. Ein neuer Schlüssel
+kann diese Dokumente nicht entschlüsseln. Die automatische Wiederherstellung
+überträgt keine Dokumente zum Anbieter.
+
+Nach der Manifestprüfung in einer isolierten Installation mit dem ursprünglichen
+Schlüssel und passenden Serverabhängigkeiten noch einmal offline prüfen.
+SICHERUNG bezeichnet den vollständigen Pfad dieser Sicherung.
+
+node server/tools/cloud-backup.js verify "\$SICHERUNG/datenbank/betreuungsbuero.sqlite3" "\$SICHERUNG/cloud-wiederherstellung" $anzahl
+
+Anbieterziele über doc_files.id und doc_files.cloud_mount_id der gesicherten
+Datenbank zuordnen. Bei Bedarf die geprüften <Dokument-ID>.bb je Verbindung
+unverändert im Ordner Betreuungsbuero-Ablage-v1 bereitstellen. Abweichende
+Bestände vor dem Überschreiben klären und den Abruf vor Freigabe prüfen.
+EOF
+  CLOUD_ANZAHL=$anzahl
+  ERWARTET=$((ERWARTET + anzahl))
+  GEPRUEFT=$((GEPRUEFT + anzahl))
+  hinweis "Cloud-Wiederherstellung: $anzahl verschlüsselte Objekte einschließlich Papierkorb vollständig geprüft. Ursprünglichen ENCRYPTION_KEY separat aufbewahren. Anbieterdateien separat aus cloud-wiederherstellung zurückspielen."
+}
+
 if (( ! RESUME_OFFSITE_ONLY )); then
   [[ -f $DB_QUELLE && ! -L $DB_QUELLE ]] || fehler "Datenbank ist keine regulaere Datei: $DB_QUELLE"
+  pruefe_cloud_dateien "$DB_QUELLE"
   [[ -d $DATEN_QUELLE ]] || fehler "Datenverzeichnis fehlt: $DATEN_QUELLE"
   [[ -d $SERVER_DIR ]] || fehler "Server-Verzeichnis fehlt: $SERVER_DIR"
   if [[ -n $APP_DATEI ]]; then
@@ -502,8 +579,7 @@ if [[ $OFFSITE_MODE == restic ]]; then
   [[ -f $OFFSITE_PASSWORD_FILE && ! -L $OFFSITE_PASSWORD_FILE ]] ||
     fehler "restic-Passwortdatei ist keine regulaere Datei: $OFFSITE_PASSWORD_FILE"
   if [[ $(uname -s 2>/dev/null || true) != *MINGW* ]]; then
-    OFFSITE_MODUS=$(stat -f '%Lp' "$OFFSITE_PASSWORD_FILE" 2>/dev/null ||
-      stat -c '%a' "$OFFSITE_PASSWORD_FILE" 2>/dev/null || printf '777')
+    OFFSITE_MODUS=$(stat_kennzahl '%Lp' '%a' "$OFFSITE_PASSWORD_FILE" || printf '777')
     [[ $OFFSITE_MODUS == 600 || $OFFSITE_MODUS == 0600 ]] ||
       fehler "restic-Passwortdatei muss exakt mit Modus 0600 geschuetzt sein."
   fi
@@ -550,7 +626,7 @@ kanon_ordner() {
 }
 
 dateisystem_id() {
-  stat -f '%d' "$1" 2>/dev/null || stat -c '%d' "$1" 2>/dev/null || return 1
+  stat_kennzahl '%d' '%d' "$1"
 }
 
 ZIEL_BASIS=$(kanon_ordner "$ZIEL_BASIS")
@@ -1009,7 +1085,7 @@ QUELLE_KB=$(du -sk "$DATEN_QUELLE" | awk '{print $1}')
 DB_BYTES=$(wc -c < "$DB_QUELLE" | tr -d ' ')
 APP_BYTES=0
 if [[ -n $APP_DATEI ]]; then APP_BYTES=$(wc -c < "$APP_DATEI" | tr -d ' '); fi
-QUELLE_BYTES=$((QUELLE_KB * 1024 + DB_BYTES + APP_BYTES))
+QUELLE_BYTES=$((QUELLE_KB * 1024 + DB_BYTES + APP_BYTES + CLOUD_BYTES))
 # 10 % Arbeitsmarge, mindestens 64 MiB für Manifest, Quellarchiv und atomare
 # Zwischenstände.
 MARGE_BYTES=$((QUELLE_BYTES / 10))
@@ -2541,6 +2617,8 @@ if [[ -n $FK_FEHLER ]]; then
     "$PROGRAMM" "$(printf '%s' "$FK_FEHLER" | head -n 3 | tr '\n' ' ')" >&2
   exit 70
 fi
+CLOUD_ANZAHL=0
+pruefe_cloud_dateien "$DB_KOPIE" sichern
 hinweis "SQLite .backup abgeschlossen; PRAGMA integrity_check = ok; PRAGMA foreign_key_check = leer."
 
 if ((${#TAR_AUSNAHMEN[@]})); then
@@ -2780,6 +2858,17 @@ pruefe_datei() {
     befund "$art '$id': Inhaltsdatei fehlt."
     return
   fi
+  if ((CLOUD_ANZAHL)) && [[ $FOUND_PATH == "$STAGE/cloud-wiederherstellung/"*.bb ]]; then
+    # Ciphertext enthält zusätzlich 12 Byte IV und 16 Byte Authentifizierungstag.
+    local object_size
+    object_size=$(wc -c < "$FOUND_PATH" | tr -d ' ')
+    if [[ $soll_groesse =~ ^[0-9]+$ && $((object_size - 28)) != "$soll_groesse" ]]; then
+      befund "$art: Größe der verknüpften Cloud-Datei stimmt nicht."
+      return
+    fi
+    GEPRUEFT=$((GEPRUEFT + 1))
+    return
+  fi
   ist_groesse=$(wc -c < "$FOUND_PATH" | tr -d ' ')
   if [[ $soll_groesse =~ ^[0-9]+$ && $ist_groesse != "$soll_groesse" ]]; then
     befund "$art '$id': Groesse $ist_groesse statt $soll_groesse Bytes."
@@ -2978,11 +3067,13 @@ unset AKTIVER_RECOVERY_KEY
 if sql_hat_tabelle "$DB_KOPIE" doc_files; then
   STORAGE_EXPR="''"
   sql_hat_spalte "$DB_KOPIE" doc_files storage_relpath && STORAGE_EXPR="storage_relpath"
+  LOKAL_FILTER=
+  if ((CLOUD_ANZAHL)); then LOKAL_FILTER="WHERE cloud_mount_id = ''"; fi
   DOC_FILES_ZEILEN=$STAGE/verwaltung/.doc-files-zeilen
   sqlite_zeilen_datei "doc_files" "
     SELECT hex(id)||'|'||hex(area)||'|'||hex(case_id)||'|'||size||'|'||
            hex(sha256)||'|'||hex($STORAGE_EXPR)
-      FROM doc_files ORDER BY id;" "$DOC_FILES_ZEILEN" || :
+      FROM doc_files $LOKAL_FILTER ORDER BY id;" "$DOC_FILES_ZEILEN" || :
   while IFS='|' read -r ID_HEX AREA_HEX FALL_HEX SIZE SHA_HEX STORAGE_HEX; do
     hex_nach_variable ID "$ID_HEX"
     hex_nach_variable AREA "$AREA_HEX"
@@ -3073,6 +3164,12 @@ finde_modul_link() {
   hex_nach_variable LINK_AREA "$area_hex"
   hex_nach_variable LINK_STORAGE "$storage_hex"
   hex_nach_variable LINK_SHA "$sha_hex"
+  # Bereits im Cloud-Schritt gegen die Datenbank geprüfte Modulverknüpfung.
+  if ((CLOUD_ANZAHL)) && [[ $LINK_FILE_ID =~ ^[a-fA-F0-9-]{36}$ &&
+      -f $STAGE/cloud-wiederherstellung/$LINK_FILE_ID.bb ]]; then
+    FOUND_PATH=$STAGE/cloud-wiederherstellung/$LINK_FILE_ID.bb
+    return 0
+  fi
   finde_zentral "$LINK_FILE_ID" "$LINK_AREA" "$fall_hex" "$LINK_STORAGE"
 }
 
@@ -3605,6 +3702,15 @@ if ((FEHLER == 0)) && ! pruefe_manifest_inhalt "$STAGE"; then
   exit 2
 fi
 
+# Die Dateien müssen auch nach Abschluss aller übrigen Kopier- und
+# Manifestarbeiten exakt zum Snapshot passen. Diese Prüfung ist offline.
+if ((CLOUD_ANZAHL)); then
+  if ! CLOUD_ERGEBNIS=$(node "$SCRIPT_DIR/cloud-backup.js" verify "$DB_KOPIE" \
+      "$STAGE/cloud-wiederherstellung" "$CLOUD_ANZAHL" 2>/dev/null) ||
+      [[ $CLOUD_ERGEBNIS != "CLOUD_VERIFIED=$CLOUD_ANZAHL" ]]; then
+    fehler "Gesamtsicherung gesperrt. Die Cloud-Dateien haben die abschließende Offline-Prüfung nicht bestanden."
+  fi
+fi
 ZEIT=$(date '+%Y%m%d_%H%M%S')
 SAUBER_LABEL=
 if [[ -n $BEZEICHNUNG ]]; then

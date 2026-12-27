@@ -534,7 +534,7 @@ function createDocumentMigration(options) {
       }
     }
 
-    const docRows = db.prepare('SELECT * FROM doc_files ORDER BY created_at,id').all();
+    const docRows = db.prepare('SELECT * FROM doc_files ORDER BY created_at,id').all().filter(row => !row.cloud_mount_id);
     for (const file of docRows) {
       const foundPath = storage.findBlobPath(file);
       const sourcePath = claim(foundPath)

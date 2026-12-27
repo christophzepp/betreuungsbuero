@@ -59,7 +59,7 @@ function personAufloeser(session) {
   return (personId) => {
     if (!personId) return {};
     if (!karte) {
-      karte = new Map(db.prepare('SELECT id, first_name, last_name, kennung FROM persons').all()
+      karte = new Map(db.prepare('SELECT id, first_name, last_name, kennung FROM live_persons').all()
         .map((p) => [p.id, p]));
     }
     const p = karte.get(personId);
@@ -118,7 +118,7 @@ function personIdPruefen(req, bestand) {
     const gewuenscht = b.personId === null ? '' : String(b.personId).trim();
     if ((bestand || '') === gewuenscht) return { personId: bestand || null };
     if (!gewuenscht) return { personId: null };
-    const p = db.prepare('SELECT * FROM persons WHERE id = ?').get(gewuenscht);
+    const p = db.prepare('SELECT * FROM live_persons WHERE id = ?').get(gewuenscht);
     if (!p) return { fehler: { status: 400, error: 'Die angegebene Person existiert nicht.' } };
     if (p.art === 'extern') return { fehler: { status: 400, error: 'Personalkosten werden internen Personen zugeordnet – externe Honorare bleiben freier Text.' } };
     if (!String(p.kennung || '').trim()) {
@@ -129,7 +129,7 @@ function personIdPruefen(req, bestand) {
   if (b.personKennung !== undefined) {
     const kennung = b.personKennung === null ? '' : String(b.personKennung).trim();
     if (!kennung) return { personId: null };
-    const p = db.prepare("SELECT id FROM persons WHERE kennung = ? COLLATE NOCASE AND art = 'intern'").get(kennung);
+    const p = db.prepare("SELECT id FROM live_persons WHERE kennung = ? COLLATE NOCASE AND art = 'intern'").get(kennung);
     if (!p) {
       return {
         personId: bestand || null,
@@ -279,29 +279,29 @@ router.get('/statements', requireViewFinance, (req, res) => {
   res.json({ statements: listStatementsStmt.all().map(publicStatement) });
 });
 
-router.post('/statements', requireEditFinance, (req, res) => {
+router.post('/statements', requireEditFinance, async (req, res) => {
   const { filename, mimeType, dataBase64, konto } = req.body || {};
   if (!filename || !dataBase64) return res.status(400).json({ error: 'Dateiname und Inhalt erforderlich.' });
   let bytes;
   try { bytes = Buffer.from(dataBase64, 'base64'); } catch (_e) { return res.status(400).json({ error: 'Ungültige Dateidaten.' }); }
   if (bytes.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Datei ist zu groß (maximal 25 MB).' });
   const id = crypto.randomUUID();
-  let central;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'finance-statement', ownerId: id, slot: '', filename,
       mimeType: mimeType || 'application/octet-stream', bytes,
       createdBy: req.session.userId, date: new Date().toISOString(),
       detail: { konto: KONTEN.includes(konto) ? konto : 'geschaeftlich' }
+    }, moduleFiles.guard(req, 'editFinance', ''), central => {
+      insertStatementStmt.run({
+        id, filename: central.name, mimeType: mimeType || 'application/octet-stream',
+        size: bytes.length, konto: KONTEN.includes(konto) ? konto : 'geschaeftlich', parseStatus: 'pending',
+        userId: req.session.userId
+      });
     });
   } catch (error) {
     return res.status(500).json({ error: 'Kontoauszug konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  insertStatementStmt.run({
-    id, filename: central.name, mimeType: mimeType || 'application/octet-stream',
-    size: bytes.length, konto: KONTEN.includes(konto) ? konto : 'geschaeftlich', parseStatus: 'pending',
-    userId: req.session.userId
-  });
   res.status(201).json({ statement: publicStatement(getStatementStmt.get(id)) });
 });
 
@@ -340,14 +340,17 @@ router.post('/statements/:id/transactions', requireEditFinance, (req, res) => {
   res.status(201).json({ ok: true, count: rows.length });
 });
 
-router.get('/statements/:id/file', requireViewFinance, (req, res) => {
+router.get('/statements/:id/file', requireViewFinance, async (req, res) => {
   const row = getStatementStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Kontoauszug nicht gefunden.' });
   const central = moduleFiles.resolve('finance-statement', row.id, '', false);
-  const filePath = (central && central.filePath) || statementFilePath(row.id);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewFinance', '', () => getStatementStmt.get(row.id)));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || statementFilePath(row.id);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
   res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
   res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(row.filename)}"`);
+  if (remote) return res.end(remote);
   fs.createReadStream(filePath).pipe(res);
 });
 
@@ -487,38 +490,41 @@ router.get('/receipts', requireViewFinance, (req, res) => {
   res.json({ receipts: listReceiptsStmt.all().map(publicReceipt) });
 });
 
-router.post('/receipts', requireEditFinance, (req, res) => {
+router.post('/receipts', requireEditFinance, async (req, res) => {
   const { filename, mimeType, dataBase64 } = req.body || {};
   if (!filename || !dataBase64) return res.status(400).json({ error: 'Dateiname und Inhalt erforderlich.' });
   let bytes;
   try { bytes = Buffer.from(dataBase64, 'base64'); } catch (_e) { return res.status(400).json({ error: 'Ungültige Dateidaten.' }); }
   if (bytes.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Datei ist zu groß (maximal 25 MB).' });
   const id = crypto.randomUUID();
-  let central;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'finance-receipt', ownerId: id, slot: '', filename,
       mimeType: mimeType || 'application/octet-stream', bytes,
       createdBy: req.session.userId, date: new Date().toISOString()
+    }, moduleFiles.guard(req, 'editFinance', ''), central => {
+      insertReceiptStmt.run({
+        id, filename: central.name, mimeType: mimeType || 'application/octet-stream',
+        size: bytes.length, userId: req.session.userId
+      });
     });
   } catch (error) {
     return res.status(500).json({ error: 'Beleg konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  insertReceiptStmt.run({
-    id, filename: central.name, mimeType: mimeType || 'application/octet-stream',
-    size: bytes.length, userId: req.session.userId
-  });
   res.status(201).json({ receipt: publicReceipt(getReceiptStmt.get(id)) });
 });
 
-router.get('/receipts/:id/file', requireViewFinance, (req, res) => {
+router.get('/receipts/:id/file', requireViewFinance, async (req, res) => {
   const row = getReceiptStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Beleg nicht gefunden.' });
   const central = moduleFiles.resolve('finance-receipt', row.id, '', false);
-  const filePath = (central && central.filePath) || receiptFilePath(row.id);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewFinance', '', () => getReceiptStmt.get(row.id)));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || receiptFilePath(row.id);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
   res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
   res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(row.filename)}"`);
+  if (remote) return res.end(remote);
   fs.createReadStream(filePath).pipe(res);
 });
 

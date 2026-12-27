@@ -9,7 +9,7 @@ const DC=(()=>{
  function clean(c){return Object.fromEntries(Object.entries(structuredClone(c)).filter(([k])=>!k.startsWith('__')))}
  function details(r){const c=clean(find(r));return {contact:c,version:JSON.stringify(c),centralId:r.scope==='office'?c.id:c.centralContactId||'',associations:localAssociations({...c,__buero:r.scope==='office',__caseId:r.caseId}).map(a=>({...a,version:JSON.stringify(clean(find({scope:'case',caseId:a.caseId,id:a.contactId,localKey:a.localKey})))})),history:c._addressHistory||[],communications:localCommunications({...c,__buero:r.scope==='office',__caseId:r.caseId})}}
  function persistCase(caseId,rows){const id=String(caseId);if(id===activeCase())state.caseData.contacts=rows;for(const e of window.caseRegistry||[])if(String(e.id)===id&&e.state?.caseData)e.state.caseData.contacts=structuredClone(rows);const cached=window.__onlineCaseCache?.get(id);if(cached?.data)cached.data.contacts=structuredClone(rows);}
- async function put(r,next){guard();next=clean(next);window.__abValidateImport(next);next.id=next.id||r.id||crypto.randomUUID();next.key=window.phase5ContactKey?.(next)||next.key;next._pendingWrite=true;let before;
+ async function put(r,next){guard();next=clean(next);window.__abValidateImport(next);next.id=next.id||r.id||window.__abContactTools.newId();next.key=window.phase5ContactKey?.(next)||next.key;next._pendingWrite=true;let before;
   if(r.scope==='office'){before=(window.__baModernContacts?.()||[]).find(c=>c.id===next.id);next._addressHistory=localHistory(before,next);await window.__baModernSaveLocal(next)}
   else{const entry=cases().get(String(r.caseId));if(!entry)throw Error('Bitte den gewünschten Demo-Fall zuerst laden.');const rows=[...(entry.data.contacts||[])],i=rows.findIndex(c=>c.id===next.id||!r.id&&r.localKey&&api().key(c)===r.localKey);before=rows[i];next._addressHistory=localHistory(before,next);if(i<0)rows.push(next);else rows[i]=next;persistCase(r.caseId,rows)}
   X.migrateLocal(r,next);window.saveCaseRegistry?.();saveState();return next;
@@ -36,7 +36,7 @@ const DC=(()=>{
    if(reuse&&prior.centralContactId)throw Error('Der Zielkontakt gehört bereits zu einer anderen zentralen Verknüpfung. Bitte diese zuerst prüfen.');
    if(!prior&&(cases().get(targetCaseId).data.contacts||[]).some(c=>c.id===target.id))throw Error('Diese Zuordnung besteht bereits. Bitte das Formular erneut öffnen.');
    let central=r.scope==='office'?source.id:source.centralContactId,contact=source;
-   const promote=!central;central=central||crypto.randomUUID();
+   const promote=!central;central=central||window.__abContactTools.newId();
    const next={...(prior||{...common(contact),id:body.assignmentId,centralContactId:central,status:'Aktiv',_category:contact._category||'soziales'}),...patch};
    if(reuse){for(const k of shared()){if(Object.hasOwn(contact,k))next[k]=structuredClone(contact[k]);else delete next[k]}next.centralContactId=central;next.id=prior.id||body.assignmentId;if(prior._standardRecipients)next._standardRecipients=window.__abAssignmentData.standards(prior,contact)}
    window.__abValidateImport(next);

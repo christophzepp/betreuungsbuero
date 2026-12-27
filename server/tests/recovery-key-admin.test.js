@@ -304,15 +304,9 @@ test('Admin kann Recovery-Key sicher erzeugen, prüfen, rotieren und portable Se
 
   process.env.ENCRYPTION_KEY = '55'.repeat(32);
   const sourceRows = {
-    users: [{
-      id: 1,
-      username: 'key-admin',
-      password_hash: passwordHash,
-      display_name: 'Key Admin',
-      is_admin: 1,
-      allow_online: 1,
-      active: 1
-    }],
+    // Die Testdatenbank liefert die echten Spaltenvorgaben (insbesondere is_demo=0).
+    // Der leere Text aus fakeDb wäre kein gültiges Kennzeichen für ein reguläres Konto.
+    users: db.prepare('SELECT * FROM users WHERE id=1').all(),
     office_ai_config: [{
       provider: 'openai',
       api_key_encrypted: cryptoHelper.encrypt('portabler-api-key'),
@@ -360,6 +354,24 @@ test('Admin kann Recovery-Key sicher erzeugen, prüfen, rotieren und portable Se
   });
   assert.equal(result.response.status, 200, JSON.stringify(result.body));
   assert.equal(result.body.tokenDisposition, 'discard');
+
+  // Ein aktiver Demo-Admin darf den letzten regulären Online-Admin nicht ersetzen.
+  const demoBundle = backupData.createPortableRecoveryBundle(fakeDb({
+    users: sourceRows.users.map(user => ({ ...user, is_demo: 1 }))
+  }), cryptoHelper);
+  const demoEnvelope = secureJson.encryptJson(demoBundle.security, restoreKey, 'security/3', {
+    keyId: 'drk_demo-generation',
+    generationId: demoBundle.generationId,
+    sourceRevision: demoBundle.sourceRevision
+  });
+  result = await request('/restore-encrypted/preview', {
+    envelope: demoEnvelope, recoveryKey: restoreKey, tokenDisposition: 'discard'
+  });
+  assert.equal(result.response.status, 422);
+  assert.equal(result.body.code, 'RESTORE_LAST_ACTIVE_ONLINE_ADMIN_REQUIRED');
+  assert.equal(result.body.restoreReport.rolledBack, true);
+  assert.equal(result.body.previewToken, undefined);
+  assert.deepEqual(db.prepare('SELECT * FROM users WHERE id=1').all(), sourceRows.users);
 
   result = await request('/restore-encrypted/preview', { envelope, recoveryKey: restoreKey });
   assert.equal(result.response.status, 200);

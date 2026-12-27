@@ -154,7 +154,7 @@ const EMPTY_STAMMDATEN = JSON.stringify({
 const listCasesStmt = db.prepare(`
   SELECT c.id, c.label, c.file_number, c.created_at, c.created_by,
          c.stammdaten_updated_at, c.stammdaten_updated_by, u.display_name AS updated_by_name,
-         c.archived, c.archived_at, c.owner_user_id, uo.display_name AS owner_name,
+         c.archived, c.archived_at, uo.id AS owner_user_id, uo.display_name AS owner_name,
          json_extract(c.stammdaten_json, '$.person.lastName') AS sd_last_name,
          json_extract(c.stammdaten_json, '$.person.firstName') AS sd_first_name,
          json_extract(c.stammdaten_json, '$.person.birthDate') AS sd_birth_date,
@@ -163,8 +163,8 @@ const listCasesStmt = db.prepare(`
          (SELECT COUNT(*) FROM live_case_reports cr WHERE cr.case_id = c.id) AS reports_count,
          (SELECT COUNT(*) FROM live_case_doku_entries cd WHERE cd.case_id = c.id) AS doku_count
   FROM live_cases c
-  LEFT JOIN users u ON u.id = c.stammdaten_updated_by
-  LEFT JOIN users uo ON uo.id = c.owner_user_id
+  LEFT JOIN live_users u ON u.id = c.stammdaten_updated_by
+  LEFT JOIN live_users uo ON uo.id = c.owner_user_id
   ORDER BY c.label COLLATE NOCASE
 `);
 const getCaseStmt = db.prepare('SELECT * FROM live_cases WHERE id = ?');
@@ -217,9 +217,9 @@ const insertDocumentStmt = db.prepare(`
 `);
 const deleteDocumentStmt = db.prepare('DELETE FROM case_documents WHERE id = ? AND case_id = ?');
 const getFieldAttachmentImportStmt = db.prepare(`
-  SELECT i.file_id,f.sha256,f.name,f.mime_type,f.size
+  SELECT i.file_id,f.sha256,f.name,f.mime_type,f.size,f.area,f.case_id,f.cloud_mount_id
     FROM doc_module_import i
-    LEFT JOIN live_doc_files f ON f.id=i.file_id
+    LEFT JOIN live_doc_files f ON f.id=i.file_id AND f.deleted_at=''
    WHERE i.quelle='aussendienst-anlage' AND i.quell_id=?
 `);
 const rememberFieldAttachmentImportStmt = db.prepare(`
@@ -477,7 +477,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 function getCaseWithName(id) {
   return db.prepare(`
     SELECT c.*, u.display_name AS updated_by_name FROM live_cases c
-    LEFT JOIN users u ON u.id = c.stammdaten_updated_by
+    LEFT JOIN live_users u ON u.id = c.stammdaten_updated_by
     WHERE c.id = ?
   `).get(id);
 }
@@ -526,6 +526,15 @@ router.get('/:id/remuneration-prefill', requireViewCases, (req, res) => {
   }
 });
 
+router.patch('/:id/stammdaten/fristen/:deadlineId/status', requireViewCases, requireEditCases,
+  (req, res, next) => {
+    if (realtime?.canEditOverviewDeadline?.(req.params.id, req.session.userId, req.get('X-Window-Id')) === false) {
+      return res.status(409).json({ error: 'Dieser Fall ist in einem anderen Fenster zur Bearbeitung geöffnet.' });
+    }
+    next();
+  },
+  require('../calendar/overview-status').handler());
+
 router.patch('/:id/stammdaten', requireEditCases, (req, res) => {
   const { id } = req.params;
   const row = getCaseStmt.get(id);
@@ -538,7 +547,14 @@ router.patch('/:id/stammdaten', requireEditCases, (req, res) => {
      schlichtes 400 beantwortet - ohne ihn liefe er in den Express-Standardhandler und der
      antwortete mit einer HTML-Seite samt Serverpfaden (gleiche Klasse wie Befund B9). */
   let data;
-  try { data = applyPatches(JSON.parse(row.stammdaten_json), patches); }
+  try {
+    const stored = JSON.parse(row.stammdaten_json);
+    if (Object.hasOwn(req.body, 'baseFristen') && patches.some(p => p.path === 'fristen') &&
+        !require('node:util').isDeepStrictEqual(req.body.baseFristen, stored.fristen || [])) {
+      return res.status(409).json({ error: 'Fristen wurden zwischenzeitlich geändert. Bitte den Fall aktualisieren.' });
+    }
+    data = applyPatches(stored, patches);
+  }
   catch (e) { return res.status(400).json({ error: String(e.message || e) }); }
   updateStammdatenStmt.run(JSON.stringify(data), req.session.userId, id);
   const pfadRelevant = patches.some((patch) => /^(?:person\.)?(?:firstName|lastName|birthDate|geburtsdatum)$/.test(String(patch && patch.path || '')));
@@ -641,7 +657,7 @@ router.delete('/:id/doku-entries/:entryId', requireEditCases, (req, res) => {
   res.json({ ok: true });
 });
 
-router.post('/:id/doku-entries/:entryId/photos', requireEditCases, (req, res) => {
+router.post('/:id/doku-entries/:entryId/photos', requireEditCases, async (req, res) => {
   const { id, entryId } = req.params;
   const row = getDokuStmt.get(entryId, id);
   if (!row) return res.status(404).json({ error: 'Eintrag nicht gefunden.' });
@@ -667,7 +683,23 @@ router.post('/:id/doku-entries/:entryId/photos', requireEditCases, (req, res) =>
       error: 'Außendienstanlagen benötigen Snapshot-, Änderungs- und Anlagenkennung vollständig.'
     });
   }
-  const importKey = fieldImport ? JSON.stringify(importParts) : '';
+  let importKey = fieldImport ? JSON.stringify([id, ...importParts]) : '';
+  let remembered = fieldImport ? getFieldAttachmentImportStmt.get(importKey) : null;
+  if (fieldImport && !remembered) {
+    const legacyKey = JSON.stringify(importParts);
+    const legacy = getFieldAttachmentImportStmt.get(legacyKey);
+    // Alte Kennungen nur mit nachgewiesener Fallzuordnung weiterverwenden.
+    if (legacy && (legacy.area !== 'case' || !legacy.case_id)) {
+      return res.status(409).json({ error: 'Die frühere Außendienstanlage kann keinem aktiven Fallbestand zugeordnet werden.' });
+    }
+    if (legacy && legacy.case_id === id) {
+      importKey = legacyKey;
+      remembered = legacy;
+    }
+  }
+  if (remembered && (remembered.area !== 'case' || remembered.case_id !== id)) {
+    return res.status(409).json({ error: 'Die Außendienst-Anlagenkennung gehört nicht zu diesem Fallbestand.' });
+  }
   const deterministic = fieldImport
     ? crypto.createHash('sha256').update(importKey).digest('hex').slice(0, 32)
     : '';
@@ -677,7 +709,6 @@ router.post('/:id/doku-entries/:entryId/photos', requireEditCases, (req, res) =>
   const data = JSON.parse(row.data_json);
   data.photos = Array.isArray(data.photos) ? data.photos.map(safePhotoMeta).filter((p) => p.id) : [];
   if (fieldImport) {
-    const remembered = getFieldAttachmentImportStmt.get(importKey);
     if (remembered) {
       if (!remembered.file_id || String(remembered.sha256 || '').toLowerCase() !== actualSha256) {
         return res.status(409).json({
@@ -692,7 +723,7 @@ router.post('/:id/doku-entries/:entryId/photos', requireEditCases, (req, res) =>
           mimeType: remembered.mime_type || type,
           size: remembered.size || bytes.length,
           uploadedAt: new Date().toISOString(),
-          previewDataUrl, photoTakenAt, photoPlace, kind
+          previewDataUrl: remembered.cloud_mount_id ? '' : previewDataUrl, photoTakenAt, photoPlace, kind
         });
         data.photos.push(photo);
         db.transaction(() => {
@@ -706,9 +737,9 @@ router.post('/:id/doku-entries/:entryId/photos', requireEditCases, (req, res) =>
       return res.status(200).json({ photo, entry: { id: entryId, data }, duplicate: true });
     }
   }
-  let central;
+  let photo;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'doku-photo',
       ownerId: entryId,
       slot: photoId,
@@ -727,28 +758,24 @@ router.post('/:id/doku-entries/:entryId/photos', requireEditCases, (req, res) =>
           attachmentId: importParts[2], sha256: actualSha256
         } : {})
       }
+    }, moduleFiles.guard(req, 'editCases', id, () =>
+      getDokuStmt.get(entryId, id)?.data_json === row.data_json &&
+      (!fieldImport || !getFieldAttachmentImportStmt.get(importKey))), central => {
+      photo = safePhotoMeta({ id: photoId, filename: central.name, mimeType: type, size: bytes.length,
+        uploadedAt: new Date().toISOString(), previewDataUrl: central.cloud_mount_id ? '' : previewDataUrl,
+        photoTakenAt, photoPlace, kind });
+      data.photos.push(photo);
+      updateDokuStmt.run(JSON.stringify(data), req.session.userId, entryId, id);
+      if (fieldImport) rememberFieldAttachmentImportStmt.run(importKey, central.id);
     });
   } catch (error) {
     return res.status(500).json({ error: 'Anlage konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
-  }
-  const photo = safePhotoMeta({ id: photoId, filename: central.name, mimeType: type, size: bytes.length, uploadedAt: new Date().toISOString(), previewDataUrl, photoTakenAt, photoPlace, kind });
-  data.photos.push(photo);
-  try {
-    db.transaction(() => {
-      updateDokuStmt.run(JSON.stringify(data), req.session.userId, entryId, id);
-      if (fieldImport) rememberFieldAttachmentImportStmt.run(importKey, central.id);
-    })();
-  } catch (error) {
-    return res.status(500).json({
-      error: 'Anlage wurde abgelegt, aber ihre fachliche Zuordnung konnte nicht atomar bestätigt werden: '
-        + (error.message || error)
-    });
   }
   broadcast(id, { type: 'doku-entry', action: 'update', entry: { id: entryId, data }, updatedBy: req.session.displayName }, req);
   res.status(201).json({ photo, entry: { id: entryId, data } });
 });
 
-router.get('/:id/doku-entries/:entryId/photos/:photoId', requireViewCases, (req, res) => {
+router.get('/:id/doku-entries/:entryId/photos/:photoId', requireViewCases, async (req, res) => {
   const { id, entryId, photoId } = req.params;
   const row = getDokuStmt.get(entryId, id);
   if (!row) return res.status(404).json({ error: 'Eintrag nicht gefunden.' });
@@ -756,9 +783,11 @@ router.get('/:id/doku-entries/:entryId/photos/:photoId', requireViewCases, (req,
   const photo = (Array.isArray(data.photos) ? data.photos : []).map(safePhotoMeta).find((p) => p.id === photoId);
   if (!photo) return res.status(404).json({ error: 'Anlage nicht gefunden.' });
   const central = dokuPhotoCentral(id, entryId, photoId);
-  const filePath = (central && central.filePath) || dokuAttachments.resolve(DOKU_PHOTOS_DIR, id, photoId, entryId);
-  if (!filePath) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
-  const stat = fs.statSync(filePath);
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewCases', id, () => getDokuStmt.get(entryId, id)?.data_json === row.data_json));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || dokuAttachments.resolve(DOKU_PHOTOS_DIR, id, photoId, entryId);
+  if (!remote && !filePath) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const stat = remote ? { size: remote.length } : fs.statSync(filePath);
   res.setHeader('Content-Type', photo.mimeType || 'application/octet-stream');
   res.setHeader('Accept-Ranges', 'bytes');
   res.setHeader('Cache-Control', req.query.variant === 'preview' ? 'private, max-age=3600' : 'no-cache');
@@ -780,6 +809,7 @@ router.get('/:id/doku-entries/:entryId/photos/:photoId', requireViewCases, (req,
         res.status(206);
         res.setHeader('Content-Range', `bytes ${start}-${safeEnd}/${stat.size}`);
         res.setHeader('Content-Length', safeEnd - start + 1);
+        if (remote) return res.end(remote.subarray(start, safeEnd + 1));
         return fs.createReadStream(filePath, { start, end: safeEnd }).pipe(res);
       }
     }
@@ -787,6 +817,7 @@ router.get('/:id/doku-entries/:entryId/photos/:photoId', requireViewCases, (req,
     return res.sendStatus(416);
   }
   res.setHeader('Content-Length', stat.size);
+  if (remote) return res.end(remote);
   fs.createReadStream(filePath).pipe(res);
 });
 
@@ -856,10 +887,10 @@ router.delete('/:id/contacts/:contactId', requireEditCases, (req, res) => {
    Lesen darf, wer den Fall ohnehin sieht; Aendern nur die Fallverwaltung bzw. Admin - sonst
    koennte sich ein Nutzer selbst Faelle zuschanzen. */
 router.get('/:id/access', requireViewCases, (req, res) => {
-  const fall = db.prepare('SELECT owner_user_id FROM live_cases WHERE id = ?').get(String(req.params.id));
+  const fall = db.prepare('SELECT u.id AS owner_user_id FROM live_cases c LEFT JOIN live_users u ON c.owner_user_id=u.id WHERE c.id = ?').get(String(req.params.id));
   if (!fall) return res.status(404).json({ error: 'Fall nicht gefunden.' });
   const freigaben = db.prepare(`SELECT ca.user_id AS userId, ca.level, u.display_name AS name, u.username
-    FROM live_case_access ca LEFT JOIN users u ON u.id = ca.user_id WHERE ca.case_id = ? ORDER BY u.display_name`).all(String(req.params.id));
+    FROM live_case_access ca JOIN live_users u ON u.id = ca.user_id WHERE ca.case_id = ? ORDER BY u.display_name`).all(String(req.params.id));
   res.json({ ownerUserId: fall.owner_user_id == null ? null : Number(fall.owner_user_id), freigaben });
 });
 
@@ -869,14 +900,16 @@ router.put('/:id/access', requireCaseManagement, (req, res) => {
   const roh = req.body || {};
   let owner = roh.ownerUserId;
   owner = (owner === null || owner === '' || owner === undefined) ? null : Number(owner);
-  if (owner != null && !db.prepare('SELECT id FROM users WHERE id = ?').get(owner)) {
+  if (owner != null && !db.prepare('SELECT id FROM live_users WHERE id = ?').get(owner)) {
     return res.status(400).json({ error: 'Unbekanntes Benutzerkonto als Zuständige/r.' });
   }
   const liste = Array.isArray(roh.freigaben) ? roh.freigaben : [];
   const sauber = [];
   for (const f of liste.slice(0, 200)) {
     const uid = Number(f && f.userId);
-    if (!uid || !db.prepare('SELECT id FROM users WHERE id = ?').get(uid)) continue;
+    if (!uid || !db.prepare('SELECT id FROM live_users WHERE id = ?').get(uid)) {
+      return res.status(400).json({ error: 'Unbekanntes Benutzerkonto für die Freigabe.' });
+    }
     if (owner != null && uid === owner) continue;            /* Eigentuemer braucht keine Freigabe */
     const level = String(f.level) === 'write' ? 'write' : 'read';
     if (!sauber.some((x) => x.userId === uid)) sauber.push({ userId: uid, level });
@@ -937,7 +970,7 @@ router.get('/:id/documents', requireViewDocuments, (req, res) => {
   res.json({ documents: listDocumentsStmt.all(req.params.id).map(publicDocument) });
 });
 
-router.post('/:id/documents', requireEditDocuments, (req, res) => {
+router.post('/:id/documents', requireEditDocuments, async (req, res) => {
   const { id } = req.params;
   if (!getCaseStmt.get(id)) return res.status(404).json({ error: 'Fall nicht gefunden.' });
   const { filename, mimeType, dataBase64, reportId } = req.body || {};
@@ -946,9 +979,8 @@ router.post('/:id/documents', requireEditDocuments, (req, res) => {
   try { bytes = Buffer.from(dataBase64, 'base64'); } catch (_e) { return res.status(400).json({ error: 'Ungültige Dateidaten.' }); }
   if (bytes.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Datei ist zu groß (maximal 25 MB).' });
   const docId = crypto.randomUUID();
-  let central;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'case-document',
       ownerId: docId,
       slot: '',
@@ -959,26 +991,30 @@ router.post('/:id/documents', requireEditDocuments, (req, res) => {
       createdBy: req.session.userId,
       date: new Date().toISOString(),
       detail: { caseId: id, reportId: reportId || '' }
+    }, moduleFiles.guard(req, 'editDocuments', id), central => {
+      insertDocumentStmt.run({
+        id: docId, caseId: id, filename: central.name, mimeType: mimeType || 'application/octet-stream',
+        size: bytes.length, reportId: reportId || '', userId: req.session.userId
+      });
     });
   } catch (error) {
     return res.status(500).json({ error: 'Dokument konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  insertDocumentStmt.run({
-    id: docId, caseId: id, filename: central.name, mimeType: mimeType || 'application/octet-stream',
-    size: bytes.length, reportId: reportId || '', userId: req.session.userId
-  });
   res.status(201).json({ document: publicDocument(getDocumentStmt.get(docId, id)) });
 });
 
-router.get('/:id/documents/:docId', requireViewDocuments, (req, res) => {
+router.get('/:id/documents/:docId', requireViewDocuments, async (req, res) => {
   const { id, docId } = req.params;
   const row = getDocumentStmt.get(docId, id);
   if (!row) return res.status(404).json({ error: 'Dokument nicht gefunden.' });
-  const central = moduleFiles.resolve('case-document', docId, '', false);
-  const filePath = (central && central.filePath) || documentFilePath(id, docId);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const central = moduleFiles.resolve('case-document', docId, '', false, id);
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewDocuments', id, () => getDocumentStmt.get(docId, id)));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || documentFilePath(id, docId);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
   res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
   res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(row.filename)}"`);
+  if (remote) return res.end(remote);
   fs.createReadStream(filePath).pipe(res);
 });
 
@@ -1005,12 +1041,14 @@ router.post('/:id/send-mail', requireEditDocuments, async (req, res) => {
   for (const docId of attachmentIds || []) {
     const row = getDocumentStmt.get(docId, id);
     if (!row) continue;
-    const central = moduleFiles.resolve('case-document', docId, '', false);
-    const filePath = (central && central.filePath) || documentFilePath(id, docId);
-    if (!fs.existsSync(filePath)) {
+    const central = moduleFiles.resolve('case-document', docId, '', false, id);
+    const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'editDocuments', id, () => getDocumentStmt.get(docId, id)));
+    if (remote === false) return;
+    const filePath = remote ? null : (central && central.filePath) || documentFilePath(id, docId);
+    if (!remote && !fs.existsSync(filePath)) {
       return res.status(409).json({ error: `Die angeforderte Anlage „${row.filename}“ fehlt im Dokumentenspeicher.` });
     }
-    attachments.push({ filename: row.filename, mimeType: row.mime_type, content: fs.readFileSync(filePath) });
+    attachments.push({ filename: row.filename, mimeType: row.mime_type, content: remote || fs.readFileSync(filePath) });
   }
   for (const extra of extraAttachments || []) {
     if (!extra || !extra.filename || !extra.dataBase64) continue;
@@ -1040,6 +1078,8 @@ router.post('/:id/send-mail', requireEditDocuments, async (req, res) => {
 
 module.exports = router;
 module.exports.setRealtime = setRealtime;
+module.exports.canEditDeadline = (caseId, userId, windowId) =>
+  realtime?.canEditOverviewDeadline?.(caseId, userId, windowId) !== false;
 // Fuer serverseitige Blob-Schreibungen ausserhalb dieser Routen (MCP-Fernzugriff): offene
 // Betrachter des Falls sofort benachrichtigen. Message-Format siehe Client-handleMessage.
 module.exports.broadcastCase = broadcast;

@@ -107,7 +107,10 @@ test('Schalter: einschalten legt die zwanzig Vorführkonten an, ausschalten räu
     'Die Anlage blieb in der Betriebsdatenbank - der Demo-Modus wäre nicht mehr abschaltbar');
 
   /* Wieder einschalten für die Folgetests. */
+  const legacy=db.prepare("INSERT INTO users(username,password_hash,is_demo,active,allow_local,allow_online) VALUES('paketbau','x',1,0,0,0)").run().lastInsertRowid;
   await ruf('PUT', '/api/demo/schalter', { an: true });
+  assert.equal(db.prepare('SELECT active FROM users WHERE id=?').get(legacy).active,0,'Ein gesperrtes technisches Konto wurde mitaktiviert');
+  db.prepare('DELETE FROM users WHERE id=?').run(legacy);
 });
 
 test('Login-Regeln: Vorführkonten nur über den Demo-Zugang, echte nie darüber (Quelltext-Pins)', () => {

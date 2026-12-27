@@ -21,9 +21,9 @@ router.use(require('../office/events').middleware('mileage'));
 const NON_ADMIN_SETTABLE_STATUS = ['entwurf', 'eingereicht'];
 const ALL_STATUS = ['entwurf', 'eingereicht', 'geprueft', 'genehmigt', 'ausgezahlt', 'abgelehnt'];
 
-const listVehiclesStmt = db.prepare('SELECT * FROM private_vehicles ORDER BY kennzeichen COLLATE NOCASE');
-const listOwnVehiclesStmt = db.prepare('SELECT * FROM private_vehicles WHERE owner_user_id = ? ORDER BY kennzeichen COLLATE NOCASE');
-const getVehicleStmt = db.prepare('SELECT * FROM private_vehicles WHERE id = ?');
+const listVehiclesStmt = db.prepare('SELECT * FROM live_private_vehicles ORDER BY kennzeichen COLLATE NOCASE');
+const listOwnVehiclesStmt = db.prepare('SELECT * FROM live_private_vehicles WHERE owner_user_id = ? ORDER BY kennzeichen COLLATE NOCASE');
+const getVehicleStmt = db.prepare('SELECT * FROM live_private_vehicles WHERE id = ?');
 const insertVehicleStmt = db.prepare(`
   INSERT INTO private_vehicles (id, owner_user_id, kennzeichen, hersteller_modell, status, note, halter_name)
   VALUES (@id, @ownerUserId, @kennzeichen, @herstellerModell, @status, @note, @halterName)
@@ -80,7 +80,7 @@ function publicVehicle(row) {
 function publicRate(row) {
   return { id: row.id, gueltigAb: row.gueltig_ab, gueltigBis: row.gueltig_bis || '', betragProKm: row.betrag_pro_km, grundlage: row.grundlage };
 }
-const getUserForDriverNameStmt = db.prepare('SELECT username, display_name, first_name, last_name FROM users WHERE id = ?');
+const getUserForDriverNameStmt = db.prepare('SELECT username, display_name, first_name, last_name FROM live_users WHERE id = ?');
 // Nutzerwunsch Runde 12: Fahrer ist jetzt frei waehlbar statt implizit "der/die Anlegende" - die
 // Fahrtenliste soll den Namen anzeigen koennen, daher hier "Vorname Nachname" (Fallback: Anzeige-
 // name/Nutzername) aufloesen statt nur die rohe userId zurueckzugeben.
@@ -123,7 +123,7 @@ function tripsBody(req) {
 // Alle angemeldeten Nutzer duerfen die Namensliste sehen (fuer die Fahrer-Auswahl im Formular) -
 // keine sensiblen Felder, nur id + Anzeigename.
 const listDriverCandidatesStmt = db.prepare(`
-  SELECT id, username, display_name, first_name, last_name FROM users
+  SELECT id, username, display_name, first_name, last_name FROM live_users
   WHERE allow_local = 1 OR allow_online = 1
   ORDER BY first_name COLLATE NOCASE, last_name COLLATE NOCASE, username COLLATE NOCASE
 `);

@@ -171,6 +171,16 @@ app.use((err, req, res, next) => {
 // Sitzungsspeicher etwas klemmt. Sobald der Server eingerichtet ist, liefern die Routen nur noch
 // eine Hinweisseite bzw. 409 - siehe routes/setup.js (dreifach abgesicherte, dauerhafte Sperre).
 const setupRoutes = require('./src/modules/admin/setup-routes');
+app.get('/buero.webmanifest', (_req,res) => {
+  res.type('application/manifest+json').send(JSON.stringify({
+    id:'/', start_url:'/', scope:'/', name:'Betreuungsbüro', short_name:'Büro',
+    lang:'de', display:'standalone', theme_color:'#176354', background_color:'#ffffff'
+  }));
+});
+app.get('/calendar-reminder-sw.js', (_req, res) => {
+  res.set('Cache-Control', 'no-store').type('application/javascript')
+    .sendFile(path.join(__dirname, 'frontend', 'calendar-reminder-sw.js'));
+});
 app.use(setupRoutes);
 
 app.use(sessionMiddleware);
@@ -208,6 +218,10 @@ app.use('/api/cases', caseRoutes);
 app.use('/api/admin', mailSettingsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/send-mail', mailRoutes);
+app.use('/api/calendar/cleanup', require('./src/modules/calendar/cleanup-routes'));
+app.use('/api/calendar/reminders', require('./src/modules/calendar/reminder-routes'));
+app.use('/api/calendar/series', require('./src/modules/calendar/series').router);
+app.use('/api/calendar/day-index', require('./src/modules/calendar/day-index'));
 app.use('/api/calendar', calendarRoutes);
 app.use('/api/todos', todosRoutes);
 app.use('/api/betreuungsuebersicht', betreuungsuebersichtRoutes);
@@ -399,6 +413,7 @@ httpServer.listen(PORT, () => {
       + 'Integrationen, WebDAV und Fach-APIs bleiben bis zur geprüften Freigabe und einem Neustart gesperrt.');
   } else {
     startAutoSync();
+    require('./src/modules/calendar/reminder-push').start();
     // Automatische Sicherung des Dokumentenspeichers (Plan D8): Minutentakt ueber doc_backup_jobs.
     require('./src/modules/backup/document-backup').start();
     // Automatisch gepflegte, ohne die Software lesbare Fall-/Büroabbilder. Die

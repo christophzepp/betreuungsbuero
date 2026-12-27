@@ -48,12 +48,21 @@ function create(db) {
   }
   function resolve(userId, kind, connectionId, calendarRef) {
     const prefs = get(userId), local = kind === 'event' ? prefs.localCalendar : prefs.localTasks;
-    if (local) return { required: false, target: null };
+    if (local && (connectionId === '' || connectionId === 'local')) return { required: false, target: null };
     if (connectionId === '' || connectionId === 'local') throw failure('Das lokale Speicherziel ist ausgeschaltet. Bitte eine Online-Verbindung auswählen oder das lokale Speicherziel wieder einschalten.');
     const wanted = connectionId ? { connectionId, calendarRef } : prefs[kind === 'event' ? 'defaultCalendar' : 'defaultTasks'];
-    const target = find(userId, kind, wanted);
+    if (!wanted && local) return { required:false, target:null };
+    let target = find(userId, kind, wanted);
+    if (!target && local && !connectionId && wanted) {
+      // Einen vorübergehend deaktivierten, weiterhin ausgewählten Standard
+      // niemals durch die erste verfügbare Liste ersetzen.
+      const connection=db.prepare("SELECT * FROM calendar_connections WHERE id=? AND enabled=0 AND (visibility<>'private' OR owner_user_id=?)").get(wanted.connectionId,userId);
+      const selected=connection && db.prepare('SELECT 1 FROM connection_calendars WHERE connection_id=? AND kind=? AND remote_id=? AND selected=1').get(wanted.connectionId,kind,wanted.calendarRef);
+      if (selected) target={...wanted,kind,connection};
+    }
     if (!target) throw failure('Das Online-Speicherziel ist nicht mehr verfügbar. Bitte unter „Lokale Speicherziele“ eine aktive Liste auswählen.');
-    return { required: true, target };
+    if (!require('./privacy').capabilities(target.connection,kind).create) throw failure('Dieses Ziel unterstützt die Eintragsart nicht.');
+    return { required: !local, target };
   }
   // Spezialdialoge und Werkzeug-Anbindungen ohne Online-Ziel dürfen nicht unsichtbar
   // lokal weiterschreiben. Bestehende Einträge und Datenmigrationen bleiben unberührt.

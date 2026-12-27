@@ -23,7 +23,7 @@ try{
        const data=JSON.parse(options.body);if(window.__failKeySave)return new Response(JSON.stringify({error:'Test: Speichern abgelehnt'}),{status:503});
        await new Promise(resolve=>setTimeout(resolve,60));if(data.apiKey)__testKey=data.apiKey;__savedKeyCalls++;return new Response('{}');
      }
-     if(url==='/api/me')return new Response(JSON.stringify({aiConfig:{openai:{apiKey:__testKey,endpoint:'https://api.openai.com/v1/responses'}},aiBueroAnbieter:__testKey?['openai']:[]}));
+     if(url==='/api/me')return new Response(JSON.stringify({mode:'online',user:{id:__currentUser.id},aiConfig:{openai:{apiKey:__testKey,endpoint:'https://api.openai.com/v1/responses'}},aiBueroAnbieter:__testKey?['openai']:[]}));
      if(url==='/api/my-settings/ai-geprueft')return new Response('{}');
      return previousFetch(url,options);
    };
@@ -36,6 +36,38 @@ try{
  await page.evaluate(()=>testAIConnection());
  check('Connection test uses saved office key',await page.evaluate(()=>__qaProviderCalls.at(-1)?.authorization==='Bearer synthetic-api-key'));
  check('Connection test makes models available immediately',await page.evaluate(()=>ensureAIConfig().openai.models.includes('gpt-5.2')));
+ const denied=await page.evaluate(async()=>{
+   const before=window.__aiFetch,calls=[];
+   window.__aiFetch=async(url,options)=>{
+     calls.push(options.headers.Authorization===('Bearer '+__testKey));
+     return Response.json({error:{message:'Incorrect API key provided: sk-proj-SYNTHETIC',code:'invalid_api_key'}},{status:401});
+   };
+   try{
+     const cfg=structuredClone(ensureAIConfig());
+     cfg.openai.apiKey='stale-personal';
+     await providerCall('Test',{type:'object',properties:{text:{type:'string'}}},cfg,[],'analysis',[{name:'Test.png',mime:'image/png',dataUrl:'data:image/png;base64,QQ=='}]);
+   }catch(error){return {message:error.message,calls,status:ensureAIConfig().status.openai}}
+   finally{window.__aiFetch=before}
+ });
+ check('Document analysis stops after one denied office request',denied&&denied.calls.length===1&&denied.calls[0]);
+ check('401 provides recovery guidance without provider details',denied.status==='error'&&/401/.test(denied.message)&&/KI-Direktverbindung/.test(denied.message)&&!/sk-proj|SYNTHETIC|invalid_api_key/.test(denied.message));
+ await page.evaluate(()=>testAIConnection());
+ check('A successful retest restores the verified status',await page.evaluate(()=>ensureAIConfig().status.openai==='verified'&&!window.__openAIRejected()));
+ const livelihood=await page.evaluate(async()=>{
+   const before=window.__aiFetch,work=window.__workToast;
+   let calls=0,message='';
+   window.__aiFetch=async()=>{
+     calls++;
+     return Response.json({error:{code:'invalid_api_key',message:'Incorrect API key provided: sk-proj-SYNTHETIC'}},{status:401});
+   };
+   window.__workToast={start(){},update(){},error(id,text){if(id==='lu-ai')message=text}};
+   try{
+     await window.__luAnalyzeDocuments([new File(['Testbeleg 12,00 EUR'],'Test.txt',{type:'text/plain'})]);
+     return {calls,message,rejected:window.__openAIRejected()};
+   }finally{window.__aiFetch=before;window.__workToast=work}
+ });
+ check('Livelihood analysis shows actionable 401 without leaking the key',livelihood.rejected&&livelihood.calls===1&&/401/.test(livelihood.message)&&/KI-Direktverbindung/.test(livelihood.message)&&!/sk-proj|SYNTHETIC|invalid_api_key/.test(livelihood.message));
+ await page.evaluate(()=>testAIConnection());
  await page.evaluate(()=>window.__failKeySave=true);await page.locator('#aiCfgKey').fill('rejected-key');await page.evaluate(()=>saveAISettings());
  check('Failed save displays error instead of success',await page.locator('#aiConfigProgress').innerText().then(v=>v.includes('Speichern abgelehnt')));
  await page.evaluate(()=>{closeModal();enterWorkspace();openReport('free_document');AppTheme.setPreference('dark',{persist:false})});
@@ -46,11 +78,13 @@ try{
  check('Global light mode returns editor to paper',await editor.getAttribute('data-editor-view')==='paper');
  await page.evaluate(()=>AppTheme.setPreference('dark',{persist:false}));await page.waitForTimeout(80);
  check('New global theme switch resets manual paper override',await editor.getAttribute('data-editor-view')==='work');
- const logo=await page.evaluate(async()=>{
+ const png=await require('./qa-settings-logo.cjs')(page);
+ const logo=await page.evaluate(async data=>{
    const previous=fetch;window.__logoBytes=0;
    window.fetch=async(url,opts)=>{if(url==='/api/office-profile/logo'){__logoBytes=atob(JSON.parse(opts.body).dataBase64).length;return new Response('{}')}return previous(url,opts)};
-   const result=await __officeProfile.uploadLogo(new File([new Uint8Array(400000)],'large.png',{type:'image/png'}));return {result,bytes:__logoBytes};
- });check('Large logo reaches upload endpoint without call-stack overflow',logo.result.ok&&logo.bytes===400000);
+   const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+   const result=await __officeProfile.uploadLogo(new File([bytes],'large.png',{type:'image/png'}));return {result,bytes:__logoBytes};
+ },png);check('Large logo reaches upload endpoint without call-stack overflow',logo.result.ok&&logo.bytes>=400000&&logo.bytes===Buffer.from(png,'base64').length);
  await page.evaluate(async()=>{await openMailApp();await __mx.compose()});const mail=page.locator('#mxBody');await mail.waitFor({state:'visible'});
  check('Mail text editor uses dark background in global dark mode',await mail.evaluate(e=>getComputedStyle(e).backgroundColor==='rgb(23, 38, 48)'));
  await page.evaluate(()=>AppTheme.setPreference('light',{persist:false}));

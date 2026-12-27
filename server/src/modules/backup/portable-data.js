@@ -91,6 +91,8 @@ const TABLE_REGISTRY = Object.freeze([
   // SQLite-Vollsicherung, aber kein portables Teilabbild (ein begrenztes JSON hätte beim
   // Recovery sonst die ältere Vollhistorie ersetzt).
   { key: 'syncJournal', table: 'sync_journal', groups: [], restore: false },
+  { key: 'calendarStatusSync', table: 'calendar_status_sync', groups: [], restore: false,
+    caseExcludedReason: 'Lokale Abgleichaufträge dürfen nach einem Import nicht erneut ausgeführt werden.' },
   { key: 'addressbookPreferences', table: 'addressbook_preferences', groups: ['module'], caseExcludedReason: 'Persönliche Nutzung enthält Verweise auf mehrere Fälle.' },
   { key: 'addressbookCaseFavorites', table: 'addressbook_case_favorites', groups: ['module', 'case'], caseColumn: 'case_id', caseOrder: 'contact_id' },
   { key: 'addressbookViews', table: 'addressbook_views', groups: ['office', 'module'] },
@@ -153,6 +155,19 @@ const TABLE_REGISTRY = Object.freeze([
   { key: 'addressbookMerges', table: 'addressbook_merges', groups: ['module', 'case'], caseColumn: 'case_id', caseOrder: 'created_at,id' },
   { key: 'caseDocuments', table: 'case_documents', groups: ['module', 'case'], caseColumn: 'case_id', metadataOnly: true },
   { key: 'calendarEvents', table: 'calendar_events', groups: ['calendar', 'module', 'case'], caseColumn: 'case_id', order: 'start_at,id' },
+  { key: 'calendarOccurrences', table: 'calendar_occurrences', groups: ['calendar', 'module', 'case'], caseVia: 'calendar_events', order: 'event_id,original_day', caseOrder: 'event_id,original_day' },
+  { key: 'calendarCaseCodes', table: 'calendar_case_codes', groups: ['calendar','module','case'], caseColumn: 'case_id', order: 'case_id' },
+  { key: 'calendarPlanLinks', table: 'calendar_plan_links', groups: ['calendar','module','case'],
+    caseColumn:'case_id', order:'kind,local_id', caseOrder:'kind,local_id' },
+  { key: 'calendarPrivacy', table: 'calendar_privacy', groups: [], restore: false,
+    caseExcludedReason: 'Empfängerkreise müssen auf einem neuen System erneut geprüft werden.' },
+  { key: 'calendarCleanupRuns', table: 'calendar_cleanup_runs', groups: [], restore: false },
+  { key: 'calendarReminderSettings', table: 'calendar_reminder_settings', groups: ['office','module'] },
+  { key: 'calendarReminderAck', table: 'calendar_reminder_ack', groups: ['calendar','module','case'], caseColumn: 'case_id' },
+  { key: 'calendarReminderDevices', table: 'calendar_reminder_devices', groups: [], restore: false },
+  { key: 'calendarReminderSent', table: 'calendar_reminder_sent', groups: [], restore: false,
+    caseExcludedReason: 'Gerätebezogene Zustellquittungen gehören nur zur ursprünglichen Installation.' },
+  { key: 'calendarReminderKeys', table: 'calendar_reminder_keys', groups: [], restore: false },
   { key: 'todos', table: 'todos', groups: ['calendar', 'module', 'case'], caseColumn: 'case_id', order: 'due_at,id' },
   { key: 'calendarEventAttachments', table: 'calendar_event_attachments', groups: ['calendar', 'module', 'case'], caseVia: 'calendar_events', metadataOnly: true },
   { key: 'todoAttachments', table: 'todo_attachments', groups: ['calendar', 'module', 'case'], caseVia: 'todos', metadataOnly: true },
@@ -837,7 +852,7 @@ function directDemoReference(row, scope, table) {
   if (labels.some((value) => scope.caseLabels.has(String(value || '').trim().toLocaleLowerCase('de'))
     || isDemoCaseLabel(value))) return true;
   if (table === 'cases' && scope.caseIds.has(String(row.id))) return true;
-  if (table === 'calendar_event_attachments' && scope.calendarEventIds.has(String(row.event_id))) return true;
+  if (['calendar_event_attachments','calendar_occurrences'].includes(table) && scope.calendarEventIds.has(String(row.event_id))) return true;
   if (table === 'todo_attachments' && scope.todoIds.has(String(row.todo_id))) return true;
   if (['doc_links', 'doc_versions', 'doc_annotations'].includes(table)
     && scope.docFileIds.has(String(row.file_id))) return true;
@@ -897,6 +912,32 @@ function withoutDemoRows(table, rows, scope) {
   });
 }
 
+// Nur fachliche Bezüge exportieren. Neue Spalten mit Empfängern, Zugangsdaten
+// oder Aufträgen dürfen durch ein Schema-Update nie in diesem Abbild landen.
+const CALENDAR_FIELDS = ['kind','local_id','case_id','source_type','source_id','occurrence','block_type','block_id'];
+const CALENDAR_TYPES = ['block','event','deadline','task','followup'];
+function detachedCalendarRow(row) {
+  return {...row,source:'local',connection_id:null,calendar_ref:'',external_uid:'',external_href:'',external_etag:''};
+}
+function portableCalendar(data, tables=false) {
+  const field=(table,key)=>tables?table:key;
+  const linked=new Map();
+  for (const [kind,table,key] of [['event','calendar_events','calendarEvents'],['task','todos','todos']]) {
+    const name=field(table,key);
+    data[name]=(data[name]||[]).map(row=>{
+      linked.set(kind+':'+row.id,row.case_id);
+      return detachedCalendarRow(row);
+    });
+  }
+  const name=field('calendar_plan_links','calendarPlanLinks');
+  data[name]=(data[name]||[]).filter(row=>row.managed===1 && row.status!=='removed' &&
+    CALENDAR_TYPES.includes(row.source_type) && linked.get(row.kind+':'+row.local_id)===row.case_id)
+    .map(row=>Object.fromEntries(CALENDAR_FIELDS.map(key=>[key,row[key]])));
+  // Kalender- und Projektziele gehören zur Installation. Auch eine zufällig
+  // gleich benannte Verbindung im Zielsystem darf nicht aktiviert werden.
+  for (const key of ['connectionCalendars','connectionCaseProjects']) if (Object.hasOwn(data,key)) data[key]=[];
+}
+
 function calendarTodoData(db) {
   const out = {
     type: 'betreuungsbuero-kalender-aufgaben',
@@ -912,6 +953,7 @@ function calendarTodoData(db) {
       demoScope
     );
   }
+  portableCalendar(out);
   return out;
 }
 
@@ -1037,6 +1079,7 @@ function caseData(db, caseId) {
     }
     tables[spec.table] = rows;
   }
+  portableCalendar(tables,true);
   const files = Array.isArray(tables.doc_files)
     ? tables.doc_files
       .filter((row) => String(row.deleted_at || '') === '' && !Number(row.managed || 0))
@@ -1081,6 +1124,7 @@ function moduleData(db, options) {
     }
     out[spec.key] = rows;
   }
+  portableCalendar(out);
   if (options && options.intakeOcr && Array.isArray(out.officeJson)) {
     out.officeJson = out.officeJson.map((row) => {
       if (row.key !== 'case_intakes') return row;
@@ -1265,6 +1309,8 @@ function restoreDefinitions(group, options) {
     bank_connections: -160,
     calendar_connections: -160,
     calendar_events: -150,
+    calendar_occurrences: -120,
+    calendar_plan_links: -110,
     todos: -150,
     doc_folders: -150,
     doc_files: -140,
@@ -1852,10 +1898,93 @@ function executeRollbackPreview(db, execute) {
   }
 }
 
+function calendarImport(db, source) {
+  const links=source.calendarPlanLinks;
+  const parents=new Map(), imported=new Set();
+  const invalid=()=>rejectRestore('calendar_plan_links',null,'RESTORE_CALENDAR_UNSAFE',
+    'Kalenderbezug ist unklar oder kollidiert mit einer aktiven Verbindung. Bitte die Zuordnung vor dem Import prüfen.');
+  const find=db.prepare('SELECT * FROM calendar_plan_links WHERE kind=? AND local_id=?');
+  const pending=db.prepare('SELECT 1 FROM calendar_status_sync WHERE kind=? AND local_id=?');
+  const cases=new Map((source.cases || []).map(c=>[c?.id,c]));
+  const resolveCase=caseId=>cases.get(caseId) || (!Array.isArray(source.cases) && db.prepare('SELECT id,stammdaten_json FROM cases WHERE id=?').get(caseId));
+  const deadlines=(caseId,id)=>{
+    let list;
+    try { list=JSON.parse(resolveCase(caseId)?.stammdaten_json || '{}').fristen; } catch (_) { invalid(); }
+    const matches=Array.isArray(list)?list.filter(f=>f?.id===id):[];
+    if (matches.length!==1) invalid();
+    return matches[0];
+  };
+  for (const [kind,rows,table] of [['event',source.calendarEvents,'calendar_events'],['task',source.todos,'todos']]) {
+    const current=db.prepare('SELECT * FROM '+table+' WHERE id=?');
+    for (const row of rows || []) {
+      if (!row || typeof row.id!=='string' || !row.id || parents.has(kind+':'+row.id)) invalid();
+      const existing=current.get(row.id), previous=find.get(kind,row.id);
+      if (pending.get(kind,row.id) || existing && (existing.connection_id || existing.external_uid || existing.external_href ||
+          existing.case_id!==row.case_id) || previous && (previous.connection_id || previous.status!=='local' ||
+          previous.external_uid || previous.external_href || previous.case_id!==row.case_id || previous.request_id)) invalid();
+      parents.set(kind+':'+row.id,row);
+    }
+  }
+  const clean=links.map(link=>{
+    if (!link || Object.keys(link).some(key=>!CALENDAR_FIELDS.includes(key)) ||
+        CALENDAR_FIELDS.some(key=>typeof link[key]!=='string') || !['event','task'].includes(link.kind) ||
+        !CALENDAR_TYPES.includes(link.source_type) || !link.source_id) invalid();
+    const {kind,local_id:id,case_id:caseId,source_type:type,source_id:sourceId,block_type:block,block_id:blockId}=link;
+    const key=kind+':'+id, row=parents.get(key);
+    if (!row || imported.has(key) || row.case_id!==caseId || caseId && !resolveCase(caseId)) invalid();
+    imported.add(key);
+    if (type==='block') {
+      if (kind!=='event' || sourceId!==id || !blockId || !['todo','deadline'].includes(block) ||
+          row.recurrence_rule || row.all_day || !(Date.parse(row.end_at)>Date.parse(row.start_at))) invalid();
+      if (block==='deadline') deadlines(caseId,blockId);
+      else if (parents.get('task:'+blockId)?.case_id!==caseId) invalid();
+    } else {
+      if (block || blockId) invalid();
+      if (type==='deadline') {
+        const fr=deadlines(caseId,sourceId);
+        if (fr[kind==='event'?'calEventId':'todoId']!==id) invalid();
+      } else if (kind==='event' ? type!=='event'||sourceId!==id :
+          !['task','followup'].includes(type) || sourceId!==id && sourceId!==row.source_id) invalid();
+    }
+    const previous=find.get(kind,id);
+    if (previous && CALENDAR_FIELDS.some(field=>previous[field]!==link[field])) invalid();
+    // Kein missing-target, keine automatische Nachlieferung an ein Standardkonto.
+    return {...link,status:'local',managed:1,connection_id:'',calendar_ref:'',actor:null,
+      external_uid:'',external_href:'',external_etag:'',confirmed_json:'',remote_json:'',local_digest:'',
+      identity:'',request_id:'',request_hash:'',allow_location:0,include_link:0,has_guests:0,
+      reason:'Lokal übernommen. Vor einer Übertragung Ziel und Freigabe prüfen.'};
+  });
+  for (const [key,row] of parents) {
+    const kind=key.startsWith('event:')?'event':'task';
+    if (!imported.has(key) && find.get(kind,row.id)) invalid();
+  }
+  for (const c of cases.values()) {
+    let list;
+    try { list=JSON.parse(c?.stammdaten_json || '{}').fristen; } catch (_) { continue; }
+    if (!Array.isArray(list)) continue;
+    for (const fr of list) {
+      if (fr?.calendarPlan!==1 || !fr.calEventId) continue;
+      const link=clean.find(l=>l.kind==='event' && l.local_id===fr.calEventId);
+      if (link?.source_type!=='deadline' || link.source_id!==fr.id || link.case_id!==c.id) invalid();
+    }
+  }
+  return clean;
+}
+function restoreSource(payload,definitions) {
+  if (!payload || !Array.isArray(definitions) || !definitions.some(d=>d.table==='calendar_plan_links')) return payload;
+  if (payload.type==='betreuungsbuero-fallsicherung' && payload.tables && definitions.every(d=>d.restoreGroup==='case')) {
+    const out={...payload};
+    for (const d of definitions) if (Object.hasOwn(payload.tables,d.table)) {
+      out[d.key]=d.table==='cases'?[payload.tables.cases]:payload.tables[d.table];
+    }
+    return out;
+  }
+  return {...payload};
+}
 function restorePayload(db, payload, definitions, options) {
   const opts = options || {};
   const report = { rolledBack: false, tables: {}, totals: {} };
-  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : null;
+  const source = payload && typeof payload === 'object' && !Array.isArray(payload) ? restoreSource(payload,definitions) : null;
   const fail = (error) => {
     error.restoreReport = rollbackReport(report, error);
     throw error;
@@ -1879,6 +2008,8 @@ function restorePayload(db, payload, definitions, options) {
     }));
   }
   for (const definition of definitions || []) {
+    // Ältere Abbilder enthalten noch keine fachlichen Zuordnungen.
+    if (definition.table==='calendar_plan_links' && !Object.hasOwn(source,definition.key)) source[definition.key]=[];
     const rows = source[definition.key];
     report.tables[definition.table] = emptyTableReport(Array.isArray(rows) ? rows.length : 0);
     if (!Object.hasOwn(source, definition.key)) {
@@ -1916,6 +2047,10 @@ function restorePayload(db, payload, definitions, options) {
     }
   }
   const execute = () => {
+    if (definitions.some(d=>d.table==='calendar_plan_links')) {
+      source.calendarPlanLinks=calendarImport(db,source);
+      for (const key of ['calendarEvents','todos']) if (Array.isArray(source[key])) source[key]=source[key].map(detachedCalendarRow);
+    }
     const replacements = (definitions || []).filter((definition) =>
       ['security', 'credentials'].includes(definition.restoreGroup)
       && (definition.mode === 'replace' || definition.restorePolicy === 'explicit-token')
@@ -1931,6 +2066,13 @@ function restorePayload(db, payload, definitions, options) {
       );
     }
     for (const definition of definitions || []) {
+      // Alte Modulabbilder enthalten teilweise noch externe Listen. Nie aktivieren.
+      if (definition.restoreGroup==='module' && ['connection_calendars','connection_case_projects'].includes(definition.table)) {
+        const tableReport=emptyTableReport(source[definition.key].length);
+        for (const row of source[definition.key]) addSkip(tableReport,'calendar_target_requires_setup');
+        report.tables[definition.table]=tableReport;
+        continue;
+      }
       const sourceRows = definition.table==='addressbook_sync_bindings'?source[definition.key].map(row=>({...row,enabled:0,lock_token:'',lock_until:0})):source[definition.key];
       const tableReport = restoreRows(db, definition.table, sourceRows, definition.mode || 'replace', {
         currentSid: opts.currentSid,

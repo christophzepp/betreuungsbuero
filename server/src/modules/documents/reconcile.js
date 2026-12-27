@@ -520,7 +520,7 @@ function createDocumentReconciler(options) {
     const technicalManagementFiles = new Set();
     const primaryByRelpath = new Map(primaryEntries.map((entry) => [entry.relpath, entry]));
     const rows = db.prepare('SELECT * FROM doc_files').all().filter(row => isLiveCaseId(row.case_id));
-    const activeRows = rows.filter(activeRow);
+    const activeRows = rows.filter(row => !row.cloud_mount_id && activeRow(row));
     const indexedByStoragePath = new Map(
       activeRows
         .filter((row) => String(row.storage_relpath || ''))

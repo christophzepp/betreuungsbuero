@@ -37,7 +37,8 @@ async function stop(){if(!child||child.exitCode!==null)return;await new Promise(
  await page.waitForFunction(()=>__briefkopfBuero()?.signatur.text==='Testbüro · Rechtliche Betreuung');
  assert.equal((await(await page.request.get(url+'/api/office-json/briefkopf')).json()).data.landAnzeigen,true);
  console.log('PASS Briefkopf caption and country switch persist through the real settings UI');
- const bytes=Buffer.concat([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64'),Buffer.alloc(300000)]);
+ const bytes=Buffer.from(await require('./qa-settings-logo.cjs')(page),'base64');
+ assert.ok(bytes.length>=400000);
  const upload=await page.request.post(url+'/api/office-profile/logo',{data:{filename:'Buerologo.png',mimeType:'image/png',dataBase64:bytes.toString('base64')}});assert.equal(upload.status(),200,await upload.text());
  await stop();await start();const logo=await page.request.get(url+'/api/office-profile/logo');assert.equal(logo.status(),200);assert.deepEqual(await logo.body(),bytes);
  const restoredBriefkopf=(await(await page.request.get(url+'/api/office-json/briefkopf')).json()).data;assert.equal(restoredBriefkopf.signatur.text,'Testbüro · Rechtliche Betreuung');assert.equal(restoredBriefkopf.landAnzeigen,true);

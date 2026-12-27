@@ -43,7 +43,7 @@ const { parseUserPermissions } = require('../../middleware/authorization');
 
 const router = express.Router();
 router.use(requireAuth);
-const liveDocumentUserStmt = db.prepare('SELECT * FROM users WHERE id = ?');
+const liveDocumentUserStmt = db.prepare('SELECT * FROM live_users WHERE id = ?');
 function refreshLiveDocumentSession(req, res, next) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   const session = req.session || {};
@@ -159,7 +159,10 @@ router.use((req, res, next) => {
   if (caseId && !fallErlaubt(req.session, caseId)) return res.status(403).json({ error: 'Keine Berechtigung für diese Fallakte (Recht „alle Fallakten" fehlt - nur eigene Fälle).' });
   const m = /^\/files\/([^/]+)/.exec(req.path);
   if (m && m[1] !== 'zip') {
-    const row = fileGetStmt.get(String(m[1]));
+    let fileId;
+    try { fileId = decodeURIComponent(m[1]); }
+    catch (_) { return res.status(400).json({error:'Ungültige Dateikennung.'}); }
+    const row = fileGetStmt.get(fileId);
     if (row && (row.area === 'management' || row.visibility === 'admin') && !req.session.isAdmin) {
       return res.status(403).json({ error: 'Diese Datei ist nur für Administratoren sichtbar.' });
     }
@@ -282,7 +285,21 @@ function readCfg() {
   }
 }
 
-const documentStorage = createDocumentStorage({ db, dataRoot: DOCUMENT_DATA_ROOT, readConfig: readCfg });
+const cloud = require('./cloud-storage');
+const cloudStorage = cloud.create(db, {
+  info(id) {
+    const row = mountGetStmt.get(id);
+    if (row?.kind === 'webdav') {
+      let url;
+      try { url = new URL(mountCfg(row).url); } catch (_) { return null; }
+      if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
+    }
+    return row && {kind:row.kind};
+  },
+  mkdir: mountOrdner, write: mountSchreib, read: mountLese, remove: mountRemove
+});
+function cloudOnly() { return !cloudStorage.current().localFiles; }
+const documentStorage = createDocumentStorage({ db, dataRoot: DOCUMENT_DATA_ROOT, readConfig: readCfg, cloudOnly });
 
 function storageRootSicherPruefen(roh, bisherigeWurzel) {
   const abs = path.resolve(String(roh || ''));
@@ -642,6 +659,7 @@ function publicFolder(r) {
 }
 function publicFile(r, annCounts) {
   return {
+    ...(r.cloud_mount_id ? { cloud: true } : {}),
     id: r.id, area: r.area, caseId: r.case_id, folderId: r.folder_id, name: r.name,
     mimeType: r.mime_type, size: r.size, pages: r.pages, sha256: r.sha256,
     ocrStatus: r.ocr_status, tags: String(r.tags || ''), note: String(r.note || ''), resubmitAt: String(r.resubmit_at || ''), resubmitNote: String(r.resubmit_note || ''), deletedAt: r.deleted_at, deletedFrom: r.deleted_from,
@@ -659,7 +677,7 @@ function annCountsMap() {
 
 function syncFolderPath(row) {
   if (!row) throw new Error('Ordner nicht gefunden.');
-  const relative = documentStorage.folderRelpath(row.area, row.case_id, row.id, true);
+  const relative = documentStorage.folderRelpath(row.area, row.case_id, row.id, !cloudOnly());
   folderPathStmt.run({
     id: row.id,
     nameKey: documentNames.vergleichsschluessel(row.name),
@@ -732,6 +750,10 @@ function moveFolderPhysical(row, parentId, wantedName) {
   }
 }
 
+const followupBusyMessage = 'Die verknüpfte Wiedervorlage wird noch abgeglichen. Bitte den Sync-Status prüfen.';
+function followupBusy(fileId) {
+  return documentFollowupAllStmt.all(fileId).some(t => !require('../calendar/status-sync').available('task', t.id));
+}
 function removeDocumentFollowups(fileId) {
   const linkedRows = documentFollowupAllStmt.all(fileId);
   for (const todo of linkedRows) documentFollowupAttachmentsDeleteStmt.run(todo.id);
@@ -762,6 +784,10 @@ function unlinkBlobQuiet(file) {
 }
 
 function moveFileToTrash(file, userId) {
+  if (file.cloud_mount_id) {
+    fileTrashStmt.run({ id: file.id, userId });
+    return { name: file.name, storageRelpath: '' };
+  }
   const moved = documentStorage.moveToManagement(file, 'Papierkorb', file.id, file.name);
   db.transaction(() => {
     fileTrashStmt.run({ id: file.id, userId });
@@ -778,6 +804,7 @@ function moveFileToTrash(file, userId) {
 // aelter als 30 Tage endgueltig entfernen (Blob + Text-Index + Anmerkungen).
 function purgeExpiredTrash() {
   for (const f of trashOldStmt.all(`-${trashTage()} days`)) {
+    if (f.cloud_mount_id || followupBusy(f.id)) continue; // Cloud-Objekte nur nach bestätigtem Löschen entfernen.
     removeDocumentFollowups(f.id);
     unlinkBlobQuiet(f);
     textDelStmt.run(f.id);
@@ -1010,6 +1037,7 @@ router.delete('/folders/:id', requireEditDocuments, (req, res) => {
   if (ordner.area === 'case' && !ordner.parent_id) {
     return res.status(409).json({ error: 'Ein verbindliches Register 00–12 kann nicht gelöscht werden.' });
   }
+  if (dateien.some(f => followupBusy(f.id))) return res.status(409).json({ error: followupBusyMessage });
   for (const f of dateien) {
     removeDocumentFollowups(f.id);
     try { moveFileToTrash(f, req.session.userId); }
@@ -1029,6 +1057,56 @@ router.delete('/folders/:id', requireEditDocuments, (req, res) => {
 });
 
 /* --------------------------------- Dateien -------------------------------- */
+function destinationExists(area,caseId,folderId) {
+  if (!AREAS.has(area) || (area === 'case' && !caseExistsStmt.get(caseId))) return false;
+  if (!folderId) return true;
+  const folder = folderGetStmt.get(folderId);
+  return !!folder && folder.area === area && folder.case_id === caseId;
+}
+
+// Fachmodule prüfen ihre eigenen Rechte. Verknüpfungen werden synchron in derselben
+// Transaktion wie der Dateieintrag gesetzt, erst nach bestätigter Cloud-Übertragung.
+async function cloudPlace({area, caseId='', folderId='', fileName, mimeType, bytes, pages, createdBy, link, authorized}) {
+  if (!destinationExists(area,caseId,folderId)) throw new Error('Zielordner nicht gefunden.');
+  if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > Math.min(cloud.MAX_BYTES, MAX_FILE)) {
+    throw new Error('Die Cloud-Ablage benötigt eine nicht leere Datei bis 64 MiB.');
+  }
+  const id = crypto.randomUUID();
+  const ocrStatus = brauchtTextVon(fileName, mimeType) ? 'pending' : 'none';
+  return cloudStorage.store(id, bytes, row => {
+    if (!destinationExists(area,caseId,folderId) || (authorized && !authorized())
+        || (createdBy && !liveDocumentUserStmt.get(createdBy)?.active)) {
+      throw new Error('Das Ziel steht nicht mehr zur Verfügung.');
+    }
+    const name = uniqueName(area, caseId, folderId, fileName, id);
+    fileInsStmt.run({ id, area, caseId, folderId, name, mimeType: mimeType || 'application/octet-stream',
+      size: row.size, pages: Number(pages) || 0, sha256: row.sha256, ocrStatus, createdBy: createdBy || null });
+    db.prepare(`UPDATE doc_files SET cloud_mount_id=?,storage_status='cloud',name_key=?,last_seen_at=datetime('now') WHERE id=?`)
+      .run(row.cloud_mount_id, documentNames.vergleichsschluessel(name), id);
+    if (link) link(id);
+    return { id, name, size: row.size, sha256: row.sha256, ocrStatus, cloud: true, adjustments: [] };
+  });
+}
+function liveCloudAccess(req, row, write) {
+  const user = liveDocumentUserStmt.get(req.session.userId);
+  if (!row || !user?.active || !user.allow_online || user.is_demo) return false;
+  const rights = parseUserPermissions(user).online;
+  if (!user.is_admin && !rights[write ? 'editDocuments' : 'viewDocuments']) return false;
+  return dateiSichtbar({userId:user.id, isAdmin:!!user.is_admin, canDocsAllCases:!!rights.docsAllCases,
+    canViewAllCases:!!rights.viewAllCases}, row);
+}
+function cloudUpload(req, res, input) {
+  const {area, caseId, folderId, bytes, result, afterInsert} = input;
+  if (bytes.length > cloud.MAX_BYTES) return res.status(413).json({error:'Die Cloud-Ablage unterstützt Dateien bis 64 MiB.'});
+  if (!destinationExists(area,caseId,folderId)) return res.status(404).json({ error:'Zielordner nicht gefunden.' });
+  return cloudPlace({...input, createdBy:req.session.userId, authorized() {
+    return scopePruefen(req.session,area,caseId).ok && (!req.liveDocumentUser || liveCloudAccess(req,{area,case_id:caseId},true));
+  }}).then(entry => {
+    if (afterInsert) afterInsert(entry);
+    return res.status(201).json(result ? result(entry) : entry);
+  }, error => res.status(502).json({ error: error.message, code: 'CLOUD_STORAGE_FAILED' }));
+}
+
 router.post('/files', requireEditDocuments, (req, res) => {
   const scope = scopeFromReq(req, res); if (!scope) return;
   const folderId = String(req.body?.folderId || '');
@@ -1046,6 +1124,9 @@ router.post('/files', requireEditDocuments, (req, res) => {
   const id = crypto.randomUUID();
   const name = uniqueName(scope.area, scope.caseId, folderId, wunsch, id);
   const mimeType = String(req.body?.mimeType || 'application/octet-stream').slice(0, 120);
+  if (cloudOnly()) return cloudUpload(req, res, {
+    ...scope, folderId, fileName: wunsch, mimeType, bytes, pages: req.body?.pages
+  });
   // OCR-/Extraktions-Status: PDF und Bilder brauchen Textextraktion im Client (pdf.js/Tesseract),
   // alles andere gilt als nicht-indexierbar bzw. wird direkt als Text geliefert.
   const brauchtText = /pdf|image\//i.test(mimeType) || /\.(pdf|jpe?g|png|gif|tiff?|heic)$/i.test(name);
@@ -1077,11 +1158,20 @@ router.post('/files', requireEditDocuments, (req, res) => {
   res.status(201).json({ id, name: placed.name, ocrStatus: brauchtText ? 'pending' : 'none', adjustments: placed.adjustments });
 });
 
-router.get('/files/:id', requireViewDocuments, (req, res) => {
+router.get('/files/:id', requireViewDocuments, async (req, res) => {
   const file = fileGetStmt.get(String(req.params.id));
   if (!file) return res.status(404).json({ error: 'Datei nicht gefunden.' });
+  if (!dateiSichtbar(req.session, file)) return res.status(403).json({error:'Kein Zugriff auf diese Datei.'});
   const p = findBlobPath(file);
-  if (!p) return res.status(410).json({ error: 'Dateiinhalt liegt nicht (mehr) am konfigurierten Speicherort.' });
+  let remote;
+  if (file.cloud_mount_id) {
+    try {
+      remote = await cloudStorage.read(file);
+      if (!liveCloudAccess(req, fileGetStmt.get(file.id), false)) return res.status(403).json({error:'Kein Zugriff auf diese Datei.'});
+    }
+    catch (_) { return res.status(502).json({ error: 'Die Cloud-Datei ist nicht erreichbar oder ihre Integritätsprüfung ist fehlgeschlagen.' }); }
+  }
+  if (!remote && !p) return res.status(410).json({ error: 'Dateiinhalt liegt nicht (mehr) am konfigurierten Speicherort.' });
   res.setHeader('Content-Type', file.mime_type || 'application/octet-stream');
   res.setHeader('X-Filename', encodeURIComponent(file.name || 'datei'));
   if (String(req.query.download || '') === '1') {
@@ -1090,7 +1180,7 @@ router.get('/files/:id', requireViewDocuments, (req, res) => {
   /* Teil-Abrufe (D19): Safari verlangt fuer <video>/<audio> echte Range-Antworten (206). */
   res.setHeader('Accept-Ranges', 'bytes');
   let gesamt = 0;
-  try { gesamt = fs.statSync(p).size; } catch (_e) { gesamt = Number(file.size) || 0; }
+  try { gesamt = remote ? remote.length : fs.statSync(p).size; } catch (_e) { gesamt = Number(file.size) || 0; }
   const rng = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
   if (rng && gesamt > 0 && (rng[1] !== '' || rng[2] !== '')) {
     const start = rng[1] === '' ? Math.max(0, gesamt - Number(rng[2])) : Number(rng[1]);
@@ -1103,8 +1193,10 @@ router.get('/files/:id', requireViewDocuments, (req, res) => {
     res.status(206);
     res.setHeader('Content-Range', 'bytes ' + start + '-' + ende + '/' + gesamt);
     res.setHeader('Content-Length', String(ende - start + 1));
+    if (remote) return res.end(remote.subarray(start, ende + 1));
     return fs.createReadStream(p, { start, end: ende }).pipe(res);
   }
+  if (remote) return res.end(remote);
   fs.createReadStream(p).pipe(res);
 });
 
@@ -1130,6 +1222,8 @@ router.patch('/files/:id', requireEditDocuments, (req, res) => {
     name = neu;
   }
   name = uniqueName(file.area, file.case_id, folderId, name, file.id);
+  if (!destinationExists(file.area,file.case_id,folderId)) return res.status(404).json({error:'Zielordner nicht gefunden.'});
+  if (name !== file.name && followupBusy(file.id)) return res.status(409).json({ error: followupBusyMessage });
   if (req.body?.pages !== undefined) pages = Math.max(0, Number(req.body.pages) || 0);
   if (req.body?.ocrStatus !== undefined) {
     const s = String(req.body.ocrStatus);
@@ -1137,7 +1231,7 @@ router.patch('/files/:id', requireEditDocuments, (req, res) => {
     ocrStatus = s;
   }
   let relocated = null;
-  if (name !== file.name || folderId !== file.folder_id) {
+  if (!file.cloud_mount_id && (name !== file.name || folderId !== file.folder_id)) {
     try { relocated = documentStorage.relocate(file, file.area, file.case_id, folderId, name); }
     catch (error) { return res.status(409).json({ error: 'Datei konnte auf der Platte nicht verschoben/umbenannt werden: ' + (error.message || error) }); }
     name = relocated.name;
@@ -1158,12 +1252,25 @@ router.patch('/files/:id', requireEditDocuments, (req, res) => {
   res.json({ ok: true, name, adjustments: relocated ? relocated.adjustments : [] });
 });
 
-router.post('/files/:id/copy', requireEditDocuments, (req, res) => {
+router.post('/files/:id/copy', requireEditDocuments, async (req, res) => {
   const file = fileGetStmt.get(String(req.params.id));
   if (!file) return res.status(404).json({ error: 'Datei nicht gefunden.' });
   const folderId = String(req.body?.folderId ?? file.folder_id);
   if (folderId && !folderGetStmt.get(folderId)) return res.status(404).json({ error: 'Zielordner nicht gefunden.' });
   const quelle = findBlobPath(file);
+  if (cloudOnly() || file.cloud_mount_id) {
+    if (!cloudOnly()) return res.status(409).json({ error: 'Zum Kopieren einer Cloud-Datei bitte zuerst ein Cloud-Ziel aktivieren.' });
+    if (file.size > cloud.MAX_BYTES) return res.status(413).json({error:'Die Cloud-Ablage unterstützt Dateien bis 64 MiB.'});
+    let bytes;
+    try { bytes = file.cloud_mount_id ? await cloudStorage.read(file) : fs.readFileSync(quelle); }
+    catch (_) { return res.status(502).json({error:'Quelldatei nicht lesbar.'}); }
+    return cloudUpload(req, res, { area: file.area, caseId: file.case_id, folderId, fileName: file.name,
+      mimeType: file.mime_type, bytes, pages: file.pages, link(id) {
+        for (const t of textForFileStmt.all(file.id)) textInsStmt.run(id,t.page,t.text);
+        for (const a of annListStmt.all(file.id)) annInsStmt.run({ id: crypto.randomUUID(), fileId: id,
+          page: a.page, art: a.art, text: a.text, geoJson: a.geo_json, author: a.author, createdBy: a.created_by });
+      } });
+  }
   if (!quelle) return res.status(410).json({ error: 'Dateiinhalt liegt nicht (mehr) am konfigurierten Speicherort.' });
   const id = crypto.randomUUID();
   const name = uniqueName(file.area, file.case_id, folderId, file.name, id);
@@ -1204,6 +1311,7 @@ router.delete('/files/:id', requireEditDocuments, (req, res) => {
   const file = fileGetStmt.get(String(req.params.id));
   if (!file) return res.status(404).json({ error: 'Datei nicht gefunden.' });
   if (file.deleted_at) return res.json({ ok: true });
+  if (followupBusy(file.id)) return res.status(409).json({ error: followupBusyMessage });
   removeDocumentFollowups(file.id);
   let moved;
   try { moved = moveFileToTrash(file, req.session.userId); }
@@ -1216,8 +1324,14 @@ router.post('/files/:id/restore', requireEditDocuments, (req, res) => {
   if (!file || !file.deleted_at) return res.status(404).json({ error: 'Datei liegt nicht im Papierkorb.' });
   let ziel = String(req.body?.folderId ?? file.deleted_from ?? '');
   if (ziel && !folderGetStmt.get(ziel)) ziel = '';   // Ursprungsordner wurde inzwischen geloescht -> Wurzel
+  if (!destinationExists(file.area,file.case_id,ziel)) return res.status(404).json({error:'Zielordner nicht gefunden.'});
   const name = uniqueName(file.area, file.case_id, ziel, file.name, file.id);
   let moved;
+  if (file.cloud_mount_id) {
+    db.prepare(`UPDATE doc_files SET deleted_at='',folder_id=?,deleted_from='',deleted_by=NULL,name=?,name_key=?,
+      updated_at=datetime('now') WHERE id=?`).run(ziel,name,documentNames.vergleichsschluessel(name),file.id);
+    return res.json({ ok: true, folderId: ziel, name, adjustments: [] });
+  }
   try { moved = documentStorage.relocate(file, file.area, file.case_id, ziel, name); }
   catch (error) { return res.status(409).json({ error: 'Datei konnte nicht aus dem Papierkorb wiederhergestellt werden: ' + (error.message || error) }); }
   db.transaction(() => {
@@ -1231,11 +1345,15 @@ router.post('/files/:id/restore', requireEditDocuments, (req, res) => {
   res.json({ ok: true, folderId: ziel, name: moved.name, adjustments: moved.adjustments });
 });
 
-router.delete('/files/:id/purge', requireEditDocuments, (req, res) => {
+router.delete('/files/:id/purge', requireEditDocuments, async (req, res) => {
   const file = fileGetStmt.get(String(req.params.id));
   if (!file) return res.status(404).json({ error: 'Datei nicht gefunden.' });
   if (!file.deleted_at) return res.status(400).json({ error: 'Nur Papierkorb-Einträge können endgültig gelöscht werden.' });
-  unlinkBlobQuiet(file);
+  if (followupBusy(file.id)) return res.status(409).json({ error: followupBusyMessage });
+  if (file.cloud_mount_id) {
+    try { await cloudStorage.remove(file); }
+    catch (_) { return res.status(502).json({ error: 'Löschen in der Cloud fehlgeschlagen. Der Eintrag bleibt im Papierkorb.' }); }
+  } else unlinkBlobQuiet(file);
   db.transaction(() => {
     removeDocumentFollowups(file.id);
     textDelStmt.run(file.id);
@@ -1835,6 +1953,11 @@ router.post('/files/von-posteingang', requireEditDocuments, (req, res) => {
       let bytes;
       try { bytes = fs.readFileSync(path.join(DATA_ROOT, 'inbox-documents', r.id)); }
       catch (_e) { return res.status(410).json({ error: 'Die Datei liegt nicht (mehr) auf dem Server.' }); }
+      if (cloudOnly()) return cloudUpload(req, res, { area, caseId, folderId, fileName:name, mimeType:r.mime_type||'application/octet-stream', bytes,
+        link(id) {
+          db.prepare("INSERT INTO doc_links (module,owner_id,slot,file_id,detail_json) VALUES ('inbox',?,'',?,'{}')").run(r.id,id);
+          db.prepare("INSERT OR IGNORE INTO doc_module_import (quelle,quell_id,file_id) VALUES ('posteingang',?,?)").run(r.id,id);
+        }, result(entry) { return { ...entry, ok:true, folderId }; } });
       erg = dateiAblegen(area, caseId, folderId, name, String(r.mime_type || 'application/octet-stream'), bytes, req.session.userId);
       db.transaction(() => {
         db.prepare("INSERT INTO doc_links (module, owner_id, slot, file_id, detail_json) VALUES ('inbox', ?, '', ?, '{}')")
@@ -2002,6 +2125,7 @@ async function mountSchreib(mountId, segmente, name, bytes, options) {
   const signal = options && options.signal;
   if (signal && signal.aborted) throw (signal.reason || new Error('Mount-Lauf abgebrochen.'));
   if (row.kind === 'localdir') {
+    if (cloudOnly()) throw new Error(cloud.localDisabled);
     const ziel = localZiel(cfg, segmente.concat(String(name)));
     fs.mkdirSync(path.dirname(ziel), { recursive: true });
     fs.writeFileSync(ziel, bytes);
@@ -2078,17 +2202,43 @@ async function mountLese(mountId, segmente, options) {
       signal: mountRequestSignal(signal, 120000)
     });
     if (!r2.ok) throw new Error('WebDAV-Antwort ' + r2.status);
-    return { bytes: Buffer.from(await r2.arrayBuffer()), mime: r2.headers.get('content-type') || 'application/octet-stream' };
+    return { bytes: await driveMounts.content(r2, options?.limit), mime: r2.headers.get('content-type') || 'application/octet-stream' };
   }
-  if (mountIstDrive(row)) return driveMounts.lade(row.kind, cfg, segmente, mountTokPersist(row, signal));
+  if (mountIstDrive(row)) return driveMounts.lade(row.kind, cfg, segmente, mountTokPersist(row, signal), options?.limit);
   const ziel = localZiel(cfg, segmente);
   if (!fs.existsSync(ziel) || !fs.statSync(ziel).isFile()) throw new Error('Datei nicht gefunden.');
   return { bytes: fs.readFileSync(ziel), mime: '' };
 }
 
+async function mountRemove(mountId, seg) {
+  const row = mountGetStmt.get(mountId);
+  if (!row || seg[0] !== cloud.ROOT || seg.length !== 2) throw new Error('Unbekanntes Cloud-Ziel.');
+  if (mountIstDrive(row)) return driveMounts.entferne(row.kind, mountCfg(row), seg, mountTokPersist(row));
+  if (row.kind !== 'webdav') throw new Error('Kein Cloud-Ziel.');
+  const cfg = mountCfg(row);
+  const response = await fetch(davBase(cfg) + seg.map(encodeURIComponent).join('/'), {
+    method: 'DELETE', headers: { Authorization: davAuth(cfg) }, redirect: 'error', signal: AbortSignal.timeout(60000)
+  });
+  if (![200,204,404].includes(response.status)) throw new Error('Cloud-Datei konnte nicht entfernt werden.');
+}
+
 /* ------------------------------ Mount-Routen ------------------------------ */
+router.get('/storage-target', requireViewDocuments, (req, res) => res.json(cloudStorage.current()));
+router.put('/storage-target', requireEditDocuments, async (req, res) => {
+  if (!req.session.isAdmin) return res.status(403).json({ error: 'Nur Administratoren dürfen das büroweite Speicherziel ändern.' });
+  const userId = req.session.userId;
+  try {
+    const saved = await cloudStorage.set(req.body, userId, () => {
+      const current = liveDocumentUserStmt.get(userId);
+      return current?.active && current.is_admin && current.allow_online;
+    });
+    actLog(userId,req.session.username,'Dateispeicher geändert',saved.localFiles ? 'Lokal' : 'Cloud');
+    res.json(saved);
+  } catch (error) { res.status(400).json({error:error.message}); }
+});
 router.get('/mounts', requireViewDocuments, (req, res) => {
-  res.json({ mounts: mountListStmt.all().map(mountPublic), verwalten: darfMountVerwaltung(req) });
+  res.json({ mounts: mountListStmt.all().map(mountPublic), verwalten: darfMountVerwaltung(req),
+    storageTarget: cloudStorage.current(), storageAdmin: !!req.session.isAdmin });
 });
 
 router.post('/mounts', requireEditDocuments, async (req, res) => {
@@ -2124,6 +2274,7 @@ router.post('/mounts/:id/test', requireViewDocuments, async (req, res) => {
 
 router.delete('/mounts/:id', requireEditDocuments, (req, res) => {
   if (!darfMountVerwaltung(req)) return res.status(403).json({ error: 'Verbindungen verwaltet nur Admin/Bürostammdaten-Recht.' });
+  if (cloudStorage.locked(req.params.id)) return res.status(409).json({error:'Diese Verbindung ist als Speicherziel aktiv oder enthält noch Dokumente.'});
   mountDelStmt.run(String(req.params.id));
   res.json({ ok: true });
 });
@@ -2132,10 +2283,12 @@ router.get('/mounts/:id/list', requireViewDocuments, async (req, res) => {
   const row = mountGetStmt.get(String(req.params.id));
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   const seg = mountSegmente(req.query.pfad);
+  if (seg[0]?.toLowerCase() === cloud.ROOT.toLowerCase()) return res.status(403).json({error:'Verwaltete Dateien bitte direkt in der jeweiligen Akte öffnen.'});
   try {
     const r = row.kind === 'webdav' ? await davList(mountCfg(row), seg)
       : mountIstDrive(row) ? await driveMounts.liste(row.kind, mountCfg(row), seg, mountTokPersist(row))
       : localList(mountCfg(row), seg);
+    if (!seg.length) r.folders = r.folders.filter(item => item.name.toLowerCase() !== cloud.ROOT.toLowerCase());
     res.json(r);
   } catch (e) { res.status(400).json({ error: String(e && e.message || e) }); }
 });
@@ -2144,6 +2297,7 @@ router.get('/mounts/:id/file', requireViewDocuments, async (req, res) => {
   const row = mountGetStmt.get(String(req.params.id));
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   const seg = mountSegmente(req.query.pfad);
+  if (seg[0]?.toLowerCase() === cloud.ROOT.toLowerCase()) return res.status(403).json({error:'Verwaltete Dateien bitte direkt in der jeweiligen Akte öffnen.'});
   if (!seg.length) return res.status(400).json({ error: 'Dateipfad fehlt.' });
   const name = seg[seg.length - 1];
   try {
@@ -2179,6 +2333,8 @@ router.post('/mounts/:id/upload', requireEditDocuments, async (req, res) => {
   const row = mountGetStmt.get(String(req.params.id));
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   const seg = mountSegmente(req.body?.pfad);
+  if (seg[0]?.toLowerCase() === cloud.ROOT.toLowerCase()) return res.status(403).json({error:'Geschützte Dokumentenablage.'});
+  if (row.kind === 'localdir' && cloudOnly()) return res.status(409).json({error:cloud.localDisabled});
   const name = cleanName(req.body?.fileName);
   if (!name) return res.status(400).json({ error: 'Dateiname fehlt oder ist ungültig.' });
   let bytes;
@@ -2365,6 +2521,7 @@ function ersetzungsziel(row, primaryPath) {
  * verifizierte Inhalt physisch zurückgesetzt.
  */
 function dateiMitTempErsetzen(row, tempPath, options) {
+  if (cloudOnly() || row.cloud_mount_id) throw new Error(cloud.localDisabled);
   const opt = options || {};
   const current = fileGetStmt.get(String(row && row.id || ''));
   if (!current || current.deleted_at) throw new Error('Datei nicht gefunden.');
@@ -2491,6 +2648,7 @@ function dateiMitTempErsetzen(row, tempPath, options) {
 }
 
 function dateiMitBufferErsetzen(row, bytes, options) {
+  if (cloudOnly() || row.cloud_mount_id) throw new Error(cloud.localDisabled);
   const current = fileGetStmt.get(String(row && row.id || ''));
   if (!current) throw new Error('Datei nicht gefunden.');
   const primaryPath = findBlobPath(current);
@@ -2587,6 +2745,7 @@ router.post('/files/:id/versionen/:vid/restore', requireEditDocuments, (req, res
   }
 });
 router.post('/files/:id/ersetzen', requireEditDocuments, (req, res) => {
+  if (cloudOnly() || fileGetStmt.get(String(req.params.id))?.cloud_mount_id) return res.status(409).json({error:cloud.localDisabled});
   const row = fileGetStmt.get(String(req.params.id));
   if (!row || row.deleted_at) return res.status(404).json({ error: 'Datei nicht gefunden.' });
   let bytes;
@@ -2617,7 +2776,18 @@ router.patch('/files/:id/note', requireEditDocuments, (req, res) => {
 });
 
 /* ---------- D10: Sammel-ZIP, Ordner-ZIP, Tags, OCR-Warteliste, Duplikate, Speicher, Protokoll ---------- */
-function zipAntwort(res, eintraege, dateiname) {
+const MAX_CLOUD_ARCHIVE = 128 * 1024 * 1024;
+function cloudZipLimit(res) {
+  return res.status(413).json({error:'Das Paket überschreitet 128 MiB Cloud-Inhalte. Bitte kleinere Ordner oder Auswahlen exportieren.'});
+}
+async function zipAntwort(res, eintraege, dateiname) {
+  const size = eintraege.reduce((sum, item) => sum + (item.cloudRow?.size || 0), 0);
+  if (size > MAX_CLOUD_ARCHIVE) return cloudZipLimit(res);
+  for (const entry of eintraege) {
+    if (!entry.cloudRow) continue;
+    try { entry.bytes = await cloudStorage.read(entry.cloudRow); }
+    catch (_) { return res.status(502).json({error:'Cloud-Datei nicht prüfbar. Das Paket wurde nicht erstellt.'}); }
+  }
   const os = require('os');
   const tmp = path.join(os.tmpdir(), 'dok-zip-' + crypto.randomUUID() + '.zip');
   const { zipSchreiben } = require('../backup/document-backup');   /* lazy - kein Zyklus (Muster D8) */
@@ -2862,11 +3032,15 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
   if (!fallErlaubt(req.session, caseId)) {
     return res.status(403).json({ code: 'CASE_FORBIDDEN', error: 'Keine Berechtigung für diese Fallakte.' });
   }
+  let generated = [];
   // Vor einer rechtlichen Herausgabe wird die lesbare Sicherung im Register 01
   // ohne Entprellzeit auf den aktuellen Stand gebracht.
   try {
     const materializations = require('./materializations').current();
-    if (materializations) {
+    if (cloudOnly() && !materializations) throw new Error('Der Dienst für aktuelle Fallabbilder ist nicht verfügbar.');
+    if (materializations && cloudOnly()) {
+      generated = materializations.caseArtifactsForHandover(caseId);
+    } else if (materializations) {
       const materializationResult = materializations.runCase(caseId);
       const materializationErrors = (materializationResult || []).filter((entry) => entry && entry.error);
       if (materializationErrors.length) {
@@ -2922,7 +3096,9 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
   const usedPaths = new Map();
 
   try {
+    let cloudBytes = 0;
     for (const row of fileRows) {
+      if (generated.length && row.managed && ['case-master-xlsx','case-addresses-xlsx','case-backup-json','case-passphoto'].includes(row.artifact_kind)) continue;
       const logicalPath = handoverPackage.safeZipPath(
         ['Fallakte', ...folderParts(row.folder_id), String(row.name || 'Unbenannt')].join('/')
       );
@@ -2935,6 +3111,16 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
       }
       usedPaths.set(pathKey, logicalPath);
 
+      if (row.cloud_mount_id) {
+        cloudBytes += row.size;
+        if (cloudBytes > MAX_CLOUD_ARCHIVE) return cloudZipLimit(res);
+        try {
+          const content = await cloudStorage.read(row);
+          documents.push({ fileId: row.id, path:logicalPath, name:row.name, mimeType:row.mime_type,
+            size:row.size, sha256:row.sha256, bytes:content });
+        } catch (_) { missing.push({ fileId:row.id, name:row.name, path:logicalPath, reason:'cloud_unavailable' }); }
+        continue;
+      }
       const sourcePath = findBlobPath(row);
       let stat = null;
       let sha256 = '';
@@ -2974,6 +3160,16 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
         sha256,
         sourcePath
       });
+    }
+    for (const item of generated) {
+      const name = cleanName(item.name);
+      const logicalPath = handoverPackage.safeZipPath('Fallakte/01 - Stammdaten/' + name);
+      const key = logicalPath.normalize('NFC').toLocaleLowerCase('de-DE');
+      if (usedPaths.has(key)) throw Object.assign(new Error('Doppelter Pfad im Übergabepaket.'), {
+        code:'HANDOVER_PATH_COLLISION', paths:[usedPaths.get(key),logicalPath] });
+      usedPaths.set(key,logicalPath);
+      documents.push({ fileId:item.artifactKind, path:logicalPath, name, mimeType:item.mime,
+        size:item.bytes.length, sha256:handoverPackage.sha256Buffer(item.bytes), bytes:item.bytes });
     }
   } catch (error) {
     if (error.code === 'HANDOVER_PATH_COLLISION') {
@@ -3032,7 +3228,7 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
     const entries = [
       ...documents.map((document) => ({
         pfad: document.path,
-        quelle: document.sourcePath,
+        quelle: document.sourcePath, bytes: document.bytes,
         sha256: document.sha256
       })),
       ...artifacts.files.map((file) => ({ pfad: file.path, bytes: file.bytes, mtime: generatedAt }))
@@ -3130,7 +3326,7 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
   }
 });
 
-router.post('/files/zip', requireViewDocuments, (req, res) => {
+router.post('/files/zip', requireViewDocuments, (req, res, next) => {
   const ids = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 500) : [];
   const eintraege = [];
   const fehlend = [];
@@ -3140,14 +3336,14 @@ router.post('/files/zip', requireViewDocuments, (req, res) => {
     if (!r || r.deleted_at) continue;
     if (!dateiSichtbar(req.session, r)) continue;
     const blob = findBlobPath(r);
-    if (!blob) {
+    if (!blob && !r.cloud_mount_id) {
       fehlend.push({ id: r.id, name: r.name, caseId: r.case_id || '', folderId: r.folder_id || '' });
       continue;
     }
     let n = r.name; let z = 2;
     while (namen.has(n.toLowerCase())) { n = r.name.replace(/(\.[^.]*)?$/, ' (' + (z++) + ')$1'); }
     namen.add(n.toLowerCase());
-    eintraege.push({ pfad: n, quelle: blob });
+    eintraege.push({ pfad: n, quelle: blob, cloudRow: r.cloud_mount_id ? r : undefined });
   }
   if (fehlend.length) return res.status(409).json({
     error: `Das Paket wurde nicht erstellt: ${fehlend.length} ausgewählte Datei(en) fehlen am Speicherort.`,
@@ -3156,9 +3352,9 @@ router.post('/files/zip', requireViewDocuments, (req, res) => {
     missing: fehlend
   });
   if (!eintraege.length) return res.status(400).json({ error: 'Keine gültigen Dateien wurden ausgewählt.' });
-  zipAntwort(res, eintraege, 'Dokumente-Auswahl_' + zipStamp() + '.zip');
+  return zipAntwort(res, eintraege, 'Dokumente-Auswahl_' + zipStamp() + '.zip').catch(next);
 });
-router.get('/ordner-zip', requireViewDocuments, (req, res) => {
+router.get('/ordner-zip', requireViewDocuments, (req, res, next) => {
   const scope = scopeFromReq(req, res); if (!scope) return;
   const wurzelId = String(req.query.folderId || '');
   const alle = folderAllStmt.all(scope.area, scope.caseId);
@@ -3180,11 +3376,11 @@ router.get('/ordner-zip', requireViewDocuments, (req, res) => {
     if (!drin(r.folder_id)) continue;
     const blob = findBlobPath(r);
     const rel = pfadVon(String(r.folder_id || '')).slice(basis.length).concat(r.name).join('/');
-    if (!blob) {
+    if (!blob && !r.cloud_mount_id) {
       fehlend.push({ id: r.id, name: r.name, path: rel, folderId: r.folder_id || '' });
       continue;
     }
-    eintraege.push({ pfad: rel, quelle: blob });
+    eintraege.push({ pfad: rel, quelle: blob, cloudRow: r.cloud_mount_id ? r : undefined });
   }
   if (fehlend.length) return res.status(409).json({
     error: `Die Fallakte ist unvollständig: ${fehlend.length} von ${eintraege.length + fehlend.length} Datei(en) fehlen. Es wurde kein ZIP erstellt.`,
@@ -3194,11 +3390,11 @@ router.get('/ordner-zip', requireViewDocuments, (req, res) => {
   });
   if (!eintraege.length) return res.status(400).json({ error: 'In diesem Ordner sind keine Dokumente verzeichnet.' });
   const wname = wurzelId ? cleanName((alle.find((x) => String(x.id) === wurzelId) || {}).name || 'Ordner') : (scope.area === 'office' ? 'Büroorganisation' : 'Fallakte');
-  zipAntwort(res, eintraege, 'Dokumente_' + wname + '_' + zipStamp() + '.zip');
+  return zipAntwort(res, eintraege, 'Dokumente_' + wname + '_' + zipStamp() + '.zip').catch(next);
 });
 /* Dateiliste eines Teilbaums (D10, E-Akte): gleiche Eingrenzung wie /ordner-zip, aber als
    Liste - der Client laedt die Dateien einzeln und baut die PDF-Sammelmappe selbst. */
-router.get('/ordner-dateien', requireViewDocuments, (req, res) => {
+router.get('/ordner-dateien', requireViewDocuments, (req, res, next) => {
   const scope = scopeFromReq(req, res); if (!scope) return;
   const wurzelId = String(req.query.folderId || '');
   const alle = folderAllStmt.all(scope.area, scope.caseId);
@@ -3213,10 +3409,10 @@ router.get('/ordner-dateien', requireViewDocuments, (req, res) => {
   }
   const basis = wurzelId ? pfadVon(wurzelId) : [];
   const drin = (fid) => { const seg = pfadVon(String(fid || '')); return !wurzelId || (seg.length >= basis.length && basis.every((s, i) => seg[i] === s)); };
-  const rows = db.prepare("SELECT id, name, mime_type, size, sha256, folder_id, updated_at FROM live_doc_files WHERE area = ? AND case_id = ? AND deleted_at = ''").all(scope.area, scope.caseId)
+  const rows = db.prepare("SELECT id, name, mime_type, size, sha256, folder_id, updated_at, cloud_mount_id FROM live_doc_files WHERE area = ? AND case_id = ? AND deleted_at = ''").all(scope.area, scope.caseId)
     .filter((r) => drin(r.folder_id))
     .map((r) => ({ id: r.id, name: r.name, mimeType: r.mime_type, size: r.size, sha256: r.sha256 || '', updatedAt: r.updated_at,
-      pfad: pfadVon(String(r.folder_id || '')).slice(basis.length).join('/'), available: !!findBlobPath(r) }));
+      pfad: pfadVon(String(r.folder_id || '')).slice(basis.length).join('/'), available: !!r.cloud_mount_id || !!findBlobPath(r) }));
   rows.sort((a, b) => (a.pfad + '/' + a.name).localeCompare(b.pfad + '/' + b.name, 'de'));
   res.json({ files: rows, expectedCount: rows.length, missingCount: rows.filter((row) => !row.available).length });
 });
@@ -3481,6 +3677,7 @@ router.patch('/files/:id/wiedervorlage', requireEditDocuments, (req, res) => {
   if (datum && !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return res.status(400).json({ error: 'Datum bitte als JJJJ-MM-TT.' });
   const notiz = String(req.body?.notiz || '').slice(0, 500);
   const linked = documentFollowupStmt.get(row.id);
+  if (followupBusy(row.id)) return res.status(409).json({ error: followupBusyMessage });
   if (datum && !linked) {
     try { require('../calendar/source-preferences').create(db).assertLocalAllowed(req.session.userId, 'task'); }
     catch (error) { return res.status(error.status || 500).json({ error: error.message }); }
@@ -3662,7 +3859,7 @@ const bkRetainAbandonedLineageStmt = db.prepare(`
 `);
 const bkAdminForPasswordStmt = db.prepare(`
   SELECT id,password_hash
-    FROM users
+    FROM live_users
    WHERE id=? AND active<>0 AND is_admin<>0 AND allow_online<>0
 `);
 const bkStrictAuditStmt = db.prepare(`
@@ -5214,7 +5411,7 @@ router.post('/pair-jobs/erkennen', requireEditDocuments, async (req, res) => {
 const wdListStmt = db.prepare('SELECT id, label, created_at, last_used_at FROM doc_webdav_tokens WHERE user_id = ? ORDER BY created_at DESC');
 const wdInsStmt = db.prepare('INSERT INTO doc_webdav_tokens (id, user_id, label, pass_hash) VALUES (?, ?, ?, ?)');
 const wdDelStmt = db.prepare('DELETE FROM doc_webdav_tokens WHERE id = ? AND user_id = ?');
-const wdUserStmt = db.prepare('SELECT username FROM users WHERE id = ?');
+const wdUserStmt = db.prepare('SELECT username FROM live_users WHERE id = ?');
 function appPasswortNeu() {
   // Ohne verwechselbare Zeichen (0/O, 1/l/I), Form Xxxx-Xxxx-Xxxx - gut abtippbar am ⌘K-Dialog.
   const alph = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -5349,6 +5546,19 @@ router.post('/export-ablage', requireEditDocuments, (req, res) => {
   const name = uniqueName(scope.area, scope.caseId, folderId, wunsch, id);
   const mimeType = String(req.body?.mimeType || 'application/pdf').slice(0, 120);
   const herkunft = String(req.body?.herkunft || 'export') === 'schnappschuss' ? 'schnappschuss' : 'export';
+  if (cloudOnly()) {
+    exStmts();
+    return cloudUpload(req, res, { ...scope, folderId, fileName: wunsch, mimeType, bytes, pages: req.body?.pages,
+      link(fileId) {
+        exImpIns.run(EXPORT_QUELLE, historyId + '|' + fileId, fileId);
+        db.prepare(`INSERT INTO doc_links(module,owner_id,slot,file_id,detail_json) VALUES('export',?,'',?,?)
+          ON CONFLICT(module,owner_id,slot) DO UPDATE SET file_id=excluded.file_id,detail_json=excluded.detail_json`)
+          .run(historyId, fileId, JSON.stringify({herkunft}));
+      },
+      result(entry) { return { ...entry, fileId: entry.id, ...scope, folderId, ordnerPfad: teile.join('/'),
+        historyId, gespeichertAm: new Date().toISOString(), herkunft, pages: Number(req.body?.pages) || 0 }; }
+    });
+  }
   let placed;
   try {
     placed = documentStorage.placeBuffer({
@@ -5407,10 +5617,10 @@ router.post('/export-ablage', requireEditDocuments, (req, res) => {
    Zusaetzlich wird die Zuordnung geprueft: doc_module_import muss diese Datei genau diesem
    Historieneintrag zuschreiben. Ein am Client erfundener Verweis kann deshalb NIE als
    "unveraendert" erscheinen. */
-router.post('/export-ablage/status', requireViewDocuments, (req, res) => {
+router.post('/export-ablage/status', requireViewDocuments, async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 400) : [];
   exStmts();
-  const out = items.map((it) => {
+  const inspect = async it => {
     const fileId = String(it && it.fileId || '');
     const soll = String(it && it.sha256 || '').toLowerCase();
     const hid = String(it && it.historyId || '');
@@ -5427,6 +5637,14 @@ router.post('/export-ablage/status', requireViewDocuments, (req, res) => {
       const b = exImpVonDatei.get(EXPORT_QUELLE, fileId);
       if (!b || String(b.quell_id).split('|')[0] !== hid) { a.grund = 'nicht_zugeordnet'; return a; }
     }
+    if (row.cloud_mount_id) {
+      try { await cloudStorage.read(row); }
+      catch (_) { a.grund = 'cloud_nicht_verifiziert'; return a; }
+      a.quelle = 'cloud'; a.sha256 = row.sha256;
+      a.stand = soll === row.sha256 ? 'unveraendert' : 'veraendert';
+      a.grund = a.stand === 'unveraendert' ? '' : 'inhalt_abweichend';
+      return a;
+    }
     const p = findBlobPath(row);
     if (!p) { a.grund = 'blob_weg'; return a; }
     let ist = '';
@@ -5441,7 +5659,12 @@ router.post('/export-ablage/status', requireViewDocuments, (req, res) => {
     if (ist === soll) { a.stand = 'unveraendert'; a.grund = ''; return a; }
     a.stand = 'veraendert'; a.grund = 'inhalt_abweichend';
     return a;
-  });
+  };
+  const out = [];
+  for (const item of items) {
+    if (res.destroyed) return;
+    out.push(await inspect(item));
+  }
   res.json({ items: out });
 });
 /* Bestandsaufnahme fuer die Auslagerung der Alt-Schnappschuesse (Nutzer loest sie aus).
@@ -5663,6 +5886,7 @@ function dateiPapierkorb(row, userId) {
   return moveFileToTrash(row, userId);
 }
 function dateiVerschieben(row, folderId, wantedName) {
+  if (row.cloud_mount_id) return dateiUmhaengen(row, row.area, row.case_id, folderId, wantedName);
   const name = uniqueName(row.area, row.case_id, String(folderId || ''), wantedName || row.name, row.id);
   const moved = documentStorage.relocate(row, row.area, row.case_id, String(folderId || ''), name);
   fileUpdStmt.run({ id: row.id, name: moved.name, folderId: String(folderId || ''), pages: row.pages, ocrStatus: row.ocr_status });
@@ -5674,10 +5898,17 @@ function dateiVerschieben(row, folderId, wantedName) {
 }
 function dateiUmhaengen(row, area, caseId, folderId, wantedName) {
   if (!row) throw new Error('Datei nicht gefunden.');
-  const targetArea = area === 'office' ? 'office' : 'case';
+  const targetArea = area === 'office' || area === 'management' ? area : 'case';
   const targetCaseId = targetArea === 'case' ? String(caseId || '') : '';
   const targetFolderId = String(folderId || '');
   const name = uniqueName(targetArea, targetCaseId, targetFolderId, wantedName || row.name, row.id);
+  if (row.cloud_mount_id) {
+    if (!destinationExists(targetArea,targetCaseId,targetFolderId)) throw new Error('Zielordner nicht gefunden.');
+    db.prepare(`UPDATE doc_files SET area=?,case_id=?,folder_id=?,name=?,name_key=?,updated_at=datetime('now')
+      WHERE id=? AND cloud_mount_id=?`).run(targetArea,targetCaseId,targetFolderId,name,
+        documentNames.vergleichsschluessel(name),row.id,row.cloud_mount_id);
+    return { name, storageRelpath:'', filePath:null, adjustments:[] };
+  }
   const moved = documentStorage.relocate(row, targetArea, targetCaseId, targetFolderId, name);
   db.transaction(() => {
     db.prepare(`
@@ -5722,7 +5953,7 @@ function dateiKopie(row, folderId, wantedName, createdBy) {
   }
   return { id, name: target.name, target };
 }
-module.exports.intern = { findBlobPath, blobDirFor, cleanName, mountOrdner, mountSchreib, mountInfo, mountListe, mountLese, versionSichern, dateiAblegen, dateiErsetzen, scanStatusSetzen, readCfg, ordnerSicherstellen, intakeName, modulStatusSetzen, aktivitaet: actLog,
+module.exports.intern = { cloudOnly, cloudPlace, cloudUpload, cloudStorage, refreshLiveDocumentSession, findBlobPath, blobDirFor, cleanName, mountOrdner, mountSchreib, mountInfo, mountListe, mountLese, versionSichern, dateiAblegen, dateiErsetzen, scanStatusSetzen, readCfg, ordnerSicherstellen, intakeName, modulStatusSetzen, aktivitaet: actLog,
   MAX_FILE, MAX_JSON_FILE, groessenText, zuGrossText, scopePruefen, ordnerGibts, dateiZeile, dateiEintragen, dateiZiel, dateiTempPublizieren,
   dateiTempErsetzen: dateiMitTempErsetzen, dateiPapierkorb, dateiVerschieben, dateiUmhaengen, dateiKopie, uniqueName,
   documentStorage, ordnerPhysisch: (folderId) => syncFolderPath(folderGetStmt.get(String(folderId))),

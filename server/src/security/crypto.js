@@ -50,4 +50,24 @@ function decrypt(stored) {
   return decryptStrict(stored);
 }
 
-module.exports = { encrypt, decrypt, decryptStrict };
+// Binäre Dokumente bleiben im Arbeitsspeicher. Eine getrennte Schlüsselverwendung
+// und die Dokument-ID als authentifizierte Zusatzdaten binden den Inhalt an seine Akte.
+function documentKey() {
+  return crypto.hkdfSync('sha256', loadKey(), Buffer.alloc(0), 'betreuungsbuero/document/v1', 32);
+}
+function sealDocument(bytes, id) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', documentKey(), iv);
+  cipher.setAAD(Buffer.from(id));
+  const content = cipher.update(bytes);
+  const end = cipher.final();
+  return Buffer.concat([iv, cipher.getAuthTag(), content, end]);
+}
+function openDocument(data, id) {
+  if (!Buffer.isBuffer(data) || data.length <= 28) throw new Error('Unvollständiges Cloud-Dokument.');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', documentKey(), data.subarray(0, 12));
+  decipher.setAAD(Buffer.from(id));
+  decipher.setAuthTag(data.subarray(12, 28));
+  return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]);
+}
+module.exports = { encrypt, decrypt, decryptStrict, sealDocument, openDocument };

@@ -62,7 +62,7 @@ function escapeIcsText(v) {
     .replace(/\\/g, '\\\\')
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
-    .replace(/\n/g, '\\n');
+    .replace(/\r\n|\r|\n/g, '\\n');
 }
 
 // "20260709T090000Z" -> "2026-07-09T09:00:00Z", "20260709" (VALUE=DATE) -> "2026-07-09T00:00:00"
@@ -109,7 +109,7 @@ function isoToIcsDate(iso, allDay) {
 function parseIcsComponents(text) {
   const lines = unfoldIcsLines(text);
   const components = [];
-  let current = null;
+  let current = null, nested=0;
   for (const line of lines) {
     const colonIdx = line.indexOf(':');
     if (colonIdx < 0) continue;
@@ -127,6 +127,11 @@ function parseIcsComponents(text) {
       continue;
     }
     if (!current) continue;
+    // VALARM besitzt ebenfalls DESCRIPTION und kann eine eigene ATTENDEE-
+    // Zeile enthalten. Niemals den Text des Haupttermins damit ersetzen.
+    if (upperName==='BEGIN') { nested++; continue; }
+    if (upperName==='END') { nested=Math.max(0,nested-1); continue; }
+    if (nested) continue;
     const isAllDay = paramParts.some((p) => /^VALUE=DATE$/i.test(p));
     current.props[upperName] = { value, isAllDay };
   }
@@ -138,12 +143,15 @@ function componentToEvent(comp) {
   const allDay = !!(p.DTSTART && p.DTSTART.isAllDay);
   return {
     uid: p.UID ? p.UID.value : '',
+    hasGuests: !!(p.ATTENDEE || p.ORGANIZER),
+    hasExceptions: !!(p['RECURRENCE-ID'] || p.RDATE || p.EXDATE),
+    cancelled: p.STATUS?.value === 'CANCELLED',
     title: unescapeIcsText(p.SUMMARY ? p.SUMMARY.value : ''),
     description: unescapeIcsText(p.DESCRIPTION ? p.DESCRIPTION.value : ''),
     location: unescapeIcsText(p.LOCATION ? p.LOCATION.value : ''),
     startAt: p.DTSTART ? icsDateToIso(p.DTSTART.value, allDay) : '',
     endAt: p.DTEND ? icsDateToIso(p.DTEND.value, allDay) : (p.DTSTART ? icsDateToIso(p.DTSTART.value, allDay) : ''),
-    allDay,
+    allDay, free: p.TRANSP?.value === 'TRANSPARENT',
     // Wiederholung (Serientermine) aus der RRULE lesen und ins App-Modell uebersetzen.
     recurrenceRule: p.RRULE ? recurrence.rruleToModelJson(p.RRULE.value) : ''
   };
@@ -154,6 +162,9 @@ function componentToTodo(comp) {
   const status = p.STATUS ? p.STATUS.value.toUpperCase() : '';
   return {
     uid: p.UID ? p.UID.value : '',
+    hasGuests: !!(p.ATTENDEE || p.ORGANIZER),
+    hasExceptions: !!(p['RECURRENCE-ID'] || p.RDATE || p.EXDATE),
+    cancelled: p.STATUS?.value === 'CANCELLED',
     title: unescapeIcsText(p.SUMMARY ? p.SUMMARY.value : ''),
     description: unescapeIcsText(p.DESCRIPTION ? p.DESCRIPTION.value : ''),
     dueAt: p.DUE ? icsDateToIso(p.DUE.value, p.DUE.isAllDay) : '',
@@ -179,7 +190,7 @@ function icsNow() {
   return isoToIcsDate(new Date().toISOString(), false);
 }
 
-function buildVevent({ uid, title, description, location, startAt, endAt, allDay, recurrenceRule, reminderMinutes }) {
+function buildVevent({ uid, title, description, location, startAt, endAt, allDay, free, recurrenceRule, reminderMinutes }) {
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Betreuungsbuero-Dokumentenassistent//DE',
     'BEGIN:VEVENT',
@@ -189,9 +200,10 @@ function buildVevent({ uid, title, description, location, startAt, endAt, allDay
   ];
   if (description) lines.push(`DESCRIPTION:${escapeIcsText(description)}`);
   if (location) lines.push(`LOCATION:${escapeIcsText(location)}`);
+  if (free) lines.push('TRANSP:TRANSPARENT');
   const dtstart = isoToIcsDate(startAt, allDay);
   lines.push(`DTSTART${allDay ? ';VALUE=DATE' : ''}:${dtstart}`);
-  lines.push(`DTEND${allDay ? ';VALUE=DATE' : ''}:${isoToIcsDate(endAt || startAt, allDay)}`);
+  if (allDay || !free || endAt!==startAt) lines.push(`DTEND${allDay ? ';VALUE=DATE' : ''}:${isoToIcsDate(endAt || startAt, allDay)}`);
   // Serientermin: RRULE aus dem App-Modell erzeugen. UNTIL muss dieselbe Wertart tragen wie
   // DTSTART (siehe modelToRRule) - sonst weisen strenge Gegenstellen den Termin ab.
   const rrule = recurrence.modelToRRule(recurrenceRule, allDay ? 'date' : (/Z$/i.test(dtstart) ? 'utc' : 'floating'));
@@ -215,7 +227,8 @@ function buildVtodo({ uid, title, description, dueAt, done, priority }) {
     `STATUS:${done ? 'COMPLETED' : 'NEEDS-ACTION'}`
   ];
   if (description) lines.push(`DESCRIPTION:${escapeIcsText(description)}`);
-  if (dueAt) lines.push(`DUE:${isoToIcsDate(dueAt, false)}`);
+  if (/^\d{4}-\d\d-\d\d$/.test(dueAt)) lines.push('DUE;VALUE=DATE:'+isoToIcsDate(dueAt,true));
+  else if (dueAt) lines.push(`DUE:${isoToIcsDate(dueAt, false)}`);
   if (done) lines.push(`PERCENT-COMPLETE:100`, `COMPLETED:${icsNow()}`);
   lines.push('END:VTODO', 'END:VCALENDAR');
   return lines.join('\r\n');
@@ -226,9 +239,9 @@ function buildVtodo({ uid, title, description, dueAt, done, priority }) {
 const xmlParser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', removeNSPrefix: true });
 
 async function davRequest(url, { method, headers, body, signal = AbortSignal.timeout(30000) }) {
-  const res = await fetch(url, { method, headers, body, signal });
+  const res = await fetch(url, { method, headers, body, signal, ...(headers?.['If-Match'] || headers?.['If-None-Match'] ? {redirect:'error'} : {}) });
   const text = await res.text();
-  return { status: res.status, ok: res.ok || res.status === 207, text };
+  return { status: res.status, ok: res.ok || res.status === 207, text, etag: res.headers?.get?.('etag') || '' };
 }
 
 function collectionOrigin(url) {
@@ -321,34 +334,37 @@ async function fetchTodos(cfg) {
 }
 
 async function pushEvent(cfg, event) {
-  const uid = event.uid || crypto.randomUUID();
+  const uid = event.uid || event.requestId || crypto.randomUUID();
   const href = event.href || `${cfg.calendar_url.replace(/\/?$/, '/')}${uid}.ics`;
   const ics = buildVevent({ ...event, uid });
-  const { status, ok } = await davRequest(href, {
+  const { status, ok, etag } = await davRequest(href, {
     method: 'PUT',
-    headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/calendar; charset=utf-8' },
+    headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/calendar; charset=utf-8',
+      ...(event.etag ? {'If-Match':event.etag} : !event.uid ? {'If-None-Match':'*'} : {}) },
     body: ics
   });
-  if (!ok) throw new Error(`Termin konnte nicht auf dem Server gespeichert werden (Status ${status}).`);
-  return { uid, href };
+  if (!ok) throw Object.assign(new Error(`Termin konnte nicht auf dem Server gespeichert werden (Status ${status}).`), { status });
+  return { uid, href, etag };
 }
 
 async function pushTodo(cfg, todo) {
-  const uid = todo.uid || crypto.randomUUID();
+  const uid = todo.uid || todo.requestId || crypto.randomUUID();
   const href = todo.href || `${cfg.todo_url.replace(/\/?$/, '/')}${uid}.ics`;
   const ics = buildVtodo({ ...todo, uid });
-  const { status, ok } = await davRequest(href, {
+  const { status, ok, etag } = await davRequest(href, {
     method: 'PUT',
-    headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/calendar; charset=utf-8' },
+    headers: { Authorization: authHeader(cfg), 'Content-Type': 'text/calendar; charset=utf-8',
+      ...(todo.etag ? {'If-Match':todo.etag} : !todo.uid ? {'If-None-Match':'*'} : {}) },
     body: ics
   });
-  if (!ok) throw new Error(`Aufgabe konnte nicht auf dem Server gespeichert werden (Status ${status}).`);
-  return { uid, href };
+  if (!ok) throw Object.assign(new Error(`Aufgabe konnte nicht auf dem Server gespeichert werden (Status ${status}).`), { status });
+  return { uid, href, etag };
 }
 
-async function deleteRemote(cfg, href) {
+async function deleteRemote(cfg, href, etag) {
   if (!href) return;
-  await davRequest(href, { method: 'DELETE', headers: { Authorization: authHeader(cfg) } });
+  const result = await davRequest(href, { method: 'DELETE', headers: { Authorization: authHeader(cfg), ...(etag ? {'If-Match':etag} : {}) } });
+  if (!result.ok && ![404, 410].includes(result.status)) throw Object.assign(new Error('Externe Löschung nicht bestätigt.'), { status: result.status });
 }
 
 // ===== Kalender-Discovery (Nutzerwunsch: mehrere Kalender/Aufgabenlisten je Konto) =====

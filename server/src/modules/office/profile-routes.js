@@ -14,11 +14,12 @@ const path = require('path');
 const crypto = require('crypto');
 const { DATA_ROOT } = require('../../config/paths');
 const db = require('../../database/index');
-const cryptoHelper = require('../../security/crypto');
+const { hasPermission: userHasPermission } = require('../../middleware/authorization');
 const { requireAuth, requireOfficeProfileEdit, hasPermission } = require('../../middleware/authentication');
 const { logAction } = require('../../middleware/audit');
 const { createModuleFiles } = require('../documents/module-files');
-const moduleFiles = createModuleFiles({ db, documents: require('../documents/routes').intern });
+const documents = require('../documents/routes').intern;
+const moduleFiles = createModuleFiles({ db, documents });
 const financeIntern = require('../finance/routes').intern;
 const invoiceIntern = require('../finance/invoice-routes').intern;
 const mileageIntern = require('../finance/mileage-routes').intern;
@@ -104,36 +105,98 @@ router.put('/', requireOfficeProfileEdit, (req, res) => {
   res.json({ profile: publicProfile(getProfileStmt.get()) });
 });
 
-router.get('/logo', requireAuth, (req, res) => {
+const logoFile = db.prepare(`SELECT f.* FROM doc_links l JOIN doc_files f ON f.id=l.file_id
+  WHERE l.module='office-logo' AND l.owner_id='default' AND l.slot=''`);
+const logoActor = db.prepare('SELECT * FROM users WHERE id=? AND active=1');
+const setLogoLink = db.prepare(`INSERT INTO doc_links(module,owner_id,slot,file_id,detail_json)
+  VALUES('office-logo','default','',?,'{}')
+  ON CONFLICT(module,owner_id,slot) DO UPDATE SET file_id=excluded.file_id,detail_json='{}',created_at=datetime('now')`);
+function officeFile(file) {
+  return file && file.area==='office' && !file.case_id && !file.deleted_at;
+}
+function logoCanEdit(session) {
+  return userHasPermission(logoActor.get(session.userId),session.mode,'manageOfficeProfile');
+}
+function logoHeaders(res,row) {
+  res.setHeader('Content-Type',row.logo_mime_type || 'application/octet-stream');
+  res.setHeader('Cache-Control','private, no-cache');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Content-Security-Policy',"sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:");
+}
+function legacyLogo(row) {
+  const name=row?.logo_filename;
+  return name && path.basename(name)===name && name!=='.' && name!=='..' ? path.join(LOGO_DIR,name) : null;
+}
+router.get('/logo', requireAuth, async (req, res) => {
   const row = getProfileStmt.get();
   if (!row?.logo_filename) return res.status(404).json({ error: 'Kein Logo hinterlegt.' });
+  const file=logoFile.get();
+  if(file&&!officeFile(file))return res.status(404).json({error:'Logo-Datei nicht verfügbar.'});
+  if(file?.cloud_mount_id) {
+    let bytes;
+    try { bytes=await documents.cloudStorage.read(file); }
+    catch (_) { return res.status(502).json({error:'Das Bürologo ist in der Cloud nicht erreichbar oder konnte nicht geprüft werden.'}); }
+    const current=logoFile.get();
+    if(!officeFile(current)||current.id!==file.id)return res.status(409).json({error:'Das Bürologo wurde zwischenzeitlich geändert.'});
+    logoHeaders(res,row);
+    return res.send(bytes);
+  }
   const central = moduleFiles.resolve('office-logo', 'default', '', false);
-  const filePath = (central && central.filePath) || path.join(LOGO_DIR, row.logo_filename);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Logo-Datei nicht gefunden.' });
-  res.setHeader('Content-Type', row.logo_mime_type || 'application/octet-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  fs.createReadStream(filePath).pipe(res);
+  const filePath = central ? central.filePath : legacyLogo(row);
+  if (!filePath||!fs.existsSync(filePath)) return res.status(404).json({ error: 'Logo-Datei nicht gefunden.' });
+  logoHeaders(res,row);
+  fs.createReadStream(filePath).on('error',()=>{
+    if(res.headersSent)res.destroy();
+    else res.status(404).type('json').json({error:'Logo-Datei nicht verfügbar.'});
+  }).pipe(res);
 });
 
 router.post('/logo', requireOfficeProfileEdit, (req, res) => {
   const { filename, mimeType, dataBase64 } = req.body || {};
-  if (!filename || !dataBase64) return res.status(400).json({ error: 'Dateiname und Inhalt erforderlich.' });
-  if (!/^image\//.test(mimeType || '')) return res.status(400).json({ error: 'Nur Bilddateien sind als Logo erlaubt.' });
+  if (typeof filename!=='string'||!filename.trim()||typeof dataBase64!=='string'||!dataBase64) return res.status(400).json({ error: 'Dateiname und Inhalt erforderlich.' });
+  if (typeof mimeType!=='string'||!/^image\/[a-zA-Z0-9.+_-]+$/.test(mimeType)) return res.status(400).json({ error: 'Nur Bilddateien sind als Logo erlaubt.' });
   let bytes;
   try { bytes = Buffer.from(dataBase64, 'base64'); } catch (_e) { return res.status(400).json({ error: 'Ungültige Dateidaten.' }); }
+  if (!bytes.length) return res.status(400).json({error:'Leere Bilddatei.'});
   if (bytes.length > 5 * 1024 * 1024) return res.status(400).json({ error: 'Logo darf höchstens 5 MB groß sein.' });
   const existing = getProfileStmt.get();
+  const previous=logoFile.get();
+  if (previous&&!officeFile(previous))return res.status(409).json({error:'Die Logo-Verknüpfung muss zuerst geprüft werden.'});
+  if (documents.cloudOnly()) {
+    const fileName=documents.cleanName(filename);
+    if(!fileName)return res.status(400).json({error:'Ungültiger Dateiname.'});
+    return documents.cloudUpload(req,res,{
+      area:'office',caseId:'',folderId:'',fileName,mimeType,bytes,
+      link(id){
+        const current=logoFile.get();
+        if(!logoCanEdit(req.session)||current?.id!==previous?.id||(current&&!officeFile(current))||
+          getProfileStmt.get()?.logo_filename!==existing?.logo_filename)throw new Error('Logo oder Berechtigung geändert.');
+        const next=documents.dateiZeile(id);
+        if(!officeFile(next)||!next.cloud_mount_id)throw new Error('Cloud-Datei fehlt.');
+        setLogoLink.run(id);
+        setLogoStmt.run({filename:next.name,mimeType});
+        logAction(req,'office-profile.logo-update','office-profile','default',{filename:next.name});
+      },
+      result:profileBody
+    });
+  }
   let central;
   try {
-    central = moduleFiles.replace({
+    const spec = {
       module: 'office-logo', ownerId: 'default', slot: '', filename,
       mimeType: mimeType || 'application/octet-stream', bytes,
       createdBy: req.session.userId, date: new Date().toISOString(), keepName: true
-    });
+    };
+    // Nach dem Wechsel zur lokalen Ablage ersetzt eine neue Datei die Verknüpfung.
+    // Ein früheres Cloud-Original bleibt als eigenständiges Dokument erhalten.
+    central = previous?.cloud_mount_id ? db.transaction(()=>{
+      moduleFiles.unlink('office-logo','default','');
+      return moduleFiles.store(spec);
+    })() : moduleFiles.replace(spec);
   } catch (error) {
     return res.status(500).json({ error: 'Logo konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  if (existing?.logo_filename) { try { fs.unlinkSync(path.join(LOGO_DIR, existing.logo_filename)); } catch (_e) { /* Legacy-Fallback */ } }
+  if (!previous&&legacyLogo(existing)) { try { fs.unlinkSync(legacyLogo(existing)); } catch (_e) { /* Legacy-Fallback */ } }
   setLogoStmt.run({ filename: central.name, mimeType: mimeType || 'application/octet-stream' });
   logAction(req, 'office-profile.logo-update', 'office-profile', 'default', { filename });
   res.json({ profile: publicProfile(getProfileStmt.get()) });
@@ -141,9 +204,12 @@ router.post('/logo', requireOfficeProfileEdit, (req, res) => {
 
 router.delete('/logo', requireOfficeProfileEdit, (req, res) => {
   const existing = getProfileStmt.get();
-  moduleFiles.unlink('office-logo', 'default', '');
-  if (existing?.logo_filename) { try { fs.unlinkSync(path.join(LOGO_DIR, existing.logo_filename)); } catch (_e) { /* ignore */ } }
-  setLogoStmt.run({ filename: '', mimeType: '' });
+  const previous=logoFile.get();
+  db.transaction(()=>{
+    moduleFiles.unlink('office-logo', 'default', '');
+    setLogoStmt.run({ filename: '', mimeType: '' });
+  })();
+  if (!previous&&legacyLogo(existing)) { try { fs.unlinkSync(legacyLogo(existing)); } catch (_e) { /* ignore */ } }
   logAction(req, 'office-profile.logo-delete', 'office-profile', 'default', {});
   res.json({ profile: publicProfile(getProfileStmt.get()) });
 });

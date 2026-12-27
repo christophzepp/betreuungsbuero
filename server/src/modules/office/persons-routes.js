@@ -38,7 +38,7 @@ function requirePersonsEdit(req, res, next) {
   return res.status(403).json({ error: 'Zum Verwalten von Personen wird das Recht „Bürostammdaten verwalten“ benötigt.' });
 }
 
-const getPersonStmt = db.prepare('SELECT * FROM persons WHERE id = ?');
+const getPersonStmt = db.prepare('SELECT * FROM live_persons WHERE id = ?');
 const listPersonsStmt = db.prepare(`
   SELECT p.*, u.username, u.is_admin, u.active AS user_active, u.is_demo AS user_is_demo
   FROM persons p LEFT JOIN users u ON u.id = p.user_id
@@ -87,6 +87,7 @@ function kennungKonflikt(kennung, eigeneId) {
   if (!k) return null;
   const row = db.prepare('SELECT id, first_name, last_name FROM persons WHERE kennung = ? COLLATE NOCASE AND id <> ?')
     .get(k, eigeneId || '');
+  if (row && !getPersonStmt.get(row.id)) return { first_name: '', last_name: '' };
   return row || null;
 }
 
@@ -243,7 +244,7 @@ router.delete('/:id', requirePersonsEdit, (req, res) => {
    Verweise still zum Mitarbeiter wurden) und Deaktivierte. Sonst entsteht eine neue Person
    aus den Profilfeldern. Wird von den Admin-Nutzerrouten und der Ersteinrichtung gerufen. */
 function ensurePersonForUser(userId, personId) {
-  const u = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+  const u = db.prepare('SELECT * FROM live_users WHERE id = ?').get(userId);
   if (!u) return null;
   const vorhandene = db.prepare('SELECT * FROM persons WHERE user_id = ?').get(userId);
   if (vorhandene) return vorhandene.id;
@@ -284,7 +285,7 @@ function ensurePersonForUser(userId, personId) {
    nachziehen - Gegenrichtung zum Spiegel oben. Kennungs-Kollision wirft, damit die Nutzerroute
    sie als 409 melden kann, BEVOR etwas geschrieben ist. */
 function syncPersonFromUser(userId) {
-  const u = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+  const u = db.prepare('SELECT * FROM live_users WHERE id = ?').get(userId);
   if (!u) return;
   const person = db.prepare('SELECT * FROM persons WHERE user_id = ?').get(userId);
   if (!person) { ensurePersonForUser(userId); return; }
@@ -323,6 +324,6 @@ module.exports.personAnzeigeName = function personAnzeigeName(wert) {
   const v = String(wert == null ? '' : wert).trim();
   if (!v) return '';
   if (!UUID_MUSTER.test(v)) return v;
-  const p = db.prepare('SELECT first_name, last_name FROM persons WHERE id = ?').get(v);
+  const p = db.prepare('SELECT first_name, last_name FROM live_persons WHERE id = ?').get(v);
   return p ? [p.first_name, p.last_name].filter(Boolean).join(' ').trim() : '';
 };

@@ -346,7 +346,7 @@ router.post('/switch-mode', requireAuth, (req, res) => {
   }
   const user = getUserById.get(req.session.userId);
   if (!user) return res.status(401).json({ error: 'Nicht angemeldet.' });
-  if (user.active === 0) return res.status(403).json({ error: 'Dieses Konto ist deaktiviert.' });
+  if (user.active === 0 || user.is_demo) return res.status(403).json({ error: 'Dieses Konto ist für den Moduswechsel gesperrt.' });
   if (!user.is_admin && !user.allow_mode_switch) {
     return res.status(403).json({ error: 'Dieses Konto darf den Modus nicht wechseln.' });
   }
@@ -418,7 +418,8 @@ router.get('/me', (req, res) => {
     return res.status(401).json({ error: 'Nicht angemeldet.' });
   }
   const user = getUserById.get(req.session.userId);
-  if (!user) {
+  if (!user || !user.active || !!user.is_demo !== (req.session.mode === 'demo') ||
+      !!user.is_demo !== !!req.session.isDemo || (user.is_demo && !demoErlaubt())) {
     return res.status(401).json({ error: 'Nicht angemeldet.' });
   }
   if (recoveryMode.isActive() && !user.is_admin) {

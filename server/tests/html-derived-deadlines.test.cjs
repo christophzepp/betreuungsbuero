@@ -153,7 +153,9 @@ test('Posteingang und Fallintake erhalten Herkunft auch bei Korrekturen und verh
   assert.equal(f.c.window.__frFindFrist(d).id, id);
   assert.equal(f.c.window.__frAddFromInbox(d), id);
   assert.equal(f.c.state.caseData.fristen.length, 1);
-  assert.equal(saved.dueDate, '2026-11-20'); assert.equal(saved.routing, 'todo');
+  assert.equal(saved.dueDate, '2026-11-20'); assert.equal(saved.routing, 'calendar');
+  assert.equal(saved.calendarPlan,1);
+  assert.equal(saved.todoId,'');
 });
 test('Schon erledigte alte Quartalsfrist erscheint nach Korrektur des Abrechnungsbeginns nicht erneut', () => {
   const f = fixture('2026-12-10');

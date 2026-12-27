@@ -98,7 +98,7 @@ router.get('/', requireViewCases, (req, res) => {
   res.json({ documents: nurSichtbareNachLabel(req.session, listStmt.all()).map(publicDoc) });
 });
 
-router.post('/', requireEditCases, (req, res) => {
+router.post('/', requireEditCases, async (req, res) => {
   const { fileName, mimeType, dataBase64, receivedDate, inboxDate, caseId, caseLabel } = req.body || {};
   if (!fileName || !dataBase64) return res.status(400).json({ error: 'fileName und dataBase64 erforderlich.' });
   const assignment = fallZuordnung(caseId, caseLabel);
@@ -110,28 +110,29 @@ router.post('/', requireEditCases, (req, res) => {
   if (bytes.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Datei darf höchstens 25 MB groß sein.' });
   const id = crypto.randomUUID();
   const day = String(inboxDate || receivedDate || new Date().toISOString()).slice(0, 10);
-  let central;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'inbox', ownerId: id, slot: '', filename: fileName,
       mimeType: String(mimeType || 'application/octet-stream'), bytes,
       caseId: assignment.caseId, caseLabel: assignment.caseLabel,
       createdBy: req.session.userId, date: day,
       detail: { inboxDate: day, caseId: assignment.caseId }
+    }, moduleFiles.guard(req, 'editCases', assignment.caseId, () =>
+      fallZuordnung(caseId, caseLabel).caseId === assignment.caseId), central => {
+      insertStmt.run({
+        id, fileName: central.name, mimeType: String(mimeType || 'application/octet-stream'),
+        size: bytes.length, caseId: assignment.caseId, caseLabel: assignment.caseLabel,
+        inboxDate: day, receivedDate: String(receivedDate || day).slice(0, 10),
+        createdBy: req.session.userId
+      });
     });
   } catch (error) {
     return res.status(500).json({ error: 'Posteingang konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  insertStmt.run({
-    id, fileName: central.name, mimeType: String(mimeType || 'application/octet-stream'),
-    size: bytes.length, caseId: assignment.caseId, caseLabel: assignment.caseLabel,
-    inboxDate: day, receivedDate: String(receivedDate || day).slice(0, 10),
-    createdBy: req.session.userId
-  });
   res.status(201).json({ document: publicDoc(getStmt.get(id)) });
 });
 
-router.get('/:id/file', requireViewCases, (req, res) => {
+router.get('/:id/file', requireViewCases, async (req, res) => {
   const row = getStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Dokument nicht gefunden.' });
   const assignment = fallZuordnung(row.case_id, row.case_label);
@@ -139,10 +140,16 @@ router.get('/:id/file', requireViewCases, (req, res) => {
     return res.status(403).json({ error: 'Dieser Fall ist Ihrem Konto nicht zugeordnet.' });
   }
   const central = moduleFiles.resolve('inbox', row.id, '', false);
-  const filePath = (central && central.filePath) || inboxFilePath(row.id);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht gefunden.' });
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewCases', assignment.caseId, session => {
+    const current = getStmt.get(row.id);
+    return current && current.case_id === row.case_id && current.case_label === row.case_label &&
+      darfZuordnungSehen(session, fallZuordnung(current.case_id, current.case_label));
+  }));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || inboxFilePath(row.id);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht gefunden.' });
   res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
-  res.send(fs.readFileSync(filePath));
+  res.send(remote || fs.readFileSync(filePath));
 });
 
 router.put('/:id', requireEditCases, (req, res) => {

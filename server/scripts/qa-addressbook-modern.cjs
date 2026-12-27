@@ -12,6 +12,7 @@ if(process.env.QA_ORGANIZER)app.use('/ocr-assets',express.static(path.resolve(__
 app.get('/test-address.xlsx',(req,res)=>res.sendFile(path.resolve(__dirname,'../assets/templates/Adressverzeichnis_blank.xlsx')));
 app.get('/',(req,res)=>res.type('html').send(fs.readFileSync(path.resolve(__dirname,'../../outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html'))));
 if(process.env.QA_MAILVCARD)app.use('/api/mailbox',require('../src/modules/mail/mailbox-routes'));
+app.get(['/api/calendar/events/attachments-map','/api/todos/attachments-map'],(req,res)=>res.json({map:{}}));
 app.use('/api',(req,res)=>res.json({}));
 db.prepare("INSERT INTO users(id,username,password_hash) VALUES(1,'qa','fixture')").run();
 db.prepare("INSERT INTO cases(id,label,owner_user_id) VALUES('a','Mara Muster',1),('b','Jonas Beispiel',1)").run();
@@ -33,6 +34,7 @@ let server,browser;
  for(const mobile of (process.env.QA_MOBILE_ONLY?[true]:process.env.QA_DESKTOP_ONLY?[false]:[false,true])){
  if(process.env.QA_REGRESSIONS){const ended=JSON.parse(db.prepare('SELECT data_json FROM case_contacts WHERE id=?').get('ended').data_json);ended.status='Beendet';db.prepare('UPDATE case_contacts SET data_json=? WHERE id=?').run(JSON.stringify(ended),'ended')}
  const page=await browser.newPage({viewport:mobile?{width:390,height:process.env.QA_REGRESSIONS?700:844}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile,...(mobile?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})});
+ if(process.env.QA_NO_RANDOM_UUID)await page.addInitScript(()=>Object.defineProperty(crypto,'randomUUID',{value:undefined}));
  page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.message)});
  await page.route('**/*',r=>(r.request().url().startsWith(origin)||r.request().url().startsWith('blob:'+origin)||r.request().url().startsWith('data:image/'))?r.continue():r.abort());
  await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});await page.locator('#modeIntroNext').click();await page.waitForTimeout(250);
@@ -45,6 +47,7 @@ let server,browser;
   document.getElementById('loginGateOverlay')?.remove();window.showImportedAddressbook();
  });
  await page.locator('#addressbookModern').waitFor();await page.waitForTimeout(300);
+ if(process.env.QA_NO_RANDOM_UUID)assert.equal(await page.evaluate(()=>typeof crypto.randomUUID),'undefined');
  if(process.env.QA_FAX_COMMUNICATION){await require('./qa-addressbook-fax-communication.cjs')({page,mobile,db,errors});await page.close();continue;}
  if(process.env.QA_UNIFIED_EDITOR){await require('./qa-addressbook-unified-editor.cjs')({page,mobile,db,errors});await page.close();continue;}
  if(process.env.QA_ASSIGNMENT){await require('./qa-addressbook-assignment.cjs')({page,mobile,db,errors});await page.close();continue;}

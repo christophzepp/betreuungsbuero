@@ -80,6 +80,14 @@ function createDocumentMaterializations(options) {
   let knownCaseRevisions = new Map();
   let knownOfficeRevision = '';
   let knownRecoveryRevision = '';
+  // Das Ziel kann jederzeit umgestellt werden. Auch bereits fällige Aufträge
+  // dürfen danach kein lokales Abbild ersetzen oder ein altes Foto entfernen.
+  function caseArtifactsDisabled() {
+    if (!documents.cloudOnly?.()) return false;
+    caseQueue.clear();
+    knownCaseRevisions.clear();
+    return true;
+  }
   const getMaterial = db.prepare(`
     SELECT m.*, f.name, f.storage_relpath, f.mime_type, f.deleted_at
       FROM doc_materializations m
@@ -352,7 +360,7 @@ function createDocumentMaterializations(options) {
 
   function markCaseDirty(caseId, delayMs) {
     const id = String(caseId || '');
-    if (!id || !isLiveCaseId(id)) return false;
+    if (!id || !isLiveCaseId(id) || caseArtifactsDisabled()) return false;
     const due = Date.now() + Math.max(0, Number(delayMs === undefined ? CASE_DELAY_MS : delayMs) || 0);
     const previous = caseQueue.get(id);
     // Entprellen: jede neue Änderung verschiebt die Erzeugung nach hinten. Ein
@@ -560,10 +568,26 @@ function createDocumentMaterializations(options) {
     return definitions;
   }
 
-  function runCase(caseId, options) {
-    const runOptions = options || {};
+  function liveCase(caseId) {
     const row = db.prepare('SELECT id,label,stammdaten_json FROM cases WHERE id=?').get(String(caseId || ''));
     if (!row || !isLiveCaseId(row.id)) throw new Error('Fall nicht gefunden.');
+    return row;
+  }
+
+  // Die Übergaberoute prüft die Berechtigung vor dem Aufruf. Keine Dateien,
+  // Versionsmarken oder Warteschlangeneinträge während der Erzeugung anlegen.
+  function caseArtifactsForHandover(caseId) {
+    return caseArtifacts(liveCase(caseId)).map(({ artifactKind, name, mime, bytes }) => ({
+      artifactKind, name: documents.cleanName ? documents.cleanName(name) : name, mime, bytes
+    }));
+  }
+
+  function runCase(caseId, options) {
+    const runOptions = options || {};
+    const row = liveCase(caseId);
+    if (caseArtifactsDisabled()) {
+      throw new Error('Lokale Fallabbilder sind im Cloud-Betrieb ausgeschaltet. Aktuelle Abbilder entstehen erst bei der Übergabe.');
+    }
     const revisionBefore = runOptions.sourceRevision
       || runOptions.quickRevision // Übergang für interne Aufrufer älterer Builds
       || collectCaseStrongRevisions().get(String(row.id))
@@ -808,6 +832,9 @@ function createDocumentMaterializations(options) {
   function runAll(options) {
     const runOptions = options || {};
     const result = { cases: {}, office: [] };
+    if (caseArtifactsDisabled()) {
+      return { cases: {}, caseArtifactsDisabled: true, office: runOffice(runOptions) };
+    }
     const revisions = collectCaseStrongRevisions();
     for (const row of db.prepare('SELECT id FROM cases ORDER BY id').all().filter(row => isLiveCaseId(row.id))) {
       result.cases[row.id] = runCase(row.id, {
@@ -819,7 +846,7 @@ function createDocumentMaterializations(options) {
     return result;
   }
 
-  // Expliziter Vertrag für die Gesamtsicherung: alle Fallrevisionen werden stark
+  // Expliziter Vertrag für die Gesamtsicherung: alle lokal aktiven Fallrevisionen werden stark
   // geprüft, unveränderte Generatoren übersprungen und das portable
   // Security/Credentials-Paar wird in derselben Schranke frisch veröffentlicht.
   function prepareTotalBackup(options) {
@@ -828,7 +855,8 @@ function createDocumentMaterializations(options) {
 
   function scan(options) {
     const scanOptions = options || {};
-    const currentCases = collectCaseStrongRevisions();
+    const disabled = caseArtifactsDisabled();
+    const currentCases = disabled ? new Map() : collectCaseStrongRevisions();
     const currentOffice = collectOfficeStrongSource().revision;
     const recoveryState = recoveryKeys.current();
     let currentRecovery = '';
@@ -864,7 +892,8 @@ function createDocumentMaterializations(options) {
     knownOfficeRevision = currentOffice;
     knownRecoveryRevision = currentRecovery;
     lastTotalChanges = Number(db.prepare('SELECT total_changes() AS n').get().n) || 0;
-    return { cases: currentCases.size, pendingCases: caseQueue.size, officePending: !!officeDueAt };
+    return { cases: currentCases.size, pendingCases: caseQueue.size, officePending: !!officeDueAt,
+      ...(disabled ? { caseArtifactsDisabled: true } : {}) };
   }
 
   function scanIfChanged() {
@@ -879,6 +908,7 @@ function createDocumentMaterializations(options) {
     const now = Number(runOptions.now) || Date.now();
     const limit = Math.max(1, Number(runOptions.limit) || 10);
     const result = { cases: {}, office: null };
+    if (caseQueue.size && caseArtifactsDisabled()) result.caseArtifactsDisabled = true;
     let count = 0;
     for (const [caseId, due] of [...caseQueue.entries()].sort((a, b) => a[1] - b[1])) {
       if (due > now || count >= limit) continue;
@@ -906,15 +936,19 @@ function createDocumentMaterializations(options) {
   }
 
   function pending() {
+    const disabled = caseArtifactsDisabled();
     return {
       cases: [...caseQueue.entries()].map(([caseId, dueAt]) => ({ caseId, dueAt })),
+      ...(disabled ? { caseArtifactsDisabled: true } : {}),
       officeDueAt
     };
   }
 
   function status() {
     const keyStatus = recoveryKeys.publicStatus();
+    const disabled = caseArtifactsDisabled();
     return {
+      caseArtifactsDisabled: disabled,
       recoveryKeyConfigured: keyStatus.configured,
       recoveryKeyStrong: !!keyStatus.strong,
       recoveryKeyRequiresRotation: !!keyStatus.requiresRotation,
@@ -923,12 +957,12 @@ function createDocumentMaterializations(options) {
       recoveryKeySource: keyStatus.source,
       recoveryKeyError: keyStatus.error,
       items: db.prepare('SELECT * FROM doc_materializations ORDER BY scope_type,scope_id,artifact_kind').all()
-        .filter(row => row.scope_type !== 'case' || isLiveCaseId(row.scope_id))
+        .filter(row => row.scope_type !== 'case' || (!disabled && isLiveCaseId(row.scope_id)))
     };
   }
 
   return {
-    drain, markCaseDirty, markOfficeDirty, pending, prepareTotalBackup, runAll, runCase, runOffice,
+    caseArtifactsForHandover, drain, markCaseDirty, markOfficeDirty, pending, prepareTotalBackup, runAll, runCase, runOffice,
     scan, scanIfChanged, status
   };
 }

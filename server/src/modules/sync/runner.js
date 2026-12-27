@@ -7,8 +7,10 @@
 const crypto = require('crypto');
 const db = require('../../database/index');
 const sync = require('../calendar/sync');
+const statusSync = require('../calendar/status-sync');
 const contactsSync = require('../contacts/sync');
 const journal = require('./journal');
+const { beforeImport } = require('./microsoft-import');
 const applicationWriteBarrier = require('../../middleware/application-write-barrier');
 
 // Netzfehler von fetch (undici) melden sich nur als "fetch failed" - die eigentliche Ursache
@@ -27,88 +29,6 @@ const evInsertStmt = db.prepare(`
   INSERT INTO calendar_events (id, title, description, location, online_url, color, start_at, end_at, all_day, recurrence_rule, case_label, source, connection_id, calendar_ref, external_uid, external_href, external_etag, owner_user_id, visibility, updated_by)
   VALUES (@id, @title, @description, @location, @onlineUrl, @color, @startAt, @endAt, @allDay, @recurrenceRule, @caseLabel, @source, @connectionId, @calendarRef, @externalUid, @externalHref, @externalEtag, @ownerUserId, @visibility, @userId)
 `);
-const evUpdateStmt = db.prepare(`
-  UPDATE calendar_events SET title=@title, description=@description, location=@location, online_url=@onlineUrl, color=@color, start_at=@startAt, end_at=@endAt,
-    all_day=@allDay, recurrence_rule=@recurrenceRule, case_label=@caseLabel, external_uid=@externalUid, external_href=@externalHref, external_etag=@externalEtag, owner_user_id=@ownerUserId, visibility=@visibility, updated_at=datetime('now'), updated_by=@userId
-  WHERE id=@id
-`);
-const evDeleteStmt = db.prepare('DELETE FROM calendar_events WHERE id = ?');
-// Abgleich jetzt je (Verbindung + Kalender): ein Sync-Lauf eines Kalenders darf die Termine eines
-// ANDEREN Kalenders derselben Verbindung nicht als verwaist entfernen.
-const evFindStmt = db.prepare('SELECT id FROM calendar_events WHERE connection_id = ? AND calendar_ref = ? AND external_uid = ?');
-const evPrevStmt = db.prepare('SELECT case_label, online_url, color FROM calendar_events WHERE id = ?');
-const evMirroredStmt = db.prepare('SELECT id, external_uid FROM calendar_events WHERE connection_id = ? AND calendar_ref = ?');
-const evConnMirroredStmt = db.prepare("SELECT id, calendar_ref FROM calendar_events WHERE connection_id = ? AND external_uid != ''");
-
-const evTx = db.transaction((conn, calendarRef, remoteEvents, userId) => {
-  const seenUids = new Set();
-  for (const ev of remoteEvents) {
-    if (!ev.uid) continue;
-    seenUids.add(ev.uid);
-    const existing = evFindStmt.get(conn.id, calendarRef, ev.uid);
-    const row = {
-      title: ev.title, description: ev.description, location: ev.location, startAt: ev.startAt, endAt: ev.endAt || ev.startAt,
-      allDay: ev.allDay ? 1 : 0, recurrenceRule: ev.recurrenceRule || '', externalUid: ev.uid, externalHref: ev.href || '', externalEtag: ev.etag || '',
-      // Multi-User: Termine erben Zugehörigkeit + Sichtbarkeit ihrer Verbindung.
-      ownerUserId: (conn.owner_user_id == null ? null : conn.owner_user_id), visibility: (conn.visibility === 'private' ? 'private' : 'public'), userId
-    };
-    if (existing) {
-      // caseLabel/onlineUrl/color bleiben bei bereits gemirrorten Terminen erhalten (nicht Teil
-      // der Pull-Sync-Nutzdaten des Anbieters) - nur bei einer BRANDNEUEN Zeile gibt es noch keine.
-      const prev = evPrevStmt.get(existing.id);
-      evUpdateStmt.run({ ...row, id: existing.id, caseLabel: prev?.case_label || '', onlineUrl: prev?.online_url || '', color: prev?.color || '' });
-    } else {
-      evInsertStmt.run({ ...row, id: crypto.randomUUID(), caseLabel: '', onlineUrl: '', color: '', source: conn.provider, connectionId: conn.id, calendarRef });
-    }
-  }
-  for (const row of evMirroredStmt.all(conn.id, calendarRef)) {
-    if (row.external_uid && !seenUids.has(row.external_uid)) evDeleteStmt.run(row.id);
-  }
-});
-
-// Termine gespiegelter, aber NICHT (mehr) ausgewaehlter Kalender einer Verbindung entfernen (Nutzer
-// hat sie abgehakt). Nur gespiegelte (external_uid != '') mit gesetztem, nicht mehr aktivem
-// calendar_ref - lokale Termine (external_uid='') und noch nicht getaggte bleiben unangetastet.
-const evPruneTx = db.transaction((connId, selectedRefs) => {
-  const keep = new Set(selectedRefs.filter(Boolean));
-  for (const row of evConnMirroredStmt.all(connId)) {
-    if (row.calendar_ref && !keep.has(row.calendar_ref)) evDeleteStmt.run(row.id);
-  }
-});
-
-// Zieht Termine von ALLEN aktiven Verbindungen und deren AUSGEWAEHLTEN Kalendern; gleicht je
-// (Verbindung + Kalender) getrennt per external_uid ab.
-async function syncEvents(userId) {
-  const connections = sync.listEnabledConnections();
-  const errors = [];
-  if (!connections.length) return { ran: false, errors };
-  for (const conn of connections) {
-    const cals = sync.listSelectedCalendars(conn.id, 'event');
-    // OpenProject-iCal-Abo (Etappe 5, nur lesend): laeuft als eigener Pseudo-Kalender 'ical'
-    // durch denselben Spiegel-Abgleich - Prune darf ihn deshalb nicht als verwaist ansehen.
-    const icalActive = conn.provider === 'openproject' && String(conn.ical_url || '').trim();
-    try { evPruneTx(conn.id, cals.map((c) => c.remote_id).concat(icalActive ? ['ical'] : [])); } catch (_e) { /* Prune ist best-effort */ }
-    for (const cal of cals) {
-      if (!cal.remote_id) continue;
-      try {
-        evTx(conn, cal.remote_id, await sync.fetchEvents(conn, cal.remote_id), userId);
-      } catch (error) {
-        errors.push(`${conn.display_name || conn.provider}${cal.name ? ' / ' + cal.name : ''}: ${fehlerText(error)}`);
-      }
-    }
-    if (icalActive) {
-      try {
-        const openproject = require('../../integrations/tasks/openproject');
-        const caldav = require('../../integrations/calendar/caldav');
-        evTx(conn, 'ical', await openproject.fetchIcalEvents(conn, caldav), userId);
-      } catch (error) {
-        errors.push(`${conn.display_name || conn.provider} / iCal-Abo: ${fehlerText(error)}`);
-      }
-    }
-  }
-  return { ran: true, errors };
-}
-
 // ===== Aufgaben =====
 const tdInsertStmt = db.prepare(`
   INSERT INTO todos
@@ -120,238 +40,272 @@ const tdInsertStmt = db.prepare(`
      @itemType, @caseId, @sourceType, @sourceId, @sourceModule, @sourceRef,
      @source, @connectionId, @calendarRef, @externalUid, @externalHref, @externalEtag, @ownerUserId, @visibility, @userId)
 `);
-const tdUpdateStmt = db.prepare(`
-  UPDATE todos SET title=@title, description=@description, due_at=@dueAt, start_at=@startAt, done=@done, priority=@priority, recurrence_rule=@recurrenceRule,
-    case_label=@caseLabel, item_type=@itemType, case_id=@caseId, source_type=@sourceType, source_id=@sourceId,
-    source_module=@sourceModule, source_ref=@sourceRef, external_uid=@externalUid, external_href=@externalHref,
-    external_etag=@externalEtag, owner_user_id=@ownerUserId, visibility=@visibility, updated_at=datetime('now'), updated_by=@userId
-  WHERE id=@id
-`);
-const tdDeleteStmt = db.prepare('DELETE FROM todos WHERE id = ?');
-const tdFindStmt = db.prepare('SELECT id FROM todos WHERE connection_id = ? AND calendar_ref = ? AND external_uid = ?');
-const tdPrevStmt = db.prepare(`
-  SELECT case_label, start_at, recurrence_rule, item_type, case_id, source_type, source_id, source_module, source_ref
-    FROM todos WHERE id = ?
-`);
-const tdFullStmt = db.prepare('SELECT * FROM todos WHERE id = ?');
-const tdMirroredStmt = db.prepare('SELECT id, external_uid, item_type FROM todos WHERE connection_id = ? AND calendar_ref = ?');
-const tdConnMirroredStmt = db.prepare("SELECT id, calendar_ref, item_type FROM todos WHERE connection_id = ? AND external_uid != ''");
-const tdRelinkStmt = db.prepare(`
-  UPDATE todos SET external_uid=@externalUid, external_href=@externalHref, calendar_ref=@calendarRef, updated_at=datetime('now') WHERE id=@id
-`);
 
-// Fristen und Wiedervorlagen sind NUR-EXPORT (Nutzerentscheidung 02.08.2026): sie stammen aus dem
-// Buero und duerfen von aussen weder veraendert noch geloescht werden. Der Waechter unten verwirft
-// eingehende Aenderungen, plant eine Reparatur (den Buero-Stand zurueckschreiben) und haelt beides
-// im Sync-Journal fest.
-const PROTECTED_TODO_TYPES = new Set(['deadline', 'followup']);
+const plan = require('../calendar/plan-links');
+const { identity } = require('../calendar/privacy');
+const { fallZuordnung } = require('../cases/case-visibility');
+const { hash } = require('../calendar/privacy');
+const getConn = db.prepare('SELECT * FROM calendar_connections WHERE id=?');
+const listRows = Object.fromEntries(['event','task'].map(kind=>[kind,db.prepare(
+  'SELECT * FROM '+(kind==='event'?'calendar_events':'todos')+" WHERE connection_id=? AND calendar_ref=? AND external_uid<>''"
+)]));
+const oldLinks = db.prepare('SELECT * FROM calendar_plan_links WHERE connection_id=? AND calendar_ref=? AND kind=? AND external_uid=?');
+const deadlines = db.prepare("SELECT CASE WHEN json_valid(stammdaten_json) THEN json_extract(stammdaten_json,'$.fristen') END AS fristen FROM live_cases WHERE id=? AND archived=0");
 
-function inferredTodoType(todo) {
-  if (/^\s*wiedervorlage\s*:/i.test(String(todo?.title || '')) || /\[wiedervorlage\]/i.test(String(todo?.description || ''))) return 'followup';
-  if (/^\s*frist\s*:/i.test(String(todo?.title || ''))) return 'deadline';
-  return 'task';
+function onReview(link,reason,remote) {
+  plan.markReview(link,reason,remote,remote?.etag);
+}
+function deadlineRefs(row,kind) {
+  if (!row.case_id) return [];
+  const c=deadlines.get(row.case_id);
+  if (!c) throw Error('Fall nicht verfügbar.');
+  return JSON.parse(c.fristen || '[]').filter(fr=>fr && fr[kind==='event'?'calEventId':'todoId']===row.id);
+}
+function updateTask(row,remote,actor,conn,link,feed=false) {
+  const refs=deadlineRefs(row,'task');
+  const reminder = refs.length===1 && refs[0].id===row.source_id && row.source_type==='frist' &&
+    row.item_type==='followup' && (feed || conn.visibility==='private' && Number(conn.owner_user_id)===actor) &&
+    refs[0].status==='offen' && remote.done && row.due_at && row.due_at.slice(0,10)<refs[0].dueDate;
+  if (reminder) {
+    // Ein Kontoinhaber und genau eine fällige Vorwarnung sind nachzuweisen.
+    const ack=require('../calendar/reminder-service').acknowledge(actor,{caseId:row.case_id,deadlineId:refs[0].id,
+      dueDate:refs[0].dueDate,day:row.due_at.slice(0,10)});
+    return {done:true,warningConfirmed:true,repeated:ack.repeated};
+  } else if (refs.length || !['task','followup'].includes(row.item_type) || link.source_type==='deadline' ||
+      ['frist','deadline','retained-deadline'].includes(row.source_type) || row.source_module==='deadlines' ||
+      /^frist:/.test(row.source_ref) || row.recurrence_rule) {
+    statusSync.fail('Frist, Vorwarnung oder Serie muss im Büro geprüft werden.');
+  }
+  const done=Number(!!remote.done);
+  if (done===row.done) return {done:!!done,warningConfirmed:false,repeated:true};
+  const auth=statusSync.writer(actor,row.case_id);
+  const ctx={actor,caseId:row.case_id,entries:[]};
+  const overview=require('../calendar/overview-status');
+  overview.updateDocument(ctx,auth,row,{...row,done});
+  db.prepare("UPDATE todos SET done=?,updated_at=datetime('now'),updated_by=? WHERE id=?").run(done,actor,row.id);
+  if (done) overview.documentAction(ctx,row,'task',row.id,'completed');
+  return {done:!!done,warningConfirmed:false,repeated:false};
+}
+function validEvent(data) {
+  const valid = value => /^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(value) &&
+    Number.isFinite(Date.parse(value+'Z')) && new Date(value+'Z').toISOString().slice(0,19)===value;
+  return valid(data.startAt) && valid(data.endAt) && data.endAt>=data.startAt;
+}
+function updateEvent(row,value,actor,link) {
+  if (link.source_type!=='event' || link.block_type || deadlineRefs(row,'event').length ||
+      row.recurrence_rule || value.recurrenceRule || !validEvent(value) || require('../calendar/series').has(row.id)) {
+    throw Error('Verknüpfte oder wiederkehrende Termine im Büro prüfen.');
+  }
+  const old=JSON.parse(link.confirmed_json);
+  // Ein unterdrückter privater Ort bleibt erhalten, wenn der Fremdkalender
+  // nur eine neue Uhrzeit meldet und wie zuvor gar keinen Ort enthält.
+  const location=old.location===value.location ? row.location : value.location;
+  db.prepare("UPDATE calendar_events SET start_at=?,end_at=?,all_day=?,location=?,updated_at=datetime('now'),updated_by=? WHERE id=?")
+    .run(value.startAt,value.endAt,Number(value.allDay),location,actor,row.id);
+}
+function actorId(conn,row,userId) {
+  return (conn.visibility==='private' ? conn.owner_user_id : row?.updated_by || conn.owner_user_id || userId) || null;
+}
+function remember(kind,row,conn,userId) {
+  let link=plan.get(kind,row.id);
+  if (link) return link;
+  // Ein Altbestand enthält nur die lokale Fassung. Ohne bestätigte externe
+  // Fassung ist nur ein exakt unveränderter erster Abruf als Vergleich geeignet.
+  return plan.create(kind,row,actorId(conn,row,userId),{},{legacy:true});
+}
+function accept(kind,row,conn,userId,remote,reason) {
+  const existing=plan.get(kind,row.id);
+  if (!existing && !reason && !remote.cancelled && !remote.hasExceptions && !remote.hasGuests &&
+      row.source===conn.provider && row.visibility===conn.visibility && row.external_href===(remote.href || '') &&
+      (row.external_etag || '')===(remote.etag || '')) {
+    const same=JSON.stringify(plan.snapshot(kind,remote))===JSON.stringify(plan.snapshot(kind,{title:row.title,
+      description:row.description,startAt:row.start_at,endAt:row.end_at,dueAt:row.due_at,location:row.location,
+      done:row.done,allDay:row.all_day,recurrenceRule:row.recurrence_rule}));
+    // Unveränderte historische Fristkopien erst nach Rücklesen und
+    // ausdrücklicher Freigabe über die Bestandsbereinigung übernehmen.
+    if (same && (row.item_type==='deadline' || row.source_type==='frist' || deadlineRefs(row,kind).length)) return;
+  }
+  const link=existing || remember(kind,row,conn,userId);
+  if (reason) return onReview(link,reason,remote);
+  const actor=link.actor || actorId(conn,row,userId);
+  const assignment=fallZuordnung(row.case_id,row.case_label);
+  if (!actor || assignment.invalidId || assignment.ambiguous || (assignment.caseLabel && !assignment.caseId) ||
+      assignment.caseId!==(row.case_id||'') || link.case_id!==assignment.caseId || !plan.local(kind,row.id) ||
+      conn.provider!==row.source || identity(conn)!==link.identity || link.connection_id!==conn.id ||
+      row.visibility!==conn.visibility || link.calendar_ref!==row.calendar_ref || link.external_uid!==remote.uid ||
+      (row.external_href && remote.href!==row.external_href) || (link.external_href && link.external_href!==remote.href) ||
+      (conn.visibility==='private' && (conn.owner_user_id!==actor || row.owner_user_id!==actor))) {
+    return onReview(link,'Zuordnung des Eintrags oder Freigabe prüfen.');
+  }
+  try { plan.member(actor,row.case_id); }
+  catch (_) { return onReview(link,'Aktuelle Berechtigung prüfen.'); }
+  const value=plan.snapshot(kind,remote);
+  if (remote.hasExceptions || remote.cancelled) return onReview(link,'Serienausnahmen oder Absage prüfen.');
+  const fresh=JSON.stringify(value);
+  if (link.status==='held' && link.remote_json===fresh && (!remote.etag || remote.etag===link.external_etag)) return;
+  if (value.hasGuests || link.has_guests ||
+      ['review','held','uncertain','pending'].includes(link.status) ||
+      (link.local_digest && plan.localDigest(row)!==link.local_digest)) {
+    return onReview(link,link.status==='review' ? link.reason : 'Gäste, Ausnahmen oder konkurrierende Änderung prüfen.',remote);
+  }
+  const old=link.confirmed_json ? JSON.parse(link.confirmed_json) : plan.snapshot(kind,{title:row.title,
+    description:row.description,startAt:row.start_at,endAt:row.end_at,dueAt:row.due_at,location:row.location,
+    done:row.done,allDay:row.all_day,recurrenceRule:row.recurrence_rule});
+  if (hash(value)!==hash(old)) {
+    if (!link.confirmed_json || value.title!==old.title || value.description!==old.description ||
+        value.recurrenceRule!==old.recurrenceRule || value.free!==old.free || value.dueAt!==old.dueAt) {
+      return onReview(link,'Externe Texte, Fälligkeit oder bisher unbestätigten Stand prüfen.',remote);
+    }
+    try {
+      db.transaction(()=>{
+        if (kind==='event') updateEvent(row,value,actor,link);
+        else updateTask(row,value,actor,conn,link);
+      })();
+    } catch (_) { return onReview(link,'Frist, Vorwarnung, Serie oder verknüpften Eintrag im Büro prüfen.',remote); }
+    journal.write({connectionId:conn.id,localType:kind,localId:row.id,direction:'pull',action:'übernommen',
+      detail:kind==='event'?'Zeit oder Ort abgeglichen.':'Aufgabenstatus abgeglichen.'});
+  } else if (link.confirmed_json===fresh && link.external_etag===(remote.etag || '') && link.local_digest) return;
+  db.prepare('UPDATE '+(kind==='event'?'calendar_events':'todos')+' SET external_etag=? WHERE id=?').run(remote.etag || '',row.id);
+  plan.confirm(kind,row.id,remote,value);
+}
+function insert(kind,conn,ref,remote,userId) {
+  if (remote.cancelled || remote.hasExceptions) return;
+  const actor=actorId(conn,null,userId);
+  const value=plan.snapshot(kind,remote);
+  const data={id:crypto.randomUUID(),title:value.title,description:value.description,source:conn.provider,
+    connectionId:conn.id,calendarRef:ref,externalUid:remote.uid,externalHref:remote.href || '',externalEtag:remote.etag || '',
+    visibility:conn.visibility,ownerUserId:conn.owner_user_id ?? null,userId:actor};
+  if (kind==='event') {
+    if (!validEvent(value)) throw Error('Zeitformat unklar.');
+    evInsertStmt.run({...data,location:value.location,startAt:value.startAt,endAt:value.endAt,
+      allDay:Number(value.allDay),recurrenceRule:value.recurrenceRule,caseLabel:'',onlineUrl:'',color:''});
+  } else {
+    const hint=sync.caseForProjectRef(conn,ref);
+    if (hint?.caseId) plan.member(actor,hint.caseId);
+    tdInsertStmt.run({...data,dueAt:remote.dueAt || '',done:Number(value.done),priority:remote.priority || 'normal',
+      caseLabel:hint?.caseLabel || '',caseId:hint?.caseId || '',startAt:'',recurrenceRule:'',itemType:'task',
+      sourceType:'',sourceId:'',sourceModule:'',sourceRef:''});
+  }
+  const row=plan.local(kind,data.id);
+  const link=plan.create(kind,row,actor,{hasGuests:value.hasGuests},{legacy:true,confirmed:value});
+  if (value.hasGuests) onReview(link,'Termin oder Aufgabe mit Gästen. Freigabe prüfen.',remote);
 }
 
-// ctx: {caseHint: {caseId, caseLabel}|null, repairs: [{id, reason}]} - Reparaturen sind
-// asynchron (Netz) und laufen deshalb NACH der Transaktion in repairProtectedTodos().
-const tdTx = db.transaction((conn, calendarRef, remoteTodos, userId, ctx) => {
-  const seenUids = new Set();
-  for (const t of remoteTodos) {
-    if (!t.uid) continue;
-    seenUids.add(t.uid);
-    const existing = tdFindStmt.get(conn.id, calendarRef, t.uid);
-    const row = {
-      title: t.title, description: t.description, dueAt: t.dueAt || '', done: t.done ? 1 : 0, priority: t.priority,
-      externalUid: t.uid, externalHref: t.href || '', externalEtag: t.etag || '',
-      // Multi-User: Aufgaben erben Zugehörigkeit + Sichtbarkeit ihrer Verbindung.
-      ownerUserId: (conn.owner_user_id == null ? null : conn.owner_user_id), visibility: (conn.visibility === 'private' ? 'private' : 'public'), userId
-    };
-    if (existing) {
-      const prev = tdPrevStmt.get(existing.id);
-      // Nur-Export-Waechter: Fristen/Wiedervorlagen uebernehmen NIE den entfernten Stand.
-      if (PROTECTED_TODO_TYPES.has(String(prev?.item_type || ''))) {
-        const local = tdFullStmt.get(existing.id);
-        const differs = local && (
-          String(local.title || '') !== String(t.title || '')
-          || String(local.due_at || '').slice(0, 10) !== String(t.dueAt || '').slice(0, 10)
-          || !!local.done !== !!t.done
-          || String(local.description || '') !== String(t.description || '')
-        );
-        if (differs && ctx) {
-          ctx.repairs.push({ id: existing.id, reason: 'geändert' });
-          journal.write({
-            connectionId: conn.id, direction: 'pull', action: 'verworfen', localType: prev.item_type,
-            localId: existing.id, remoteId: t.uid,
-            detail: `Eingehende Änderung an „${String(local?.title || '').slice(0, 80)}" verworfen (Fristen sind Nur-Export); der Bürostand wird zurückgeschrieben.`
-          });
-        }
+// UID immer im Kontext von Verbindung UND Liste lesen. Die Anbieter liefern
+// Zeitfenster oder paginierte Bestände. Fehlen ist kein Löschbeleg.
+function reconcile(kind,conn,ref,items,userId,errors,guard) {
+  if (!Array.isArray(items)) throw Error('Kein lesbarer Bestand.');
+  const ms=conn.provider==='microsoft', requests=new Set();
+  let missing=0, deferred=0;
+  const known=new Map(), incoming=new Map(), duplicate=new Set();
+  for (const row of listRows[kind].all(conn.id,ref)) {
+    if (!known.has(row.external_uid)) known.set(row.external_uid,[]);
+    known.get(row.external_uid).push(row);
+  }
+  for (const raw of items) {
+    if (ms && (!raw?.uid || incoming.has(raw.uid) || (kind==='event' &&
+        (raw.transactionId && requests.has(raw.transactionId) || !raw.cancelled && !raw.hasExceptions && !validEvent(plan.snapshot(kind,raw)))))) {
+      throw Error('Microsoft-Bestand nicht eindeutig oder unvollständig.');
+    }
+    if (ms && raw.transactionId) requests.add(raw.transactionId);
+    if (!raw?.uid) continue;
+    const uid=String(raw.uid);
+    if (incoming.has(uid)) duplicate.add(uid);
+    incoming.set(uid,{...raw,uid});
+  }
+  const allowNew=ms ? beforeImport(db,conn,kind,ref,items) : null;
+  function isolated(action) {
+    try { db.transaction(action).immediate(); }
+    catch (_) { errors.push('Ein Eintrag blieb wegen unklarer Daten unverändert. Quelle prüfen.'); }
+  }
+  for (const [uid,rows] of known) {
+    const remote=incoming.get(uid);
+    incoming.delete(uid);
+    if (!remote && ms) missing+=rows.length;
+    if (remote && guard(remote)) continue;
+    const reason=rows.length!==1 || duplicate.has(uid) ? 'Mehrdeutige externe Kennung oder Serienausnahme.' :
+      !remote ? 'Nicht im Zielbestand gefunden. Löschung oder Abrufbereich prüfen.' : '';
+    for (const row of rows) {
+      if (!statusSync.available(kind,row.id)) continue;
+      isolated(()=>accept(kind,row,conn,userId,reason ? null : remote,reason));
+    }
+  }
+  const reservations=db.prepare("SELECT local_id,request_hash FROM calendar_plan_links WHERE kind=? AND connection_id=? AND calendar_ref=? AND source_type='reservation'").all(kind,conn.id,ref);
+  for (const [uid,raw] of incoming) {
+    if (reservations.some(r=>uid===r.local_id || uid===r.local_id.replace(/-/g,'') ||
+        ms && kind==='event' && raw.transactionId===r.local_id || r.request_hash===hash(plan.snapshot(kind,raw)))) continue;
+    if (duplicate.has(uid) || guard(raw)) continue;
+    // Auch nach einer bestätigten Löschung keine alte Kopie aus einem
+    // verspäteten oder zwischengespeicherten Abruf erneut anlegen.
+    if (oldLinks.all(conn.id,ref,kind,uid).length) continue;
+    if (allowNew && !allowNew(raw)) { deferred++; continue; }
+    isolated(()=>insert(kind,conn,ref,raw,userId));
+  }
+  const service=kind==='event'?'Outlook':'Microsoft To Do';
+  if (missing) errors.push(`${service} · ${missing} lokale Einträge im Ziel nicht gefunden. Zuordnungen prüfen. Es wurde nichts gelöscht.`);
+  if (deferred) errors.push(`${service} · ${deferred} neue Einträge wegen möglicher Fristkopien, Absagen oder Serien zurückgestellt. Originale bei Microsoft prüfen.`);
+}
+function missingTargets(kind,conn,refs,userId) {
+  const orphaned=db.prepare('SELECT * FROM '+(kind==='event'?'calendar_events':'todos')+" WHERE connection_id=? AND external_uid<>''").all(conn.id);
+  for (const row of orphaned) {
+    if (!refs.has(row.calendar_ref) && statusSync.available(kind,row.id)) {
+      onReview(remember(kind,row,conn,userId),'Ursprüngliches Ziel nicht mehr aktiv.');
+    }
+  }
+}
+const pulling=new Set();
+async function pull(kind,userId) {
+  if (kind==='event') require('../calendar/overview-status').resumeDeadlines(userId);
+  await statusSync.drain();
+  const connections=sync.listEnabledConnections().filter(c=>!userId || c.visibility!=='private' || c.owner_user_id===userId), errors=[];
+  for (const disabled of db.prepare("SELECT * FROM calendar_connections WHERE enabled=0").all()) {
+    if (userId && disabled.visibility==='private' && disabled.owner_user_id!==userId) continue;
+    try { missingTargets(kind,disabled,new Set(),userId); } catch (_) { errors.push('Inaktive Zielzuordnung prüfen.'); }
+  }
+  for (const conn of connections) {
+    let sources;
+    try { sources=sync.listSelectedCalendars(conn.id,kind); }
+    catch (_) { errors.push('Kalender- oder Listenauswahl nicht verfügbar. Verbindung prüfen.'); continue; }
+    if (kind==='event' && conn.provider==='openproject' && String(conn.ical_url || '').trim()) {
+      sources.push({remote_id:'ical',name:'iCal-Abo',ical:true});
+    }
+    const refs=new Set(sources.map(t=>t.remote_id));
+    try { missingTargets(kind,conn,refs,userId); } catch (_) { errors.push('Zielzuordnung prüfen.'); }
+    for (const source of sources) {
+      const ref=source.remote_id;
+      const key=JSON.stringify([kind,conn.id,ref]);
+      if (!ref) { errors.push('Leeres Kalender- oder Aufgabenziel. Auswahl prüfen.'); continue; }
+      if (pulling.has(key)) {
+        if (userId) errors.push('Ein Abgleich für dieses Ziel läuft bereits. Bitte später aktualisieren.');
         continue;
       }
-      // caseLabel/startAt/recurrenceRule sind LOKALE Zusatzfelder (der Anbieter kennt sie nicht) -
-      // bei bereits gemirrorten Aufgaben erhalten. startAt/recurrenceRule wurden vor dem Auto-Sync
-      // faelschlich mit '' ueberschrieben; im Minutentakt haette das lokale Eingaben sofort geloescht.
-      tdUpdateStmt.run({
-        ...row,
-        id: existing.id,
-        caseLabel: prev?.case_label || '',
-        startAt: prev?.start_at || '',
-        recurrenceRule: prev?.recurrence_rule || '',
-        itemType: prev?.item_type || inferredTodoType(t),
-        caseId: prev?.case_id || '',
-        sourceType: prev?.source_type || '',
-        sourceId: prev?.source_id || '',
-        sourceModule: prev?.source_module || '',
-        sourceRef: prev?.source_ref || ''
-      });
-    } else {
-      tdInsertStmt.run({
-        ...row,
-        id: crypto.randomUUID(),
-        // Projekt je Fall: Aufgaben aus einem zugeordneten Projekt kommen mit Fall an.
-        caseLabel: ctx?.caseHint?.caseLabel || '',
-        startAt: '',
-        recurrenceRule: '',
-        itemType: inferredTodoType(t),
-        caseId: ctx?.caseHint?.caseId || '',
-        sourceType: '',
-        sourceId: '',
-        sourceModule: '',
-        sourceRef: '',
-        source: conn.provider,
-        connectionId: conn.id,
-        calendarRef
-      });
-    }
-  }
-  for (const row of tdMirroredStmt.all(conn.id, calendarRef)) {
-    if (!row.external_uid || seenUids.has(row.external_uid)) continue;
-    // Nur-Export-Waechter: eine entfernt geloeschte Frist wird NICHT lokal geloescht,
-    // sondern wiederhergestellt (neu hinausgeschrieben).
-    if (PROTECTED_TODO_TYPES.has(String(row.item_type || ''))) {
-      if (ctx) {
-        ctx.repairs.push({ id: row.id, reason: 'entfernt' });
-        journal.write({
-          connectionId: conn.id, direction: 'pull', action: 'wiederhergestellt', localType: row.item_type,
-          localId: row.id, remoteId: row.external_uid,
-          detail: 'Entfernte Löschung einer Frist/Wiedervorlage nicht übernommen; der Eintrag wird erneut exportiert.'
-        });
-      }
-      continue;
-    }
-    tdDeleteStmt.run(row.id);
-  }
-});
-
-// Reparatur nach dem Waechter: den Buero-Stand einer Frist/Wiedervorlage zurueckschreiben.
-// Bei 'entfernt' existiert die entfernte Aufgabe nicht mehr - dann neu anlegen und die
-// Verknuepfung (uid/href) nachziehen.
-async function repairProtectedTodos(conn, calendarRef, repairs, errors) {
-  for (const repair of repairs) {
-    const row = tdFullStmt.get(repair.id);
-    if (!row) continue;
-    const payload = {
-      title: row.title, description: row.description, dueAt: row.due_at, done: !!row.done,
-      priority: row.priority, caseId: row.case_id, calendarRef: row.calendar_ref || calendarRef
-    };
-    try {
-      let pushed;
+      pulling.add(key);
       try {
-        pushed = await sync.pushTodo(conn, { ...payload, uid: row.external_uid, href: row.external_href });
-      } catch (_inner) {
-        // Ziel existiert nicht mehr (z. B. entfernt geloescht bei ID-adressierten Anbietern):
-        // als neuen Eintrag hinausschreiben.
-        pushed = await sync.pushTodo(conn, payload);
+        const before=statusSync.epoch(conn.id), guard=statusSync.pullGuard(conn.id,kind,ref);
+        const data=source.ical
+          ? await require('../../integrations/tasks/openproject').fetchIcalEvents(conn,require('../../integrations/calendar/caldav'))
+          : await (kind==='event'?sync.fetchEvents(conn,ref):sync.fetchTodos(conn,ref));
+        const current=getConn.get(conn.id);
+        if (before!==statusSync.epoch(conn.id) || !current?.enabled || identity(current)!==identity(conn) ||
+            (source.ical ? current.ical_url!==conn.ical_url : !sync.listSelectedCalendars(conn.id,kind).some(c=>c.remote_id===ref))) {
+          errors.push('Ziel oder Daten während des Abrufs geändert. Bitte erneut abgleichen.');
+          continue;
+        }
+        reconcile(kind,conn,ref,data,userId,errors,guard);
+        if (statusSync.hasJobs(conn.id,kind,ref)) errors.push('Einzelne Statusänderungen noch nicht abgeglichen. Bitte Sync-Journal und Zielbestand prüfen.');
+      } catch (e) {
+        errors.push(e.code==='CALENDAR_UNAUTHORIZED' || e.status===401 ? 'Berechtigung fehlt oder ist abgelaufen. Konto prüfen und erneut verbinden.' :
+          e.code==='CALENDAR_INVALID_TARGET' ? 'Kalender oder Liste nicht mehr verfügbar. Auswahl prüfen.' :
+          conn.provider==='microsoft' ? 'Microsoft-Abruf unvollständig. Bitte Berechtigung und Verbindung prüfen und erneut abgleichen.' :
+          'Abruf fehlgeschlagen. Berechtigung und Verbindung prüfen.');
       }
-      if (pushed && (pushed.uid !== row.external_uid || (pushed.href || '') !== (row.external_href || ''))) {
-        tdRelinkStmt.run({
-          id: row.id, externalUid: pushed.uid || row.external_uid,
-          externalHref: pushed.href || '', calendarRef: pushed.calendarRef || row.calendar_ref || calendarRef
-        });
-      }
-    } catch (error) {
-      errors.push(`${conn.display_name || conn.provider}: Frist-Reparatur fehlgeschlagen (${fehlerText(error)})`);
-      journal.write({
-        connectionId: conn.id, direction: 'push', action: 'fehler', localType: row.item_type,
-        localId: row.id, remoteId: row.external_uid, detail: `Reparatur fehlgeschlagen: ${error.message}`
-      });
+      finally { pulling.delete(key); }
     }
   }
+  return {ran:connections.length>0,errors};
 }
-
-const tdUnlinkStmt = db.prepare(`
-  UPDATE todos SET source='local', connection_id=NULL, calendar_ref='', external_uid='', external_href='', external_etag='', updated_at=datetime('now') WHERE id=?
-`);
-const tdPruneTx = db.transaction((connId, selectedRefs) => {
-  const keep = new Set(selectedRefs.filter(Boolean));
-  for (const row of tdConnMirroredStmt.all(connId)) {
-    if (!row.calendar_ref || keep.has(row.calendar_ref)) continue;
-    // Fristen/Wiedervorlagen sind Buero-Daten: wird ihre Liste abgewaehlt, verlieren sie nur die
-    // Verknuepfung (und werden ggf. neu exportiert) - geloescht wird nichts.
-    if (PROTECTED_TODO_TYPES.has(String(row.item_type || ''))) { tdUnlinkStmt.run(row.id); continue; }
-    tdDeleteStmt.run(row.id);
-  }
-});
-
-// Fristen-Export (PLAN-AUFGABEN-SYNC, Etappe 1): offene Fristen/Wiedervorlagen ohne Verknuepfung
-// werden in die ERSTE Verbindung mit deadline_export=1 hinausgeschrieben (todos verknuepfen 1:1 -
-// eine Frist lebt in genau einer Verbindung). Ziel je Frist: das Projekt ihres Falls, sonst die
-// Standard-Aufgabenliste der Verbindung.
-const unexportedDeadlinesStmt = db.prepare(`
-  SELECT * FROM todos
-   WHERE item_type IN ('deadline','followup') AND done = 0
-     AND (connection_id IS NULL OR connection_id = '') AND recurrence_rule = ''
-`);
-const tdLinkExportStmt = db.prepare(`
-  UPDATE todos SET source=@source, connection_id=@connectionId, calendar_ref=@calendarRef,
-    external_uid=@externalUid, external_href=@externalHref, updated_at=datetime('now')
-  WHERE id=@id
-`);
-async function exportDeadlines(errors) {
-  const target = sync.listEnabledConnections().find((c) => Number(c.deadline_export) === 1);
-  if (!target) return;
-  for (const row of unexportedDeadlinesStmt.all()) {
-    try {
-      const pushed = await sync.pushTodo(target, {
-        title: row.title, description: row.description, dueAt: row.due_at, done: false,
-        priority: row.priority, caseId: row.case_id
-      });
-      if (!pushed?.uid && !pushed?.href) continue;
-      tdLinkExportStmt.run({
-        id: row.id, source: target.provider, connectionId: target.id,
-        calendarRef: pushed.calendarRef || '', externalUid: pushed.uid || '', externalHref: pushed.href || ''
-      });
-      journal.write({
-        connectionId: target.id, direction: 'push', action: 'exportiert', localType: row.item_type,
-        localId: row.id, remoteId: pushed.uid || pushed.href || '',
-        detail: `„${String(row.title || '').slice(0, 80)}" exportiert (Nur-Export).`
-      });
-    } catch (error) {
-      errors.push(`${target.display_name || target.provider}: Fristen-Export fehlgeschlagen (${fehlerText(error)})`);
-    }
-  }
-}
-
-async function syncTodos(userId) {
-  const connections = sync.listEnabledConnections();
-  const errors = [];
-  if (!connections.length) return { ran: false, errors };
-  await exportDeadlines(errors);
-  for (const conn of connections) {
-    const lists = sync.listSelectedCalendars(conn.id, 'task');
-    try { tdPruneTx(conn.id, lists.map((c) => c.remote_id)); } catch (_e) { /* Prune ist best-effort */ }
-    for (const lst of lists) {
-      if (!lst.remote_id) continue;
-      try {
-        const ctx = { caseHint: sync.caseForProjectRef(conn, lst.remote_id), repairs: [] };
-        tdTx(conn, lst.remote_id, await sync.fetchTodos(conn, lst.remote_id), userId, ctx);
-        if (ctx.repairs.length) await repairProtectedTodos(conn, lst.remote_id, ctx.repairs, errors);
-      } catch (error) {
-        errors.push(`${conn.display_name || conn.provider}${lst.name ? ' / ' + lst.name : ''}: ${fehlerText(error)}`);
-      }
-    }
-  }
-  return { ran: true, errors };
-}
+function syncEvents(userId) { return pull('event',userId); }
+function syncTodos(userId) { return pull('task',userId); }
 
 // Automatischer periodischer Abgleich (Nutzerwunsch: "alle Minute"). Ueberlappungsschutz: laeuft
 // ein Durchgang noch (langsamer Anbieter), wird der naechste Tick uebersprungen statt zu stapeln.
@@ -419,4 +373,34 @@ function startAutoSync() {
   return timer;
 }
 
-module.exports = { syncEvents, syncTodos, startAutoSync };
+// Der authentifizierte DAV-Nutzer ist für diesen Rückweg selbst die Person.
+// Einen gemeinsamen Kalender-Token verwenden wir nie als Warnquittung.
+function setFeedStatus(userId,id,done,version) {
+  const overview=require('../calendar/overview-status');
+  const result=db.transaction(()=>{
+    const row=plan.local('task',id);
+    statusSync.visible(row,userId);
+    if (typeof done!=='boolean') statusSync.fail('Zielstatus fehlt.',400);
+    const assignment=fallZuordnung(row.case_id,row.case_label);
+    if (assignment.ambiguous || assignment.invalidId || assignment.caseId!==(row.case_id||'') ||
+        !assignment.caseId && assignment.caseLabel) statusSync.fail('Fallzuordnung nicht eindeutig.');
+    plan.member(userId,assignment.caseId);
+    if (!version || overview.version(row,assignment.caseId)!==version) statusSync.fail('Aufgabe wurde geändert.',412);
+    const link=plan.get('task',id);
+    if (link && ['review','uncertain'].includes(link.status)) statusSync.fail('Abweichung im Abgleich prüfen.');
+    statusSync.check('task',id);
+    const change=updateTask(row,{done},userId,null,link || {},true);
+    if (!change.repeated && !change.warningConfirmed && row.connection_id && link?.status!=='held') {
+      statusSync.enqueue('task','update',plan.local('task',id),row.case_id,userId);
+    }
+    return change;
+  }).immediate();
+  if (!result.repeated) {
+    if (!result.warningConfirmed && plan.local('task',id)?.connection_id) statusSync.schedule();
+    const office=require('../office/events');
+    office.emit('todos',{method:'PATCH'});
+    office.emit('documents',{method:'PATCH'});
+  }
+  return result;
+}
+module.exports = { setFeedStatus, syncEvents, syncTodos, startAutoSync };

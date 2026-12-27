@@ -35,7 +35,7 @@ function getAuthUrl(conn, redirectUri, state) {
 
 async function exchangeCode(conn, code, redirectUri) {
   const res = await fetch(TOKEN_URL, {
-    method: 'POST',
+    method: 'POST', redirect: 'error',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: conn.client_id,
@@ -66,7 +66,7 @@ async function refreshAccessToken(conn) {
   const refreshToken = cryptoHelper.decrypt(conn.refresh_token_encrypted);
   if (!refreshToken) throw new Error('Keine Microsoft-Refresh-Token vorhanden - Verbindung muss neu autorisiert werden.');
   const res = await fetch(TOKEN_URL, {
-    method: 'POST',
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: conn.client_id,
@@ -81,18 +81,21 @@ async function refreshAccessToken(conn) {
     // AADSTS70000/invalid_grant = Zustimmung deckt die angefragten Rechte nicht (oder wurde entzogen):
     // dem Nutzer den EINEN Schritt nennen, der hilft, statt den Azure-Rohtext stehen zu lassen.
     if (/AADSTS70000|invalid_grant|unauthorized|expired/i.test(txt)) {
-      throw new Error('Die Microsoft-Zustimmung deckt die benötigten Rechte nicht mehr ab. Bitte die Verbindung einmal neu autorisieren ("Verbinden"). Ursprüngliche Meldung: ' + txt.slice(0, 200));
+      throw Object.assign(new Error('Die Microsoft-Berechtigung ist abgelaufen. Bitte erneut verbinden.'), {code:'CALENDAR_UNAUTHORIZED'});
     }
-    throw new Error(txt || 'Microsoft-Token konnte nicht erneuert werden.');
+    throw new Error('Microsoft-Token konnte nicht erneuert werden.');
   }
   return data;
 }
 
-async function authedFetch(conn, url, options, onTokenRefreshed) {
-  let accessToken = cryptoHelper.decrypt(conn.access_token_encrypted);
+async function authedFetch(conn, url, options, onTokenRefreshed, paging) {
+  const destination = new URL(url);
+  if (destination.origin!==new URL(GRAPH_API).origin || destination.username || destination.password) incomplete();
+  let accessToken = paging?.accessToken || cryptoHelper.decrypt(conn.access_token_encrypted);
+  const retrySafe=!options?.method || options.method==='GET';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const rawFetch = (token) => fetch(url, {
-    ...options,
+    signal:AbortSignal.timeout(30000),...options,redirect:'error',
     headers: { ...(options?.headers || {}), Authorization: `Bearer ${token}`, Prefer: 'outlook.timezone="UTC"' }
   });
   // Transiente Netzfehler ("fetch failed": Verbindungsabbruch/DNS/TLS) begrenzt wiederholen,
@@ -100,20 +103,22 @@ async function authedFetch(conn, url, options, onTokenRefreshed) {
   const doFetch = async (token) => {
     for (let net = 0; ; net++) {
       try { return await rawFetch(token); }
-      catch (e) { if (net >= 2) throw e; await sleep((net + 1) * 2000); }
+      catch (e) { if (!retrySafe || net >= 2) throw e; await sleep((net + 1) * 2000); }
     }
   };
   let res = await doFetch(accessToken);
-  if (res.status === 401) {
+  if (res.status === 401 && !paging?.accessToken) {
     const refreshed = await refreshAccessToken(conn);
     accessToken = refreshed.access_token;
+    if (typeof accessToken!=='string' || !accessToken.trim()) incomplete();
+    if (paging) paging.accessToken=accessToken;
     if (onTokenRefreshed) await onTokenRefreshed(refreshed);
     res = await doFetch(accessToken);
   }
   // Microsoft-Graph-Drosselung (429) bzw. kurzfristige Ueberlast (503 / "MailboxConcurrency limit"):
   // Retry-After beachten und begrenzt (max. 3x) mit Backoff erneut versuchen, statt sofort als Fehler
   // durchzureichen. Ohne dieses Handling schaukelt sich die Drosselung ueber die 60-s-Ticks auf.
-  for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < 3; attempt++) {
+  for (let attempt = 0; retrySafe && (res.status === 429 || res.status === 503) && attempt < 3; attempt++) {
     const ra = Number(res.headers.get('retry-after'));
     const waitSec = Number.isFinite(ra) && ra > 0 ? ra : Math.min(30, (attempt + 1) * 5);
     await sleep(Math.min(60000, waitSec * 1000));
@@ -123,17 +128,13 @@ async function authedFetch(conn, url, options, onTokenRefreshed) {
 }
 
 async function listCalendars(conn, onTokenRefreshed) {
-  const res = await authedFetch(conn, `${GRAPH_API}/me/calendars`, {}, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Kalenderliste konnte nicht geladen werden.');
+  const data=await listPages(conn,['calendars'],onTokenRefreshed);
   // hexColor (z. B. "#..."; leer bei color:"auto") fuer den Farbpunkt in der Ansicht.
   return (data.value || []).map((c) => ({ id: c.id, name: c.name || c.id, color: c.hexColor || '' }));
 }
 
 async function listTaskLists(conn, onTokenRefreshed) {
-  const res = await authedFetch(conn, `${GRAPH_API}/me/todo/lists`, {}, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Aufgabenlisten konnten nicht geladen werden.');
+  const data=await listPages(conn,['todo','lists'],onTokenRefreshed);
   return (data.value || []).map((l) => ({ id: l.id, name: l.displayName || l.id }));
 }
 
@@ -151,19 +152,99 @@ function graphDateToIso(dt, isAllDay) {
   return /Z$/.test(raw) ? raw : `${raw}Z`;
 }
 
+function incomplete(status) {
+  // Weder Zugriffstoken noch Downloadadressen aus Folgelinks in Fehlerprotokolle übernehmen.
+  const error=new Error('Microsoft-Graph-Abruf unvollständig. Kein Teilbestand übernommen.');
+  if (Number.isInteger(status)) error.status=status;
+  throw error;
+}
+function validSegment(id) {
+  return typeof id==='string' && id.trim() && id!=='.' && id!=='..' && !/[\\\x00-\x1f\x7f]/.test(id);
+}
+function nextQuery(raw, path, paging) {
+  // Graph kann /me/ als /users/<ID>/ und Pfadliterale mit anderer Schreibweise
+  // zurückgeben. Nur den undekodierten Querystring an den eigenen Pfad anhängen.
+  if (typeof raw!=='string' || /[\\#\x00-\x20\x7f]/.test(raw)) incomplete();
+  const match=/^https:\/\/graph\.microsoft\.com(?::443)?\/([^?]+)(\?.+)$/i.exec(raw);
+  if (!match) incomplete();
+  let segments;
+  try {
+    // Erst an echten Schrägstrichen trennen, dann jede ID genau einmal dekodieren.
+    segments=match[1].replace(/\/$/,'').split('/').map(decodeURIComponent);
+  } catch (_) { incomplete(); }
+  if (!segments.every(validSegment) || segments.shift().toLowerCase()!=='v1.0') incomplete();
+  const scope=segments.shift()?.toLowerCase();
+  if (scope==='users') {
+    const owner=segments.shift();
+    if (!owner || owner.includes('/') || paging.owner && owner!==paging.owner) incomplete();
+    paging.owner=owner;
+  } else if (scope!=='me') incomplete();
+  if (segments.length!==path.length || path.some((part,i)=>typeof part==='string'
+    ? segments[i].toLowerCase()!==part : segments[i]!==part.id)) incomplete();
+  return match[2];
+}
+// Feldarme Antworten (z. B. nur eine ID) dürfen weder einen Termin leeren
+// noch eine bereits erledigte Aufgabe wieder öffnen. Die ganze Liste vor
+// der Übergabe an den Abgleich prüfen, auch bei Fehlern auf Seite zwei.
+function validateItem(resource,row) {
+  const validTime=x=>typeof x?.dateTime==='string' &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?$/.test(x.dateTime) &&
+    Number.isFinite(Date.parse(x.dateTime)) &&
+    new Date(x.dateTime.slice(0,10)+'T00:00:00Z').toISOString().slice(0,10)===x.dateTime.slice(0,10);
+  if (resource==='tasks') {
+    if (typeof row.title!=='string' || !['notStarted','inProgress','completed','waitingOnOthers','deferred'].includes(row.status) ||
+        row.dueDateTime!=null && !validTime(row.dueDateTime)) incomplete();
+  } else if (resource==='events' && !row.isCancelled && !row.exceptionOccurrences?.length && !row.cancelledOccurrences?.length) {
+    if (row.subject!=null && typeof row.subject!=='string' || !validTime(row.start) || !validTime(row.end) ||
+        Date.parse(row.end.dateTime)<Date.parse(row.start.dateTime)) incomplete();
+  }
+}
+async function listPages(conn,path,onTokenRefreshed,query='') {
+  const paging={}, seen=new Set(), ids=new Set(), value=[];
+  const base=GRAPH_API+'/me/'+path.map(part=>{
+    if (typeof part==='string') return part;
+    if (!validSegment(part.id)) incomplete();
+    return encodeURIComponent(part.id);
+  }).join('/');
+  let count;
+  while (true) {
+    if (seen.has(query) || seen.size>=10000) incomplete();
+    seen.add(query);
+    const res=await authedFetch(conn,base+query,{},onTokenRefreshed,paging);
+    if (!res.ok || res.status!==200 || res.redirected) incomplete(res.status);
+    let data;
+    try { data=await res.json(); } catch (_) { incomplete(); }
+    if (!data || !Array.isArray(data.value) || data.error || Object.hasOwn(data,'@odata.deltaLink')) incomplete();
+    if (Object.hasOwn(data,'@odata.count')) {
+      const expected=data['@odata.count'];
+      if (!Number.isSafeInteger(expected) || expected<0 || count!=null && count!==expected) incomplete();
+      count=expected;
+    }
+    for (const row of data.value) {
+      if (!row || !validSegment(row.id) || row.id.trim()!==row.id || ids.has(row.id) || Object.hasOwn(row,'@removed')) incomplete();
+      validateItem(path.at(-1),row);
+      ids.add(row.id);
+      value.push(row);
+    }
+    if (!Object.hasOwn(data,'@odata.nextLink')) break;
+    query=nextQuery(data['@odata.nextLink'],path,paging);
+  }
+  if (count!=null && count!==value.length) incomplete();
+  return {value};
+}
 async function fetchEvents(conn, onTokenRefreshed) {
   // Bewusst /events (Serien-Master) statt /calendarView (expandiert Serien in Einzeltermine): so
   // kommt ein hier angelegter Serientermin als EIN Master mit recurrence-Objekt (gleiche ID) zurueck.
   // Graph liefert ueber /events nur seriesMaster + singleInstance (keine 'occurrence'/'exception'),
-  // daher entfaellt das Zeitfenster von calendarView - stattdessen die neuesten 250 (nach $orderby).
+  // daher seitenweise nach Änderungsdatum abrufen.
   const params = new URLSearchParams({ $top: '250', $orderby: 'lastModifiedDateTime desc' });
-  const res = await authedFetch(conn, `${GRAPH_API}/me/calendars/${encodeURIComponent(conn.calendar_id)}/events?${params}`, {}, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Outlook-Termine konnten nicht geladen werden.');
+  const data=await listPages(conn,['calendars',{id:conn.calendar_id},'events'],onTokenRefreshed,'?'+params);
   return (data.value || []).filter((e) => e.type !== 'occurrence' && e.type !== 'exception').map((e) => ({
-    uid: e.id,
+    uid:e.id,etag:e['@odata.etag'] || '',hasGuests:!!e.attendees?.length || e.isOrganizer===false,cancelled:!!e.isCancelled,
+    ...(typeof e.transactionId==='string' && e.transactionId ? {transactionId:e.transactionId} : {}),
+    free:e.showAs==='free', hasExceptions:!!(e.exceptionOccurrences?.length || e.cancelledOccurrences?.length),
     title: e.subject || '',
-    description: stripHtml(e.body?.content),
+    description: e.body?.contentType==='text'?e.body.content:stripHtml(e.body?.content),
     location: e.location?.displayName || '',
     startAt: graphDateToIso(e.start, e.isAllDay),
     endAt: graphDateToIso(e.end, e.isAllDay),
@@ -172,14 +253,36 @@ async function fetchEvents(conn, onTokenRefreshed) {
   }));
 }
 
+// Kein automatischer zweiter Schreibversuch bei unbekanntem Ergebnis. Insbesondere
+// dürfen weder ein fehlgeschlagenes PATCH noch ein leerer Update-Schlüssel in
+// eine Neuanlage umgedeutet werden. Keine fremden Fehlertexte ins Serverlog.
+function notConfirmed(status) {
+  const error=new Error('Microsoft hat die Änderung nicht eindeutig bestätigt. Bitte beim Anbieter prüfen.');
+  if (Number.isInteger(status)) error.status=status;
+  throw error;
+}
+function writeId(id) {
+  if (!validSegment(id) || id.trim()!==id) notConfirmed();
+  return id;
+}
+async function confirmWrite(res,expectedId) {
+  if (!res.ok || res.redirected || (res.status!==200 && !(expectedId===undefined && res.status===201))) notConfirmed(res.status);
+  let data;
+  try { data=await res.json(); } catch (_) { notConfirmed(res.status); }
+  if (!data || data.error || (expectedId!==undefined && data.id!==expectedId)) notConfirmed(res.status);
+  return {uid:writeId(data.id),etag:data['@odata.etag'] || res.headers?.get?.('etag') || ''};
+}
+function confirmDelete(res) {
+  if (!res.ok || res.redirected || res.status!==204) notConfirmed(res.status);
+}
 async function pushEvent(conn, event, onTokenRefreshed) {
   const body = {
     subject: event.title,
     body: { contentType: 'text', content: event.description || '' },
     location: { displayName: event.location || '' },
     isAllDay: !!event.allDay,
-    start: { dateTime: event.startAt, timeZone: 'UTC' },
-    end: { dateTime: event.endAt || event.startAt, timeZone: 'UTC' }
+    start: { dateTime: event.startAt, timeZone: /Z$/.test(event.startAt) ? 'UTC' : event.timeZone || 'Europe/Berlin' },
+    end: { dateTime: event.endAt || event.startAt, timeZone: /Z$/.test(event.startAt) ? 'UTC' : event.timeZone || 'Europe/Berlin' }
   };
   // Externe Erinnerung (Nutzerwunsch): App-reminderAt -> Outlook-eigene Erinnerung X Min vor Start;
   // null (keine Erinnerung) schaltet die Outlook-Erinnerung bewusst aus.
@@ -189,27 +292,29 @@ async function pushEvent(conn, event, onTokenRefreshed) {
   // Startdatum (Wochentag/Monatstag). null = kein Serientermin.
   const rec = recurrence.modelToGraphRecurrence(event.recurrenceRule, event.startAt);
   if (rec) body.recurrence = rec;
+  else if (event.uid) body.recurrence=null;
+  if (event.free) body.showAs='free';
+  if (!event.uid && event.requestId) body.transactionId=event.requestId;
   const isUpdate = !!event.uid;
+  if (isUpdate) writeId(event.uid);
+  else if (Object.hasOwn(event,'uid') && !event.requestId) notConfirmed();
   const url = isUpdate ? `${GRAPH_API}/me/events/${encodeURIComponent(event.uid)}` : `${GRAPH_API}/me/calendars/${encodeURIComponent(conn.calendar_id)}/events`;
-  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Termin konnte nicht auf Outlook gespeichert werden.');
-  return { uid: data.id };
+  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', ...(event.etag ? {'If-Match':event.etag} : {}) }, body: JSON.stringify(body) }, onTokenRefreshed);
+  return confirmWrite(res,isUpdate?event.uid:undefined);
 }
 
-async function deleteRemoteEvent(conn, uid, onTokenRefreshed) {
-  if (!uid) return;
-  await authedFetch(conn, `${GRAPH_API}/me/events/${encodeURIComponent(uid)}`, { method: 'DELETE' }, onTokenRefreshed);
+async function deleteRemoteEvent(conn, uid, onTokenRefreshed, etag) {
+  writeId(uid);
+  const result = await authedFetch(conn, `${GRAPH_API}/me/events/${encodeURIComponent(uid)}`, { method: 'DELETE', headers:etag ? {'If-Match':etag} : {} }, onTokenRefreshed);
+  confirmDelete(result);
 }
 
 async function fetchTodos(conn, onTokenRefreshed) {
-  const res = await authedFetch(conn, `${GRAPH_API}/me/todo/lists/${encodeURIComponent(conn.task_list_id)}/tasks`, {}, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Outlook-Aufgaben konnten nicht geladen werden.');
+  const data=await listPages(conn,['todo','lists',{id:conn.task_list_id},'tasks'],onTokenRefreshed);
   return (data.value || []).map((t) => ({
-    uid: t.id,
+    uid:t.id,etag:t['@odata.etag'] || '',hasGuests:!!(t.assignmentInfo || t.assignments?.length),hasExceptions:!!t.recurrence,
     title: t.title || '',
-    description: stripHtml(t.body?.content),
+    description: t.body?.contentType==='text'?t.body.content:stripHtml(t.body?.content),
     dueAt: t.dueDateTime ? graphDateToIso(t.dueDateTime, false) : '',
     done: t.status === 'completed',
     priority: t.importance === 'high' ? 'high' : t.importance === 'low' ? 'low' : 'normal'
@@ -223,18 +328,21 @@ async function pushTodo(conn, todo, onTokenRefreshed) {
     status: todo.done ? 'completed' : 'notStarted',
     importance: todo.priority === 'high' ? 'high' : todo.priority === 'low' ? 'low' : 'normal'
   };
-  if (todo.dueAt) body.dueDateTime = { dateTime: todo.dueAt, timeZone: 'UTC' };
+  if (todo.dueAt) body.dueDateTime = {dateTime:String(todo.dueAt).slice(0,10)+'T00:00:00',timeZone:'UTC'};
+  else if (todo.uid) body.dueDateTime=null;
+  if (todo.uid && todo.statusOnly) { delete body.title;delete body.body;delete body.importance;delete body.dueDateTime; }
   const isUpdate = !!todo.uid;
+  if (isUpdate) writeId(todo.uid);
+  else if (Object.hasOwn(todo,'uid') && !todo.requestId) notConfirmed();
   const url = isUpdate ? `${GRAPH_API}/me/todo/lists/${encodeURIComponent(conn.task_list_id)}/tasks/${encodeURIComponent(todo.uid)}` : `${GRAPH_API}/me/todo/lists/${encodeURIComponent(conn.task_list_id)}/tasks`;
-  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Aufgabe konnte nicht auf Outlook gespeichert werden.');
-  return { uid: data.id };
+  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', ...(todo.etag ? {'If-Match':todo.etag} : {}) }, body: JSON.stringify(body) }, onTokenRefreshed);
+  return confirmWrite(res,isUpdate?todo.uid:undefined);
 }
 
-async function deleteRemoteTodo(conn, uid, onTokenRefreshed) {
-  if (!uid) return;
-  await authedFetch(conn, `${GRAPH_API}/me/todo/lists/${encodeURIComponent(conn.task_list_id)}/tasks/${encodeURIComponent(uid)}`, { method: 'DELETE' }, onTokenRefreshed);
+async function deleteRemoteTodo(conn, uid, onTokenRefreshed, etag) {
+  writeId(uid);
+  const result = await authedFetch(conn, `${GRAPH_API}/me/todo/lists/${encodeURIComponent(conn.task_list_id)}/tasks/${encodeURIComponent(uid)}`, { method: 'DELETE', headers:etag ? {'If-Match':etag} : {} }, onTokenRefreshed);
+  confirmDelete(result);
 }
 
 // ===== Microsoft-Kontakte (Graph /me/contacts, Nutzerwunsch: Online-Kontakte-Sync) =====

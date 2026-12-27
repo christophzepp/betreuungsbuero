@@ -121,6 +121,22 @@ router.put('/:area', (req, res) => {
   }
   const value = req.body && req.body.value;
   if (value == null || typeof value !== 'object') return res.status(400).json({ error: 'Ungueltiger Wert.' });
+  if (area === 'ai') {
+    if (value.openai && Object.hasOwn(value.openai, 'apiKey')) {
+      try { value.openai.apiKey = require('../../integrations/ai/credentials').normalizeOpenAIKey(value.openai.apiKey); }
+      catch (error) { return res.status(400).json({error:error.message}); }
+    }
+    // Die Einzelmaske sendet nur den neu eingegebenen Schlüssel. Andere Werte
+    // stammen vom gleichen Nutzer aus der Datenbank, niemals aus der Büro-Vorgabe.
+    if (req.body.keepMissingKeys === true) {
+      const previous = userSettings.getOverrideRaw(user.id, area) || {};
+      for (const [provider, settings] of Object.entries(previous)) {
+        if (!settings?.apiKey || !Object.hasOwn(value, provider)) continue;
+        const incoming = value[provider];
+        if (incoming && typeof incoming === 'object' && !Object.hasOwn(incoming,'apiKey')) incoming.apiKey = settings.apiKey;
+      }
+    }
+  }
   userSettings.setOverride(user.id, area, value);
   res.json({ ok: true, source: 'user' });
 });

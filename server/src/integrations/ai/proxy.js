@@ -7,6 +7,7 @@
 
 const db = require('../../database/index');
 const cryptoHelper = require('../../security/crypto');
+const { normalizeOpenAIKey, accessError } = require('./credentials');
 
 // Präferenz-Reihenfolge, wenn mehrere Anbieter konfiguriert sind (gleiches Namensuniversum wie
 // AI_PROVIDERS in routes/admin.js / ensureAIConfig() im Client).
@@ -68,7 +69,7 @@ async function httpJson(url, headers, body, timeoutMs) {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: ctrl.signal });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const msg = data.error?.message || data.message || JSON.stringify(data).slice(0, 300);
+      const msg = accessError(res.status) || data.error?.message || data.message || JSON.stringify(data).slice(0, 300);
       const err = new Error('KI-Anbieter HTTP ' + res.status + ': ' + msg);
       err.status = res.status;
       throw err;
@@ -174,7 +175,10 @@ async function aiProxyCall(prompt, schema, attachments) {
   if (!picked) throw new Error('Kein KI-Anbieter konfiguriert (Admin-Panel → KI-Zugangsdaten).');
   const { provider, cfg } = picked;
   const att = Array.isArray(attachments) ? attachments : [];
-  if (provider === 'openai') return callOpenAiCompatible(cfg.endpoint || 'https://api.openai.com/v1', cfg.apiKey, cfg.model, prompt, schema, att);
+  if (provider === 'openai') {
+    const base = (cfg.endpoint || 'https://api.openai.com/v1').replace(/\/(?:responses|chat\/completions)\/?$/, '');
+    return callOpenAiCompatible(base, normalizeOpenAIKey(cfg.apiKey), cfg.model, prompt, schema, att);
+  }
   if (provider === 'ionos') return callOpenAiCompatible(cfg.endpoint || 'https://openai.inference.de-txl.ionos.com/v1', cfg.apiKey, cfg.model, prompt, schema, att);
   if (provider === 'anthropic') return callAnthropic(cfg.apiKey, cfg.model, prompt, schema, att);
   if (provider === 'gemini') return callGemini(cfg.apiKey, cfg.model, prompt, schema, att);

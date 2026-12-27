@@ -70,7 +70,7 @@ async function refreshAccessToken(conn) {
 // ruft onTokenRefreshed(newTokenData) auf, damit der Aufrufer die Datenbank aktualisieren kann.
 async function authedFetch(conn, url, options, onTokenRefreshed) {
   let accessToken = cryptoHelper.decrypt(conn.access_token_encrypted);
-  const doFetch = (token) => fetch(url, { ...options, headers: { ...(options?.headers || {}), Authorization: `Bearer ${token}` } });
+  const doFetch = (token) => fetch(url, { signal:AbortSignal.timeout(30000), ...options, headers: { ...(options?.headers || {}), Authorization: `Bearer ${token}` } });
   let res = await doFetch(accessToken);
   if (res.status === 401) {
     const refreshed = await refreshAccessToken(conn);
@@ -101,14 +101,27 @@ function googleDateToIso(dateObj) {
   if (dateObj.date) return `${dateObj.date}T00:00:00`;
   return String(dateObj.dateTime || '');
 }
-function isoToGoogleDate(iso, allDay) {
+function isoToGoogleDate(iso, allDay, zone) {
   if (allDay) {
     const m = String(iso || '').match(/^(\d{4}-\d{2}-\d{2})/);
     return { date: m ? m[1] : iso };
   }
-  return { dateTime: iso, timeZone: 'UTC' };
+  return { dateTime: iso, timeZone: /Z$/.test(iso) ? 'UTC' : zone || 'Europe/Berlin' };
 }
 
+async function listPages(conn,url,onTokenRefreshed) {
+  const page=new URL(url),seen=new Set(),items=[];
+  while (true) {
+    const res=await authedFetch(conn,page.href,{},onTokenRefreshed);
+    const data=await res.json();
+    if (!res.ok || data.items!=null && !Array.isArray(data.items)) throw new Error('Unvollständiger Google-Abruf.');
+    items.push(...(data.items || []));
+    if (!data.nextPageToken) return {items};
+    if (seen.has(data.nextPageToken) || seen.size>=200) throw new Error('Google-Abruf unvollständig.');
+    seen.add(data.nextPageToken);
+    page.searchParams.set('pageToken',data.nextPageToken);
+  }
+}
 async function fetchEvents(conn, onTokenRefreshed, { sinceIso, untilIso } = {}) {
   // singleEvents:false (Standard) liefert Serientermine als EINEN Master-Eintrag mit recurrence-Array
   // (statt sie in dutzende Einzeltermine zu expandieren) - damit ein hier angelegter Serientermin nach
@@ -121,11 +134,11 @@ async function fetchEvents(conn, onTokenRefreshed, { sinceIso, untilIso } = {}) 
     singleEvents: 'false',
     maxResults: '2500'
   });
-  const res = await authedFetch(conn, `${CALENDAR_API}/calendars/${encodeURIComponent(conn.calendar_id)}/events?${params}`, {}, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Google-Termine konnten nicht geladen werden.');
+  const data=await listPages(conn,`${CALENDAR_API}/calendars/${encodeURIComponent(conn.calendar_id)}/events?${params}`,onTokenRefreshed);
+  const exceptions = new Set((data.items || []).map(x=>x.recurringEventId).filter(Boolean));
   return (data.items || []).filter((e) => e.status !== 'cancelled' && !e.recurringEventId).map((e) => ({
-    uid: e.id,
+    uid: e.id, etag:e.etag || '', hasGuests:!!(e.attendees?.length || e.attendeesOmitted),
+    free:e.transparency==='transparent', hasExceptions:exceptions.has(e.id) || !!e.recurrence?.some(r=>/^(EXDATE|RDATE)/i.test(r)),
     title: e.summary || '',
     description: e.description || '',
     location: e.location || '',
@@ -141,8 +154,8 @@ async function pushEvent(conn, event, onTokenRefreshed) {
     summary: event.title,
     description: event.description || '',
     location: event.location || '',
-    start: isoToGoogleDate(event.startAt, event.allDay),
-    end: isoToGoogleDate(event.endAt || event.startAt, event.allDay)
+    start: isoToGoogleDate(event.startAt, event.allDay, event.timeZone),
+    end: isoToGoogleDate(event.endAt || event.startAt, event.allDay, event.timeZone)
   };
   // Externe Erinnerung (Nutzerwunsch): App-reminderAt -> Google-Popup X Min vor Start (Google
   // deckelt Overrides bei 40320 Min = 4 Wochen); leer -> keine Erinnerung.
@@ -151,25 +164,27 @@ async function pushEvent(conn, event, onTokenRefreshed) {
   // Serientermin: RRULE als recurrence-Array mitgeben (Google erwartet genau dieses Format).
   const rec = recurrence.modelToGoogleRecurrence(event.recurrenceRule, event.allDay);
   if (rec) body.recurrence = rec;
+  else if (event.uid) body.recurrence=[];
+  if (event.free) body.transparency='transparent';
+  if (!event.uid && event.requestId) body.id=event.requestId.replace(/-/g,'');
   const isUpdate = !!event.uid;
   const url = isUpdate ? `${CALENDAR_API}/calendars/${encodeURIComponent(conn.calendar_id)}/events/${encodeURIComponent(event.uid)}` : `${CALENDAR_API}/calendars/${encodeURIComponent(conn.calendar_id)}/events`;
-  const res = await authedFetch(conn, url, { method: isUpdate ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, onTokenRefreshed);
+  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', ...(event.etag ? {'If-Match':event.etag} : {}) }, body: JSON.stringify(body) }, onTokenRefreshed);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Termin konnte nicht auf Google gespeichert werden.');
-  return { uid: data.id };
+  if (!res.ok) throw Object.assign(new Error(data.error?.message || 'Termin konnte nicht auf Google gespeichert werden.'), { status: res.status });
+  return { uid:data.id, etag:data.etag || res.headers?.get?.('etag') || '' };
 }
 
-async function deleteRemoteEvent(conn, uid, onTokenRefreshed) {
+async function deleteRemoteEvent(conn, uid, onTokenRefreshed, etag) {
   if (!uid) return;
-  await authedFetch(conn, `${CALENDAR_API}/calendars/${encodeURIComponent(conn.calendar_id)}/events/${encodeURIComponent(uid)}`, { method: 'DELETE' }, onTokenRefreshed);
+  const result = await authedFetch(conn, `${CALENDAR_API}/calendars/${encodeURIComponent(conn.calendar_id)}/events/${encodeURIComponent(uid)}`, { method: 'DELETE', headers:etag ? {'If-Match':etag} : {} }, onTokenRefreshed);
+  if (!result.ok && ![404, 410].includes(result.status)) throw Object.assign(new Error('Externe Löschung nicht bestätigt.'), { status: result.status });
 }
 
 async function fetchTodos(conn, onTokenRefreshed) {
-  const res = await authedFetch(conn, `${TASKS_API}/lists/${encodeURIComponent(conn.task_list_id)}/tasks?showCompleted=true&showHidden=true`, {}, onTokenRefreshed);
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Google-Aufgaben konnten nicht geladen werden.');
+  const data=await listPages(conn,`${TASKS_API}/lists/${encodeURIComponent(conn.task_list_id)}/tasks?showCompleted=true&showHidden=true`,onTokenRefreshed);
   return (data.items || []).map((t) => ({
-    uid: t.id,
+    uid:t.id,etag:t.etag || '',hasGuests:!!(t.assignmentInfo || t.assignments?.length),cancelled:!!t.deleted,
     title: t.title || '',
     description: t.notes || '',
     dueAt: t.due ? t.due.replace(/Z$/, '') : '',
@@ -180,18 +195,21 @@ async function fetchTodos(conn, onTokenRefreshed) {
 
 async function pushTodo(conn, todo, onTokenRefreshed) {
   const body = { title: todo.title, notes: todo.description || '', status: todo.done ? 'completed' : 'needsAction' };
-  if (todo.dueAt) body.due = /Z$/.test(todo.dueAt) ? todo.dueAt : `${todo.dueAt}Z`;
+  if (todo.dueAt) body.due = String(todo.dueAt).slice(0,10)+'T00:00:00Z';
+  else if (todo.uid) body.due=null;
+  if (todo.uid && todo.statusOnly) { delete body.title;delete body.notes;delete body.due; }
   const isUpdate = !!todo.uid;
   const url = isUpdate ? `${TASKS_API}/lists/${encodeURIComponent(conn.task_list_id)}/tasks/${encodeURIComponent(todo.uid)}` : `${TASKS_API}/lists/${encodeURIComponent(conn.task_list_id)}/tasks`;
-  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, onTokenRefreshed);
+  const res = await authedFetch(conn, url, { method: isUpdate ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json', ...(todo.etag ? {'If-Match':todo.etag} : {}) }, body: JSON.stringify(body) }, onTokenRefreshed);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || 'Aufgabe konnte nicht auf Google gespeichert werden.');
-  return { uid: data.id };
+  if (!res.ok) throw Object.assign(new Error(data.error?.message || 'Aufgabe konnte nicht auf Google gespeichert werden.'), { status: res.status });
+  return { uid:data.id, etag:data.etag || res.headers?.get?.('etag') || '' };
 }
 
-async function deleteRemoteTodo(conn, uid, onTokenRefreshed) {
+async function deleteRemoteTodo(conn, uid, onTokenRefreshed, etag) {
   if (!uid) return;
-  await authedFetch(conn, `${TASKS_API}/lists/${encodeURIComponent(conn.task_list_id)}/tasks/${encodeURIComponent(uid)}`, { method: 'DELETE' }, onTokenRefreshed);
+  const result = await authedFetch(conn, `${TASKS_API}/lists/${encodeURIComponent(conn.task_list_id)}/tasks/${encodeURIComponent(uid)}`, { method: 'DELETE', headers:etag ? {'If-Match':etag} : {} }, onTokenRefreshed);
+  if (!result.ok && ![404, 410].includes(result.status)) throw Object.assign(new Error('Externe Löschung nicht bestätigt.'), { status: result.status });
 }
 
 // ===== Google-Kontakte (People API, Nutzerwunsch: Online-Kontakte-Sync) =====

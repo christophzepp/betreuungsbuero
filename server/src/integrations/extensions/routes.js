@@ -266,7 +266,7 @@ router.post('/site-profiles/:id/apply-stat', requireExtPermission('viewCases', '
 // bleibt als Fallback lesbar; bereits zentralisierte Altzeilen werden anhand ihrer Datei-ID
 // dedupliziert. Die Dokumentberechtigung wird zusaetzlich zur Fallansicht geprueft.
 const listCentralCaseDocsStmt = db.prepare(`
-  SELECT id, name, mime_type, size, created_at, updated_at, storage_relpath, visibility, artifact_kind
+  SELECT id, name, mime_type, size, created_at, updated_at, storage_relpath, visibility, artifact_kind, cloud_mount_id
     FROM live_doc_files
    WHERE area = 'case' AND case_id = ? AND deleted_at = ''
    ORDER BY storage_relpath COLLATE NOCASE, name COLLATE NOCASE
@@ -280,12 +280,14 @@ const getLegacyCaseDocStmt = db.prepare('SELECT * FROM live_case_documents WHERE
 const requireExtDocumentView = requireExtPermission('viewDocuments', 'Keine Berechtigung fuer Dokumentansicht.');
 
 router.get('/cases/:id/documents', requireExtPermission('viewCases', 'Keine Berechtigung fuer Fallansicht.'), requireExtDocumentView, (req, res) => {
+  const permitted = moduleFiles.guard(req, 'viewDocuments', req.params.id);
+  if (!permitted()) return res.status(403).json({ error: 'Kein Zugriff auf diese Fallakte.' });
   const documents = [];
   const centralIds = new Set();
   for (const row of listCentralCaseDocsStmt.all(req.params.id)) {
     if (row.visibility === 'admin' && !req.extUser.isAdmin) continue;
     centralIds.add(String(row.id));
-    const available = !!documentIntern.findBlobPath(row);
+    const available = !!row.cloud_mount_id || !!documentIntern.findBlobPath(row);
     documents.push({
       id: row.id, filename: row.name, mimeType: row.mime_type, size: row.size,
       createdAt: row.created_at, updatedAt: row.updated_at, path: row.storage_relpath || '',
@@ -294,7 +296,7 @@ router.get('/cases/:id/documents', requireExtPermission('viewCases', 'Keine Bere
   }
   for (const row of listLegacyCaseDocsStmt.all(req.params.id)) {
     const linked = moduleFiles.resolve('case-document', row.id, '', false, req.params.id);
-    if (linked && centralIds.has(String(linked.row.id))) continue;
+    if (linked && (centralIds.has(String(linked.row.id)) || !permitted(linked.row))) continue;
     documents.push({
       id: row.id, filename: row.filename, mimeType: row.mime_type, size: row.size,
       createdAt: row.created_at, updatedAt: row.created_at, path: '', artifactKind: '',
@@ -304,24 +306,31 @@ router.get('/cases/:id/documents', requireExtPermission('viewCases', 'Keine Bere
   }
   res.json({ documents });
 });
-router.get('/cases/:id/documents/:docId/file', requireExtPermission('viewCases', 'Keine Berechtigung fuer Fallansicht.'), requireExtDocumentView, (req, res) => {
+router.get('/cases/:id/documents/:docId/file', requireExtPermission('viewCases', 'Keine Berechtigung fuer Fallansicht.'), requireExtDocumentView, async (req, res) => {
+  const permitted = moduleFiles.guard(req, 'viewDocuments', req.params.id);
+  if (!permitted()) return res.status(403).json({ error: 'Kein Zugriff auf diese Fallakte.' });
   const central = getCentralCaseDocStmt.get(req.params.docId, req.params.id);
   if (central) {
     if (central.visibility === 'admin' && !req.extUser.isAdmin) return res.status(404).json({ error: 'Dokument nicht gefunden.' });
-    const filePath = documentIntern.findBlobPath(central);
-    if (!filePath || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr vorhanden.' });
+    const remote = await moduleFiles.readCloud(res, { row: central }, permitted);
+    if (remote === false) return;
+    const filePath = remote ? null : documentIntern.findBlobPath(central);
+    if (!remote && (!filePath || !fs.existsSync(filePath))) return res.status(404).json({ error: 'Datei nicht mehr vorhanden.' });
     res.setHeader('Content-Type', central.mime_type || 'application/octet-stream');
     res.setHeader('Content-Disposition', 'inline; filename="' + encodeURIComponent(central.name || 'dokument') + '"');
-    return res.sendFile(filePath);
+    return remote ? res.send(remote) : res.sendFile(filePath);
   }
   const legacy = getLegacyCaseDocStmt.get(req.params.docId, req.params.id);
   if (!legacy) return res.status(404).json({ error: 'Dokument nicht gefunden.' });
   const linked = moduleFiles.resolve('case-document', req.params.docId, '', false, req.params.id);
-  const filePath = (linked && linked.filePath) || path.join(DOCUMENTS_DIR, req.params.id, req.params.docId);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr vorhanden.' });
+  if (linked && !permitted(linked.row)) return res.status(404).json({ error: 'Dokument nicht gefunden.' });
+  const remote = await moduleFiles.readCloud(res, linked, permitted);
+  if (remote === false) return;
+  const filePath = remote ? null : (linked && linked.filePath) || path.join(DOCUMENTS_DIR, req.params.id, req.params.docId);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr vorhanden.' });
   res.setHeader('Content-Type', legacy.mime_type || 'application/octet-stream');
   res.setHeader('Content-Disposition', 'inline; filename="' + encodeURIComponent(legacy.filename || 'dokument') + '"');
-  return res.sendFile(filePath);
+  return remote ? res.send(remote) : res.sendFile(filePath);
 });
 
 // ===== KI-Proxy-Routen (Phase E4/E6) =====
@@ -465,9 +474,11 @@ const DOCUMENTS_DIR = path.join(DATA_ROOT, 'case-documents');
 const insertDokuStmt = db.prepare('INSERT INTO case_doku_entries (id, case_id, data_json, updated_by) VALUES (@id, @caseId, @dataJson, @userId)');
 const insertDocStmt = db.prepare('INSERT INTO case_documents (id, case_id, filename, mime_type, size, report_id, created_by) VALUES (@id, @caseId, @filename, @mimeType, @size, @reportId, @userId)');
 
-router.post('/cases/:id/form-protocol', requireExtPermission('editCases', 'Keine Berechtigung (Fallbearbeitung nötig).'), (req, res) => {
+router.post('/cases/:id/form-protocol', requireExtPermission('editCases', 'Keine Berechtigung (Fallbearbeitung nötig).'), async (req, res) => {
   const caseRow = getCaseStmt.get(req.params.id);
   if (!caseRow) return res.status(404).json({ error: 'Fall nicht gefunden.' });
+  const permitted = moduleFiles.guard(req, 'editCases', caseRow.id);
+  if (!permitted()) return res.status(403).json({ error: 'Kein Schreibzugriff auf diese Fallakte.' });
   const b = req.body || {};
   const fields = Array.isArray(b.fields) ? b.fields.slice(0, 300) : [];
   const actions = Array.isArray(b.actionsUsed) ? b.actionsUsed.slice(0, 60) : [];
@@ -478,18 +489,18 @@ router.post('/cases/:id/form-protocol', requireExtPermission('editCases', 'Keine
     const bytes = Buffer.from(String(b.pdfBase64), 'base64');
     if (bytes.length > 10 * 1024 * 1024) return res.status(400).json({ error: 'PDF zu groß (max. 10 MB).' });
     docId = crypto.randomUUID();
-    let central;
     try {
-      central = moduleFiles.store({
+      await moduleFiles.storeAsync({
         module: 'case-document', ownerId: docId, slot: '', caseId: caseRow.id,
         filename: String(b.filename || 'Ausfuellprotokoll.pdf').slice(0, 200),
         mimeType: 'application/pdf', bytes, createdBy: req.extUser.id,
         date: new Date().toISOString(), detail: { source: 'form-protocol' }
+      }, permitted, central => {
+        insertDocStmt.run({ id: docId, caseId: caseRow.id, filename: central.name, mimeType: 'application/pdf', size: bytes.length, reportId: '', userId: req.extUser.id });
       });
     } catch (error) {
       return res.status(500).json({ error: 'Protokoll-PDF konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
     }
-    insertDocStmt.run({ id: docId, caseId: caseRow.id, filename: central.name, mimeType: 'application/pdf', size: bytes.length, reportId: '', userId: req.extUser.id });
   }
 
   // 2) Betreuungsverlauf-Eintrag (Falldokumentation) - Feldform wie die uebrigen Eintraege.

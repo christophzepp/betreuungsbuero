@@ -17,6 +17,8 @@ env:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
+    outputs:
+      beta_tag: ${{ steps.beta.outputs.tag }}
     permissions:
       contents: read
       packages: write
@@ -24,6 +26,17 @@ jobs:
     steps:
       - name: Quellcode laden
         uses: actions/checkout@v6
+
+      - name: Optionale Vorabversion vor dem Build prüfen
+        id: beta
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[beta-release]')
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          tag="$(node -e "const h=require('fs').readFileSync('outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html','utf8');const [,v,n]=/const APP_VERSION='([0-9]+[.][0-9]+[.][0-9]+)-beta[.]([0-9]+)';/.exec(h);console.log('beta-'+v+'.'+n)")"
+          node server/scripts/release-assets.cjs prepare "$tag" "$RUNNER_TEMP/check-assets"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "extra=type=raw,value=$tag" >> "$GITHUB_OUTPUT"
 
       - name: ARM64-Unterstützung einrichten
         uses: docker/setup-qemu-action@v4
@@ -106,6 +119,7 @@ jobs:
           tags: |
             type=raw,value=beta
             type=sha,prefix=beta-
+            ${{ steps.beta.outputs.extra }}
 
       - name: Beta-Image bauen und veröffentlichen
         uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
@@ -118,3 +132,40 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=beta
           cache-to: type=gha,mode=max,scope=beta
+
+  beta-release:
+    needs: build-and-publish
+    if: github.ref == 'refs/heads/develop' && needs.build-and-publish.outputs.beta_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.build-and-publish.outputs.beta_tag }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Geprüften Quellstand laden
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Downloads und Prüfsummen erstellen
+        run: node server/scripts/release-assets.cjs prepare "$TAG" "$RUNNER_TEMP/release-assets"
+      - name: Entwurf prüfen und als Vorabversion veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          [[ "$TAG" =~ ^beta-([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)$ ]]
+          version="${BASH_REMATCH[1]}-beta.${BASH_REMATCH[2]}"
+          if gh release view "$TAG" --json isDraft,targetCommitish > "$RUNNER_TEMP/previous.json" 2>/dev/null; then
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' "$RUNNER_TEMP/previous.json"
+            gh release upload "$TAG" "$RUNNER_TEMP/release-assets/"* --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/release-assets/"* \
+              --target "$GITHUB_SHA" --draft --prerelease --title "Betreuungsbüro $version" \
+              --notes-file "docs/releases/$TAG.md"
+          fi
+          api="$(gh release view "$TAG" --json apiUrl --jq .apiUrl)"
+          gh api "$api" > "$RUNNER_TEMP/manifest.json"
+          node server/scripts/release-assets.cjs verify "$TAG" "$RUNNER_TEMP/release-assets" "$RUNNER_TEMP/manifest.json"
+          gh release edit "$TAG" --draft=false --prerelease --latest=false

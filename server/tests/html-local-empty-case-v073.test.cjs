@@ -18,7 +18,7 @@ function section(start, end) {
 }
 
 test('die Anwendung bietet einen echten leeren lokalen Fall mit stabiler ID an', () => {
-  assert.match(html, /const APP_VERSION='\d+\.\d+\.\d+'/);
+  assert.match(html, /const APP_VERSION='\d+\.\d+\.\d+(?:-beta\.\d+)?'/);
   assert.match(html, /id="startCreateEmptyCaseBtn"/);
   assert.match(html, /localCaseId:uuid\(\)/);
   assert.match(html, /globalThis\.crypto\?\.randomUUID/);

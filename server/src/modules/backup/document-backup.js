@@ -912,15 +912,24 @@ function zeitgrenze(promise, timeoutMs, message) {
   });
 }
 
-function laufZip(ziel, liste, quelle) {
+async function laufZip(ziel, liste, quelle) {
   const ordner = path.resolve(String(ziel.ordner || '').trim());
   if (!String(ziel.ordner || '').trim()) throw new Error('Zielordner fehlt.');
   fs.mkdirSync(ordner, { recursive: true });
   const zielPfad = path.join(ordner, 'Dokumente-Sicherung_' + intern.cleanName(bereichKurz(quelle)) + '_' + stempel(new Date()) + '.zip');
-  const eintraege = liste.map((e) => {
-    const quelleP = intern.findBlobPath(e.row);
-    return quelleP ? { pfad: e.segmente.concat(e.name).join('/'), quelle: quelleP } : null;
-  }).filter(Boolean);
+  const eintraege = [];
+  let cloudBytes = 0;
+  for (const e of liste) {
+    const pfad = e.segmente.concat(e.name).join('/');
+    if (e.row.cloud_mount_id) {
+      cloudBytes += e.row.size;
+      if (cloudBytes > 128*1024*1024) throw new Error('Über 128 MiB Cloud-Inhalte. Bitte die Gesamtsicherung verwenden.');
+      eintraege.push({pfad,bytes:await intern.cloudStorage.read(e.row),sha256:e.row.sha256});
+    } else {
+      const quelleP = intern.findBlobPath(e.row);
+      if (quelleP) eintraege.push({pfad,quelle:quelleP});
+    }
+  }
   const ohneBlob = liste.length - eintraege.length;
   const erg = zipSchreiben(zielPfad, eintraege);
   const weg = ohneBlob + erg.fehlend;
@@ -974,15 +983,18 @@ async function laufMount(ziel, liste, letzterLauf, laufOptionen) {
       if (controller.signal.aborted) throw abbruchFehler(controller.signal);
       if (grenze && zeitVon(e.row.updated_at) <= grenze) { unveraendert++; continue; }
       const quelleP = intern.findBlobPath(e.row);
-      if (!quelleP) { fehlend++; continue; }
+      if (!quelleP && !e.row.cloud_mount_id) { fehlend++; continue; }
       const seg = praefix.concat(e.segmente);
       try {
         await ordnerSicher(seg);
+        const payload = e.row.cloud_mount_id
+          ? await mountCall(() => intern.cloudStorage.read(e.row, { signal: controller.signal }))
+          : fs.readFileSync(quelleP);
         await mountCall(() => intern.mountSchreib(
           ziel.mountId,
           seg,
           e.name,
-          fs.readFileSync(quelleP),
+          payload,
           { signal: controller.signal }
         ));
         uebertragen++;
@@ -1273,7 +1285,7 @@ async function laufJob(job, context) {
       });
     } else {
       const liste = sammel(quelle);
-      if (ziel.art === 'zip') text = laufZip(ziel, liste, quelle);
+      if (ziel.art === 'zip') text = await laufZip(ziel, liste, quelle);
       else if (ziel.art === 'mount') {
         text = await laufMount(
           ziel,

@@ -19,9 +19,12 @@
     "express": "^4.19.2",
     "express-session": "^1.18.0",
     "fast-xml-parser": "^5.9.3",
+    "feiertagejs": "1.5.1",
     "imapflow": "^1.0.191",
+    "ipaddr.js": "2.3.0",
     "mailparser": "^3.7.4",
     "nodemailer": "^9.0.3",
+    "web-push": "3.6.7",
     "ws": "^8.21.0"
   },
   "devDependencies": {

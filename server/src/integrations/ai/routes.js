@@ -13,6 +13,7 @@
 
 const express = require('express');
 const { requireAuth, requireUseAi } = require('../../middleware/authentication');
+const { accessError } = require('./credentials');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -79,6 +80,11 @@ router.post('/transcription', requireUseAi, async (req, res) => {
       headers: { Authorization: String(authorization) },
       body: form,
     });
+    const denied = accessError(upstream.status);
+    if (denied) {
+      await upstream.body?.cancel().catch(() => {});
+      return res.status(upstream.status).json({error:{message:denied}});
+    }
     const text = await upstream.text();
     res.status(upstream.status);
     res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json; charset=utf-8');
@@ -131,6 +137,11 @@ router.post('/', async (req, res) => {
         try { res.end(); } catch (_e) {}
         return;
       }
+    }
+    const denied = accessError(r.status);
+    if (denied) {
+      await r.body?.cancel().catch(() => {});
+      return res.json({status:r.status,contentType:'application/json',body:JSON.stringify({error:{message:denied}})});
     }
     const text = await r.text();
     res.json({ status: r.status, contentType: r.headers.get('content-type') || '', body: text });

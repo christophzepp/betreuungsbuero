@@ -32,12 +32,17 @@ function listEnabledConnections() {
 // Fallback (leere Tabelle / Alt-Datenbestand): die bisherige Einzel-URL/-ID der Verbindung als
 // eine synthetische Auswahlzeile, damit der Sync auch ohne Discovery weiterlaeuft.
 function listSelectedCalendars(connectionId, kind) {
+  // Lokale Auswahl, auch für pausierte Verbindungen. Keine Aussage über
+  // die Erreichbarkeit oder einen leeren Bestand beim Anbieter.
+  if (!['event','task'].includes(kind) || typeof connectionId!=='string' || !connectionId.trim()) {
+    throw availabilityError('Ungültige Kalenderverbindung oder Eintragsart.', 'CALENDAR_INVALID_TARGET');
+  }
+  const conn = db.prepare('SELECT * FROM calendar_connections WHERE id = ?').get(connectionId);
+  if (!conn) throw availabilityError('Kalenderverbindung nicht gefunden.', 'CALENDAR_INVALID_TARGET');
   const rows = db.prepare(
     'SELECT * FROM connection_calendars WHERE connection_id = ? AND kind = ? AND selected = 1 ORDER BY position, name'
   ).all(connectionId, kind);
-  if (rows.length) return rows;
-  const conn = db.prepare('SELECT * FROM calendar_connections WHERE id = ?').get(connectionId);
-  if (!conn) return [];
+  if (rows.length || db.prepare('SELECT 1 FROM connection_calendars WHERE connection_id=? AND kind=?').get(connectionId,kind)) return rows;
   const ref = kind === 'task'
     ? (isCaldavProvider(conn.provider) ? conn.todo_url : conn.task_list_id)
     : (isCaldavProvider(conn.provider) ? conn.calendar_url : conn.calendar_id);
@@ -75,42 +80,114 @@ function primaryRef(conn, kind) {
     : (isCaldavProvider(conn.provider) ? conn.calendar_url : conn.calendar_id);
 }
 
-function tokenRefreshPersister(connectionId) {
-  return async (refreshed) => {
-    db.prepare(`
-      UPDATE calendar_connections SET access_token_encrypted=?, token_expires_at=?, updated_at=datetime('now') WHERE id=?
-    `).run(cryptoHelper.encrypt(refreshed.access_token || ''), new Date(Date.now() + (Number(refreshed.expires_in) || 3600) * 1000).toISOString(), connectionId);
+
+const availabilityError = (reason, code='CALENDAR_UNAVAILABLE') =>
+  Object.assign(new Error(reason), { code });
+function assertCredential(value) {
+  try {
+    if (cryptoHelper.decryptStrict(value).trim()) return;
+  } catch (_) { /* Keine internen Entschlüsselungsfehler an die Oberfläche geben. */ }
+  throw availabilityError('Kalenderverbindung nicht autorisiert. Bitte erneut verbinden.', 'CALENDAR_UNAUTHORIZED');
+}
+
+// Die für den Abruf verwendete Verbindungskopie ist zugleich die Quelle
+// für alle Folgeseiten. Auch ein rotierter Refresh-Token muss dort ankommen.
+// Bei paralleler Neuanmeldung nie deren Token mit einer alten Antwort ersetzen.
+function tokenRefreshPersister(connectionId, conn=db.prepare('SELECT * FROM calendar_connections WHERE id=?').get(connectionId), request=conn) {
+  if (!conn || conn.id!==connectionId) throw availabilityError('Kalenderverbindung wurde geändert.');
+  let access=conn.access_token_encrypted;
+  let refresh=conn.refresh_token_encrypted;
+  return async refreshed => {
+    if (typeof refreshed?.access_token!=='string' || !refreshed.access_token.trim() ||
+        refreshed.refresh_token!=null && (typeof refreshed.refresh_token!=='string' || !refreshed.refresh_token.trim())) {
+      throw availabilityError('Erneuerung der Kalenderberechtigung nicht bestätigt.', 'CALENDAR_UNAUTHORIZED');
+    }
+    const seconds=Number(refreshed.expires_in ?? 3600);
+    const expires=new Date(Date.now()+seconds*1000);
+    if (!Number.isFinite(expires.getTime()) || seconds<=0) throw availabilityError('Ungültige Gültigkeitsdauer der Kalenderberechtigung.');
+    const next={
+      access_token_encrypted:cryptoHelper.encrypt(refreshed.access_token),
+      refresh_token_encrypted:refreshed.refresh_token ? cryptoHelper.encrypt(refreshed.refresh_token) : refresh,
+      token_expires_at:expires.toISOString()
+    };
+    const saved=db.prepare("UPDATE calendar_connections SET access_token_encrypted=?,refresh_token_encrypted=?,token_expires_at=?,updated_at=datetime('now') "+
+      "WHERE id=? AND provider=? AND enabled=1 AND client_id=? AND access_token_encrypted=? AND refresh_token_encrypted=? "+
+      "AND owner_user_id IS ? AND visibility=? AND username=? AND account_label=? AND client_secret_encrypted=?")
+      .run(next.access_token_encrypted,next.refresh_token_encrypted,next.token_expires_at,conn.id,conn.provider,conn.client_id || '',access,refresh,
+        conn.owner_user_id,conn.visibility,conn.username,conn.account_label,conn.client_secret_encrypted);
+    if (saved.changes!==1) throw availabilityError('Kalenderberechtigung wurde zwischenzeitlich geändert. Bitte erneut abrufen.');
+    Object.assign(request,next);
+    if (request!==conn) Object.assign(conn,next);
+    access=next.access_token_encrypted;
+    refresh=next.refresh_token_encrypted;
   };
 }
 
-// Liefert eine einheitliche Liste {uid,href,etag,title,description,location,startAt,endAt,allDay}
-// unabhaengig vom tatsaechlichen Anbieter.
-async function fetchEvents(conn, calendarRef) {
-  const ref = calendarRef || (isCaldavProvider(conn.provider) ? conn.calendar_url : conn.calendar_id);
-  if (!ref) return [];
-  if (isCaldavProvider(conn.provider)) {
-    return caldav.fetchEvents({ ...conn, calendar_url: ref }, {});
+function readRef(conn,kind,provided) {
+  const dav=isCaldavProvider(conn?.provider);
+  const supported = isOauthProvider(conn?.provider) || dav && (kind==='task' || conn.provider!=='vikunja') ||
+    kind==='task' && isTaskApiProvider(conn?.provider);
+  if (!supported || conn.enabled===0 || conn.enabled===false) {
+    throw availabilityError('Verbindung unterstützt den Abruf nicht oder ist deaktiviert.');
+  }
+  // Ein explizit leeres Ziel darf nicht auf den bisherigen Standard umlenken.
+  const ref = provided===undefined ? (kind==='event' ? (dav?conn.calendar_url:conn.calendar_id) :
+    (dav?conn.todo_url:conn.task_list_id)) : provided;
+  if (typeof ref!=='string' || !ref.trim() || ref.trim()!==ref || /[\u0000-\u001f\u007f]/.test(ref) || ref==='.' || ref==='..') {
+    throw availabilityError('Ungültiges Kalender- oder Aufgabenziel.', 'CALENDAR_INVALID_TARGET');
   }
   if (isOauthProvider(conn.provider)) {
-    if (!conn.refresh_token_encrypted) return [];
-    return oauthAdapters[conn.provider].fetchEvents({ ...conn, calendar_id: ref }, tokenRefreshPersister(conn.id), {});
+    assertCredential(conn.refresh_token_encrypted);
+    assertCredential(conn.access_token_encrypted);
+    const current=conn.id && db.prepare('SELECT * FROM calendar_connections WHERE id=?').get(conn.id);
+    if (!current?.enabled || ['provider','access_token_encrypted','refresh_token_encrypted','client_secret_encrypted',
+        'client_id','username','account_label','visibility','owner_user_id'].some(k=>current[k]!==conn[k])) {
+      throw availabilityError('Kalenderverbindung nicht mehr aktiv oder geändert.', 'CALENDAR_UNAUTHORIZED');
+    }
+    if (!listSelectedCalendars(conn.id,kind).some(x=>x.remote_id===ref)) {
+      throw availabilityError('Kalender- oder Aufgabenziel nicht mehr ausgewählt.', 'CALENDAR_INVALID_TARGET');
+    }
   }
-  return [];
+  return ref;
+}
+
+// Derselbe Auftrag behält seine ursprünglich ausgewählte Liste. Auch bei
+// einem 401 nur dann erneut senden, wenn Zuordnung und Berechtigung noch gelten.
+async function microsoftRequest(conn,kind,ref,send) {
+  readRef(conn,kind,ref);
+  const request={...conn,[kind==='event'?'calendar_id':'task_list_id']:ref};
+  const persist=tokenRefreshPersister(conn.id,conn,request);
+  const result=await send(request,async refreshed=>{
+    await persist(refreshed);
+    readRef(conn,kind,ref);
+  });
+  readRef(conn,kind,ref);
+  return result;
+}
+
+// Nur ein vollständig gelesener Bestand darf eine leere Liste ergeben.
+// Ziel- und Autorisierungsfehler müssen bis zum einzelnen Abruf im Runner
+// durchgereicht werden. Andere Verbindungen laufen dort unabhängig weiter.
+async function fetchEvents(conn, calendarRef) {
+  const ref=readRef(conn,'event',calendarRef);
+  if (isCaldavProvider(conn.provider)) return caldav.fetchEvents({ ...conn,calendar_url:ref },{});
+  if (conn.provider==='microsoft') return microsoftRequest(conn,'event',ref,microsoftCal.fetchEvents);
+  const request={...conn,calendar_id:ref};
+  const entries=await oauthAdapters[conn.provider].fetchEvents(request,tokenRefreshPersister(conn.id,conn,request),{});
+  // Die Kontofreigabe kann sich auch während eines mehrseitigen Abrufs
+  // geändert haben. Dessen Ergebnis dann vor dem Spiegelabgleich verwerfen.
+  readRef(conn,'event',ref);
+  return entries;
 }
 async function fetchTodos(conn, todoRef) {
-  const ref = todoRef || (isCaldavProvider(conn.provider) ? conn.todo_url : conn.task_list_id);
-  if (!ref) return [];
-  if (isCaldavProvider(conn.provider)) {
-    return caldav.fetchTodos({ ...conn, todo_url: ref });
-  }
-  if (isTaskApiProvider(conn.provider)) {
-    return taskApiAdapter(conn.provider).fetchTodos({ ...conn, task_list_id: ref });
-  }
-  if (isOauthProvider(conn.provider)) {
-    if (!conn.refresh_token_encrypted) return [];
-    return oauthAdapters[conn.provider].fetchTodos({ ...conn, task_list_id: ref }, tokenRefreshPersister(conn.id));
-  }
-  return [];
+  const ref=readRef(conn,'task',todoRef);
+  if (isCaldavProvider(conn.provider)) return caldav.fetchTodos({ ...conn,todo_url:ref });
+  if (conn.provider==='microsoft') return microsoftRequest(conn,'task',ref,microsoftCal.fetchTodos);
+  const request={...conn,task_list_id:ref};
+  if (isTaskApiProvider(conn.provider)) return taskApiAdapter(conn.provider).fetchTodos(request);
+  const entries=await oauthAdapters[conn.provider].fetchTodos(request,tokenRefreshPersister(conn.id,conn,request));
+  readRef(conn,'task',ref);
+  return entries;
 }
 
 // Externe Erinnerung (Nutzerwunsch): App-reminderAt (absoluter Zeitpunkt) -> "Minuten vor Start"
@@ -131,47 +208,64 @@ async function pushEvent(conn, event) {
   const ev = { ...event, reminderMinutes: reminderMinutesBefore(event.startAt, event.reminderAt) };
   if (isCaldavProvider(conn.provider)) {
     const result = await caldav.pushEvent({ ...conn, calendar_url: ref || conn.calendar_url }, ev);
-    return { uid: result.uid, href: result.href, calendarRef: ref || '' };
+    return { uid: result.uid, etag: result.etag || '', href: result.href, calendarRef: ref || '' };
   }
   if (isOauthProvider(conn.provider)) {
-    const result = await oauthAdapters[conn.provider].pushEvent({ ...conn, calendar_id: ref || conn.calendar_id }, ev, tokenRefreshPersister(conn.id));
-    return { uid: result.uid, href: '', calendarRef: ref || '' };
+    if (conn.provider==='microsoft') {
+      const result=await microsoftRequest(conn,'event',ref,(request,persist)=>microsoftCal.pushEvent(request,ev,persist));
+      return {uid:result.uid,etag:result.etag || '',href:'',calendarRef:ref};
+    }
+    const result = await oauthAdapters[conn.provider].pushEvent({ ...conn, calendar_id: ref || conn.calendar_id }, ev, tokenRefreshPersister(conn.id,conn));
+    return { uid: result.uid, etag: result.etag || '', href: '', calendarRef: ref || '' };
   }
   throw new Error('Unbekannter Kalenderanbieter.');
 }
 async function pushTodo(conn, todo) {
-  // Fall-Zuordnung schlaegt die allgemeine Vorgabe: hat der Fall der Aufgabe ein Projekt in
-  // dieser Verbindung, laeuft die Aufgabe dorthin (Projekt je Fall).
-  const mapped = caseProjectRef(conn, todo.caseId);
-  const ref = mapped || todo.calendarRef || primaryRef(conn, 'task');
+  // Gewählte Liste und gespeicherter Ursprung haben Vorrang. Ein später
+  // geändertes Fallprojekt benennt keine vorhandene Aufgabe um.
+  const ref = todo.calendarRef || (!todo.uid && caseProjectRef(conn, todo.caseId)) || primaryRef(conn, 'task');
   if (isCaldavProvider(conn.provider)) {
     const result = await caldav.pushTodo({ ...conn, todo_url: ref || conn.todo_url }, todo);
-    return { uid: result.uid, href: result.href, calendarRef: ref || '' };
+    return { uid: result.uid, etag: result.etag || '', href: result.href, calendarRef: ref || '' };
   }
   if (isTaskApiProvider(conn.provider)) {
     const result = await taskApiAdapter(conn.provider).pushTodo({ ...conn }, { ...todo, calendarRef: ref });
-    return { uid: result.uid, href: '', calendarRef: ref || '' };
+    return { uid: result.uid, etag: result.etag || '', href: '', calendarRef: ref || '' };
   }
   if (isOauthProvider(conn.provider)) {
-    const result = await oauthAdapters[conn.provider].pushTodo({ ...conn, task_list_id: ref || conn.task_list_id }, todo, tokenRefreshPersister(conn.id));
-    return { uid: result.uid, href: '', calendarRef: ref || '' };
+    if (conn.provider==='microsoft') {
+      const result=await microsoftRequest(conn,'task',ref,(request,persist)=>microsoftCal.pushTodo(request,todo,persist));
+      return {uid:result.uid,etag:result.etag || '',href:'',calendarRef:ref};
+    }
+    const result = await oauthAdapters[conn.provider].pushTodo({ ...conn, task_list_id: ref || conn.task_list_id }, todo, tokenRefreshPersister(conn.id,conn));
+    return { uid: result.uid, etag: result.etag || '', href: '', calendarRef: ref || '' };
   }
   throw new Error('Unbekannter Kalenderanbieter.');
 }
 
 async function deleteRemoteEvent(conn, row) {
-  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href);
-  if (isOauthProvider(conn.provider)) return oauthAdapters[conn.provider].deleteRemoteEvent(conn, row.external_uid, tokenRefreshPersister(conn.id));
+  if (conn.provider==='microsoft') {
+    if (!row.external_uid) return;
+    return microsoftRequest(conn,'event',row.calendar_ref || conn.calendar_id,
+      (request,persist)=>microsoftCal.deleteRemoteEvent(request,row.external_uid,persist,row.external_etag));
+  }
+  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href, row.external_etag);
+  if (isOauthProvider(conn.provider)) return oauthAdapters[conn.provider].deleteRemoteEvent(conn, row.external_uid, tokenRefreshPersister(conn.id,conn), row.external_etag);
 }
 async function deleteRemoteTodo(conn, row) {
-  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href);
+  if (conn.provider==='microsoft') {
+    if (!row.external_uid) return;
+    return microsoftRequest(conn,'task',row.calendar_ref || conn.task_list_id,
+      (request,persist)=>microsoftCal.deleteRemoteTodo(request,row.external_uid,persist,row.external_etag));
+  }
+  if (isCaldavProvider(conn.provider)) return caldav.deleteRemote(conn, row.external_href, row.external_etag);
   if (isTaskApiProvider(conn.provider)) return taskApiAdapter(conn.provider).deleteRemoteTodo(conn, row.external_uid);
-  if (isOauthProvider(conn.provider)) return oauthAdapters[conn.provider].deleteRemoteTodo(conn, row.external_uid, tokenRefreshPersister(conn.id));
+  if (isOauthProvider(conn.provider)) return oauthAdapters[conn.provider].deleteRemoteTodo(conn, row.external_uid, tokenRefreshPersister(conn.id,conn), row.external_etag);
 }
 
 module.exports = {
   isCaldavProvider, isOauthProvider, isTaskApiProvider, taskApiAdapter,
-  listEnabledConnections, reminderMinutesBefore,
+  listEnabledConnections, reminderMinutesBefore, microsoftRefresh:tokenRefreshPersister,
   listSelectedCalendars, primaryRef, caseProjectRef, caseForProjectRef,
   fetchEvents, fetchTodos, pushEvent, pushTodo, deleteRemoteEvent, deleteRemoteTodo
 };

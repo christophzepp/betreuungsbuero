@@ -156,6 +156,7 @@ function createDocumentStorage(options) {
   const opt = options || {};
   if (!opt.db) throw new Error('document-storage benötigt eine Datenbank.');
   const db = opt.db;
+  const cloudOnly = opt.cloudOnly || (() => false);
   const dataRoot = path.resolve(opt.dataRoot || DATA_ROOT);
   const configReader = typeof opt.readConfig === 'function' ? opt.readConfig : (() => ({}));
 
@@ -339,6 +340,7 @@ function createDocumentStorage(options) {
   }
 
   function syncCaseRoot(caseId) {
+    if (cloudOnly()) return caseRootInfo(caseId, false);
     const row = db.prepare('SELECT id, label, stammdaten_json, archived FROM cases WHERE id = ?').get(String(caseId || ''));
     if (!row || !isLiveCaseId(row.id)) throw new Error('Fall nicht gefunden.');
     const current = parseCase(row);
@@ -483,7 +485,7 @@ function createDocumentStorage(options) {
   }
 
   function ensureCaseLayout(caseId, createdBy) {
-    const info = caseRootInfo(caseId, true);
+    const info = caseRootInfo(caseId, !cloudOnly());
     const existing = folderRows('case', caseId);
     const insert = db.prepare(`
       INSERT INTO doc_folders
@@ -515,6 +517,7 @@ function createDocumentStorage(options) {
       }
     });
     transaction();
+    if (cloudOnly()) return { caseRoot: info, created: made, registers: taxonomy.fallanlageOrdner() };
     for (const register of taxonomy.REGISTER) {
       const relative = path.posix.join(info.storageRelpath, register.name);
       const target = joinRoot(root(), relative);
@@ -608,7 +611,7 @@ function createDocumentStorage(options) {
   }
 
   function findBlobPath(file) {
-    if (!file) return null;
+    if (!file || file.cloud_mount_id) return null;
     if (file.storage_relpath) {
       try {
         const direct = joinRoot(root(), file.storage_relpath);
@@ -664,6 +667,7 @@ function createDocumentStorage(options) {
   }
 
   function targetFor(area, caseId, folderId, wantedName, selfPath) {
+    if (cloudOnly() && area !== 'management') throw new Error(require('./cloud-storage').localDisabled);
     const relativeDir = folderRelpath(area, caseId, folderId, true);
     const directory = joinRoot(root(), relativeDir);
     const unique = uniquePhysicalName(directory, wantedName, selfPath);

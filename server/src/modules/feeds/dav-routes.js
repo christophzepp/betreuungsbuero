@@ -31,9 +31,16 @@ const feedTodosStmt = db.prepare(`
    ORDER BY (due_at = ''), due_at
 `);
 const feedTodoStmt = db.prepare("SELECT * FROM live_todos WHERE id = ? AND visibility != 'private'");
-const markDoneStmt = db.prepare(`
-  UPDATE todos SET done = @done, updated_at = datetime('now') WHERE id = @id
-`);
+// Ein Feed ist kein freigegebener Arbeitskalender. Ohne bestätigten
+// Empfängerkreis bekommt ein fallbezogener Eintrag nur einen neutralen Text.
+function permitted(token, row) {
+  if (!row || !token.created_by) return false;
+  const a = require('../cases/case-visibility').fallZuordnung(row.case_id,row.case_label);
+  if (a.ambiguous || a.invalidId || (!a.caseId && a.caseLabel)) return false;
+  try { require('../calendar/plan-links').member(token.created_by,a.caseId,false); }
+  catch { return false; }
+  return true;
+}
 
 const lastTouch = new Map(); // tokenId -> epoch ms (last_used_at hoechstens 1x/Minute schreiben)
 
@@ -79,10 +86,11 @@ function collectionCtag(rows) {
 }
 
 function todoIcs(row) {
+  const neutral = row.case_id || row.case_label || row.source_type==='frist';
   return caldav.buildVtodo({
     uid: row.id,
-    title: row.title,
-    description: row.description,
+    title: neutral ? ({deadline:'Frist',followup:'Wiedervorlage'}[row.item_type] || 'Aufgabe') : row.title,
+    description: neutral ? '' : row.description,
     dueAt: row.due_at,
     done: !!row.done,
     priority: row.priority
@@ -149,6 +157,8 @@ async function handler(req, res) {
   const itemPart = parts.length > 1 ? decodeURIComponent(parts[parts.length - 1]) : '';
   const todoId = itemPart.endsWith('.ics') ? itemPart.slice(0, -4) : '';
   const method = String(req.method || 'GET').toUpperCase();
+  const visibleRows=()=>feedTodosStmt.all().filter(row=>permitted(tokenRow,row));
+  const visibleItem=()=>{const row=feedTodoStmt.get(todoId);return permitted(tokenRow,row)?row:null;};
 
   if (method === 'OPTIONS') {
     res.setHeader('Allow', 'OPTIONS, GET, PUT, PROPFIND, REPORT');
@@ -157,12 +167,12 @@ async function handler(req, res) {
 
   if (method === 'PROPFIND') {
     await readBody(req); // Eigenschaftenliste egal - wir liefern immer den vollen Satz.
-    const rows = feedTodosStmt.all();
+    const rows = visibleRows();
     const depth = String(req.headers.depth == null ? '1' : req.headers.depth);
     let inner = collectionResponse(pathToken, rows);
     if (!todoId && depth !== '0') inner += rows.map((r) => itemResponse(pathToken, r, false)).join('');
     if (todoId) {
-      const row = feedTodoStmt.get(todoId);
+      const row = visibleItem();
       if (!row) return send(res, 404, 'Nicht gefunden.');
       inner = itemResponse(pathToken, row, false);
     }
@@ -171,7 +181,7 @@ async function handler(req, res) {
 
   if (method === 'REPORT') {
     const body = await readBody(req);
-    const rows = feedTodosStmt.all();
+    const rows = visibleRows();
     let parsed = null;
     try { parsed = xmlParser.parse(body); } catch (_e) { /* wie calendar-query behandeln */ }
     if (parsed && parsed['calendar-multiget']) {
@@ -189,7 +199,7 @@ async function handler(req, res) {
 
   if (method === 'GET' || method === 'HEAD') {
     if (!todoId) {
-      const rows = feedTodosStmt.all();
+      const rows = visibleRows();
       const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Betreuungsbuero Dokumentenassistent//DE'];
       // Ein GET auf die Sammlung liefert den Feed als eine ICS-Datei (praktisch fuer schlichte Abo-Clients).
       for (const row of rows) {
@@ -199,7 +209,7 @@ async function handler(req, res) {
       lines.push('END:VCALENDAR');
       return send(res, 200, method === 'HEAD' ? '' : lines.join('\r\n'), 'text/calendar; charset=utf-8');
     }
-    const row = feedTodoStmt.get(todoId);
+    const row = visibleItem();
     if (!row) return send(res, 404, 'Nicht gefunden.');
     res.setHeader('ETag', todoEtag(row));
     return send(res, 200, method === 'HEAD' ? '' : todoIcs(row), 'text/calendar; charset=utf-8');
@@ -208,16 +218,18 @@ async function handler(req, res) {
   if (method === 'PUT') {
     const body = await readBody(req);
     if (!todoId) return send(res, 403, 'Neue Aufgaben bitte in der Anwendung anlegen.');
-    const row = feedTodoStmt.get(todoId);
+    if (!resolveToken(req,pathToken)) return send(res,401,'Feed nicht verfügbar.');
+    const row = visibleItem();
     if (!row) return send(res, 404, 'Nicht gefunden.');
+    if (req.headers['if-match'] && !['*',todoEtag(row)].includes(req.headers['if-match'])) return send(res,412,'Aufgabe wurde geändert.');
     const comp = caldav.parseIcsComponents(body).find((c) => c.type === 'VTODO');
     if (!comp) return send(res, 400, 'Kein VTODO im Körper.');
     const incoming = caldav.componentToTodo(comp);
     const wantsDone = !!incoming.done;
-    if (row.item_type === 'deadline' || row.item_type === 'followup') {
+    if (incoming.uid!==row.id || row.item_type === 'deadline') {
       journal.write({
         direction: 'pull', action: 'verworfen', localType: row.item_type, localId: row.id,
-        detail: 'Änderung über den Aufgaben-Feed abgelehnt: Fristen/Wiedervorlagen sind Nur-Export.'
+        detail: 'Änderung über den Aufgaben-Feed abgelehnt. Frist oder abweichende Kennung.'
       });
       return send(res, 403, 'Fristen sind über den Feed nicht änderbar.');
     }
@@ -229,10 +241,15 @@ async function handler(req, res) {
       });
       return send(res, 403, 'Der Feed nimmt nur die Erledigt-Rückmeldung an.');
     }
-    markDoneStmt.run({ id: row.id, done: wantsDone ? 1 : 0 });
+    try {
+      const version=require('../calendar/overview-status').version(row,row.case_id || '');
+      require('../sync/runner').setFeedStatus(tokenRow.created_by,row.id,wantsDone,version);
+    } catch (error) {
+      return send(res,error.status || 409,'Änderung bitte im Büro prüfen.');
+    }
     journal.write({
       direction: 'pull', action: wantsDone ? 'erledigt' : 'wieder-geöffnet', localType: row.item_type || 'task', localId: row.id,
-      detail: `Erledigt-Rückmeldung über den Aufgaben-Feed („${String(row.title || '').slice(0, 80)}").`
+      detail: 'Erledigt-Rückmeldung über den Aufgaben-Feed.'
     });
     res.setHeader('ETag', todoEtag(feedTodoStmt.get(row.id)));
     return send(res, 204, '');

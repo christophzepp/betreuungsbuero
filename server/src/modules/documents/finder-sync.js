@@ -703,7 +703,7 @@ function createDocumentFinderSync(options) {
     // auditiert. Sie darf weder als normale Bürodatei erscheinen noch von
     // Finder-Automatik umgehängt werden.
     const dbFiles = allOrEmpty("SELECT * FROM doc_files WHERE deleted_at='' OR deleted_at IS NULL")
-      .filter((row) => isLiveCaseId(row.case_id) && String(row.area || '') !== 'management');
+      .filter((row) => !row.cloud_mount_id && isLiveCaseId(row.case_id) && String(row.area || '') !== 'management');
     const folderById = new Map(dbFolders.map((row) => [String(row.id), row]));
     const folderByPath = new Map();
     const folderByInode = new Map();

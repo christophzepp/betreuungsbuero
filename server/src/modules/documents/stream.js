@@ -33,10 +33,14 @@ const strom = require('../../shared/streamed-file');
 const applicationWriteBarrier = require('../../middleware/application-write-barrier');
 
 const intern = dokumente.intern || {};
+const cloud = require('./cloud-storage');
 const router = express.Router();
 
 const mb = strom.groessenText;
-function maxBytes() { return Number(intern.MAX_FILE) || (1024 * 1024 * 1024); }
+function maxBytes() {
+  const max = Number(intern.MAX_FILE) || (1024 * 1024 * 1024);
+  return intern.cloudOnly?.() ? Math.min(max, cloud.MAX_BYTES) : max;
+}
 
 /* Die Fehlermeldung nennt IMMER beides: wie gross die Datei ist und wie gross sie sein darf.
    (Nutzervorgabe 2026-07-27 - "Datei zu gross" allein ist keine Auskunft.) */
@@ -58,6 +62,7 @@ function abweisen(req, res, sender) {
 }
 
 router.use(requireAuth);
+if (intern.refreshLiveDocumentSession) router.use(intern.refreshLiveDocumentSession);
 
 /* ---------------------------------------------------------------------------
    POST /api/documents/strom/files
@@ -91,6 +96,28 @@ router.post('/files', requireEditDocuments, async (req, res) => {
      Damit laeuft kein Byte umsonst ueber die Leitung. */
   if (angekuendigt > max) return abweisen(req, res, () => zuGross(res, angekuendigt, 'content-length'));
 
+  if (intern.cloudOnly?.()) {
+    // Begrenzter RAM-Puffer. Weder temporäre Datei noch lokaler Notfallpfad.
+    let bytes = 0;
+    const chunks = [];
+    try {
+      for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+        bytes += chunk.length;
+        if (bytes > max) return abweisen(req, res, () => zuGross(res, bytes, 'stream'));
+        chunks.push(chunk);
+      }
+    } catch (_) { return res.status(400).json({error:'Upload unterbrochen.'}); }
+    if (!bytes) return res.status(400).json({ error:'Leere Datei.' });
+    const mimeType = String(req.headers['content-type'] || 'application/octet-stream').split(';')[0].trim().slice(0,120);
+    return intern.cloudUpload(req, res, {
+      area: pruef.area, caseId: pruef.caseId, folderId, fileName: wunsch, mimeType, bytes: Buffer.concat(chunks,bytes),
+      afterInsert(entry) {
+        intern.aktivitaet(req.session.userId, req.session.displayName || req.session.username || '',
+          'Datei hochgeladen (Cloud)',entry.name,mb(bytes),pruef.area,pruef.caseId);
+        officeEvents.emit('documents', { method: 'POST', path: '/strom/files' });
+      }
+    });
+  }
   const target = intern.dateiZiel
     ? intern.dateiZiel(area, pruef.caseId, folderId, wunsch)
     : { directory: intern.blobDirFor(area, pruef.caseId, folderId), filePath: null, name: wunsch, storageRelpath: '' };
@@ -121,6 +148,7 @@ router.post('/files', requireEditDocuments, async (req, res) => {
 
   const id = crypto.randomUUID();
   try {
+    if (intern.cloudOnly?.()) throw new Error(cloud.localDisabled);
     if (!target.filePath || !intern.dateiTempPublizieren) throw new Error('Physische Pfadschicht ist nicht verfügbar.');
     intern.dateiTempPublizieren(temp, target);
   }
@@ -160,6 +188,9 @@ router.post('/files', requireEditDocuments, async (req, res) => {
    vollstaendig da ist, wird umbenannt und die Zeile aktualisiert.
    --------------------------------------------------------------------------- */
 router.post('/files/:id/ersetzen', requireEditDocuments, async (req, res) => {
+  if (intern.cloudOnly?.() || intern.dateiZeile?.(req.params.id)?.cloud_mount_id) {
+    return abweisen(req,res,() => res.status(409).json({error:cloud.localDisabled}));
+  }
   strom.zeitgrenzeLoesen(req, res);
   const row = intern.dateiZeile ? intern.dateiZeile(String(req.params.id)) : null;
   if (!row || row.deleted_at) return abweisen(req, res, () => res.status(404).json({ error: 'Datei nicht gefunden.' }));

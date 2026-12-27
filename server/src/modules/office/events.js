@@ -8,8 +8,8 @@ let notifier = null;
 
 exports.setNotifier = (fn) => { notifier = fn; };
 
-exports.emit = (area, payload) => {
-  try { if (notifier) notifier(String(area || ''), payload || {}); } catch (_e) { /* nie werfen */ }
+exports.emit = (area, payload, exceptWindowId) => {
+  try { if (notifier) notifier(String(area || ''), payload || {}, exceptWindowId); } catch (_e) { /* nie werfen */ }
 };
 
 // Express-Middleware-Fabrik: meldet jede ERFOLGREICHE Nicht-GET-Antwort des Routers als Ereignis.

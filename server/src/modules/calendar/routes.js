@@ -14,6 +14,9 @@ const { DATA_ROOT: DEFAULT_DATA_ROOT } = require('../../config/paths');
 const db = require('../../database/index');
 const { requireAuth, requireViewCases, requireEditCases } = require('../../middleware/authentication');
 const sync = require('./sync');
+const plan = require('./plan-links');
+const privacy = require('./privacy').create(db);
+const statusWrite = require('./status-sync').exclusive('event');
 const sourcePreferences = require('./source-preferences').create(db);
 const syncRunner = require('../sync/runner');
 const { createModuleFiles } = require('../documents/module-files');
@@ -29,7 +32,38 @@ const moduleFiles = createModuleFiles({ db, documents: require('../documents/rou
 const router = express.Router();
 router.use(requireAuth);
 // Echtzeit (2026-07-19): erfolgreiche Schreiboperationen an alle Fenster/Nutzer melden.
-router.use(require('../office/events').middleware('calendar'));
+router.use(require('../office/events').middleware('calendar', /^(?!\/(?:preview|deadlines)(?:\/|$))/i));
+
+function respond(fn) {
+  return (req,res) => {
+    try { res.json(fn(req)); }
+    catch(error) { res.status(error.status || 500).json({error:error.status ? error.message : 'Kalenderprüfung nicht verfügbar.'}); }
+  };
+}
+router.get('/privacy',requireViewCases,respond(req=>({
+  canManage:!!req.session.isAdmin,targets:privacy.list(req.session.userId)
+})));
+router.put('/privacy',require('../../middleware/authentication').requireAdmin,respond(req=>({
+  target:privacy.save(req.session.userId,req.body || {})
+})));
+router.post('/preview',requireViewCases,respond(req=>{
+  const {kind,connectionId,calendarRef,caseId} = req.body || {};
+  if (!['event','task'].includes(kind)) require('./privacy').fail('Eintragsart fehlt.');
+  plan.member(req.session.userId,caseId || '',false);
+  const {target} = sourcePreferences.resolve(req.session.userId,kind,connectionId,calendarRef);
+  const input = {...req.body,connectionId:target?.connectionId || '',calendarRef:target?.calendarRef || ''};
+  return {target:privacy.describe(target),preview:privacy.preview(input,req.session.userId)};
+}));
+router.get('/sync-review',requireViewCases,respond(req=>({items:plan.review(req.session.userId)})));
+router.post('/sync-review/:kind/:id',requireViewCases,requireEditCases,respond(req=>{
+  plan.resolve(req.session.userId,req.params.kind,req.params.id,req.body || {});
+  return {ok:true};
+}));
+const deadlineRoute = '/deadlines/:caseId/:id';
+const overview = require('./overview-status');
+router.get(deadlineRoute,requireViewCases,respond(req=>overview.readDeadline(req.params.caseId,req.params.id,req.session.userId)));
+router.put(deadlineRoute,requireViewCases,requireEditCases,overview.handler(null,true));
+router.delete(deadlineRoute,requireViewCases,requireEditCases,overview.handler(null,true));
 
 // Nur lesender Altbestands-Fallback; neue Terminanlagen werden zentral als doc_files gespeichert.
 const DATA_ROOT = path.resolve(DEFAULT_DATA_ROOT);
@@ -65,6 +99,8 @@ const setAttachmentFilenameStmt = db.prepare('UPDATE calendar_event_attachments 
 function publicEvent(row) {
   const assignment = fallZuordnung(row.case_id, row.case_label);
   return {
+    ...plan.fields('event',row,assignment),
+    ...require('./series').fields(row), statusVersion:require('./overview-status').version(row,assignment.caseId),
     id: row.id, title: row.title, description: row.description, location: row.location, onlineUrl: row.online_url || '',
     color: row.color || '', startAt: row.start_at, endAt: row.end_at, allDay: !!row.all_day, recurrenceRule: row.recurrence_rule || '',
     caseId: assignment.caseId, caseLabel: assignment.caseLabel,
@@ -163,7 +199,8 @@ router.put('/source-preferences', requireViewCases, (req, res) => {
   try {
     const prefs = sourcePreferences.save(req.session.userId, req.body?.prefs);
     try { require('../documents/materializations').current()?.markOfficeDirty(); } catch (_) { /* Periodischer Scanner übernimmt. */ }
-    res.json({ prefs });
+    const resumed=overview.resumeDeadlines(req.session.userId);
+    res.json({ prefs,resumed });
   }
   catch (error) { res.status(error.status || 500).json({ error: error.message }); }
 });
@@ -187,43 +224,17 @@ router.post('/events', requireEditCases, async (req, res) => {
     source: 'local', connectionId: null, calendarRef: '', externalUid: '', externalHref: '', externalEtag: '',
     ownerUserId: null, visibility: 'public', userId: req.session.userId
   };
-  // Speicherort-Auswahl (Nutzerwunsch): Der Client kann jetzt explizit ein Ziel senden.
-  //  - connectionId undefined  -> altes Verhalten: automatischer Push nur bei genau EINER aktiven Verbindung.
-  //  - connectionId '' / 'local' -> bewusst lokal (kein Push).
-  //  - connectionId = eine aktive Verbindung -> gezielt in genau diese spiegeln.
-  // (Serientermine werden mitgespiegelt; recurrence.js uebersetzt das App-Modell in RRULE/Graph-Objekt.)
-  let destination;
-  try { destination = sourcePreferences.resolve(req.session.userId, 'event', connectionId, calendarRef); }
-  catch (error) { return res.status(error.status || 500).json({ error: error.message }); }
-  let target = destination.target?.connection || null;
-  if (!target && connectionId === undefined) {
-    const enabled = sync.listEnabledConnections()
-      .filter((connection) => connectionVisible(connection, req.session));
-    if (enabled.length === 1) target = enabled[0];
-  } else if (!target && connectionId && connectionId !== 'local') {
-    const conn = getConnectionStmt.get(connectionId);
-    if (conn && conn.enabled && connectionVisible(conn, req.session)) target = conn;
+  try {
+    const destination = sourcePreferences.resolve(req.session.userId, 'event', connectionId, calendarRef);
+    const saved = await plan.saveNew('event',req.body,row,destination,insertStmt);
+    const result = publicEvent(saved);
+    res.status(201).json({ event:result, syncPending:result.syncStatus==='pending' });
+  } catch (error) {
+    res.status(error.status || 500).json({error:error.status ? error.message : 'Speicherung nicht bestätigt. Bitte prüfen.'});
   }
-  if (target) {
-    try {
-      const pushed = await sync.pushEvent(target, { title: row.title, description: row.description, location: row.location, startAt: row.startAt, endAt: row.endAt, allDay: !!row.allDay, recurrenceRule: row.recurrenceRule, reminderAt: row.reminderAt, calendarRef: (destination.target?.calendarRef || calendarRef || '') });
-      row.source = target.provider;
-      row.connectionId = target.id;
-      row.calendarRef = pushed.calendarRef || '';
-      row.externalUid = pushed.uid || '';
-      row.externalHref = pushed.href || '';
-      row.ownerUserId = target.owner_user_id == null ? null : Number(target.owner_user_id);
-      row.visibility = target.visibility === 'private' ? 'private' : 'public';
-    } catch (error) {
-      console.warn('[calendar] Termin konnte nicht gespiegelt werden:', error.message);
-      if (destination.required) return res.status(502).json({ error: 'Der Termin konnte nicht im Online-Kalender gespeichert werden. Das lokale Speicherziel ist ausgeschaltet; bitte erneut versuchen.' });
-    }
-  }
-  insertStmt.run(row);
-  res.status(201).json({ event: publicEvent(getStmt.get(id)) });
 });
 
-router.put('/events/:id', requireEditCases, async (req, res) => {
+router.put('/events/:id', requireEditCases, statusWrite(async (req, res) => {
   const row = getStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Termin nicht gefunden.' });
   if (!itemVisible(row, req.session)) {
@@ -254,19 +265,8 @@ router.put('/events/:id', requireEditCases, async (req, res) => {
     externalUid: row.external_uid, externalHref: row.external_href, externalEtag: row.external_etag,
     userId: req.session.userId
   };
-  if (row.connection_id) {
-    const conn = getConnectionStmt.get(row.connection_id);
-    if (conn && conn.enabled) {
-      try {
-        const pushed = await sync.pushEvent(conn, { uid: row.external_uid, href: row.external_href, title: next.title, description: next.description, location: next.location, startAt: next.startAt, endAt: next.endAt, allDay: !!next.allDay, recurrenceRule: next.recurrenceRule, reminderAt: next.reminderAt });
-        next.externalUid = pushed.uid || next.externalUid;
-        next.externalHref = pushed.href || next.externalHref;
-      } catch (error) {
-        console.warn('[calendar] Änderung konnte nicht gespiegelt werden:', error.message);
-      }
-    }
-  }
-  updateStmt.run(next);
+  try { plan.saveUpdate('event',body,row,next,updateStmt); }
+  catch (error) { return res.status(error.status || 500).json({error:error.status ? error.message : 'Aktualisierung nicht bestätigt. Bitte prüfen.'}); }
   try {
     for (const attachment of listAttachmentsStmt.all(row.id)) {
       const moved = moduleFiles.moveTo({
@@ -282,9 +282,9 @@ router.put('/events/:id', requireEditCases, async (req, res) => {
     return res.status(409).json({ error: 'Termin wurde aktualisiert, seine Anlagen konnten aber nicht vollständig nachgezogen werden: ' + (error.message || error) });
   }
   res.json({ event: publicEvent(getStmt.get(row.id)) });
-});
+}));
 
-router.delete('/events/:id', requireEditCases, async (req, res) => {
+router.delete('/events/:id', requireEditCases, statusWrite(async (req, res) => {
   const row = getStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Termin nicht gefunden.' });
   if (!itemVisible(row, req.session)) {
@@ -294,12 +294,8 @@ router.delete('/events/:id', requireEditCases, async (req, res) => {
   if (!darfZuordnungBearbeiten(req.session, assignment)) {
     return res.status(403).json({ error: 'Sie haben für diesen Fall kein Bearbeitungsrecht.' });
   }
-  if (row.connection_id) {
-    const conn = getConnectionStmt.get(row.connection_id);
-    if (conn && conn.enabled) {
-      try { await sync.deleteRemoteEvent(conn, row); } catch (error) { console.warn('[calendar] Löschen konnte nicht gespiegelt werden:', error.message); }
-    }
-  }
+  try { plan.allowDelete('event',row,req.body,req.session.userId); }
+  catch (error) { return res.status(error.status || 500).json({error:error.status ? error.message : 'Löschung nicht bestätigt. Bitte prüfen.'}); }
   for (const att of listAttachmentsStmt.all(row.id)) {
     moduleFiles.unlink('calendar-attachment', row.id, att.id);
     try { fs.unlinkSync(attachmentFilePath(row.id, att.id)); } catch (_e) { /* Legacy-Fallback */ }
@@ -307,7 +303,7 @@ router.delete('/events/:id', requireEditCases, async (req, res) => {
   deleteAttachmentsForEventStmt.run(row.id);
   deleteStmt.run(row.id);
   res.json({ ok: true });
-});
+}));
 
 // ===== Anlagen an Termine (Nutzerwunsch) - dasselbe Base64-in-JSON-Muster wie
 // routes/cases.js' Dokumenten-Zwischenspeicher (kein zusaetzliches multipart/form-data-Paket noetig).
@@ -323,7 +319,7 @@ router.get('/events/:id/attachments', requireViewCases, (req, res) => {
   }
   res.json({ attachments: listAttachmentsStmt.all(req.params.id).map(publicAttachment) });
 });
-router.post('/events/:id/attachments', requireEditCases, (req, res) => {
+router.post('/events/:id/attachments', requireEditCases, async (req, res) => {
   const { id } = req.params;
   const event = getStmt.get(id);
   if (!event) return res.status(404).json({ error: 'Termin nicht gefunden.' });
@@ -340,22 +336,26 @@ router.post('/events/:id/attachments', requireEditCases, (req, res) => {
   try { bytes = Buffer.from(dataBase64, 'base64'); } catch (_e) { return res.status(400).json({ error: 'Ungültige Dateidaten.' }); }
   if (bytes.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Datei ist zu groß (maximal 25 MB).' });
   const attId = crypto.randomUUID();
-  let central;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'calendar-attachment', ownerId: id, slot: attId,
       caseId: assignment.caseId, caseLabel: assignment.caseLabel,
       filename, mimeType: mimeType || 'application/octet-stream', bytes,
       createdBy: req.session.userId, date: event.start_at || event.created_at,
       detail: { eventId: id, attachmentId: attId }
+    }, moduleFiles.guard(req, 'editCases', assignment.caseId, session => {
+      const current = getStmt.get(id);
+      return itemVisible(current, session) && current.case_id === event.case_id && current.case_label === event.case_label &&
+        darfZuordnungBearbeiten(session, fallZuordnung(current.case_id, current.case_label));
+    }), central => {
+      insertAttachmentStmt.run({ id: attId, eventId: id, filename: central.name, mimeType: mimeType || 'application/octet-stream', size: bytes.length, userId: req.session.userId });
     });
   } catch (error) {
     return res.status(500).json({ error: 'Terminanlage konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  insertAttachmentStmt.run({ id: attId, eventId: id, filename: central.name, mimeType: mimeType || 'application/octet-stream', size: bytes.length, userId: req.session.userId });
   res.status(201).json({ attachment: publicAttachment(getAttachmentStmt.get(attId, id)) });
 });
-router.get('/events/:id/attachments/:attId', requireViewCases, (req, res) => {
+router.get('/events/:id/attachments/:attId', requireViewCases, async (req, res) => {
   const { id, attId } = req.params;
   const event = getStmt.get(id);
   if (!event) return res.status(404).json({ error: 'Termin nicht gefunden.' });
@@ -369,11 +369,18 @@ router.get('/events/:id/attachments/:attId', requireViewCases, (req, res) => {
   const row = getAttachmentStmt.get(attId, id);
   if (!row) return res.status(404).json({ error: 'Anlage nicht gefunden.' });
   const central = moduleFiles.resolve('calendar-attachment', id, attId, false);
-  const filePath = (central && central.filePath) || attachmentFilePath(id, attId);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewCases', assignment.caseId, session => {
+      const current = getStmt.get(id);
+      return getAttachmentStmt.get(attId, id) && itemVisible(current, session) && current.case_id === event.case_id && current.case_label === event.case_label &&
+        darfZuordnungSehen(session, fallZuordnung(current.case_id, current.case_label));
+    }));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || attachmentFilePath(id, attId);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
   res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
   const disposition = req.query.inline === '1' ? 'inline' : 'attachment';
   res.setHeader('Content-Disposition', `${disposition}; filename="${encodeURIComponent(row.filename)}"`);
+  if (remote) return res.end(remote);
   fs.createReadStream(filePath).pipe(res);
 });
 router.delete('/events/:id/attachments/:attId', requireEditCases, (req, res) => {
@@ -404,3 +411,4 @@ router.post('/sync', requireEditCases, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.publicEvent = publicEvent;

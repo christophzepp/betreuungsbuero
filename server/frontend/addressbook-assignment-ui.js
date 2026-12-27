@@ -3,7 +3,7 @@ function assign(c){
  const associated=new Set((M.bundle?.associations||[]).map(a=>a.caseId));
  const entries=[...(DC.enabled()?DC.cases().entries():window.__onlineCaseCache?.entries()||[])].filter(([id])=>!associated.has(id)).map(([id,e])=>[id,e.label||id]);
  if(!entries.length)throw Error('Der Kontakt ist bereits allen verfügbaren Fällen zugeordnet.');
- const helpers=window.__abAssignmentData,assignmentId=crypto.randomUUID(),drafts=new Map();let context=null,loadedCase='',epoch=0,chosen=null,loadError='',saved=false;
+ const helpers=window.__abAssignmentData,assignmentId=window.__abContactTools.newId(),drafts=new Map();let context=null,loadedCase='',epoch=0,chosen=null,loadError='',saved=false;
  const s=smallForm('Einem weiteren Fall zuordnen',[['targetCaseId','Fall','',entries],...helpers.fields.map(k=>[k,k==='role'?'Rolle im Zielfall':(k==='customerNumber'?'Kundennummer':LABELS[k])+' im Zielfall',k==='role'?source.role:''])],async values=>{
   const controls=[...s.form.querySelectorAll('input,select,button')].map(el=>[el,el.disabled]);for(const [el] of controls)el.disabled=true;
   try{const bundle=await request('assign',{...sourceRef,...values,sourceVersion,assignmentId,targetContactId:chosen?.id||'',targetContactKey:chosen?.localKey||'',targetContactVersion:chosen?.version||''});

@@ -28,6 +28,7 @@ function createModuleFiles(options) {
   if (!opt.documents) throw new Error('module-files benoetigt die Dokument-Helfer.');
   const db = opt.db;
   const documents = opt.documents;
+  const { isLiveCaseId } = require('../demo/data-identities');
 
   const linkGet = db.prepare(`
     SELECT l.module, l.owner_id, l.slot, l.detail_json, f.*
@@ -65,11 +66,11 @@ function createModuleFiles(options) {
     // Eine gesendete ID darf nie durch ein gleichnamiges Aktenlabel auf einen
     // anderen Fall "repariert" oder still zur Büroablage herabgestuft werden.
     if (explicit) {
-      if (caseById.get(explicit)) return explicit;
+      if (isLiveCaseId(explicit) && caseById.get(explicit)) return explicit;
       throw new Error('Die angegebene Fall-ID existiert nicht.');
     }
     const label = String(caseLabel || '').trim();
-    const rows = label ? casesByLabel.all(label) : [];
+    const rows = label ? casesByLabel.all(label).filter(r=>isLiveCaseId(r.id)) : [];
     return rows.length === 1 ? String(rows[0].id) : '';
   }
 
@@ -126,25 +127,106 @@ function createModuleFiles(options) {
       ? linkAnySlotForCase.get(String(module), String(slot || ''), expectedCaseId)
       : null;
     const row = exact || shared;
-    if (!row || row.deleted_at) return null;
-    const filePath = documents.findBlobPath(row);
+    if (!row || row.deleted_at || !isLiveCaseId(row.case_id)) return null;
+    const filePath = row.cloud_mount_id ? null : documents.findBlobPath(row);
     return filePath ? { row, filePath } : { row, filePath: null };
   }
 
+  // Während eines Cloud-Aufrufs können Rechte, Zuordnung und Token wechseln.
+  // Die ursprünglichen Routengates bleiben bestehen. Diese zusätzliche Wache
+  // prüft vor der Übertragung und erneut unmittelbar vor Freigabe/Commit.
+  function guard(req, permission, caseId, stillValid) {
+    const ext = req.extUser;
+    const userId = ext ? ext.id : req.session.userId;
+    const expected = String(caseId || '');
+    const write = permission.startsWith('edit');
+    return row => {
+      const user = db.prepare('SELECT * FROM live_users WHERE id=? AND active=1 AND allow_online=1').get(userId);
+      if (!user || user.is_demo) return false;
+      const { hasPermission } = require('../../middleware/authorization');
+      const can = key => hasPermission(user, 'online', key);
+      if (!can(permission)) return false;
+      if (ext && (!can('useExtension') || (!write && !can('viewCases')) ||
+        !db.prepare('SELECT 1 FROM api_tokens WHERE id=? AND user_id=? AND revoked=0').get(ext.tokenId, userId))) return false;
+      if (row && (row.area !== (expected ? 'case' : 'office') || String(row.case_id || '') !== expected ||
+        (row.visibility === 'admin' && !user.is_admin))) return false;
+      const session = { userId, isAdmin: !!user.is_admin, canViewAllCases: can('viewAllCases') };
+      if (expected) {
+        const { darfSehen, darfBearbeiten } = require('../cases/case-visibility');
+        if (!(write ? darfBearbeiten : darfSehen)(session, expected)) return false;
+      }
+      return !stillValid || !!stillValid(session);
+    };
+  }
+
+  // null = lokaler Bestand, false = Fehlerantwort bereits gesendet.
+  // Ein nicht lesbares Cloud-Original darf nie auf einen Altpfad ausweichen.
+  async function readCloud(res, central, authorized) {
+    const row = central?.row;
+    if (!row?.cloud_mount_id) return null;
+    const denied = () => {
+      res.status(403).json({ error: 'Kein Zugriff auf diese Anlage.' });
+      return false;
+    };
+    const unchanged = () => {
+      const current = row.module ? linkGet.get(row.module, row.owner_id, row.slot) : documents.dateiZeile(row.id);
+      return current && !current.deleted_at && current.id === row.id &&
+        current.cloud_mount_id === row.cloud_mount_id && current.sha256 === row.sha256 && authorized(current);
+    };
+    try {
+      if (!unchanged()) return denied();
+      const bytes = await documents.cloudStorage.read(row);
+      if (!unchanged()) return denied();
+      return bytes;
+    } catch (_) {
+      res.status(502).json({ error: 'Die Cloud-Anlage konnte nicht abgerufen oder geprüft werden.' });
+      return false;
+    }
+  }
+
   function store(spec) {
+    if (documents.cloudOnly?.()) throw new Error('Das Cloud-Ziel benötigt die asynchrone Dokumentablage.');
+    return place(spec, false);
+  }
+
+  async function storeAsync(spec, authorized, attach) {
+    return place(spec, !!documents.cloudOnly?.(), authorized, attach);
+  }
+
+  function place(spec, cloud, authorized, attach) {
     const module = String(spec.module || '');
     const ownerId = String(spec.ownerId || '');
     const slot = String(spec.slot || '');
     if (!module || !ownerId) throw new Error('Modul und Fachobjekt-Kennung sind erforderlich.');
     const existing = linkGet.get(module, ownerId, slot);
+    if (!isLiveCaseId(spec.caseId) || !isLiveCaseId(existing?.case_id)) throw new Error('Die angegebene Fall-ID existiert nicht.');
     if (existing && !existing.deleted_at) {
+      if (attach) throw new Error('Diese Fachanlage ist bereits verknüpft.');
       const filePath = documents.findBlobPath(existing);
       if (filePath) return { id: existing.id, name: existing.name, row: existing, filePath, reused: true, adjustments: [] };
       throw new Error('Der vorhandene Modulverweis zeigt auf einen fehlenden Dateiinhalt.');
     }
     const destination = target(spec);
+    const destinationRow = { area: destination.area, case_id: destination.caseId };
+    if (cloud && (db.inTransaction || !authorized(destinationRow))) {
+      throw new Error('Das Ziel der Cloud-Anlage ist nicht verfügbar.');
+    }
     const folderId = documents.ordnerSicherstellen(destination.area, destination.caseId, destination.folders);
     const fileName = spec.keepName ? String(spec.filename || 'Unbenannt') : datedName(spec.filename, destination.date);
+    function link(id) {
+      linkInsert.run({ module, ownerId, slot, fileId: id, detailJson: JSON.stringify(spec.detail || {}) });
+      createdBySet.run(spec.createdBy == null ? null : spec.createdBy, id);
+      const source = legacyImportKey(spec);
+      if (source) importRemember.run(source.quelle, source.quellId, id);
+      if (attach) attach(documents.dateiZeile(id));
+    }
+    if (cloud) {
+      return documents.cloudPlace({
+        area: destination.area, caseId: destination.caseId, folderId, fileName,
+        mimeType: spec.mimeType, bytes: spec.bytes, createdBy: spec.createdBy,
+        authorized: () => authorized(destinationRow), link
+      }).then(placed => ({ ...placed, row: documents.dateiZeile(placed.id), filePath: null, reused: false, target: destination }));
+    }
     const placed = documents.dateiAblegen(
       destination.area,
       destination.caseId,
@@ -155,18 +237,7 @@ function createModuleFiles(options) {
       spec.createdBy
     );
     try {
-      db.transaction(() => {
-        linkInsert.run({
-          module,
-          ownerId,
-          slot,
-          fileId: placed.id,
-          detailJson: JSON.stringify(spec.detail || {})
-        });
-        createdBySet.run(spec.createdBy == null ? null : spec.createdBy, placed.id);
-        const source = legacyImportKey(spec);
-        if (source) importRemember.run(source.quelle, source.quellId, placed.id);
-      })();
+      db.transaction(link)(placed.id);
     } catch (error) {
       // Kein stilles Loeschen bei einem Verknuepfungsfehler: die bereits sicher geschriebene
       // Datei wandert wiederherstellbar in den Papierkorb.
@@ -252,14 +323,14 @@ function createModuleFiles(options) {
 
   function rename(module, ownerId, slot, wantedName) {
     const found = resolve(module, ownerId, slot, false);
-    if (!found || !found.filePath) return null;
+    if (!found || (!found.filePath && !found.row.cloud_mount_id)) return null;
     const moved = documents.dateiVerschieben(found.row, found.row.folder_id, wantedName);
     return { row: documents.dateiZeile(found.row.id), moved };
   }
 
   function moveTo(spec) {
     const found = resolve(spec.module, spec.ownerId, spec.slot, !!spec.allowSharedSlot);
-    if (!found || !found.filePath) return null;
+    if (!found || (!found.filePath && !found.row.cloud_mount_id)) return null;
     const destination = target(spec);
     const folderId = documents.ordnerSicherstellen(destination.area, destination.caseId, destination.folders);
     let sourceName = String(spec.filename || found.row.name);
@@ -285,6 +356,9 @@ function createModuleFiles(options) {
     caseIdFor,
     target,
     resolve,
+    guard,
+    readCloud,
+    storeAsync,
     store,
     replace,
     linkExisting,

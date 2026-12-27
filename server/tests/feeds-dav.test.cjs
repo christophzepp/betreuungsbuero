@@ -29,7 +29,8 @@ const TOKEN = 'test-feed-token-0123456789abcdef0123456789abcd';
 function seed() {
   db.prepare('DELETE FROM feed_tokens').run();
   db.prepare('DELETE FROM todos').run();
-  db.prepare('INSERT INTO feed_tokens (id, label, token_hash) VALUES (?, ?, ?)')
+  db.prepare("INSERT INTO users (id,username,password_hash,is_admin,active,allow_online) VALUES (1,'test','x',1,1,1)").run();
+  db.prepare('INSERT INTO feed_tokens (id, label, token_hash,created_by) VALUES (?, ?, ?,1)')
     .run('ft-1', 'Prüfstand', crypto.createHash('sha256').update(TOKEN, 'utf8').digest('hex'));
   const ins = db.prepare(`
     INSERT INTO todos (id, title, description, due_at, done, priority, item_type, visibility, source)
@@ -130,6 +131,17 @@ test('Aufgaben-Feed (CalDAV)', async (t) => {
     assert.ok(actions.includes('verworfen'));
   });
 
+  await t.test('Eigenständige Wiedervorlage über den Feed mit Versionsprüfung abschließen', async () => {
+    db.prepare("INSERT INTO todos(id,title,item_type,visibility) VALUES ('wv-1','Rückfrage','followup','public')").run();
+    const body=caldav.buildVtodo({uid:'wv-1',title:'Rückfrage',done:true});
+    const url='/'+TOKEN+'/wv-1.ics';
+    const invalid=await request(port,'PUT',url,body,{'If-Match':'"alt"'});
+    assert.equal(invalid.status,412);
+    const result=await request(port,'PUT',url,body,{'Content-Type':'text/calendar'});
+    assert.equal(result.status,204);
+    assert.equal(db.prepare("SELECT done FROM todos WHERE id='wv-1'").get().done,1);
+    db.prepare("DELETE FROM todos WHERE id='wv-1'").run();
+  });
   await t.test('DELETE wird abgelehnt', async () => {
     const r = await request(port, 'DELETE', `/${TOKEN}/aufgabe-1.ics`);
     assert.equal(r.status, 403);

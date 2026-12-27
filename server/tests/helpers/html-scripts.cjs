@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 // Gemeinsamer Auslieferungsstand: 311 Blöcke / 229 JavaScript bis 06.09.2026.
 // e7cf3f7 ergänzt Dokumenteneditor und Dokumentauswahl; 6a0e9df ergänzt die
-// beiden Fallassistenten. Kalender- und Aufgabenumbau fügen keine Blöcke hinzu.
+// beiden Fallassistenten. Die 0.7-Kalenderbausteine sind separat reproduzierbar.
 const additions = [
   'mobile-document-editor-v1',
   'mobile-document-library-v1',
@@ -14,7 +14,10 @@ const additions = [
   'followup-workspace-v1',
   'module-headers-js',
   'remuneration-prefill-rules',
-  'remuneration-prefill-ui'
+  'remuneration-prefill-ui',
+  'calendar-plan-script-v1',
+  'calendar-reminders-script-v1',
+  'calendar-cleanup-script-v1'
 ];
 
 function assertScriptInventory(source, label = 'HTML') {

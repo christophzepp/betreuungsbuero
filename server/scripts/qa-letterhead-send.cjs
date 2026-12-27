@@ -13,7 +13,7 @@ try{
   const oldFetch=window.fetch;
   window.fetch=async(url,opt={})=>{
    const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
-   if(url==='/api/me')return json({sendCredentials:{...__qaPersonalSend,...__qaOfficeSend},sendSources:{ebo:__qaOfficeSend.ebo?'admin':'user',simplefax:__qaOfficeSend.simplefax?'admin':'none'}});
+   if(url==='/api/me')return json({mode:'online',user:{id:__currentUser.id},aiConfig:{},sendCredentials:{...__qaPersonalSend,...__qaOfficeSend},sendSources:{ebo:__qaOfficeSend.ebo?'admin':'user',simplefax:__qaOfficeSend.simplefax?'admin':'none'}});
    if(url==='/api/my-settings/send'){
     if(opt.method==='PUT'){__qaPersonalSend=JSON.parse(opt.body).value;return json({ok:true})}
     return json({value:__qaPersonalSend});

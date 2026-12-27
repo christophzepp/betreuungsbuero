@@ -125,5 +125,19 @@ test('Präsenz: Vorführkonten sehen einander, echte Konten bleiben getrennt', a
   const namen = (letzte.users || []).map((u) => u.displayName || '');
   assert.ok(!namen.includes('Echte Person'),
     'Ein echtes Konto erscheint in der Präsenzliste der Vorführung - die Trennung ist gebrochen');
+  // Ein Ping hinter beiden Beitrittsversuchen belegt, dass der Server die
+  // Nachrichten verarbeitet hat. Andere Vorführfenster nutzen nur den Chat.
+  a.send(JSON.stringify({type:'join',caseId:'probe-live',windowId:'demo'}));
+  e.send(JSON.stringify({type:'join',caseId:'probe-live',windowId:'live'}));
+  a.send(JSON.stringify({type:'ping'}));
+  await warteBis(()=>a.eingegangen.some(n=>n.type==='pong') && e.eingegangen.some(n=>n.type==='editlock'));
+  realtime.broadcastToCase('probe-live',{type:'patch',caseId:'probe-live'});
+  require('../src/modules/office/events').emit('cases',{method:'PUT',path:'/probe-live'});
+  a.eingegangen.length=0;
+  a.send(JSON.stringify({type:'ping'}));
+  await warteBis(()=>a.eingegangen.some(n=>n.type==='pong') && e.eingegangen.some(n=>n.type==='office-event'));
+  assert.ok(e.eingegangen.some(n=>n.type==='patch'));
+  assert.ok(e.eingegangen.filter(n=>n.type==='presence').every(n=>n.users.length===1 && n.users[0].id===echtId));
+  assert.ok(!a.eingegangen.some(n=>['patch','presence','office-event','editlock'].includes(n.type)));
   a.close(); e.close();
 });

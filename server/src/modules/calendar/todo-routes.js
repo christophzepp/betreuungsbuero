@@ -10,6 +10,9 @@ const { DATA_ROOT: DEFAULT_DATA_ROOT } = require('../../config/paths');
 const db = require('../../database/index');
 const { requireAuth, requireViewCases, requireEditCases } = require('../../middleware/authentication');
 const sync = require('./sync');
+const plan = require('./plan-links');
+const overview = require('./overview-status');
+const statusWrite = require('./status-sync').exclusive('task');
 const sourcePreferences = require('./source-preferences').create(db);
 const syncRunner = require('../sync/runner');
 const officeEvents = require('../office/events');
@@ -26,7 +29,7 @@ const moduleFiles = createModuleFiles({ db, documents: require('../documents/rou
 const router = express.Router();
 router.use(requireAuth);
 // Echtzeit (2026-07-19): erfolgreiche Schreiboperationen an alle Fenster/Nutzer melden.
-router.use(officeEvents.middleware('todos'));
+router.use(officeEvents.middleware('todos', /^(?!\/[^/]+\/status\/?$)/i));
 
 // Nur lesender Altbestands-Fallback; neue Aufgabenanlagen werden zentral als doc_files gespeichert.
 const DATA_ROOT = path.resolve(DEFAULT_DATA_ROOT);
@@ -84,8 +87,28 @@ function normalizeItemType(value, title, description) {
   return 'task';
 }
 
+const documentSource=db.prepare("SELECT area,case_id,visibility,resubmit_at,resubmit_note FROM live_doc_files WHERE id=? AND deleted_at=''");
+function checkDocument(todo,actor,previous) {
+  const {writer,fail}=require('./status-sync');
+  if (previous?.source_type==='document' && (todo.sourceType!=='document' || todo.sourceId!==previous.source_id)) {
+    fail('Dokumentbezug im Ursprungsmodul ändern.');
+  }
+  if (todo.sourceType!=='document' || !todo.sourceId) return;
+  const file=documentSource.get(todo.sourceId);
+  // Ältere Module hinterlegen externe Dokumentkennungen ausschließlich als
+  // Referenz. Diese lösen keine Änderung in der internen Ablage aus.
+  if (!file) return;
+  const auth=writer(actor,todo.caseId);
+  if (!auth.documents || file.visibility==='admin' && !auth.isAdmin ||
+      !require('../documents/routes').intern.scopePruefen(auth,file.area,file.case_id).ok ||
+      todo.caseId!==(file.area==='case'?file.case_id:'')) fail('Keine Berechtigung für das verknüpfte Dokument.',403);
+  if (todo.itemType!=='followup' || previous && previous.source_type!=='document') fail('Dokumentbezug im Ursprungsmodul ändern.');
+  if (db.prepare("SELECT 1 FROM live_todos WHERE source_type='document' AND source_id=? AND id<>? AND done=0").get(todo.sourceId,todo.id) ||
+      (!previous || previous.done ? !!file.resubmit_at : file.resubmit_at!==previous.due_at.slice(0,10) ||
+        file.resubmit_note!==previous.description.slice(0,500))) fail('Wiedervorlage am Dokument wurde geändert. Bitte aktualisieren.');
+}
 function syncDocumentFollowup(todo, remove) {
-  if (!todo || todo.sourceType !== 'document' || !todo.sourceId) return;
+  if (!todo || todo.sourceType !== 'document' || !todo.sourceId || !documentSource.get(todo.sourceId)) return;
   if (remove || todo.done) {
     const result = clearDocumentFollowupStmt.run(todo.sourceId);
     if (result.changes) officeEvents.emit('documents', { method: remove ? 'DELETE' : 'PUT', sourceId: todo.sourceId });
@@ -107,6 +130,7 @@ function syncDocumentFollowup(todo, remove) {
 function publicTodo(row) {
   const assignment = fallZuordnung(row.case_id, row.case_label);
   return {
+    ...plan.fields('task',row,assignment),
     id: row.id, title: row.title, description: row.description, dueAt: row.due_at, startAt: row.start_at || '',
     done: !!row.done, priority: row.priority, recurrenceRule: row.recurrence_rule || '',
     caseLabel: assignment.caseLabel,
@@ -115,7 +139,7 @@ function publicTodo(row) {
     sourceModule: row.source_module || '', sourceRef: row.source_ref || '',
     source: row.source, connectionId: row.connection_id || null, calendarRef: row.calendar_ref || '',
     visibility: row.visibility === 'private' ? 'private' : 'public', ownerUserId: row.owner_user_id == null ? null : row.owner_user_id,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at, statusVersion: overview.version(row, assignment.caseId)
   };
 }
 function publicAttachment(row) {
@@ -216,55 +240,21 @@ router.post('/', requireEditCases, async (req, res) => {
     source: 'local', connectionId: null, calendarRef: '', externalUid: '', externalHref: '', externalEtag: '',
     ownerUserId: null, visibility: 'public', userId: req.session.userId
   };
-  // Speicherort-Auswahl (Nutzerwunsch, wie bei Terminen): connectionId undefined -> altes Verhalten
-  // (Auto-Push nur bei genau EINER aktiven Verbindung); '' / 'local' -> bewusst lokal; sonst gezielt in
-  // die gewaehlte aktive Verbindung. Wiederkehrende Aufgaben werden NIE gespiegelt (je Anbieter eigenes,
-  // inkompatibles Wiederholungsmodell) - der Speicherort wird dann ignoriert und die Aufgabe bleibt lokal.
-  //
-  // Fristen/Wiedervorlagen (PLAN-AUFGABEN-SYNC, Etappe 1): duerfen jetzt ebenfalls hinaus - aber NUR
-  // bei ausdruecklich gewaehltem Ziel (die Fristenverwaltung sendet ihre Standard-Aufgabenliste mit).
-  // Der Auto-Push bei genau einer Verbindung bleibt bewusst auf 'task' beschraenkt, damit sich
-  // bestehende Einzel-Verbindungs-Bueros nicht unangekuendigt anders verhalten. Draussen schuetzt
-  // der Nur-Export-Waechter in sync/runner.js diese Eintraege vor Fremdaenderungen.
-  const exportableType = row.itemType === 'deadline' || row.itemType === 'followup';
-  let destination;
-  try { destination = sourcePreferences.resolve(req.session.userId, 'task', connectionId, calendarRef); }
-  catch (error) { return res.status(error.status || 500).json({ error: error.message }); }
-  if (destination.required && row.recurrenceRule) return res.status(422).json({ error: 'Wiederkehrende Aufgaben benötigen derzeit das lokale Speicherziel. Bitte dieses einschalten oder die Wiederholung entfernen.' });
-  let target = destination.target?.connection || null;
-  if ((row.itemType === 'task' || exportableType) && !row.recurrenceRule) {
-    if (!target && connectionId === undefined) {
-      if (!exportableType) {
-        const enabled = sync.listEnabledConnections()
-          .filter((connection) => connectionVisible(connection, req.session));
-        if (enabled.length === 1) target = enabled[0];
-      }
-    } else if (!target && connectionId && connectionId !== 'local') {
-      const conn = getConnectionStmt.get(connectionId);
-      if (conn && conn.enabled && connectionVisible(conn, req.session)) target = conn;
-    }
+  try {
+    const destination = sourcePreferences.resolve(req.session.userId, 'task', connectionId, calendarRef);
+    const saved = await plan.saveNew('task',req.body,row,destination,insertStmt,()=>{
+      checkDocument(row,req.session.userId);
+    },()=>syncDocumentFollowup(row,false));
+    const result = publicTodo(saved);
+    res.status(201).json({ todo:result, syncPending:result.syncStatus==='pending' });
+  } catch (error) {
+    res.status(error.status || 500).json({error:error.status ? error.message : 'Speicherung nicht bestätigt. Bitte prüfen.'});
   }
-  if (target) {
-    try {
-      const pushed = await sync.pushTodo(target, { title: row.title, description: row.description, dueAt: row.dueAt, done: false, priority: row.priority, caseId: row.caseId, calendarRef: (destination.target?.calendarRef || calendarRef || '') });
-      row.source = target.provider;
-      row.connectionId = target.id;
-      row.calendarRef = pushed.calendarRef || '';
-      row.externalUid = pushed.uid || '';
-      row.externalHref = pushed.href || '';
-      row.ownerUserId = target.owner_user_id == null ? null : Number(target.owner_user_id);
-      row.visibility = target.visibility === 'private' ? 'private' : 'public';
-    } catch (error) {
-      console.warn('[todos] Aufgabe konnte nicht gespiegelt werden:', error.message);
-      if (destination.required) return res.status(502).json({ error: 'Der Eintrag konnte nicht in der Online-Aufgabenliste gespeichert werden. Das lokale Speicherziel ist ausgeschaltet; bitte erneut versuchen.' });
-    }
-  }
-  insertStmt.run(row);
-  syncDocumentFollowup(row, false);
-  res.status(201).json({ todo: publicTodo(getStmt.get(id)) });
 });
 
-router.put('/:id', requireEditCases, async (req, res) => {
+router.patch('/:id/status', requireViewCases, requireEditCases, overview.handler(publicTodo));
+
+router.put('/:id', requireEditCases, statusWrite(async (req, res) => {
   const row = getStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' });
   if (!itemVisible(row, req.session)) {
@@ -300,21 +290,11 @@ router.put('/:id', requireEditCases, async (req, res) => {
     externalUid: row.external_uid, externalHref: row.external_href, externalEtag: row.external_etag,
     userId: req.session.userId
   };
-  // Auch Fristen/Wiedervorlagen ziehen ihre LOKALEN Aenderungen nach draussen nach (Nur-Export
-  // heisst: das Buero schreibt, niemand sonst) - deshalb hier nicht mehr auf 'task' beschraenkt.
-  if (row.connection_id && (next.itemType === 'task' || next.itemType === 'deadline' || next.itemType === 'followup') && !next.recurrenceRule) {
-    const conn = getConnectionStmt.get(row.connection_id);
-    if (conn && conn.enabled) {
-      try {
-        const pushed = await sync.pushTodo(conn, { uid: row.external_uid, href: row.external_href, title: next.title, description: next.description, dueAt: next.dueAt, done: !!next.done, priority: next.priority, caseId: next.caseId, calendarRef: row.calendar_ref || '' });
-        next.externalUid = pushed.uid || next.externalUid;
-        next.externalHref = pushed.href || next.externalHref;
-      } catch (error) {
-        console.warn('[todos] Änderung konnte nicht gespiegelt werden:', error.message);
-      }
-    }
+  try {
+    checkDocument(next,req.session.userId,row);
+    plan.saveUpdate('task',body,row,next,updateStmt,()=>syncDocumentFollowup(next,false));
   }
-  updateStmt.run(next);
+  catch (error) { return res.status(error.status || 500).json({error:error.status ? error.message : 'Aktualisierung nicht bestätigt. Bitte prüfen.'}); }
   try {
     for (const attachment of listAttachmentsStmt.all(row.id)) {
       const moved = moduleFiles.moveTo({
@@ -329,11 +309,10 @@ router.put('/:id', requireEditCases, async (req, res) => {
   } catch (error) {
     return res.status(409).json({ error: 'Aufgabe wurde aktualisiert, ihre Anlagen konnten aber nicht vollständig nachgezogen werden: ' + (error.message || error) });
   }
-  syncDocumentFollowup(next, false);
   res.json({ todo: publicTodo(getStmt.get(row.id)) });
-});
+}));
 
-router.delete('/:id', requireEditCases, async (req, res) => {
+router.delete('/:id', requireEditCases, statusWrite(async (req, res) => {
   const row = getStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' });
   if (!itemVisible(row, req.session)) {
@@ -343,12 +322,11 @@ router.delete('/:id', requireEditCases, async (req, res) => {
   if (!darfZuordnungBearbeiten(req.session, assignment)) {
     return res.status(403).json({ error: 'Sie haben für diesen Fall kein Bearbeitungsrecht.' });
   }
-  if (row.connection_id) {
-    const conn = getConnectionStmt.get(row.connection_id);
-    if (conn && conn.enabled) {
-      try { await sync.deleteRemoteTodo(conn, row); } catch (error) { console.warn('[todos] Löschen konnte nicht gespiegelt werden:', error.message); }
-    }
+  try {
+    checkDocument(publicTodo(row),req.session.userId,row);
+    plan.allowDelete('task',row,req.body,req.session.userId);
   }
+  catch (error) { return res.status(error.status || 500).json({error:error.status ? error.message : 'Löschung nicht bestätigt. Bitte prüfen.'}); }
   for (const att of listAttachmentsStmt.all(row.id)) {
     moduleFiles.unlink('todo-attachment', row.id, att.id);
     try { fs.unlinkSync(attachmentFilePath(row.id, att.id)); } catch (_e) { /* Legacy-Fallback */ }
@@ -360,7 +338,7 @@ router.delete('/:id', requireEditCases, async (req, res) => {
     sourceId: row.source_id || ''
   }, true);
   res.json({ ok: true });
-});
+}));
 
 // ===== Anlagen an Aufgaben (Nutzerwunsch) =====
 router.get('/:id/attachments', requireViewCases, (req, res) => {
@@ -375,7 +353,7 @@ router.get('/:id/attachments', requireViewCases, (req, res) => {
   }
   res.json({ attachments: listAttachmentsStmt.all(req.params.id).map(publicAttachment) });
 });
-router.post('/:id/attachments', requireEditCases, (req, res) => {
+router.post('/:id/attachments', requireEditCases, async (req, res) => {
   const { id } = req.params;
   const todo = getStmt.get(id);
   if (!todo) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' });
@@ -392,22 +370,26 @@ router.post('/:id/attachments', requireEditCases, (req, res) => {
   try { bytes = Buffer.from(dataBase64, 'base64'); } catch (_e) { return res.status(400).json({ error: 'Ungültige Dateidaten.' }); }
   if (bytes.length > 25 * 1024 * 1024) return res.status(413).json({ error: 'Datei ist zu groß (maximal 25 MB).' });
   const attId = crypto.randomUUID();
-  let central;
   try {
-    central = moduleFiles.store({
+    await moduleFiles.storeAsync({
       module: 'todo-attachment', ownerId: id, slot: attId,
       caseId: assignment.caseId, caseLabel: assignment.caseLabel,
       filename, mimeType: mimeType || 'application/octet-stream', bytes,
       createdBy: req.session.userId, date: todo.due_at || todo.start_at || todo.created_at,
       detail: { todoId: id, attachmentId: attId }
+    }, moduleFiles.guard(req, 'editCases', assignment.caseId, session => {
+      const current = getStmt.get(id);
+      return itemVisible(current, session) && current.case_id === todo.case_id && current.case_label === todo.case_label &&
+        darfZuordnungBearbeiten(session, fallZuordnung(current.case_id, current.case_label));
+    }), central => {
+      insertAttachmentStmt.run({ id: attId, todoId: id, filename: central.name, mimeType: mimeType || 'application/octet-stream', size: bytes.length, userId: req.session.userId });
     });
   } catch (error) {
     return res.status(500).json({ error: 'Aufgabenanlage konnte nicht sicher im Dokumentenspeicher abgelegt werden: ' + (error.message || error) });
   }
-  insertAttachmentStmt.run({ id: attId, todoId: id, filename: central.name, mimeType: mimeType || 'application/octet-stream', size: bytes.length, userId: req.session.userId });
   res.status(201).json({ attachment: publicAttachment(getAttachmentStmt.get(attId, id)) });
 });
-router.get('/:id/attachments/:attId', requireViewCases, (req, res) => {
+router.get('/:id/attachments/:attId', requireViewCases, async (req, res) => {
   const { id, attId } = req.params;
   const todo = getStmt.get(id);
   if (!todo) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' });
@@ -421,11 +403,18 @@ router.get('/:id/attachments/:attId', requireViewCases, (req, res) => {
   const row = getAttachmentStmt.get(attId, id);
   if (!row) return res.status(404).json({ error: 'Anlage nicht gefunden.' });
   const central = moduleFiles.resolve('todo-attachment', id, attId, false);
-  const filePath = (central && central.filePath) || attachmentFilePath(id, attId);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'viewCases', assignment.caseId, session => {
+      const current = getStmt.get(id);
+      return getAttachmentStmt.get(attId, id) && itemVisible(current, session) && current.case_id === todo.case_id && current.case_label === todo.case_label &&
+        darfZuordnungSehen(session, fallZuordnung(current.case_id, current.case_label));
+    }));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || attachmentFilePath(id, attId);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
   res.setHeader('Content-Type', row.mime_type || 'application/octet-stream');
   const disposition = req.query.inline === '1' ? 'inline' : 'attachment';
   res.setHeader('Content-Disposition', `${disposition}; filename="${encodeURIComponent(row.filename)}"`);
+  if (remote) return res.end(remote);
   fs.createReadStream(filePath).pipe(res);
 });
 router.delete('/:id/attachments/:attId', requireEditCases, (req, res) => {
@@ -466,15 +455,25 @@ router.post('/:id/attachments/:attId/send-remote', requireEditCases, async (req,
     return res.status(400).json({ error: 'Diese Aufgabe ist mit keiner Verbindung verknüpft.' });
   }
   const conn = getConnectionStmt.get(todo.connection_id);
-  if (!conn || !conn.enabled || !sync.isTaskApiProvider(conn.provider)) {
+  if (!connectionVisible(conn, req.session) || !conn.enabled || !sync.isTaskApiProvider(conn.provider)) {
     return res.status(400).json({ error: 'Anhänge lassen sich nur zu Vikunja-(API)- oder OpenProject-Aufgaben übertragen.' });
   }
   const central = moduleFiles.resolve('todo-attachment', id, attId, false);
-  const filePath = (central && central.filePath) || attachmentFilePath(id, attId);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
+  const remote = await moduleFiles.readCloud(res, central, moduleFiles.guard(req, 'editCases', assignment.caseId, session => {
+    const current = getStmt.get(id);
+    const destination = getConnectionStmt.get(todo.connection_id);
+    return getAttachmentStmt.get(attId, id) && current?.external_uid === todo.external_uid &&
+      current?.connection_id === todo.connection_id && connectionVisible(destination, session) &&
+      destination.enabled && Object.keys(conn).every(key => conn[key] === destination[key]) &&
+      itemVisible(current, session) && current.case_id === todo.case_id && current.case_label === todo.case_label &&
+      darfZuordnungBearbeiten(session, fallZuordnung(current.case_id, current.case_label));
+  }));
+  if (remote === false) return;
+  const filePath = remote ? null : (central && central.filePath) || attachmentFilePath(id, attId);
+  if (!remote && !fs.existsSync(filePath)) return res.status(404).json({ error: 'Datei nicht mehr auf dem Server vorhanden.' });
   try {
     await sync.taskApiAdapter(conn.provider).uploadAttachment(conn, todo.external_uid, {
-      filename: att.filename, mimeType: att.mime_type, bytes: fs.readFileSync(filePath)
+      filename: att.filename, mimeType: att.mime_type, bytes: remote || fs.readFileSync(filePath)
     });
     res.json({ ok: true });
   } catch (error) {
@@ -493,3 +492,4 @@ router.post('/sync', requireEditCases, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.publicTodo = publicTodo;

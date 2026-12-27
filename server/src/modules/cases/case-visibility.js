@@ -120,7 +120,7 @@ function nurSichtbare(session, rows, feld = 'case_id') {
 function fallZuordnung(caseId, caseLabel) {
   const explicit = String(caseId || '').trim();
   const label = String(caseLabel || '').trim();
-  if (isDemoCaseId(explicit) || isDemoCaseLabel(label)) {
+  if (isDemoCaseId(explicit) || (!explicit && isDemoCaseLabel(label) && !faelleNachLabelStmt.get(label))) {
     return {
       caseId: '',
       caseLabel: label,

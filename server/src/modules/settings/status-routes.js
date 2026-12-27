@@ -87,7 +87,7 @@ router.get('/', (req, res) => {
 
   // ---- Fuer alle: die eigenen Unterschriften (eigene + bueroweit geteilte) ----
   out.unterschriften = zahl(
-    "SELECT COUNT(*) AS n FROM signatures WHERE owner_user_id = ? OR visibility = 'office'",
+    "SELECT COUNT(*) AS n FROM live_signatures WHERE owner_user_id = ? OR visibility = 'office'",
     s.userId
   );
 

@@ -99,8 +99,14 @@ function requireAuth(req, res, next) {
  * Sitzungslose Bearer-Endpunkte (MCP/Extension/WebDAV) werden hier nicht
  * entschieden und behalten ihre eigene Authentifizierung.
  */
+const sessionAccount = db.prepare('SELECT active,is_demo FROM users WHERE id=?');
 function requireOnlineMode(req, res, next) {
   if (!req.session || !req.session.userId) return next();
+  const account = sessionAccount.get(req.session.userId);
+  if ((account && (!account.active || !!account.is_demo !== !!req.session.isDemo)) ||
+      (!!req.session.isDemo !== (req.session.mode === 'demo')) || (req.session.isDemo && !account)) {
+    return res.status(403).json({ error: 'Sitzung ist für diese Betriebsart ungültig.' });
+  }
   /* Demo-Modus (30.08.2026): Der Nutzerchat ist das EINZIGE Serverstueck, das eine
      Demo-Sitzung erreichen darf - die 20 Vorfuehrkonten sollen miteinander chatten koennen
      (eigener, strikt getrennter Kreis; Aufraeumung beim Ausschalten). Alles andere bleibt zu. */

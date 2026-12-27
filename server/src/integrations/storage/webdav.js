@@ -273,6 +273,7 @@ module.exports = async function webdavHandler(req, res) {
     }
     const schreibend = ['PUT', 'MKCOL', 'DELETE', 'MOVE', 'COPY', 'PROPPATCH', 'LOCK', 'UNLOCK'].includes(methode);
     if (schreibend && !auth.rechte.edit) return fehler(res, 403, 'Kein Schreibrecht für Dokumente.');
+    if (schreibend && intern.cloudOnly?.()) return fehler(res, 409, 'Lokale Dateiablage ist ausgeschaltet.');
     const seg = segmenteVon(req);
     const tiefe = String(req.headers.depth || '1');
     // D11: ohne docsAllCases-Recht ist im Netzlaufwerk nur die Bueroorganisation zugaenglich.

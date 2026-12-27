@@ -11,6 +11,8 @@ const cookie = require('cookie');
 const cookieSignature = require('cookie-signature');
 const { WebSocketServer } = require('ws');
 const db = require('../database/index');
+const { isDemoCaseId } = require('../modules/demo/data-identities');
+const socketAccount = db.prepare('SELECT is_demo,active FROM users WHERE id=?');
 
 const COOKIE_NAME = 'betreuungsbuero.sid';
 const getSessionStmt = db.prepare('SELECT data, expires_at FROM sessions WHERE sid = ?');
@@ -42,6 +44,9 @@ function sessionFromRequest(req) {
   try {
     const data = JSON.parse(row.data);
     if (!data.userId) return null;
+    const account = socketAccount.get(data.userId);
+    if (account && (!account.active || !!account.is_demo !== !!data.isDemo)) return null;
+    if ((data.mode === 'demo') !== !!data.isDemo || (data.isDemo && !account)) return null;
     return data;
   } catch (_e) {
     return null;
@@ -52,9 +57,11 @@ function createRealtimeServer(httpServer) {
   const wss = new WebSocketServer({ noServer: true });
   // Büroweite Echtzeit-Ereignisse (Nutzerwunsch 2026-07-19): Kalender/Aufgaben/Büro-Adressbuch/
   // Finanzen & Co. haben keinen Fall-Raum - ihre Änderungen gehen an ALLE verbundenen Fenster.
-  require('../modules/office/events').setNotifier((area, payload) => {
+  require('../modules/office/events').setNotifier((area, payload, exceptWindowId) => {
     const msg = JSON.stringify({ type: 'office-event', area, payload: payload || {} });
     for (const client of wss.clients) {
+      if (client.isDemo) continue;
+      if (exceptWindowId && client.windowId === exceptWindowId) continue;
       if (client.readyState === 1) { try { client.send(msg); } catch (_e) {} }
     }
   });
@@ -231,6 +238,9 @@ function createRealtimeServer(httpServer) {
         // Echo-Ausnahme (sendToUsers/exceptWindowId) auch ohne geöffneten Fall greift.
         ws.windowId = String(msg.windowId);
       } else if (msg.type === 'join' && msg.caseId) {
+        // Vorführkonten verwenden ausschließlich den Chat. Sie dürfen keine
+        // Büro-Sperren halten und keine Fallaktualisierungen empfangen.
+        if (ws.isDemo || isDemoCaseId(msg.caseId)) return;
         leaveCurrentRoom(ws);
         ws.caseId = msg.caseId;
         // Ein join ohne eigene windowId darf die per hello gesetzte Kennung nicht löschen.
@@ -256,6 +266,10 @@ function createRealtimeServer(httpServer) {
   });
 
   return {
+    canEditOverviewDeadline(caseId, userId, windowId) {
+      const holder = editorHolder(caseId);
+      return !holder || (Number(holder.id) === Number(userId) && !!windowId && holder.windowId === windowId);
+    },
     // Von den REST-Routen (routes/cases.js) aufgerufen, nachdem eine Aenderung persistiert wurde.
     // Geht an alle Betrachter des Falls - MIT AUSNAHME des Fensters, das die Aenderung ausgeloest
     // hat (v175). Weitere Tabs derselben Person bekommen sie weiterhin, damit sie synchron bleiben;

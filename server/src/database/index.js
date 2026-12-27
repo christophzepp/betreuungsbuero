@@ -780,6 +780,19 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_sync_journal_ts ON sync_journal(ts DESC);
 
+  -- Lokale Statusänderung und Abgleichauftrag werden gemeinsam bestätigt.
+  -- Keine Zugangsdaten, Titel oder Dokumente im Auftrag.
+  CREATE TABLE IF NOT EXISTS calendar_status_sync (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL, operation TEXT NOT NULL, local_id TEXT NOT NULL,
+    actor INTEGER NOT NULL, case_id TEXT NOT NULL, connection_id TEXT NOT NULL,
+    calendar_ref TEXT NOT NULL, external_uid TEXT NOT NULL, external_href TEXT NOT NULL,
+    binding TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending',
+    UNIQUE(kind, local_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_status_sync_target ON calendar_status_sync(connection_id,kind,calendar_ref);
+  CREATE INDEX IF NOT EXISTS idx_doku_status_case ON case_doku_entries(case_id);
+
   -- Projekt je Fall (Nutzerentscheidung 02.08.2026): welche entfernte Projekt-ID einer
   -- Vikunja-/OpenProject-Verbindung zu welchem Fall gehoert. Aufgaben eines Falls laufen in
   -- dessen Projekt; Aufgaben AUS dem Projekt bekommen beim Spiegeln den Fall zugeordnet.
@@ -2169,4 +2182,13 @@ db.exec(`
 require('../modules/demo/retire-build-user').retire(db);
 require('../modules/settings/system-time').apply(db);
 require('../modules/demo/live-data').install(db);
+require('../modules/calendar/cleanup-db').create(db);
+require('../modules/calendar/privacy').create(db);
+db.exec(`CREATE TABLE IF NOT EXISTS calendar_occurrences (
+  event_id TEXT NOT NULL REFERENCES calendar_events(id) ON DELETE CASCADE,
+  original_day TEXT NOT NULL, state TEXT NOT NULL, start_at TEXT NOT NULL, end_at TEXT NOT NULL,
+  revision INTEGER NOT NULL, updated_by INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(event_id, original_day)
+)`);
+require('../modules/calendar/reminder-schema').install(db);
 module.exports = db;

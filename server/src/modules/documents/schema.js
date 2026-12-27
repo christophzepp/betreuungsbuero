@@ -342,6 +342,7 @@ function ensure(db) {
     "ALTER TABLE doc_folders ADD COLUMN storage_status TEXT NOT NULL DEFAULT 'legacy'",
     "ALTER TABLE doc_folders ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE doc_folders ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE doc_files ADD COLUMN cloud_mount_id TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE doc_files ADD COLUMN name_key TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE doc_files ADD COLUMN storage_relpath TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE doc_files ADD COLUMN storage_dev TEXT NOT NULL DEFAULT ''",

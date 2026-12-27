@@ -365,6 +365,7 @@ test('entprellt markierte Änderungen und veröffentlicht erst nach Fälligkeit'
 });
 
 test('Vollbackup erkennt gleich lange Änderungen derselben SQLite-Sekunde und überspringt danach unveränderte Generatoren', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-27T12:00:00Z') });
   const f = fixture(); t.after(f.close);
   const previous = process.env.DOCUMENT_RECOVERY_KEY;
   t.after(() => {
@@ -439,6 +440,9 @@ test('Vollbackup erkennt gleich lange Änderungen derselben SQLite-Sekunde und �
     'Testfixture hat die verwaltete Datei nicht wirklich beschädigt'
   );
 
+  // The generated filename contains the minute. Cross that boundary deliberately:
+  // the repaired materialization may have a new file ID and retire its predecessor.
+  t.mock.timers.tick(61000);
   const healed = f.service.prepareTotalBackup();
   assert.ok(
     healed.cases['case-1'].some((entry) =>
@@ -446,7 +450,10 @@ test('Vollbackup erkennt gleich lange Änderungen derselben SQLite-Sekunde und �
     ),
     'Vollbackup muss physisch beschädigte verwaltete Abbilder atomar regenerieren'
   );
-  const healedFile = f.db.prepare('SELECT * FROM doc_files WHERE id=?').get(managed.id);
+  const healedFile = f.db.prepare(`SELECT f.* FROM doc_files f JOIN doc_materializations m
+    ON m.file_id=f.id WHERE m.scope_type='case' AND m.scope_id='case-1'
+    AND m.artifact_kind='case-backup-json'`).get();
+  assert.notEqual(healedFile.id, managed.id, 'Minute rollover publishes a new current filename.');
   const healedBytes = fs.readFileSync(f.documents.documentStorage.findBlobPath(healedFile));
   assert.equal(
     crypto.createHash('sha256').update(healedBytes).digest('hex'),
@@ -533,4 +540,83 @@ test('Demo-Fälle bleiben außerhalb von Sicherungsstatus, Warteschlange und aut
   assert.equal(scan.cases,1);
   assert.deepEqual(f.service.pending().cases.map(row=>row.caseId),['case-1']);
   assert.equal(f.db.prepare('SELECT count(*) n FROM cases').get().n,2,'Physical demo data is preserved');
+});
+
+test('Cloud-Betrieb stoppt fällige Fallabbilder und lässt die technischen Büro- und Sicherheitsabbilder zu', t => {
+  const f = fixture();
+  t.after(f.close);
+  const old = process.env.DOCUMENT_RECOVERY_KEY;
+  t.after(() => {
+    if (old === undefined) delete process.env.DOCUMENT_RECOVERY_KEY;
+    else process.env.DOCUMENT_RECOVERY_KEY = old;
+  });
+  process.env.DOCUMENT_RECOVERY_KEY = 'de'.repeat(32);
+  assert.equal(f.service.markCaseDirty('case-1', 0), true);
+  f.documents.cloudOnly = () => true;
+  const drained = f.service.drain({ now: Date.now() + 1000 });
+  assert.deepEqual(drained.cases, {});
+  assert.equal(drained.caseArtifactsDisabled, true);
+  assert.equal(f.service.markCaseDirty('case-1', 0), false);
+  assert.throws(() => f.service.runCase('case-1', { force: true }), /Cloud-Betrieb ausgeschaltet/);
+  const scanned = f.service.scan({ startup:true });
+  assert.equal(scanned.caseArtifactsDisabled, true);
+  assert.equal(scanned.pendingCases, 0);
+  assert.equal(f.files.size, 0);
+  const total = f.service.prepareTotalBackup();
+  assert.equal(total.caseArtifactsDisabled, true);
+  assert.deepEqual(total.cases, {});
+  assert.deepEqual(total.office.filter(x => x.error), []);
+  assert.equal(total.office.filter(x => x.changed).length, 5);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area!='management'").get().n, 0);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_materializations WHERE scope_type='case'").get().n, 0);
+  assert.equal(f.service.status().items.length, 5);
+  assert.equal(f.service.status().caseArtifactsDisabled, true);
+  const next = f.service.prepareTotalBackup();
+  assert.deepEqual(next.office.filter(x => x.error), []);
+  assert.equal(next.office.filter(x => x.changed && x.artifactKind.endsWith('-encrypted')).length, 2);
+  assert.deepEqual(f.service.pending().cases, []);
+  // Bei erneutem Einschalten werden alle erforderlichen Abbilder wieder berücksichtigt.
+  f.documents.cloudOnly = () => false;
+  assert.equal(f.service.scan({startup:true}).pendingCases, 1);
+  assert.equal(f.service.drain({ now: Date.now() + 1000 }).cases['case-1'].filter(x => x.changed).length, 3);
+});
+
+test('Cloud-Übergabe bildet den aktuellen Fall ausschließlich im RAM ab und bewahrt alte Abbilder samt Passfoto', t => {
+  const f = fixture();
+  t.after(f.close);
+  const update = f.db.prepare('UPDATE cases SET stammdaten_json=? WHERE id=?');
+  const withPhoto = { ...f.base, person: { ...f.base.person, photo: 'data:image/png;base64,UE5H' } };
+  update.run(JSON.stringify(withPhoto), 'case-1');
+  f.service.runCase('case-1');
+  const before = f.db.prepare('SELECT * FROM doc_materializations ORDER BY artifact_kind').all();
+  const readFiles = () => fs.readdirSync(f.temp).sort().map(name => [name, fs.readFileSync(path.join(f.temp,name))]);
+  const originals = readFiles();
+  assert.equal(originals.length, 4);
+  f.documents.cloudOnly = () => true;
+  const changed = { ...f.base, person: { ...f.base.person, firstName:'Beispiel' } };
+  update.run(JSON.stringify(changed), 'case-1');
+  assert.equal(f.service.status().items.length, 0);
+  assert.throws(() => f.service.runCase('case-1'), /Cloud-Betrieb ausgeschaltet/);
+  const count = () => f.db.prepare('SELECT total_changes() n').get().n;
+  const beforeRead = count();
+  const items = f.service.caseArtifactsForHandover('case-1');
+  assert.equal(count(), beforeRead);
+  assert.deepEqual(items.map(x => x.artifactKind), ['case-master-xlsx','case-addresses-xlsx','case-backup-json']);
+  for (const item of items) {
+    assert.ok(item.name && item.mime && Buffer.isBuffer(item.bytes) && item.bytes.length);
+    assert.ok(!Object.hasOwn(item,'source'));
+  }
+  for (const item of items.slice(0,2)) assert.equal(item.bytes.subarray(0,2).toString(),'PK');
+  const payload = JSON.parse(items[2].bytes.toString());
+  assert.equal(JSON.parse(payload.tables.cases.stammdaten_json).person.firstName, 'Beispiel');
+  assert.deepEqual(payload.tables.doc_materializations, []);
+  assert.deepEqual(payload.tables.doc_files, []);
+  update.run(JSON.stringify(withPhoto), 'case-1');
+  assert.equal(f.service.caseArtifactsForHandover('case-1').find(x => x.artifactKind === 'case-passphoto').bytes.toString(), 'PNG');
+  const demo = require('../src/modules/demo/data-identities').DEMO_CASES[0].id;
+  f.db.prepare('INSERT INTO cases(id,label,stammdaten_json) VALUES (?,?,?)').run(demo,'Demo','{}');
+  assert.throws(() => f.service.caseArtifactsForHandover(demo), /Fall nicht gefunden/);
+  assert.throws(() => f.service.caseArtifactsForHandover('missing'), /Fall nicht gefunden/);
+  assert.deepEqual(readFiles(), originals);
+  assert.deepEqual(f.db.prepare('SELECT * FROM doc_materializations ORDER BY artifact_kind').all(), before);
 });

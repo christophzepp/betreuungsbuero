@@ -1,0 +1,72 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const portable=require('../src/modules/backup/portable-data');
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'bb-calendar-portable-'));
+process.env.RUNTIME_ROOT=root;
+process.env.DOCUMENTS_DATA_ROOT=path.join(root,'data');
+function fixture(name) {
+  process.env.DB_PATH=path.join(root,name+'.sqlite');
+  delete require.cache[require.resolve('../src/database/index')];
+  return require('../src/database/index');
+}
+const source=fixture('original');
+test.after(()=>{source.close();fs.rmSync(root,{recursive:true,force:true});});
+const fr={id:'d',calendarPlan:1,status:'offen',dueDate:'2040-01-03',calEventId:'event',warningDays:[7,1,0],warningTime:'09:45'};
+source.prepare('INSERT INTO cases(id,stammdaten_json) VALUES (?,?)').run('case',JSON.stringify({fristen:[fr]}));
+source.exec("INSERT INTO calendar_connections(id,provider,password_encrypted) VALUES ('old','nextcloud','PRIVATE-VALUE')");
+source.exec("INSERT INTO connection_calendars(id,connection_id,remote_id,selected) VALUES ('list','old','PRIVATE-URL',1)");
+source.exec("INSERT INTO calendar_privacy VALUES ('old','list','event','PRIVATE-VALUE','trusted','name',1)");
+for (const [id,type,ref] of [['event','deadline','d'],['block','block','block']]) {
+  source.prepare("INSERT INTO calendar_events(id,case_id,title,start_at,end_at,connection_id,calendar_ref,external_uid,source) VALUES (?,'case','Test','2040-01-03T08:00','2040-01-03T09:00','old','PRIVATE-URL','PRIVATE-UID','nextcloud')").run(id);
+  source.prepare("INSERT INTO calendar_plan_links(kind,local_id,case_id,source_type,source_id,occurrence,block_type,block_id,connection_id,external_uid,request_id,confirmed_json,status,actor,allow_location,include_link) VALUES ('event',?,'case',?,?,?,?,?,'old','PRIVATE-UID',?,'PRIVATE-BODY','pending',1,1,1)")
+    .run(id,type,ref,'2040-01-03',type==='block'?'deadline':'',type==='block'?'d':'','PRIVATE-ORDER-'+id);
+}
+source.exec("INSERT INTO calendar_status_sync(kind,operation,local_id,actor,case_id,connection_id,calendar_ref,external_uid,external_href,binding) VALUES ('event','create','event',1,'case','old','PRIVATE-URL','','','PRIVATE-ORDER')");
+source.exec("INSERT INTO calendar_reminder_ack VALUES ('a',NULL,'case','d','2040-01-03','2040-01-02','09:45','2040-01-02')");
+for (const group of ['module','case']) test(group+' – fachliche Bindung und Warnungen ohne Ziel, Auftrag oder Freigabe',t=>{
+  const data=group==='module'?portable.moduleData(source):portable.caseData(source,'case');
+  const db=fixture(group);
+  t.after(()=>db.close());
+  const defs=portable.restoreDefinitions(group);
+  assert.doesNotMatch(JSON.stringify(data),/PRIVATE-|trusted|pending/);
+  const links=group==='module'?data.calendarPlanLinks:data.tables.calendar_plan_links;
+  assert.equal(links.length,2);
+  const copy=structuredClone(data);
+  (group==='module'?copy.calendarPlanLinks:copy.tables.calendar_plan_links)[0].status='pending';
+  assert.throws(()=>portable.restorePayload(db,copy,defs),{code:'RESTORE_CALENDAR_UNSAFE'});
+  const foreign=structuredClone(data);
+  (group==='module'?foreign.calendarPlanLinks:foreign.tables.calendar_plan_links)[0].case_id='other';
+  assert.throws(()=>portable.restorePayload(db,foreign,defs),{code:'RESTORE_CALENDAR_UNSAFE'});
+  const missing=structuredClone(data);
+  (group==='module'?missing.calendarPlanLinks:missing.tables.calendar_plan_links).length=0;
+  assert.throws(()=>portable.restorePayload(db,missing,defs),{code:'RESTORE_CALENDAR_UNSAFE'});
+  db.exec("INSERT INTO calendar_status_sync(kind,operation,local_id,actor,case_id,connection_id,calendar_ref,external_uid,external_href,binding) VALUES ('event','create','event',1,'case','other','','','','existing')");
+  assert.throws(()=>portable.restorePayload(db,data,defs),{code:'RESTORE_CALENDAR_UNSAFE'});
+  assert.equal(db.prepare('SELECT count(*) n FROM calendar_status_sync').get().n,1);
+  db.exec('DELETE FROM calendar_status_sync');
+  assert.equal(db.prepare('SELECT count(*) n FROM cases').get().n,0);
+  portable.restorePayload(db,data,defs,{dryRun:true});
+  assert.equal(db.prepare('SELECT count(*) n FROM calendar_plan_links').get().n,0);
+  const result=portable.restorePayload(db,data,defs);
+  assert.equal(result.tables.calendar_plan_links.restored,2);
+  portable.restorePayload(db,data,defs);
+  const block=db.prepare("SELECT * FROM calendar_plan_links WHERE local_id='block'").get();
+  assert.equal(block.block_type,'deadline');
+  assert.equal(block.block_id,'d');
+  assert.equal(block.status,'local');
+  assert.equal(block.allow_location,0);
+  assert.equal(block.include_link,0);
+  assert.equal(block.actor,null);
+  assert.equal(block.managed,1);
+  assert.equal(db.prepare("SELECT source_id FROM calendar_plan_links WHERE local_id='event'").get().source_id,'d');
+  assert.equal(db.prepare('SELECT count(*) n FROM calendar_status_sync').get().n,0);
+  assert.equal(db.prepare('SELECT count(*) n FROM calendar_privacy').get().n,0);
+  assert.equal(db.prepare('SELECT count(*) n FROM calendar_reminder_ack').get().n,1);
+  assert.equal(db.prepare("SELECT count(*) n FROM calendar_events WHERE connection_id IS NULL AND source='local' AND external_uid=''").get().n,2);
+  assert.deepEqual(JSON.parse(db.prepare('SELECT stammdaten_json FROM cases').get().stammdaten_json).fristen,[fr]);
+  db.exec("UPDATE calendar_events SET external_uid='in-use' WHERE id='event'");
+  assert.throws(()=>portable.restorePayload(db,data,defs),{code:'RESTORE_CALENDAR_UNSAFE'});
+  assert.equal(db.prepare("SELECT external_uid FROM calendar_events WHERE id='event'").get().external_uid,'in-use');
+});

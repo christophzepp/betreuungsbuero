@@ -25,7 +25,7 @@ const MAX_DATA_URL = 2 * 1024 * 1024;
 const ALLOWED_PREFIX = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
 
 const listStmt = db.prepare(
-  "SELECT id, owner_user_id, name, data_url, visibility, updated_at FROM signatures "
+  "SELECT id, owner_user_id, name, data_url, visibility, updated_at FROM live_signatures "
   + "WHERE visibility = 'public' OR owner_user_id = ? ORDER BY name COLLATE NOCASE, created_at"
 );
 // Admin-Verwaltungssicht (?all=1): ALLE Signaturen inkl. der privaten anderer Nutzer, mit Besitzernamen.
@@ -40,26 +40,26 @@ const listAllStmt = db.prepare(
   + "  NULLIF(TRIM(COALESCE(u.display_name,'')), ''),"
   + '  u.username'
   + ') AS owner_name '
-  + 'FROM signatures s LEFT JOIN users u ON u.id = s.owner_user_id '
+  + 'FROM live_signatures s LEFT JOIN live_users u ON u.id = s.owner_user_id '
   + 'ORDER BY owner_name COLLATE NOCASE, s.name COLLATE NOCASE, s.created_at'
 );
-const userExistsStmt = db.prepare('SELECT id FROM users WHERE id = ?');
-const getStmt = db.prepare('SELECT * FROM signatures WHERE id = ?');
-const caseSignerStmt = db.prepare('SELECT owner_user_id, stammdaten_json FROM cases WHERE id = ?');
+const userExistsStmt = db.prepare('SELECT id FROM live_users WHERE id = ?');
+const getStmt = db.prepare('SELECT * FROM live_signatures WHERE id = ?');
+const caseSignerStmt = db.prepare('SELECT owner_user_id, stammdaten_json FROM live_cases WHERE id = ?');
 const activeUsersStmt = db.prepare(`
   SELECT id, first_name, last_name, display_name, username
-    FROM users
+    FROM live_users
    WHERE active = 1
    ORDER BY id
 `);
 const caregiverUserStmt = db.prepare(`
   SELECT id, first_name, last_name, display_name, username
-    FROM users
+    FROM live_users
    WHERE id = ?
 `);
 const caregiverSignatureStmt = db.prepare(`
   SELECT id, owner_user_id, name, data_url, visibility, updated_at
-    FROM signatures
+    FROM live_signatures
    WHERE owner_user_id = ?
    ORDER BY updated_at DESC, created_at DESC, name COLLATE NOCASE
    LIMIT 1
@@ -169,7 +169,7 @@ router.get('/case/:caseId', (req, res) => {
   const row = caseSignerStmt.get(caseId);
   if (!row) return res.status(404).json({ error: 'Fall nicht gefunden.' });
   const ownerUserId = caregiverUserId(row);
-  if (!ownerUserId) return res.json({ signature: null, reason: 'no-caregiver' });
+  if (!ownerUserId || !userExistsStmt.get(ownerUserId)) return res.json({ signature: null, reason: 'no-caregiver' });
   const caregiver = caregiverToClient(ownerUserId);
   const signature = caregiverSignatureStmt.get(ownerUserId);
   if (!signature) return res.json({ signature: null, caregiver, ownerUserId, reason: 'no-signature' });

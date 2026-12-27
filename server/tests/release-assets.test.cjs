@@ -65,3 +65,16 @@ test('Release wird bei fehlendem oder beschädigtem Download nicht freigegeben',
     assert.throws(() => verifyRelease('v0.7.11', destination, invalid));
   }
 });
+
+test('Beta-Downloads binden beide Container-Vorgaben an dieselbe Vorabversion und lassen Stable unberührt', t=>{
+  const {root,destination}=fixture(t);
+  const tag='beta-0.7.13.1';
+  const name='Betreuungsbuero_Dokumentenassistent_v0_7_13-beta_1.html';
+  fs.writeFileSync(path.join(root,'outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html'),"const APP_VERSION='0.7.13-beta.1';");
+  fs.writeFileSync(path.join(root,'docs/releases',tag+'.md'),[name,'compose.yaml','betreuungsbuero.env.example','SHA256SUMS.txt'].join('\n'));
+  for(const file of ['compose.yaml','.env.example'])fs.writeFileSync(path.join(root,file),'ghcr.io/christophzepp/betreuungsbuero:stable');
+  assert.equal(prepareRelease(root,tag,destination)[0],name);
+  for(const file of ['compose.yaml','betreuungsbuero.env.example'])assert.equal(fs.readFileSync(path.join(destination,file),'utf8'),'ghcr.io/christophzepp/betreuungsbuero-beta:'+tag);
+  for(const file of ['compose.yaml','.env.example'])assert.match(fs.readFileSync(path.join(root,file),'utf8'),/:stable$/);
+  for(const bad of ['v0.7.13-beta.1','beta-0.7.13','beta-0.7.13.2','beta-0.7.13.1/../'])assert.throws(()=>prepareRelease(root,bad,destination));
+});

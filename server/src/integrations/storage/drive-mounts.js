@@ -146,11 +146,26 @@ async function odListe(cfg, seg, onTok) {
   return { folders, files };
 }
 
-async function odLade(cfg, seg, onTok) {
+async function content(response, limit) {
+  if (!limit) return Buffer.from(await response.arrayBuffer());
+  if (!response.body || Number(response.headers.get('content-length')) > limit) {
+    await response.body?.cancel();
+    throw new Error('Cloud-Datei hat eine unerwartete Größe.');
+  }
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of response.body) {
+    size += chunk.length;
+    if (size > limit) throw new Error('Cloud-Datei überschreitet die erwartete Größe.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks,size);
+}
+async function odLade(cfg, seg, onTok, limit) {
   const res = await authedFetch('onedrive', cfg, odItem(seg) + ':/content', { timeoutMs: 120000 }, onTok);
   if (res.status === 404) throw new Error('Datei auf OneDrive nicht gefunden.');
   if (!res.ok) throw new Error('OneDrive-Antwort ' + res.status);
-  return { bytes: Buffer.from(await res.arrayBuffer()), mime: res.headers.get('content-type') || 'application/octet-stream' };
+  return { bytes: await content(res, limit), mime: res.headers.get('content-type') || 'application/octet-stream' };
 }
 
 const OD_KLEIN = 3.5 * 1024 * 1024;
@@ -252,12 +267,12 @@ async function gdDateiId(cfg, seg, onTok) {
   return { id: treffer.length ? treffer[0].id : '', pid, mime: treffer.length ? (treffer[0].mimeType || '') : '' };
 }
 
-async function gdLade(cfg, seg, onTok) {
+async function gdLade(cfg, seg, onTok, limit) {
   const d = await gdDateiId(cfg, seg, onTok);
   if (!d.id) throw new Error('Datei auf Google Drive nicht gefunden.');
   const res = await authedFetch('gdrive', cfg, GD_API + '/files/' + encodeURIComponent(d.id) + '?alt=media', { timeoutMs: 120000 }, onTok);
   if (!res.ok) throw new Error('Google-Drive-Antwort ' + res.status);
-  return { bytes: Buffer.from(await res.arrayBuffer()), mime: res.headers.get('content-type') || d.mime || 'application/octet-stream' };
+  return { bytes: await content(res, limit), mime: res.headers.get('content-type') || d.mime || 'application/octet-stream' };
 }
 
 const GD_KLEIN = 4.5 * 1024 * 1024;
@@ -310,10 +325,23 @@ async function gdOrdner(cfg, seg, onTok) { await gdOrdnerId(cfg, seg, true, onTo
 
 /* ------------------------------- Einheitliche Schnittstelle ------------------------------- */
 
+async function entferne(kind, cfg, seg, onTok) {
+  let url;
+  if (kind === 'onedrive') url = odItem(seg);
+  else {
+    const file = await gdDateiId(cfg, seg, onTok);
+    if (!file.id) return;
+    url = GD_API + '/files/' + encodeURIComponent(file.id);
+  }
+  const response = await authedFetch(kind, cfg, url, { method: 'DELETE' }, onTok);
+  if (!response.ok && response.status !== 404) throw new Error('Cloud-Objekt konnte nicht entfernt werden.');
+}
+
 module.exports = {
+  entferne, content,
   ARTEN, authUrl, tauscheCode,
   liste: (kind, cfg, seg, onTok) => kind === 'onedrive' ? odListe(cfg, seg, onTok) : gdListe(cfg, seg, onTok),
-  lade: (kind, cfg, seg, onTok) => kind === 'onedrive' ? odLade(cfg, seg, onTok) : gdLade(cfg, seg, onTok),
+  lade: (kind, cfg, seg, onTok, limit) => kind === 'onedrive' ? odLade(cfg, seg, onTok, limit) : gdLade(cfg, seg, onTok, limit),
   schreibe: (kind, cfg, seg, name, bytes, onTok) => kind === 'onedrive' ? odSchreibe(cfg, seg, name, bytes, onTok) : gdSchreibe(cfg, seg, name, bytes, onTok),
   ordner: (kind, cfg, seg, onTok) => kind === 'onedrive' ? odOrdner(cfg, seg, onTok) : gdOrdner(cfg, seg, onTok)
 };

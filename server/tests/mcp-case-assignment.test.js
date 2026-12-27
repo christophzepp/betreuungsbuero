@@ -194,6 +194,18 @@ async function main() {
   }
 
   try {
+    // Both branches must preserve an explicit zero through proposal, storage and readback.
+    for (const bereich of ['income', 'expenses']) {
+      const applied = await proposeAndApply(owner, 'lebensunterhalt', 'case-a', {
+        bereich, category: 'Testposten', total: 0, monthly: 0
+      });
+      const items = await read(owner, 'bb_lebensunterhalt_liste', { fall: 'case-a' });
+      const entry = items[bereich === 'income' ? 'einnahmen' : 'ausgaben']
+        .find(row => row.id === applied.uebernommen[0].id);
+      assert.equal(entry.total, '0');
+      assert.equal(entry.monthly, '0');
+    }
+
     // Ein global mehrdeutiger Name bleibt auch dann mehrdeutig, wenn Owner A nur case-a sieht.
     await assert.rejects(
       propose(owner, 'termin', 'Doppelt, Dana', {

@@ -1398,7 +1398,8 @@ test('KI-Zugangsdaten: der Büro-Schlüssel gewinnt zur Laufzeit – Server und 
 test('KI-Zugangsdaten: eigene Werte wandern serverseitig mit, wenn das Recht da ist', () => {
   /* Der Server-PUT hing am Umschalter; jetzt am Recht „Zugangsdaten/API-Keys". Wo das Büro
      einen Schlüssel hat, gewinnt dieser ohnehin - der persönliche Wert schadet dort nicht. */
-  assert.ok(html.includes("if(window.__appMode==='online'&&window.__einKiDarfEigene&&window.__einKiDarfEigene()){"),
+  assert.ok(html.includes("const personal=window.__appMode==='online'&&!bureau&&!!window.__einKiDarfEigene?.();")
+    && html.includes('}else if(personal){') && html.includes("fetch('/api/my-settings/ai',{method:'PUT'"),
     'Das Speichern hängt nicht am Recht (oder noch am entfallenen Umschalter)');
   assert.ok(html.includes('window.__einKiDarfEigene=einKiDarfEigene;'), 'Die Rechteprüfung ist nicht exportiert');
   const us = lies('src', 'modules', 'settings', 'user-settings.js');

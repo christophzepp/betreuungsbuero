@@ -37,7 +37,7 @@ const putSchalterStmt = db.prepare(`INSERT INTO office_json (key, data_json, upd
 const getDemoUserStmt = db.prepare('SELECT id FROM users WHERE username = ?');
 const insertDemoUserStmt = db.prepare(`INSERT INTO users (username, password_hash, display_name, allow_local, allow_online, is_admin, is_demo, active)
   VALUES (@username, @passwordHash, @displayName, 0, 0, @isAdmin, 1, 1)`);
-const activateDemoUsersStmt = db.prepare('UPDATE users SET active = 1 WHERE is_demo = 1');
+const activateDemoUsersStmt = db.prepare('UPDATE users SET active = 1 WHERE is_demo = 1 AND username = ?');
 const deactivateDemoUsersStmt = db.prepare('UPDATE users SET active = 0 WHERE is_demo = 1');
 
 function demoErlaubt() {
@@ -66,7 +66,12 @@ async function kontenBereitstellen() {
       { username: 'Demo' + nr, anzeige: 'Demo ' + nr, passwort: demoPasswort(nr), isAdmin: 0 },
       { username: 'DemoAdmin' + nr, anzeige: 'Demo-Admin ' + nr, passwort: demoAdminPasswort(nr), isAdmin: 1 }
     ]) {
-      if (getDemoUserStmt.get(rolle.username)) continue;
+      if (getDemoUserStmt.get(rolle.username)) {
+        // Nur die vorgesehenen Vorführkonten reaktivieren. Ein in Quarantäne
+        // befindlicher technischer Altzugang bleibt unter allen Umständen aus.
+        activateDemoUsersStmt.run(rolle.username);
+        continue;
+      }
       insertDemoUserStmt.run({
         username: rolle.username,
         passwordHash: await hashPassword(rolle.passwort),
@@ -75,7 +80,6 @@ async function kontenBereitstellen() {
       });
     }
   }
-  activateDemoUsersStmt.run();
 }
 
 /* Chats der Demo-Konten restlos entfernen. Durch die Sichtbarkeitstrennung können an einer
@@ -106,7 +110,10 @@ function demoChatsAufraeumen() {
 function requireOnlineAdmin(req, res, next) {
   if (!req.session || !req.session.userId) return res.status(401).json({ error: 'Nicht angemeldet.' });
   if (req.session.mode !== 'online') return res.status(403).json({ error: 'Der Demo-Schalter wird in der Online-Sitzung bedient.' });
-  if (!req.session.isAdmin) return res.status(403).json({ error: 'Nur Administratorinnen und Administratoren.' });
+  if (!req.session.isAdmin || req.session.isDemo ||
+      !db.prepare('SELECT 1 FROM live_users WHERE id=? AND active=1 AND is_admin=1 AND allow_online=1').get(req.session.userId)) {
+    return res.status(403).json({ error: 'Nur Administratorinnen und Administratoren.' });
+  }
   next();
 }
 
@@ -190,7 +197,10 @@ function paketBauen() {
   return paketLauf;
 }
 router.get('/paket', requireAuth, async (req, res) => {
-  if (req.session.mode !== 'demo') return res.status(403).json({ error: 'Das Vorführpaket gibt es nur in einer Demo-Sitzung.' });
+  if (req.session.mode !== 'demo' || !req.session.isDemo ||
+      !db.prepare('SELECT 1 FROM users WHERE id=? AND active=1 AND is_demo=1').get(req.session.userId)) {
+    return res.status(403).json({ error: 'Das Vorführpaket gibt es nur in einer Demo-Sitzung.' });
+  }
   if (!demoErlaubt()) return res.status(403).json({ error: 'Der Demo-Modus ist ausgeschaltet.' });
   try {
     res.json(await paketBauen());

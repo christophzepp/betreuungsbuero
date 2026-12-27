@@ -13,8 +13,9 @@ function revokeSessions(db, userId) {
 // account with the same name must never be removed by a migration.
 function retire(db) {
   if (process.env.DEMO_PACKAGE_BUILD === '1') return;
-  const user = db.prepare("SELECT * FROM users WHERE lower(username)='paketbau'").get();
-  if (!user || !require('bcrypt').compareSync('Wegwerf-Paketbau-0000!', user.password_hash)) return;
+  const user = db.prepare("SELECT * FROM users WHERE lower(username)='paketbau'").all()
+    .find(row => require('bcrypt').compareSync('Wegwerf-Paketbau-0000!', row.password_hash));
+  if (!user) return;
   const replacement = db.prepare('SELECT id FROM users WHERE id<>? AND is_admin=1 AND is_demo=0 AND active=1 AND allow_online=1 ORDER BY id').get(user.id);
   // Never reopen first-run setup or renumber an existing installation. If no real
   // administrator exists yet, quarantine the public build login until recovery.
@@ -44,6 +45,7 @@ function retire(db) {
     }
     // Legacy ownership column predates the FK schema.
     db.prepare('UPDATE cases SET owner_user_id=? WHERE owner_user_id=?').run(replacement.id,user.id);
+    db.prepare('DELETE FROM case_access WHERE user_id=?').run(user.id);
     revokeSessions(db, user.id);
     db.prepare('DELETE FROM users WHERE id=?').run(user.id);
   })();

@@ -29,8 +29,8 @@ const router = express.Router();
 // Personenregister (Etappe 1): jedes Konto haengt an einer Person - anlegen verknuepft/erzeugt,
 // Profilaenderungen ziehen die Person nach, loeschen loest nur die Verknuepfung (Person bleibt).
 const personen = require('../office/persons-routes');
-const listUsersStmt = db.prepare('SELECT * FROM users WHERE is_demo = ? ORDER BY username COLLATE NOCASE');
-const getUserStmt = db.prepare('SELECT * FROM users WHERE id = ?');
+const listUsersStmt = db.prepare('SELECT * FROM live_users ORDER BY username COLLATE NOCASE');
+const getUserStmt = db.prepare('SELECT * FROM live_users WHERE id = ?');
 const getUserByUsernameStmt = db.prepare('SELECT id FROM users WHERE username = ?');
 const deleteUserStmt = db.prepare('DELETE FROM users WHERE id = ?');
 
@@ -38,7 +38,7 @@ function activeOnlineAdminCount(targetDb) {
   const row = (targetDb || db).prepare(`
     SELECT COUNT(*) AS n
       FROM users
-     WHERE active<>0 AND is_admin<>0 AND allow_online<>0
+     WHERE active<>0 AND is_admin<>0 AND allow_online<>0 AND is_demo=0
        AND password_hash IS NOT NULL AND password_hash<>''
   `).get();
   return Number(row && row.n) || 0;
@@ -272,7 +272,7 @@ router.put('/system-time', (req, res) => {
 });
 
 router.get('/users', (req, res) => {
-  res.json({ users: listUsersStmt.all(req.session && req.session.isDemo ? 1 : 0).map(publicUser) });
+  res.json({ users: listUsersStmt.all().map(publicUser) });
 });
 
 /* Fallzuordnung je Nutzer (2026-07-26) - Datenquelle des Admin-Tabs „Fälle".
@@ -280,12 +280,12 @@ router.get('/users', (req, res) => {
    „owner" steht bewusst ueber den Freigaben: ein Fall hat genau eine zustaendige Person. */
 router.get('/users/:id/cases', (req, res) => {
   const uid = Number(req.params.id);
-  if (!db.prepare('SELECT id FROM users WHERE id = ?').get(uid)) return res.status(404).json({ error: 'Nutzer nicht gefunden.' });
+  if (!getUserStmt.get(uid)) return res.status(404).json({ error: 'Nutzer nicht gefunden.' });
   const rows = db.prepare(`
-    SELECT c.id, c.label, c.file_number, c.archived, c.owner_user_id, uo.display_name AS owner_name,
+    SELECT c.id, c.label, c.file_number, c.archived, uo.id AS owner_user_id, uo.display_name AS owner_name,
            ca.level AS level
     FROM live_cases c
-    LEFT JOIN users uo ON uo.id = c.owner_user_id
+    LEFT JOIN live_users uo ON uo.id = c.owner_user_id
     LEFT JOIN live_case_access ca ON ca.case_id = c.id AND ca.user_id = @uid
     ORDER BY c.archived, c.label COLLATE NOCASE
   `).all({ uid });
@@ -305,7 +305,7 @@ router.get('/users/:id/cases', (req, res) => {
 
 router.put('/users/:id/cases', (req, res) => {
   const uid = Number(req.params.id);
-  if (!db.prepare('SELECT id FROM users WHERE id = ?').get(uid)) return res.status(404).json({ error: 'Nutzer nicht gefunden.' });
+  if (!getUserStmt.get(uid)) return res.status(404).json({ error: 'Nutzer nicht gefunden.' });
   const liste = Array.isArray(req.body && req.body.faelle) ? req.body.faelle : [];
   const bekannt = new Set(db.prepare('SELECT id FROM live_cases').all().map((c) => String(c.id)));
   let uebernommen = 0, entzogen = 0;
@@ -538,7 +538,12 @@ function kiPruefstatusLoeschen(provider) {
 router.put('/ai-config/:provider', (req, res) => {
   const { provider } = req.params;
   if (!AI_PROVIDERS.includes(provider)) return res.status(400).json({ error: 'Unbekannter Anbieter.' });
-  const { apiKey, model, endpoint, allowedModels } = req.body || {};
+  const { apiKey: inputKey, model, endpoint, allowedModels } = req.body || {};
+  let apiKey = inputKey;
+  if (provider === 'openai') {
+    try { apiKey = require('../../integrations/ai/credentials').normalizeOpenAIKey(inputKey); }
+    catch (error) { return res.status(400).json({error:error.message}); }
+  }
   // Leeres apiKey-Feld bedeutet "unveraendert lassen", NICHT "Key loeschen" - das Admin-Formular
   // zeigt den bestehenden Key aus Sicherheitsgruenden nicht standardmaessig im Klartext an, ein
   // leeres Feld beim Speichern (z.B. weil nur das Modell geaendert wurde) darf ihn daher nicht
@@ -860,6 +865,15 @@ router.post('/calendar-connections', (req, res) => {
   res.status(201).json(payload);
 });
 
+// Ein Abgleich bleibt an seine ursprüngliche Verbindung gebunden. Auch nach
+// einer Deaktivierung dürfen alte Termine nicht für das ganze Büro sichtbar
+// werden oder beim Löschen wie neu angelegte lokale Einträge aussehen.
+function boundCalendarData(id) {
+  return db.prepare(`SELECT 1 FROM calendar_events WHERE connection_id=?
+    UNION ALL SELECT 1 FROM todos WHERE connection_id=?
+    UNION ALL SELECT 1 FROM calendar_plan_links WHERE connection_id=? AND status <> 'removed'
+    LIMIT 1`).get(id,id,id);
+}
 router.put('/calendar-connections/:id', (req, res) => {
   const row = getConnectionStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
@@ -868,6 +882,11 @@ router.put('/calendar-connections/:id', (req, res) => {
   const passwordEncrypted = password ? cryptoHelper.encrypt(password) : row.password_encrypted;
   const clientSecretEncrypted = clientSecret ? cryptoHelper.encrypt(clientSecret) : row.client_secret_encrypted;
   const vis = (visibility === 'private' || visibility === 'public') ? visibility : (row.visibility === 'private' ? 'private' : 'public');
+  const destinationChanged = [[username,row.username],[calendarUrl,row.calendar_url],
+    [todoUrl,row.todo_url],[clientId,row.client_id]].some(([value,old])=>value!=null && String(value).trim()!==(old||''));
+  if ((destinationChanged || (vis==='public' && row.visibility==='private')) && boundCalendarData(row.id)) {
+    return res.status(409).json({error:'Die Verbindung enthält gebundene Termine oder Aufgaben. Bestand und Freigabe prüfen und für ein anderes Ziel eine neue Verbindung einrichten.'});
+  }
   db.prepare(`
     UPDATE calendar_connections SET display_name=@displayName, enabled=@enabled, username=@username,
       password_encrypted=@passwordEncrypted, calendar_url=@calendarUrl, todo_url=@todoUrl,
@@ -900,6 +919,7 @@ router.delete('/calendar-connections/:id', (req, res) => {
   const row = getConnectionStmt.get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Verbindung nicht gefunden.' });
   if (!canManageConnection(req, row)) return res.status(403).json({ error: 'Keine Berechtigung für diese Verbindung.' });
+  if (boundCalendarData(row.id)) return res.status(409).json({error:'Die Verbindung enthält gebundene Termine oder Aufgaben. Bitte deaktivieren und den Bestand prüfen.'});
   const tx = db.transaction(() => {
     db.prepare('UPDATE calendar_events SET connection_id = NULL WHERE connection_id = ?').run(row.id);
     db.prepare('UPDATE todos SET connection_id = NULL WHERE connection_id = ?').run(row.id);
@@ -948,6 +968,15 @@ router.get('/calendar-connections/oauth/callback/:provider', async (req, res) =>
   }
 });
 
+function assertDiscoverySource(row) {
+  const current=getConnectionStmt.get(row.id);
+  if (!current || ['provider','enabled','client_id','client_secret_encrypted','owner_user_id','visibility',
+      'username','account_label','access_token_encrypted','refresh_token_encrypted','calendar_id','task_list_id']
+      .some(k=>current[k]!==row[k])) throw new Error('Das Microsoft-Konto wurde zwischenzeitlich geändert. Bitte erneut abrufen.');
+}
+function discoveryRefresh(row) {
+  return row.provider==='microsoft' ? calendarSyncDispatch.microsoftRefresh(row.id,row,row) : withTokenPersistence(row.id);
+}
 function withTokenPersistence(connectionId) {
   return async (refreshed) => {
     db.prepare(`
@@ -974,16 +1003,31 @@ router.get('/calendar-connections/:id/available-calendars', async (req, res) => 
     } else if (isOauthProvider(row.provider)) {
       if (!row.refresh_token_encrypted) return res.status(400).json({ error: 'Diese Verbindung ist noch nicht autorisiert. Bitte zuerst "Verbinden".' });
       const adapter = oauthProviders[row.provider];
-      const onRefresh = withTokenPersistence(row.id);
-      const [cals, tasks] = await Promise.all([adapter.listCalendars(row, onRefresh), adapter.listTaskLists(row, onRefresh)]);
+      const onRefresh = discoveryRefresh(row);
+      // Microsoft kann das Refresh-Token schon bei der ersten Anfrage drehen.
+      // Beide Listen unter derselben, jeweils aktuellen Anmeldung lesen.
+      const [cals,tasks] = row.provider==='microsoft'
+        ? [await adapter.listCalendars(row,onRefresh),await adapter.listTaskLists(row,onRefresh)]
+        : await Promise.all([adapter.listCalendars(row,onRefresh),adapter.listTaskLists(row,onRefresh)]);
       calendars = (cals || []).map((c) => ({ remoteId: c.id, name: c.name, color: c.color || '' }));
       taskLists = (tasks || []).map((t) => ({ remoteId: t.id, name: t.name, color: t.color || '' }));
     } else {
       return res.status(400).json({ error: 'Kalender-Auswahl für diesen Anbieter nicht verfügbar.' });
     }
     // Entdeckte Listen persistieren (selected-Zustand bleibt erhalten), dann MIT Auswahlzustand + Farbe zurueckgeben.
-    upsertDiscovered(row.id, 'event', calendars);
-    upsertDiscovered(row.id, 'task', taskLists);
+    db.transaction(()=>{
+      if (row.provider==='microsoft') assertDiscoverySource(row);
+      for (const [kind,items] of [['event',calendars],['task',taskLists]]) {
+        // Bei der ersten Erkennung die bisherige Einzelauswahl beibehalten.
+        // Ein späteres ausdrückliches Abwählen bleibt davon unberührt.
+        const legacy=row.provider==='microsoft' && !ccCountStmt.get(row.id,kind).n &&
+          (kind==='event'?row.calendar_id:row.task_list_id);
+        upsertDiscovered(row.id,kind,items);
+        if (legacy && items.some(item=>item.remoteId===legacy)) {
+          db.prepare('UPDATE connection_calendars SET selected=1 WHERE connection_id=? AND kind=? AND remote_id=?').run(row.id,kind,legacy);
+        }
+      }
+    }).immediate();
     const stored = listConnCalendars(row.id);
     res.json({ calendars: stored.filter((c) => c.kind === 'event'), taskLists: stored.filter((c) => c.kind === 'task') });
   } catch (err) {
@@ -1042,7 +1086,8 @@ router.post('/calendar-connections/:id/test', async (req, res) => {
       return res.json({ ok: true, displayName: result.displayName || '' });
     }
     if (!row.refresh_token_encrypted) return res.status(400).json({ error: 'Diese Verbindung ist noch nicht autorisiert. Bitte zuerst über "Verbinden" den Anmeldevorgang abschließen.' });
-    await oauthProviders[row.provider].listCalendars(row, withTokenPersistence(row.id));
+    await oauthProviders[row.provider].listCalendars(row, discoveryRefresh(row));
+    if (row.provider==='microsoft') assertDiscoverySource(row);
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message || 'Verbindung fehlgeschlagen.' });
@@ -1245,9 +1290,10 @@ router.get('/audit-log', (req, res) => {
   /* created_at steht in UTC (datetime('now')), der Nutzer waehlt aber lokale Kalendertage.
      Die Grenzen deshalb als Ortszeit interpretieren und nach UTC schieben - sonst fehlen
      abends erfasste Vorgaenge im gewaehlten Tag. */
-  if ([req.query.von,req.query.bis].some(v=>v&&!/^\d{4}-\d{2}-\d{2}$/.test(text(v)))) return res.status(400).json({error:'Ungültiger Datumsfilter.'});
-  if (text(req.query.von)) { wo.push("created_at >= ?"); werte.push(systemTime.utcDayBoundary(text(req.query.von))); }
-  if (text(req.query.bis)) { wo.push("created_at < ?"); werte.push(systemTime.utcDayBoundary(text(req.query.bis), true)); }
+  try {
+    if (text(req.query.von)) { wo.push("created_at >= ?"); werte.push(systemTime.utcDayBoundary(text(req.query.von))); }
+    if (text(req.query.bis)) { wo.push("created_at < ?"); werte.push(systemTime.utcDayBoundary(text(req.query.bis), true)); }
+  } catch (_) { return res.status(400).json({error:'Ungültiger Datumsfilter.'}); }
   if (text(req.query.nutzer)) { wo.push('actor_username = ?'); werte.push(text(req.query.nutzer)); }
   if (text(req.query.kategorie)) { wo.push('kategorie = ?'); werte.push(text(req.query.kategorie)); }
   if (text(req.query.fall)) { wo.push('case_id = ?'); werte.push(text(req.query.fall)); }
@@ -1669,7 +1715,7 @@ function reconcileRestoredAdminSessions(targetDb, req) {
   const sid = String(currentSid(req) || '');
   const liveUser = targetDb.prepare('SELECT * FROM users WHERE id=?')
     .get(req.session && req.session.userId);
-  const mayContinue = !!(sid && liveUser && liveUser.active !== 0 && liveUser.is_admin);
+  const mayContinue = !!(sid && liveUser && !liveUser.is_demo && liveUser.active !== 0 && liveUser.is_admin);
   if (mayContinue) targetDb.prepare('DELETE FROM sessions WHERE sid<>?').run(sid);
   else targetDb.prepare('DELETE FROM sessions').run();
   return {

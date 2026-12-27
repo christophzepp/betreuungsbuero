@@ -1,6 +1,17 @@
 /* Gemeinsame Kontaktprüfung für Browser, Server und Austausch. Texte sind Daten, niemals HTML. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.__abContactTools=api})(typeof window==='object'?window:globalThis,function(){
 'use strict';
+// Auf Büro-HTTP kann randomUUID fehlen, obwohl getRandomValues verfügbar ist.
+function newId(){
+ const source=globalThis.crypto;
+ if(typeof source?.randomUUID==='function')return source.randomUUID();
+ if(typeof source?.getRandomValues!=='function')throw Error('Das Adressbuch braucht einen Browser mit sicherem Zufallszahlengenerator.');
+ const bytes=source.getRandomValues(new Uint8Array(16));
+ bytes[6]=(bytes[6]&15)|64;
+ bytes[8]=(bytes[8]&63)|128;
+ const hex=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+ return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
 const TYPES={email:'E-Mail',phone:'Telefon',mobile:'Mobiltelefon',fax:'Fax',website:'Webseite',portal:'Serviceportal',messenger:'Messenger',other:'Sonstiger Kontaktweg'};
 const PHONE_TYPES=['phone','mobile','fax'];
 const norm=v=>String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
@@ -26,7 +37,7 @@ function signaturePatch(before,patch,additions=[]){
  for(const w of ways(additions))if(!combined.some(x=>x.type===w.type&&x.value===w.value))combined.push({...w,preferred:w.preferred&&!combined.some(x=>x.type===w.type&&x.preferred)});
  for(const type of ['email',...PHONE_TYPES])if(Object.hasOwn(patch,type)){
   let chosen=combined.find(w=>w.type===type&&w.value===patch[type]);
-  if(patch[type]&&!chosen){chosen={id:globalThis.crypto.randomUUID(),type,label:TYPES[type],value:patch[type],preferred:true};combined.push(chosen)}
+  if(patch[type]&&!chosen){chosen={id:newId(),type,label:TYPES[type],value:patch[type],preferred:true};combined.push(chosen)}
   for(const w of combined)if(w.type===type)w.preferred=w===chosen;
  }
  const result={...patch,...(JSON.stringify(combined)!==JSON.stringify(original)?{contactWays:ways(combined)}:{})};
@@ -60,5 +71,5 @@ function signature(raw){
  if(candidate){const m=/^((?:(?:Dr\.|Prof\.)\s+)*)(.*)$/.exec(candidate);c.title=m[1].trim();const parts=m[2].split(/\s+/);c.lastName=parts.pop();c.firstName=parts.join(' ')}
  if(contactWays.length)c.contactWays=contactWays;return c;
 }
-return {TYPES,PHONE_TYPES,safeUrl,ways,withWays,duplicates,signature,signaturePatch,title,norm,phone};
+return {newId,TYPES,PHONE_TYPES,safeUrl,ways,withWays,duplicates,signature,signaturePatch,title,norm,phone};
 });

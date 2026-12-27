@@ -44,6 +44,7 @@ async function api(conn, method, path, body) {
   if (res.status === 409) {
     const err = new Error('Konflikt (409): Der Eintrag wurde in OpenProject zwischenzeitlich geändert. Der nächste Abgleich holt den dortigen Stand.');
     err.code = 'CONFLICT';
+    err.status = 409;
     throw err;
   }
   if (!res.ok) {
@@ -113,8 +114,16 @@ async function fetchTodos(conn) {
   if (!projectId) return [];
   const { list } = await statusHrefs(conn);
   const closedByHref = new Map(list.map((s) => [s.href, s.isClosed]));
-  const data = await api(conn, 'GET', `/api/v3/projects/${encodeURIComponent(projectId)}/work_packages?pageSize=500&sortBy=${encodeURIComponent('[["updatedAt","desc"]]')}`);
-  return (data?._embedded?.elements || []).map((wp) => {
+  const path=`/api/v3/projects/${encodeURIComponent(projectId)}/work_packages?pageSize=500&sortBy=${encodeURIComponent('[["updatedAt","desc"]]')}`,items=[],seen=new Set();
+  for (let offset=1; ; offset++) {
+    const data=await api(conn,'GET',path+(offset>1?'&offset='+offset:''));
+    const page=data?._embedded?.elements;
+    if (!Array.isArray(page) || offset>200 || page.some(item=>seen.has(item.id))) throw new Error('Unvollständiger OpenProject-Abruf.');
+    for (const item of page) { seen.add(item.id);items.push(item); }
+    if (!data._links?.nextByOffset?.href && (data.total==null || items.length>=data.total)) break;
+    if (!page.length) throw new Error('OpenProject-Abruf unvollständig.');
+  }
+  return items.map((wp)=>{
     const statusHref = wp?._links?.status?.href || '';
     return {
       uid: String(wp.id),
@@ -147,7 +156,7 @@ async function createTodo(conn, projectRef, todo) {
   const path = `/api/v3/projects/${encodeURIComponent(projectRef)}/work_packages`;
   try {
     const wp = await api(conn, 'POST', path, body);
-    return { uid: String(wp.id), href: '' };
+    return { uid: String(wp.id), href: '', etag: String(wp.lockVersion ?? '') };
   } catch (error) {
     if (error.status !== 422 || !/type/i.test(String(error.message))) throw error;
     const types = await api(conn, 'GET', '/api/v3/types');
@@ -155,7 +164,7 @@ async function createTodo(conn, projectRef, todo) {
     if (!first) throw error;
     body._links = { ...(body._links || {}), type: { href: `/api/v3/types/${first.id}` } };
     const wp = await api(conn, 'POST', path, body);
-    return { uid: String(wp.id), href: '' };
+    return { uid: String(wp.id), href: '', etag: String(wp.lockVersion ?? '') };
   }
 }
 
@@ -164,12 +173,14 @@ async function createTodo(conn, projectRef, todo) {
 // ist die lockVersion da.
 async function updateTodo(conn, todo) {
   const wp = await api(conn, 'GET', `/api/v3/work_packages/${encodeURIComponent(todo.uid)}`);
+  if (todo.etag && String(wp.lockVersion)!==todo.etag) throw Object.assign(new Error('OpenProject-Eintrag wurde verändert.'),{status:412});
   const body = {
     lockVersion: wp.lockVersion,
     subject: String(todo.title || wp.subject || 'Aufgabe'),
     description: { format: 'markdown', raw: String(todo.description || '') },
     dueDate: todo.dueAt ? String(todo.dueAt).slice(0, 10) : null
   };
+  if (todo.statusOnly) { delete body.subject;delete body.description;delete body.dueDate; }
   const { open, done } = await statusHrefs(conn);
   const target = todo.done ? done : open;
   const current = wp?._links?.status?.href || '';
@@ -180,9 +191,10 @@ async function updateTodo(conn, todo) {
     const s = list.find((x) => x.href === current);
     return s ? s.isClosed : false;
   })();
+  if (!target && !!todo.done!==closedNow) throw Object.assign(new Error('Kein eindeutiger Zielstatus verfügbar.'),{status:412});
   if (target && !!todo.done !== closedNow) body._links = { status: { href: target } };
-  await api(conn, 'PATCH', `/api/v3/work_packages/${encodeURIComponent(todo.uid)}`, body);
-  return { uid: String(todo.uid), href: '' };
+  const saved=await api(conn, 'PATCH', `/api/v3/work_packages/${encodeURIComponent(todo.uid)}`, body);
+  return { uid: String(todo.uid), href: '', etag:String(saved?.lockVersion ?? '') };
 }
 
 async function pushTodo(conn, todo) {
