@@ -164,11 +164,11 @@ function fixture() {
 test('pflegt Fallabbilder und entfernt ein nicht mehr vorhandenes Passfoto', (t) => {
   const f = fixture(); t.after(f.close);
   let result = f.service.runCase('case-1');
-  assert.equal(result.filter((x) => x.changed).length, 3);
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n, 3);
+  assert.equal(result.filter((x) => x.changed).length, 1);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n, 1);
   assert.deepEqual(
     f.db.prepare("SELECT artifact_kind FROM doc_materializations WHERE scope_type='case' ORDER BY artifact_kind").all().map((x) => x.artifact_kind),
-    ['case-addresses-xlsx', 'case-backup-json', 'case-master-xlsx']
+    ['case-backup-json']
   );
   const firstCaseFiles = f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n;
   result = f.service.runCase('case-1');
@@ -183,13 +183,13 @@ test('pflegt Fallabbilder und entfernt ein nicht mehr vorhandenes Passfoto', (t)
   withPhoto.person.photo = 'data:image/png;base64,' + Buffer.from('PNG').toString('base64');
   f.db.prepare('UPDATE cases SET stammdaten_json=? WHERE id=?').run(JSON.stringify(withPhoto), 'case-1');
   f.service.runCase('case-1');
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n, 4);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n, 2);
   assert.ok(f.db.prepare("SELECT file_id FROM doc_materializations WHERE artifact_kind='case-passphoto'").get().file_id);
 
   f.db.prepare('UPDATE cases SET stammdaten_json=? WHERE id=?').run(JSON.stringify(f.base), 'case-1');
   result = f.service.runCase('case-1');
   assert.ok(result.some((x) => x.artifactKind === 'case-passphoto' && x.removed));
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n, 3);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='case'").get().n, 1);
   assert.equal(f.db.prepare("SELECT count(*) n FROM doc_materializations WHERE artifact_kind='case-passphoto'").get().n, 0);
 });
 
@@ -203,13 +203,13 @@ test('verwaltet Büroabbilder admin-only, verlangt den externen Schlüssel und e
   delete process.env.DOCUMENT_RECOVERY_KEY;
   let result = f.service.runOffice();
   assert.equal(result.filter((x) => x.error).length, 2);
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management'").get().n, 3);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management'").get().n, 2);
 
   process.env.DOCUMENT_RECOVERY_KEY = '11'.repeat(32);
   result = f.service.runOffice();
   assert.equal(result.filter((x) => x.error).length, 0);
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management'").get().n, 5);
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management' AND visibility='admin' AND managed=1").get().n, 5);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management'").get().n, 4);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management' AND visibility='admin' AND managed=1").get().n, 4);
   result = f.service.runOffice();
   assert.equal(result.filter((x) => x.changed).length, 0, 'eigene Büroabbilder dürfen keinen zweiten Schreiblauf auslösen');
   f.db.prepare(`
@@ -283,9 +283,10 @@ test('verwaltet Büroabbilder admin-only, verlangt den externen Schlüssel und e
 });
 
 test('behält bei einem Publikationsfehler die letzte gültige Fassung', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-27T12:00:00Z') });
   const f = fixture(); t.after(f.close);
   f.service.runCase('case-1');
-  const before = f.db.prepare("SELECT * FROM doc_files WHERE artifact_kind='case-master-xlsx'").get();
+  const before = f.db.prepare("SELECT * FROM doc_files WHERE artifact_kind='case-backup-json'").get();
   const beforeBytes = fs.readFileSync(f.documents.documentStorage.findBlobPath(before));
 
   const changed = JSON.parse(JSON.stringify(f.base));
@@ -294,7 +295,7 @@ test('behält bei einem Publikationsfehler die letzte gültige Fassung', (t) => 
   f.failNextSidecar();
   const result = f.service.runCase('case-1');
 
-  assert.ok(result.some((entry) => entry.artifactKind === 'case-master-xlsx' && entry.error));
+  assert.ok(result.some((entry) => entry.artifactKind === 'case-backup-json' && entry.error));
   const after = f.db.prepare("SELECT * FROM doc_files WHERE id=?").get(before.id);
   assert.equal(after.sha256, before.sha256);
   assert.deepEqual(
@@ -323,7 +324,7 @@ test('meldet ein unlesbares internes Secret sichtbar und pflegt die unkritischen
 
   const result = f.service.runOffice();
   assert.equal(result.filter((entry) => entry.error).length, 2);
-  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management'").get().n, 3);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area='management'").get().n, 2);
   assert.equal(
     f.db.prepare("SELECT status FROM doc_materializations WHERE artifact_kind='security-encrypted'").get().status,
     'error'
@@ -382,9 +383,6 @@ test('Vollbackup erkennt gleich lange Änderungen derselben SQLite-Sekunde und �
   const beforeJson = f.db.prepare(
     "SELECT sha256 FROM doc_files WHERE artifact_kind='case-backup-json'"
   ).get().sha256;
-  const beforeXlsx = f.db.prepare(
-    "SELECT sha256 FROM doc_files WHERE artifact_kind='case-master-xlsx'"
-  ).get().sha256;
 
   const changed = JSON.parse(JSON.stringify(f.base));
   changed.address.street = 'Testweg 2'; // exakt so lang wie "Testweg 1"
@@ -403,10 +401,7 @@ test('Vollbackup erkennt gleich lange Änderungen derselben SQLite-Sekunde und �
     f.db.prepare("SELECT sha256 FROM doc_files WHERE artifact_kind='case-backup-json'").get().sha256,
     beforeJson
   );
-  assert.notEqual(
-    f.db.prepare("SELECT sha256 FROM doc_files WHERE artifact_kind='case-master-xlsx'").get().sha256,
-    beforeXlsx
-  );
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE name LIKE '%.xlsx'").get().n, 0);
   const backupFile = f.db.prepare(
     "SELECT * FROM doc_files WHERE artifact_kind='case-backup-json'"
   ).get();
@@ -425,7 +420,7 @@ test('Vollbackup erkennt gleich lange Änderungen derselben SQLite-Sekunde und �
   const unchanged = f.service.prepareTotalBackup();
   assert.ok(
     unchanged.cases['case-1'].every((entry) => entry.skipped && !entry.changed),
-    'ein Folgevollbackup darf JSON/XLSX eines unveränderten Falls nicht neu erzeugen'
+    'ein Folgevollbackup darf JSON eines unveränderten Falls nicht neu erzeugen'
   );
 
   const managed = f.db.prepare(
@@ -566,10 +561,10 @@ test('Cloud-Betrieb stoppt fällige Fallabbilder und lässt die technischen Bür
   assert.equal(total.caseArtifactsDisabled, true);
   assert.deepEqual(total.cases, {});
   assert.deepEqual(total.office.filter(x => x.error), []);
-  assert.equal(total.office.filter(x => x.changed).length, 5);
+  assert.equal(total.office.filter(x => x.changed).length, 4);
   assert.equal(f.db.prepare("SELECT count(*) n FROM doc_files WHERE area!='management'").get().n, 0);
   assert.equal(f.db.prepare("SELECT count(*) n FROM doc_materializations WHERE scope_type='case'").get().n, 0);
-  assert.equal(f.service.status().items.length, 5);
+  assert.equal(f.service.status().items.length, 4);
   assert.equal(f.service.status().caseArtifactsDisabled, true);
   const next = f.service.prepareTotalBackup();
   assert.deepEqual(next.office.filter(x => x.error), []);
@@ -578,7 +573,59 @@ test('Cloud-Betrieb stoppt fällige Fallabbilder und lässt die technischen Bür
   // Bei erneutem Einschalten werden alle erforderlichen Abbilder wieder berücksichtigt.
   f.documents.cloudOnly = () => false;
   assert.equal(f.service.scan({startup:true}).pendingCases, 1);
-  assert.equal(f.service.drain({ now: Date.now() + 1000 }).cases['case-1'].filter(x => x.changed).length, 3);
+  assert.equal(f.service.drain({ now: Date.now() + 1000 }).cases['case-1'].filter(x => x.changed).length, 1);
+});
+
+test('Start, Änderungsprüfung, Nachtlauf und Vollsicherung bleiben ohne Excel und schützen vorhandene Arbeitsmappen', t => {
+  const f = fixture();
+  t.after(f.close);
+  const previous = process.env.DOCUMENT_RECOVERY_KEY;
+  t.after(() => {
+    if (previous === undefined) delete process.env.DOCUMENT_RECOVERY_KEY;
+    else process.env.DOCUMENT_RECOVERY_KEY = previous;
+  });
+  process.env.DOCUMENT_RECOVERY_KEY = 'de'.repeat(32);
+  const generator = t.mock.method(require('../src/shared/simple-xlsx'), 'workbook');
+  const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const original = f.documents.dateiAblegen('case', 'case-1', '', 'Original.xlsx', mime, Buffer.from('Nutzerdatei'));
+  const oldKinds = ['case-master-xlsx','case-addresses-xlsx','office-workbook'];
+  for (const kind of oldKinds) {
+    const office = kind === 'office-workbook', id = office ? '' : 'case-1';
+    const placed = f.documents.dateiAblegen(office ? 'management' : 'case', id, '', kind + '.xlsx', mime, Buffer.from(kind));
+    f.db.prepare('UPDATE doc_files SET managed=1,artifact_kind=? WHERE id=?').run(kind, placed.id);
+    f.db.prepare(`INSERT INTO doc_materializations(scope_type,scope_id,artifact_kind,file_id,status)
+                  VALUES (?,?,?,?,'error')`).run(office ? 'office' : 'case', id, kind, placed.id);
+  }
+  const oldFiles = () => f.db.prepare("SELECT * FROM doc_files WHERE name LIKE '%.xlsx' ORDER BY id").all()
+    .map(row => [row, fs.readFileSync(f.documents.documentStorage.findBlobPath(row))]);
+  const before = oldFiles();
+  const initial = f.service.scan({startup:true});
+  assert.equal(initial.pendingCases, 1);
+  assert.equal(initial.officePending, true);
+  const started = f.service.drain({now:Date.now()+1000});
+  assert.deepEqual(started.cases['case-1'].map(x=>x.artifactKind), ['case-backup-json']);
+  assert.equal(started.office.filter(x=>x.changed).length, 4);
+  assert.equal(f.service.scan({startup:true}).pendingCases, 0);
+  assert.equal(f.service.pending().officeDueAt, 0);
+  f.db.prepare('UPDATE case_contacts SET data_json=? WHERE case_id=?')
+    .run(JSON.stringify({name:'Geänderter Kontakt'}),'case-1');
+  assert.equal(f.service.scanIfChanged().pendingCases, 1);
+  assert.ok(f.service.drain({now:Date.now()+60000}).cases['case-1'].some(item=>item.changed));
+  f.service.runOffice({forceSecurity:true});
+  f.service.runAll({force:true});
+  const result = f.service.prepareTotalBackup();
+  assert.equal(result.office.filter(x=>x.changed && x.artifactKind.endsWith('encrypted')).length, 2);
+  assert.equal(generator.mock.callCount(), 0);
+  assert.equal(f.service.status().items.some(item=>oldKinds.includes(item.artifact_kind)), false);
+  assert.equal(f.db.prepare("SELECT count(*) n FROM doc_materializations WHERE status='error'").get().n, 3);
+  const backup = f.db.prepare("SELECT * FROM doc_files WHERE artifact_kind='case-backup-json'").get();
+  const data = JSON.parse(fs.readFileSync(f.documents.documentStorage.findBlobPath(backup),'utf8'));
+  assert.equal(JSON.parse(data.contacts[0].data_json).name, 'Geänderter Kontakt');
+  assert.deepEqual(data.files.map(item=>item.id), [original.id]);
+  const exported = f.service.caseArtifactsForHandover('case-1');
+  assert.equal(generator.mock.callCount(), 2);
+  assert.ok(exported.find(item=>item.artifactKind==='case-addresses-xlsx').bytes.includes('Geänderter Kontakt'));
+  assert.deepEqual(oldFiles(), before);
 });
 
 test('Cloud-Übergabe bildet den aktuellen Fall ausschließlich im RAM ab und bewahrt alte Abbilder samt Passfoto', t => {
@@ -591,7 +638,7 @@ test('Cloud-Übergabe bildet den aktuellen Fall ausschließlich im RAM ab und be
   const before = f.db.prepare('SELECT * FROM doc_materializations ORDER BY artifact_kind').all();
   const readFiles = () => fs.readdirSync(f.temp).sort().map(name => [name, fs.readFileSync(path.join(f.temp,name))]);
   const originals = readFiles();
-  assert.equal(originals.length, 4);
+  assert.equal(originals.length, 2);
   f.documents.cloudOnly = () => true;
   const changed = { ...f.base, person: { ...f.base.person, firstName:'Beispiel' } };
   update.run(JSON.stringify(changed), 'case-1');

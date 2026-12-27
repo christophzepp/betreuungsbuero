@@ -70,10 +70,11 @@ for(const [name,navFixture,expected] of scenarios){
   await shot('chats');await sheet.locator('[data-mobile-team-chat]').click();check('Mitarbeiterchat bleibt über Chats erreichbar',await page.evaluate(()=>__qaTeamOpened===true));
   await nav.locator('[data-mobile-chats]').click();await sheet.locator('[data-mobile-case-chat]').click();await page.locator('[data-mobile-chat-layer]').waitFor();
   check('KI-Fallchat öffnet aus Chats mit bestehendem Rückweg',await page.locator('.cc2').isVisible());await page.evaluate(()=>__mobileUI.returnFromCaseChat());
-  await page.evaluate(()=>openTodoFullView());await page.locator('.todo-mobile-pilot').waitFor();await page.evaluate(()=>__todoShowNewForm());await page.locator('#todoNewTitle').fill('Ungespeicherter Aufgabenentwurf');
-  await nav.locator('[data-mobile-action="start"]').click();await sheet.getByRole('button',{name:'Weiter bearbeiten',exact:true}).click();
+  const tasks=page.locator('#todoWorkspace'),confirmLeave=tasks.locator('.at-inline-confirm');
+  await page.evaluate(()=>openTodoFullView());await tasks.waitFor();await page.evaluate(()=>__todoShowNewForm());await page.locator('#todoNewTitle').fill('Ungespeicherter Aufgabenentwurf');
+  await nav.locator('[data-mobile-action="start"]').click();await confirmLeave.getByRole('button',{name:'Weiter bearbeiten',exact:true}).click();
   check('Start-Zugang schützt ungespeicherte Formulare',await page.locator('#todoNewTitle').inputValue()==='Ungespeicherter Aufgabenentwurf');
-  await page.locator('.todo-mobile-pilot').getByRole('button',{name:'Abbrechen',exact:true}).click();await sheet.getByRole('button',{name:'Änderungen verwerfen',exact:true}).click();await nav.locator('[data-mobile-action="start"]').click();
+  await tasks.getByRole('button',{name:'Abbrechen',exact:true}).click();await confirmLeave.getByRole('button',{name:'Änderungen verwerfen',exact:true}).click();await nav.locator('[data-mobile-action="start"]').click();
   await page.setViewportSize({width:1366,height:900});await page.waitForTimeout(120);check('Desktop blendet die mobile Navigation weiterhin aus',!await nav.isVisible());
  }finally{await browser.close()}
 }

@@ -1132,7 +1132,7 @@ async function laufGesamt(ziel, job, options, runMode) {
       if (materializations) {
         // Aktuelle Fall-/Büroabbilder werden anhand ihrer Quellrevision
         // übersprungen; bei bis zu 1000 Fällen darf die 503-Phase nicht alle
-        // XLSX/JSON-Dateien grundlos neu im Speicher erzeugen. Nur das
+        // JSON-Abbilder grundlos neu im Speicher erzeugen. Nur das
         // zusammengehörige Recovery-Doppelabbild wird vor jedem Vollbackup
         // zwingend frisch und mit gemeinsamer Generation veröffentlicht.
         const result = typeof materializations.prepareTotalBackup === 'function'

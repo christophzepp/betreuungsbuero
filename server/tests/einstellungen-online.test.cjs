@@ -3001,7 +3001,7 @@ test('Fallliste-Zusammenführung Schritt 2b: die Sidebar-Menüs zeigen die Karte
   assert.ok(openList.includes('window.__caseAdminFillBetreuer'), 'Der Fälle-Dialog stößt die Betreuerspalten nicht an');
   /* 30.08. Demo-Vollausbau: demoBoot referenziert __renderOnlineCasesPanel jetzt VOR dessen
      Definition - deshalb auf die Zuweisung (mit '=') ankern, nicht auf die erste Erwähnung. */
-  const panel = html.slice(html.indexOf('async function renderServerCasesPanel()'), html.indexOf('window.__renderOnlineCasesPanel='));
+  const panel = html.slice(html.indexOf('async function renderServerCasesPanel(reuseList=false)'), html.indexOf('window.__renderOnlineCasesPanel='));
   assert.ok(panel.indexOf("textContent==='Fälle'") < panel.indexOf('if(daNeu)'),
     'Der Betreuer-Anstoß läuft vor dem Fälle-Zweig - dessen Neuzeichnen bliebe auf „— lädt …"');
   assert.ok(panel.includes("innerHTML=caseListModalHTML();daNeu=true;"),

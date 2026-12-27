@@ -276,7 +276,7 @@ test('ZIP-JSON: Anreicherung existiert, die ZIP ruft sie mit Rueckfall, Sektion 
   assert.ok(html.includes('const data=await daBueroDatenAngereichert();'),
     'der Einzel-Export (exportBueroJson) laeuft nicht mehr ueber die gemeinsame Anreicherung');
 
-  const zip = schnipsel('  window.downloadAllCasesZip=async function(){', '\n\n  /* ===== Sammel-Indikator:');
+  const zip = schnipsel('  window.downloadAllCasesZip=async function(options={}){', '\n\n  /* ===== Sammel-Indikator:');
   assert.ok(zip.includes("typeof window.__bueroorgCollectDataAngereichert==='function'?window.__bueroorgCollectDataAngereichert():window.__bueroorgCollectData()"),
     'die ZIP sammelt roh statt angereichert (oder ohne Rueckfall auf die Blockreihenfolge)');
   /* Pin des Betriebsarten-Pruefstands: der ZIP-Block laeuft nur im Lokalmodus und darf

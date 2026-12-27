@@ -5,7 +5,8 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   const online = () => window.__appMode==='online';
   const labels = {fristen:['Frist','Fristen'],tasks:['Aufgabe','Aufgaben'],followups:['Wiedervorlage','Wiedervorlagen']};
-  const day = e => String(e.startAt||'').slice(0,10);
+  const day = e => bridge?.day?.(e.startAt)||String(e.startAt||'').slice(0,10);
+  const time = e => !e.allDay && (bridge?.time?.(e.startAt)||String(e.startAt||'').slice(11,16));
   const date = d => new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const api = async (path, method='GET', value) => {
     if (!online()) throw Error('Bitte im Büro anmelden.');
@@ -18,8 +19,8 @@
   };
   const id = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   const key = 'betreuungsbuero.calendar.compact.v1';
-  let compact = true, category = 'all', bridge, indexError=false;
-  try { compact=localStorage.getItem(key)!=='0'; } catch {}
+  let compact = false, category = 'all', bridge, indexError=false;
+  try { compact=localStorage.getItem(key)==='1'; } catch {}
   function title(e) {
     const name=e.caseDisplay||e.caseLabel, text=e.title||'';
     return name&&!text.startsWith('['+name+']')?'['+name+'] '+text:text;
@@ -33,6 +34,21 @@
   function display(e) {
     const kind = e.__pseudoList;
     return {...e,title:title(e),description:description(e,kind?labels[kind][0]:e.blockType?'Bearbeitungszeit':'Termin')};
+  }
+  // Das Original bleibt für Details, Suche und Abgleich unverändert. Im Raster
+  // bekommt der Betreff seine eigene Zeile, auch bei sehr langen Fallnamen.
+  function subject(e) {
+    const name=e.caseDisplay||e.caseLabel, prefix='['+name+']';
+    const text=String(e.title||'').trim();
+    const bare=name&&text.startsWith(prefix)?text.slice(prefix.length).trim():text;
+    return (e.__pseudoList?bare.replace(/^(Aufgabe|Frist|Wiedervorlage):\s*/i,''):bare)||bare||text;
+  }
+  function caption(e,icons) {
+    const name=e.caseDisplay||e.caseLabel;
+    const when=time(e);
+    return '<span class="kp-subject">'+icons+(e.critical?'<b title="Kritisch">!</b> ':'')+
+      (when?'<time>'+esc(when)+'</time> ':'')+esc(subject(e))+'</span>'+
+      (name?'<span class="kp-person">'+esc(name)+'</span>':'');
   }
   async function index() {
     indexError=false;
@@ -54,7 +70,7 @@
       if (fr.status==='erledigt' || !/^\d{4}-\d\d-\d\d$/.test(fr.dueDate) || sourceIds.has(ref)) continue;
       sourceIds.add(ref);
       const token='deadline:'+encodeURIComponent(ref).replaceAll("'",'%27');
-      out.push({id:token,masterId:token,deadlineId:fr.id,__calItemKind:'todo',__pseudoList:'fristen',
+      out.push({id:token,masterId:token,deadlineId:fr.id,__calItemKind:'todo',__pseudoList:'fristen',itemType:'deadline',
         caseId,caseLabel,caseDisplay,category:'Frist',title:fr.title||'Frist',description:fr.dueTime?'Fällig um '+fr.dueTime+' Uhr':'',
         startAt:fr.dueDate+'T'+(fr.dueTime||'00:00'),endAt:fr.dueDate+'T'+(fr.dueTime||'00:00'),
         allDay:!fr.dueTime,color:'red',officeDeadline:fr.officeDeadline,critical:fr.critical});
@@ -71,43 +87,55 @@
     return out.map(display);
   }
   const visible = (events,agenda=false) => events.filter(e=>agenda ? category==='all'||category===e.__pseudoList : !compact||!e.__pseudoList);
-  let current = new Map();
+  let current = new Map(), byDate = new Map();
   function count(events,agenda=false) {
-    current=new Map();
-    if (compact && !agenda) for (const e of events) if (e.__pseudoList) {
+    current=new Map(); byDate=new Map();
+    if (!agenda) for (const e of events) {
       const d=day(e);
+      if (!byDate.has(d)) byDate.set(d,[]);
+      byDate.get(d).push(e);
+      if (!e.__pseudoList) continue;
       if (!current.has(d)) current.set(d,{fristen:[],tasks:[],followups:[]});
       current.get(d)[e.__pseudoList].push(e);
     }
     return visible(events,agenda);
   }
+  function prioritize(events) {
+    // Stabile Sortierung innerhalb eines Tages. Innerhalb der Gruppen
+    // bleibt die Reihenfolge der Uhrzeiten aus der Kalenderfilterung.
+    const rank=e=>e.critical?0:!e.__pseudoList?1:e.__pseudoList==='fristen'?2:3;
+    return events.slice().sort((a,b)=>day(a).localeCompare(day(b))||rank(a)-rank(b));
+  }
   function counters(d,short=false) {
     const groups=current.get(d);
     if (!groups || !/^\d{4}-\d\d-\d\d$/.test(d)) return '';
-    return '<div class="kp-counts'+(short?' kp-mini':'')+'">'+Object.keys(labels).map(k=>{
+    const kinds=Object.keys(labels).filter(k=>groups[k].length);
+    return '<div class="kp-counts'+(short?' kp-mini':'')+'" data-groups="'+kinds.length+'">'+kinds.map(k=>{
       const n=groups[k].length;
       const label=n+' '+labels[k][n===1?0:1];
-      return !n?'':'<button type="button" data-kp-day="'+d+'" data-kind="'+k+'" title="'+label+'" aria-label="'+label+', '+esc(date(d))+'">'+n+' <span>'+labels[k][n===1?0:1]+'</span><b>'+labels[k][0][0]+'</b></button>';
+      return '<button type="button" data-kp-day="'+d+'" data-kind="'+k+'" title="'+label+'" aria-label="'+label+', '+esc(date(d))+'">'+n+' <span>'+labels[k][n===1?0:1]+'</span><b>'+labels[k][0][0]+'</b></button>';
     }).join('')+'</div>';
   }
-  function monthCount(d,spoken=false){
+  function monthCount(d) {
     const groups=current.get(d);
     if(!groups)return '';
-    const values=Object.entries(groups).filter(([,items])=>items.length);
-    return spoken?', '+values.map(([k,a])=>a.length+' '+labels[k][a.length===1?0:1]).join(', '):
-      ' +'+values.reduce((sum,[,items])=>sum+items.length,0);
+    return ', '+Object.entries(groups).filter(([,items])=>items.length)
+      .map(([k,a])=>a.length+' '+labels[k][a.length===1?0:1]).join(', ');
   }
   function grouped(events,days,render) {
     if(!compact)return render(events);
     return days.map(d=>{
-      const items=events.filter(e=>day(e)===d), stats=counters(d);
+      const items=byDate.get(d)||[], stats=counters(d);
       if(!items.length&&!stats)return '';
       return '<h4 class="cal-agenda-date">'+esc(date(d))+'</h4>'+stats+items.map(bridge.row).join('');
     }).join('');
   }
   const button=(action,label,more='')=>'<button type="button" data-kp="'+action+'" '+more+'>'+esc(label)+'</button>';
   function toolbar(agenda) {
-    return '<div class="kp-bar">'+button('menu','Kalenderoptionen')+button('office','Bürofristen')+
+    const density=agenda?'':'<div class="kp-density" role="group" aria-label="Darstellung im Kalender">'+
+      button('details','Details','aria-pressed="'+!compact+'" title="Betreff und Fall direkt im Raster anzeigen"')+
+      button('counts','Zähler','aria-pressed="'+compact+'" title="Termine und Tageszähler im Raster anzeigen"')+'</div>';
+    return '<div class="kp-bar">'+density+button('menu','Kalenderoptionen')+button('office','Bürofristen')+
       (agenda?'<select aria-label="Art der Einträge" data-kp-filter>'+[['all','Alle'],...Object.entries(labels).map(([k,v])=>[k,v[1]])].map(([k,l])=>'<option value="'+k+'" '+(category===k?'selected':'')+'>'+l+'</option>').join('')+'</select>':'')+
       '<button type="button" data-kp="review" data-kp-queue>Abgleich</button></div>'+
       (indexError?'<small role="alert">Fristenzähler nicht vollständig. Bitte Kalender neu öffnen.</small>':'');
@@ -131,9 +159,9 @@
     else if(window.toast)window.toast(err.message);else alert(err.message);
   }
   function menu() {
-    show('Kalenderoptionen','<h3>Tagesansicht</h3><p>Termine bleiben sichtbar. Ein Klick auf eine Zahl öffnet die zugehörige Liste.</p>'+
+    show('Kalenderoptionen','<h3>Darstellung im Kalender</h3><p>Details zeigen Betreff und Fall direkt im Raster. Zähler fassen Fristen, Aufgaben und Wiedervorlagen zusammen. In beiden Ansichten öffnet ein Klick auf eine Zahl die zugehörige Liste.</p>'+
       '<div class="kp-sample">Beispiel · 10 Fristen · 50 Aufgaben · 5 Wiedervorlagen</div>'+
-      button('toggle',compact?'Einträge wieder einzeln zeigen':'Tageszähler einschalten')+
+      button('toggle',compact?'Details anzeigen':'Nur Termine und Zähler im Raster')+
       '<h3>Fristen</h3>'+button('office','Gemeinsame Bürofristen')+button('today','Heute & überfällig')+button('settings','Warnzeiten und Handy')+
       (online()?'<h3>Abgleich</h3>'+button('privacy','Ziele und Fallangaben')+button('review','Ausstehende Änderungen')+button('cleanup','Bestand prüfen und bereinigen'):''));
   }
@@ -195,9 +223,14 @@
   }
 
   function list(d,k) {
-    const rows=current.get(d)?.[k]||[];
-    show(date(d)+' · '+labels[k][1],rows.map((e,i)=>'<section><h3>'+esc(e.title)+'</h3><p>'+esc(e.description)+'</p>'+
-      button('open','Öffnen','data-i="'+i+'"')+button('block','Zeit blocken','data-i="'+i+'"')+'</section>').join(''),
+    const rows=prioritize((k?current.get(d)?.[k]:byDate.get(d))||[]);
+    const heading=k?labels[k][rows.length===1?0:1]:rows.length===1?'Eintrag':'Einträge';
+    show(date(d)+' · '+rows.length+' '+heading,rows.map((e,i)=>{
+      const type=e.__pseudoList?labels[e.__pseudoList][0]:'Termin';
+      const meta=[type,e.critical?'Kritisch':'',time(e)?time(e)+' Uhr':'',e.caseDisplay||e.caseLabel,e.location].filter(Boolean);
+      return '<section class="kp-day-row"><div><small>'+esc(meta.join(' · '))+'</small><h3>'+esc(subject(e))+'</h3></div><div>'+
+        button('open','Öffnen','data-i="'+i+'"')+(e.__pseudoList?button('block','Zeit blocken','data-i="'+i+'"'):'')+'</div></section>';
+    }).join(''),
       async(action,btn)=>{
         const e=rows[btn.dataset.i];
         if(action==='block')return block(e);
@@ -371,8 +404,9 @@
       switch(action){
         case 'close':return close();
         case 'menu':return menu();
-        case 'toggle':
-          compact=!compact;
+        case 'day':return list(btn.dataset.date);
+        case 'details':case 'counts':case 'toggle':
+          compact=action==='toggle'?!compact:action==='counts';
           try{localStorage.setItem(key,compact?'1':'0');}catch{}
           close();return await bridge.reload();
         case 'privacy':return await privacy();
@@ -402,7 +436,8 @@
     const interval=setInterval(()=>{if(online()){clearInterval(interval);openLink();}},500);
     window.addEventListener('pagehide',()=>clearInterval(interval),{once:true});
   }
-  window.__calendarPlan={api,index,merge,count,counters,monthCount,grouped,toolbar,refreshQueue,title,description,display,blockButton,
+  window.__calendarPlan={api,index,merge,count,counters,monthCount,prioritize,grouped,toolbar,refreshQueue,title,description,display,subject,caption,blockButton,
+    entries:d=>byDate.get(d)||[],
     expand,occurs,occurrenceDialog,seriesActions,formFields,attach,formPayload,
     bind:b=>{bridge=b;},get compact(){return compact;},get days(){return [...current.keys()].sort();},
     get statuses(){return statusLabel;}};

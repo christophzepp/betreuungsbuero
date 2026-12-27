@@ -1,0 +1,120 @@
+#excelCompare{
+  --xc-paper:#fff;--xc-wash:#f5f8fa;--xc-line:#d8e2e8;--xc-ink:#193242;--xc-dim:#526878;
+  --xc-accent:#086a65;--xc-tint:#e5f5f0;--xc-warn:#794715;--xc-amber:#fff3dc;
+  border:1px solid var(--xc-line);border-radius:16px;box-shadow:0 24px 80px #102e4240;
+  background:var(--xc-paper);color:var(--xc-ink);padding:0;margin:auto;
+  width:min(1220px,96vw);max-width:96vw;height:min(870px,94dvh);max-height:94dvh;
+  font:14px/1.45 system-ui,sans-serif;overflow:hidden;text-align:left;
+}
+#excelCompare[open]{display:flex;flex-direction:column}
+#excelCompare[data-step="setup"],#excelCompare[data-step="success"]{width:min(610px,96vw);height:auto}
+#excelCompare[data-step="ai"]{width:min(760px,96vw);height:auto}
+#excelCompare::backdrop{background:#0b202e80;backdrop-filter:blur(2px)}
+html[data-theme="dark"] #excelCompare{
+  color-scheme:dark;--xc-paper:#192a36;--xc-wash:#13232f;--xc-ink:#edf5f9;--xc-dim:#b4cad6;--xc-line:#3b5362;
+  --xc-accent:#86e1d2;--xc-tint:#1d413f;--xc-warn:#ffd695;--xc-amber:#4d371e;
+}
+#excelCompare *{box-sizing:border-box}
+#excelCompare [hidden]{display:none!important}
+#excelCompare :is(h2,h3,p,label,button,table,th,td,input,select){margin:0;color:inherit;letter-spacing:normal;text-transform:none;font-family:inherit}
+#excelCompare :is(header,footer,.xc-actions,.xc-tools,.xc-pages),#excelCompare #xcNames div{
+  display:flex;align-items:center;gap:12px;flex-shrink:0;justify-content:space-between;position:static;
+  background:var(--xc-paper);color:var(--xc-ink);box-shadow:none;
+}
+#excelCompare header,#excelCompare footer{padding:16px 22px}
+#excelCompare header{border-bottom:1px solid var(--xc-line)}
+#excelCompare footer{border-top:1px solid var(--xc-line);flex-wrap:wrap}
+#excelCompare .xc-heading{flex:1;min-width:0}
+#excelCompare h2{font-size:20px;line-height:1.35;font-weight:720}
+#excelCompare h3{font-size:18px}
+#excelCompare .xc-symbol{padding:10px;display:grid;place-items:center;border-radius:12px;background:var(--xc-tint);color:var(--xc-accent)}
+#xcSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#excelCompare :is(#xcSub,small,.xc-muted,#xcCount){font-size:13px;color:var(--xc-dim)}
+#excelCompare :is(button,input:not([type="checkbox"]),select){
+  box-shadow:none;border:1px solid var(--xc-line);border-radius:8px;
+  min-height:38px;min-width:0;height:auto;background-color:var(--xc-paper);color:var(--xc-ink);font-size:14px;line-height:1.35;padding:8px 11px;
+}
+#excelCompare select{padding-right:26px;cursor:pointer;max-width:100%}
+#excelCompare button{font-weight:620;cursor:pointer;white-space:normal;width:auto;transition:background .15s;background-image:none}
+#excelCompare button:enabled:hover{border-color:var(--xc-accent);background:var(--xc-tint);color:var(--xc-accent)}
+#excelCompare button.xc-primary{background:#096d67;border-color:#096d67;color:#fff}
+#excelCompare button.xc-primary:enabled:hover{background:#06544f;color:#fff}
+#excelCompare button:disabled{opacity:.52;cursor:default}
+#excelCompare input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;accent-color:#08776c;cursor:pointer;margin-top:2px}
+#excelCompare #xcClose{font:24px/1 system-ui;padding:4px;width:38px;border-color:transparent}
+#excelCompare :focus-visible{outline:2px solid var(--xc-accent);outline-offset:1px}
+#xcBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+#excelCompare:is([data-step="compare"],[data-step="confirm"]) #xcBody{display:flex;flex-direction:column}
+#excelCompare :is(.xc-setup,.xc-review,.xc-success){padding:22px;display:grid;gap:13px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#excelCompare .xc-setup>label{font-weight:650;font-size:14px;display:block}
+#excelCompare .xc-setup label+select{width:100%;margin-bottom:5px}
+#xcDrop{text-align:center;border:1.5px dashed var(--xc-line);padding:23px 15px;border-radius:12px;background:var(--xc-wash)}
+#xcDrop.over{background:var(--xc-tint);border-color:var(--xc-accent)}
+#excelCompare #xcDrop p{margin:5px 0 16px}
+#xcDrop small{margin-left:10px}
+#excelCompare .xc-file{display:none}
+#excelCompare #xcNames div+div{margin-top:5px}
+#excelCompare #xcNames button{font-size:13px;min-height:32px;padding:4px 8px}
+#excelCompare :is(.xc-warn,.xc-notes,.xc-summary),#excelCompare #xcError,#excelCompare #xcNotice{
+  flex:none;padding:9px 22px;overflow-wrap:anywhere;background:var(--xc-amber);color:var(--xc-warn);font-size:13px;
+}
+#excelCompare #xcError{background:#ffe5e1;color:#85251b}
+#excelCompare :is(#xcError,.xc-notes){max-height:20dvh;overflow:auto}
+#excelCompare :is(.xc-notes,.xc-summary){background:var(--xc-wash);color:var(--xc-ink)}
+#excelCompare summary{cursor:pointer}
+#excelCompare .xc-notes p{margin:5px 0}
+#excelCompare #xcNotice{background:var(--xc-tint);color:var(--xc-accent)}
+#excelCompare .xc-tools{padding:14px 22px 8px}
+#excelCompare .xc-tools :is(input,select){flex:1;width:0}
+#excelCompare .xc-tools input{flex:1.5}
+#excelCompare #xcReview{color:var(--xc-accent)}
+#excelCompare .xc-actions{padding:0 22px 9px;gap:6px;flex-wrap:wrap}
+#xcCount{margin-right:auto}
+#excelCompare .xc-actions button,#excelCompare .xc-pages button{min-height:30px;font-size:13px;padding:5px 8px;border-color:transparent;color:var(--xc-accent)}
+#excelCompare .xc-scroll{overflow:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:150px;border-top:1px solid var(--xc-line)}
+#excelCompare table{border-collapse:separate;border-spacing:0;border:none;width:100%;table-layout:fixed;font-size:14px;line-height:1.4;background:var(--xc-paper)}
+#excelCompare :is(th,td){vertical-align:top;overflow-wrap:anywhere;text-align:left;border:0;border-bottom:1px solid var(--xc-line);padding:13px 15px;white-space:normal;background:var(--xc-paper);font-size:inherit;color:var(--xc-ink)}
+#excelCompare th{position:sticky;top:0;z-index:1;background:var(--xc-wash);font-weight:650}
+#excelCompare :is(td,th):first-child{padding-left:22px;width:24%}
+#excelCompare :is(td,th):last-child{width:28%;padding-right:22px}
+#excelCompare td:last-child{font-size:13px;color:var(--xc-dim)}
+#excelCompare td :is(b,small,strong){display:block}
+#excelCompare td b{color:var(--xc-ink);margin-bottom:2px}
+#excelCompare .xc-value{white-space:pre-wrap;overflow-wrap:anywhere;max-height:13rem;overflow:auto}
+#excelCompare tr.xc-checked td{background:var(--xc-tint)}
+#excelCompare td select{margin-top:6px;width:100%;font-size:13px}
+#excelCompare label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:inherit;font-weight:400;text-align:left;overflow-wrap:anywhere}
+#excelCompare .xc-badge{display:inline-block;font-size:11px;font-weight:650;color:var(--xc-dim);background:var(--xc-wash);padding:2px 7px;border-radius:5px;margin-top:5px}
+#excelCompare :is([data-kind="match"],[data-kind="conflict"]) .xc-badge{background:var(--xc-amber);color:var(--xc-warn)}
+#excelCompare :is([data-kind="new"],[data-kind="newValue"]) .xc-badge{background:var(--xc-tint);color:var(--xc-accent)}
+#excelCompare .xc-ai{margin-top:8px;border-left:3px solid var(--xc-accent);padding-left:9px;color:var(--xc-accent)}
+#excelCompare .xc-ai b{display:inline;color:inherit}
+#excelCompare .xc-ai b:after{content:" · "}
+#excelCompare #xcEmpty{padding:35px;text-align:center}
+#excelCompare .xc-pages{justify-content:center;padding:4px 10px;font-size:13px;border-top:1px solid var(--xc-line)}
+#excelCompare #xcChosen{margin-left:auto;font-weight:620}
+#excelCompare .xc-consent{padding:14px 22px;border-top:1px solid var(--xc-line);background:var(--xc-wash)}
+#excelCompare #xcPairs label{border-top:1px solid var(--xc-line);padding:11px 0;white-space:pre-wrap}
+#xcPairs b{display:block}
+@media(max-width:780px){
+  #excelCompare{border:none;border-radius:0;height:100dvh;max-height:100dvh}
+  #excelCompare[open]{width:100vw;max-width:100vw}
+  #excelCompare:is([data-step="setup"],[data-step="ai"],[data-step="success"]){border-radius:12px}
+  #excelCompare :is(header,footer,.xc-tools,.xc-consent,.xc-warn,.xc-notes,.xc-summary,#xcNotice,#xcError,.xc-setup,.xc-review,.xc-success){padding:10px 12px;gap:8px}
+  #excelCompare footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  #excelCompare .xc-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #excelCompare .xc-tools :is(input,select,button){width:100%;font-size:14px}
+  #excelCompare .xc-actions{padding:0 12px 8px}
+  #excelCompare .xc-actions button{font-size:12px;padding:4px}
+  #excelCompare #xcCount{width:100%}
+  #excelCompare :is(table,tbody,tr,td){display:block;width:100%}
+  #excelCompare thead{display:none}
+  #excelCompare tr{border-bottom:5px solid var(--xc-wash)}
+  #excelCompare tr td:nth-child(n){width:100%;padding:8px 12px;border-bottom:0}
+  #excelCompare td:first-child{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+  #excelCompare td[data-field]:before{content:attr(data-field);display:block;font-size:12px;color:var(--xc-dim);font-weight:650}
+  #excelCompare .xc-badge{white-space:nowrap;margin-top:0}
+  #excelCompare #xcChosen{font-size:12px}
+  #excelCompare footer button{font-size:13px;padding:7px}
+}
+@media print{#excelCompare[open]{display:none!important}}

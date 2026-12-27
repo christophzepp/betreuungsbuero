@@ -200,7 +200,7 @@ test('lokale Einzel- und Gesamtsicherung erzwingen den vollständigen Pflichtbes
   assert.match(single, /__ensureLocalWorkbookArchives073\(\{forBackup:true\}\)/);
   assert.match(single, /Fall-JSON, Stammdaten\.xlsx und Adressverzeichnis\.xlsx müssen enthalten sein/);
 
-  const all = section('  window.downloadAllCasesZip=async function(){', '\n\n  \/* ===== Sammel-Indikator:');
+  const all = section('  window.downloadAllCasesZip=async function(options={}){', '\n\n  \/* ===== Sammel-Indikator:');
   assert.match(all, /localRequiredCounts=\{json:0,master:0,address:0\}/);
   assert.match(all, /Betreuungsorganisation\.json/);
   assert.match(all, /Betreuungsorganisation\.xlsx/);

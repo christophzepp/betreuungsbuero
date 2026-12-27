@@ -47,6 +47,7 @@ async function main() {
   fs.mkdirSync(storageRoot, { recursive: true });
 
   process.env.DB_PATH = dbPath;
+  process.env.RUNTIME_ROOT = temp;
   process.env.DOCUMENTS_DATA_ROOT = dataRoot;
 
   const originalLog = console.log;
@@ -98,6 +99,9 @@ async function main() {
   `).run(JSON.stringify({ storageLayout: 'real-folders-v1', storageRoot }));
 
   const documentsRouter = require('../src/modules/documents/routes');
+  const materializationModule = require('../src/modules/documents/materializations');
+  const originalMaterializationCurrent = materializationModule.current;
+  const service = materializationModule.createDocumentMaterializations({db, documents: documentsRouter.intern});
   const app = express();
   app.use(express.json({ limit: '2mb' }));
   app.use((req, _res, next) => {
@@ -160,23 +164,18 @@ async function main() {
     });
     assert.equal(result.response.status, 201);
 
-    const materializationModule = require('../src/modules/documents/materializations');
-    const originalMaterializationCurrent = materializationModule.current;
+    materializationModule.current = () => null;
+    result = await jsonRequest('/falluebergabe-zip?caseId=case-handover');
+    assert.equal(result.response.status, 409);
+    assert.equal(result.body.code, 'HANDOVER_MATERIALIZATION_FAILED');
     materializationModule.current = () => ({
-      runCase: () => [{
-        artifactKind: 'case-backup-json',
-        changed: false,
-        error: 'simulierter Fehler beim aktuellen Sicherung.json'
-      }]
+      caseArtifactsForHandover() { throw new Error('simulierter Fehler beim aktuellen Sicherung.json'); }
     });
-    try {
-      result = await jsonRequest('/falluebergabe-zip?caseId=case-handover');
-      assert.equal(result.response.status, 409);
-      assert.equal(result.body.code, 'HANDOVER_MATERIALIZATION_FAILED');
-      assert.match(result.body.detail, /simulierter Fehler/);
-    } finally {
-      materializationModule.current = originalMaterializationCurrent;
-    }
+    result = await jsonRequest('/falluebergabe-zip?caseId=case-handover');
+    assert.equal(result.response.status, 409);
+    assert.equal(result.body.code, 'HANDOVER_MATERIALIZATION_FAILED');
+    assert.match(result.body.detail, /simulierter Fehler/);
+    materializationModule.current = () => service;
 
     const indexedFile = db.prepare(
       "SELECT id,storage_relpath FROM doc_files WHERE area='case' AND case_id=? AND deleted_at=''"
@@ -252,8 +251,8 @@ async function main() {
     result = await jsonRequest('/falluebergabe-zip?caseId=case-handover');
     assert.equal(result.response.status, 409);
     assert.equal(result.body.code, 'HANDOVER_FILES_MISSING');
-    assert.equal(result.body.expectedCount, 2);
-    assert.equal(result.body.includedCount, 1);
+    assert.equal(result.body.expectedCount, 5);
+    assert.equal(result.body.includedCount, 4);
     assert.equal(result.body.missingCount, 1);
     assert.deepEqual(result.body.missing, [{
       fileId: 'missing-file',
@@ -264,16 +263,31 @@ async function main() {
     assert.notEqual(result.response.headers.get('content-type'), 'application/zip');
 
     db.prepare("DELETE FROM doc_files WHERE id='missing-file'").run();
+    const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const addWorkbook = (name, bytes) =>
+      documentsRouter.intern.dateiAblegen('case', 'case-handover', folderId, name, mime, bytes, 1);
+    for (const kind of ['case-master-xlsx', 'case-addresses-xlsx']) {
+      const old = addWorkbook(kind + '.xlsx', Buffer.from('VERALTETER_TABELLENSTAND'));
+      db.prepare('UPDATE doc_files SET managed=1,artifact_kind=? WHERE id=?').run(kind, old.id);
+    }
+    const originalBytes = require('../src/shared/simple-xlsx').workbook([{ name: 'Original', rows: [['Normal']] }]);
+    const original = addWorkbook('Original.xlsx', originalBytes);
+    const originalPath = 'Fallakte/02 - Kerndokumente/' + original.name;
+    const currentFiles = () => db.prepare("SELECT * FROM doc_files WHERE case_id='case-handover' ORDER BY id").all();
+    const before = currentFiles();
     const response = await fetch(base + '/falluebergabe-zip?caseId=case-handover');
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-type'), 'application/zip');
-    assert.equal(response.headers.get('x-handover-documents'), '1');
+    assert.equal(response.headers.get('x-handover-documents'), '5');
     assert.equal(response.headers.get('x-handover-missing'), '0');
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.match(response.headers.get('content-disposition') || '', /Falluebergabe_/);
     assert.match(response.headers.get('content-disposition') || '', /filename\*=UTF-8''/);
     const zipBytes = Buffer.from(await response.arrayBuffer());
     assert.ok(zipBytes.length > 1000);
+    assert.equal(zipBytes.includes('VERALTETER_TABELLENSTAND'), false);
+    assert.deepEqual(currentFiles(), before);
+    assert.equal(db.prepare('SELECT count(*) n FROM doc_materializations').get().n, 0);
 
     const zipPath = path.join(temp, 'Falluebergabe.zip');
     fs.writeFileSync(zipPath, zipBytes);
@@ -281,8 +295,12 @@ async function main() {
     const zipEntries = storedZipEntries(zipBytes);
     const entries = [...zipEntries.keys()];
     const documentPath = 'Fallakte/02 - Kerndokumente/260724 Müller, Jörg Bestallungsurkunde.txt';
+    const generated = entries.filter(name => name.startsWith('Fallakte/01 - Stammdaten/'));
+    assert.equal(generated.length, 3);
     assert.deepEqual(entries.sort(), [
       documentPath,
+      originalPath,
+      ...generated,
       'Falldaten.json',
       'Inhaltsverzeichnis.pdf',
       'Pruefsummen-SHA256.txt',
@@ -295,6 +313,10 @@ async function main() {
       return zipEntries.get(entry);
     };
     assert.deepEqual(extract(documentPath), documentBytes);
+    assert.deepEqual(extract(originalPath), originalBytes);
+    assert.ok(extract(generated.find(name => name.endsWith(' Stammdaten.xlsx'))).includes('Jörg'));
+    assert.ok(extract(generated.find(name => name.endsWith(' Adressverzeichnis.xlsx'))).includes('Amtsgericht München'));
+    assert.deepEqual(extract(generated.find(name => name.endsWith(' Sicherung.json'))), extract('Sicherung.json'));
     const caseData = JSON.parse(extract('Falldaten.json').toString('utf8'));
     assert.equal(caseData.schemaVersion, 1);
     assert.equal(caseData.case.fileNumber, '17 XVII 42/26');
@@ -302,11 +324,14 @@ async function main() {
     assert.equal(caseData.reports[0].data.title, 'Jahresbericht § 1863 BGB');
     assert.equal(caseData.dokuEntries[0].data.type, 'Hausbesuch');
     assert.equal(caseData.contacts[0].data.name, 'Amtsgericht München');
-    assert.equal(caseData.documents[0].path, documentPath);
+    assert.ok(caseData.documents.some(doc => doc.path === documentPath));
 
     const manifest = extract('Pruefsummen-SHA256.txt').toString('utf8');
     for (const entry of [
       documentPath,
+      originalPath,
+      ...generated,
+      'Sicherung.json',
       'Falldaten.json',
       'Inhaltsverzeichnis.pdf',
       'Uebergabeprotokoll.pdf'
@@ -315,6 +340,7 @@ async function main() {
       assert.ok(manifest.includes(`${sha256(bytes)}\t${bytes.length}\t${entry}`));
     }
   } finally {
+    materializationModule.current = originalMaterializationCurrent;
     await new Promise((resolve) => server.close(resolve));
     db.close();
     for (const suffix of ['', '-wal', '-shm']) {

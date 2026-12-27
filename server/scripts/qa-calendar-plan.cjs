@@ -7,7 +7,7 @@ Object.assign(process.env,{RUNTIME_ROOT:root,DB_PATH:path.join(root,'qa.db'),DOC
 const db=require('../src/database'),app=require('express')(),pw=require('playwright');
 const user={id:1,isAdmin:true,displayName:'Testnutzer'};
 const cases=[{id:'a',label:'Mara Beispiel'},{id:'b',label:'Jonas Muster'}];
-const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+const now=process.env.QA_CALENDAR_DETAILS==='1'?new Date('2027-03-01T12:00:00'):new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 const fr={id:'deadline',title:'Testfrist',dueDate:date,category:'sonstige',status:'offen',routing:'none',source:'manual'};
 const first={person:{firstName:'Mara',lastName:'Beispiel'},fristen:[]};
 const second={person:{firstName:'Jonas',lastName:'Muster'},fristen:[fr]};
@@ -74,6 +74,11 @@ let server,browser;
       await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
       await page.waitForSelector('#mobileOnlineShell');
       if(await page.locator('#modeIntroNext').isVisible())await page.locator('#modeIntroNext').click();
+    }
+    if(process.env.QA_CALENDAR_DETAILS==='1'){
+      await require('./qa-calendar-details.cjs')(page,db,shot,mobile);
+      assert.deepEqual(errors,[]);
+      return;
     }
     await page.evaluate(async mobile=>{
       await window.openCalendarFullView();
@@ -142,7 +147,16 @@ let server,browser;
     await page.getByText('Keine externen Ziele verfügbar.').first().waitFor();
     await page.locator('.kp-panel [data-kp=close]').click();
     // Arbeitskalender und Fristen aus einem bislang nicht geöffneten Fall.
-    await page.evaluate(()=>window.__calendarShowNewForm());
+    // Beim sofortigen Feldwechsel darf der Startfokus den Ort nicht nachträglich
+    // verlassen. In WebKit landete so der Ort im Titel und wurde dort gespeichert.
+    const focused=await page.evaluate(async()=>{
+      await window.__calendarShowNewForm();
+      const location=document.getElementById('calNewLocation');
+      location.focus();
+      await new Promise(resolve=>setTimeout(resolve,150));
+      return document.activeElement?.id;
+    });
+    assert.equal(focused,'calNewLocation','Der Startfokus hat die Ortsangabe unterbrochen');
     await page.locator('#calNewTitle').fill('Hausbesuch');
     await page.locator('#calNewStartDate').fill(date);
     await page.locator('#calNewEndDate').fill(date);
@@ -150,10 +164,15 @@ let server,browser;
     await page.locator('#calNewEndTime').fill('17:00');
     await page.locator('#calNewLocation').fill('Nur im Büro sichtbar');
     await page.locator('#calNewhasGuests').check();
+    assert.equal(await page.locator('#calNewTitle').inputValue(),'Hausbesuch');
+    assert.equal(await page.locator('#calNewLocation').inputValue(),'Nur im Büro sichtbar');
     await page.evaluate(()=>window.__calendarSaveForm());
     await page.locator('#calNewTitle').waitFor({state:'hidden'});
-    const visit=db.prepare("SELECT start_at,has_guests,allow_location FROM calendar_events JOIN calendar_plan_links ON kind='event' AND local_id=calendar_events.id WHERE title='Hausbesuch'").get();
-    assert.equal(visit.start_at.slice(11,16),'16:00');
+    const visit=db.prepare("SELECT start_at,end_at,location,has_guests,allow_location FROM calendar_events JOIN calendar_plan_links ON kind='event' AND local_id=calendar_events.id WHERE title='Hausbesuch'").get();
+    assert.ok(visit,'Hausbesuch wurde nicht mit dem eingegebenen Titel gespeichert');
+    assert.equal(visit.location,'Nur im Büro sichtbar');
+    assert.equal(visit.start_at,date+'T16:00:00');
+    assert.equal(visit.end_at,date+'T17:00:00');
     assert.equal(visit.has_guests,1);
     assert.equal(visit.allow_location,0);
     const info=await page.evaluate(async date=>{

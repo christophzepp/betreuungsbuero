@@ -16,6 +16,23 @@ module.exports = async function online(t, { setup, seed, upload, route, request,
   await t.test('Planungsanlagen online: tatsächliche Leserechte erlauben weder Hinzufügen noch Entfernen', async () => {
     for (const kind of ['calendar', 'todo']) { const x = await setup(), id = await seed(kind), att = await upload(kind, id); setActor('reader'); await assert.rejects(x.add(kind, id)); await assert.rejects(x.remove(kind, id, att.id)); assert.equal((await list(kind, id))[0].id, att.id); }
   });
+  await t.test('Planungsanlagen online: nach ausdrücklicher Ablehnung darf dieselbe Änderung neu versucht werden', async () => {
+    for (const kind of ['calendar', 'todo']) {
+      let denied = true;
+      const x = await setup('online', (_url, opts) => denied && ['POST','DELETE'].includes(opts.method)
+        ? Response.json({ error: 'Keine Berechtigung' }, {status:403}) : null);
+      const id = await seed(kind), f = file();
+      await assert.rejects(x.add(kind, id, f), e => !e.unconfirmed);
+      denied = false;
+      const att = await x.add(kind, id, f);
+      assert.equal((await list(kind, id)).length, 1);
+      denied = true;
+      await assert.rejects(x.remove(kind, id, att.id), e => !e.unconfirmed);
+      denied = false;
+      await x.remove(kind, id, att.id);
+      assert.equal((await list(kind, id)).length, 0);
+    }
+  });
   await t.test('Planungsanlagen online: verlorene Uploadantwort sperrt dieselbe Datei am selben Vorgang', async () => {
     for (const kind of ['calendar', 'todo']) { const x = await setup('online', async (url, opts) => { if (opts.method !== 'POST') return null; const r = await request(url, opts); assert.equal(r.status, 201); throw Error('Antwort nach Commit verloren'); }), id = await seed(kind), f = file(); await assert.rejects(x.add(kind, id, f), e => e.unconfirmed === true); await assert.rejects(x.add(kind, id, f), e => e.unconfirmed === true); assert.equal(x.calls.filter(c => c.method === 'POST').length, 1); assert.equal((await list(kind, id)).length, 1); }
   });

@@ -332,11 +332,60 @@ function createDocumentStorage(options) {
     const current = parseCase(row);
     const canonical = computedCaseRootInfo(current);
     const stored = caseRootRead.get(current.id);
-    const result = mappedCaseRootInfo(current, stored, canonical) || canonical;
+    let result = mappedCaseRootInfo(current, stored, canonical) || canonical;
+    // Ein zweiter, gleichnamiger Import erhält seinen eigenen Zusatz. Die
+    // ältere Akte bleibt bis zu einer expliziten Umbenennung unter ihrem
+    // bisherigen Pfad erreichbar, auch wenn sie danach weitere Dateien erhält.
+    if (stored && result === canonical && stored.area === canonical.area &&
+        stored.letter === canonical.letter && stored.birth_key === canonical.birthKey &&
+        canonical.adjustments.some(item => item.code.startsWith('namensgleichheit_'))) {
+      const base = caseBaseName(current).name;
+      const prior = stored.folder_name;
+      if ((prior === base || (canonical.birthKey && prior === base + ' ' + canonical.birthKey)) &&
+          stored.storage_relpath === path.posix.join(canonical.area, canonical.archived ? '' : canonical.letter, prior)) {
+        result = { ...canonical, folderName: prior, folderKey: stored.folder_key,
+          storageRelpath: stored.storage_relpath, adjustments: [] };
+      }
+    }
     if (ensure) {
       ensureCaseRoot(result);
     }
     return result;
+  }
+
+  // Für den transaktionalen Neuimport exklusiv reservieren. Ein schon
+  // vorhandener Finder-Ordner darf nie dem neuen Fall zugeschlagen werden.
+  function reserveNewCaseRoot(caseId) {
+    if (cloudOnly()) return () => {};
+    const info = caseRootInfo(caseId, false);
+    if (db.prepare('SELECT 1 FROM doc_case_roots WHERE area=? AND letter=? AND folder_key=?')
+      .get(info.area, info.letter, info.folderKey)) {
+      throw Object.assign(new Error('Fallordner bereits belegt.'), {code:'EEXIST'});
+    }
+    const storageRoot = ensureTopLevel();
+    const target = joinRoot(storageRoot, info.storageRelpath);
+    ensureNoInnerSymlink(storageRoot, target);
+    fs.mkdirSync(path.dirname(target), {recursive:true});
+    fs.mkdirSync(target);
+    const original = fs.lstatSync(target);
+    return () => {
+      // Nach einem SQL- oder Speicherfehler nur leere, eigene Register und
+      // die zugehörige Kennzeichnung entfernen, niemals fremde Inhalte.
+      ensureNoInnerSymlink(storageRoot, target);
+      const current = fs.lstatSync(target);
+      if (current.dev !== original.dev || current.ino !== original.ino) {
+        throw new Error('Zielordner wurde während der Anlage ausgetauscht.');
+      }
+      const marker = path.join(target, '.ablage-fall.json');
+      if (regularFile(marker) && JSON.parse(fs.readFileSync(marker, 'utf8')).caseId === caseId) {
+        fs.unlinkSync(marker);
+      }
+      for (const register of taxonomy.REGISTER) {
+        const directory = path.join(target, register.name);
+        if (existingDirectory(directory)) fs.rmdirSync(directory);
+      }
+      fs.rmdirSync(target);
+    };
   }
 
   function syncCaseRoot(caseId) {
@@ -909,6 +958,7 @@ function createDocumentStorage(options) {
     legacyRoots,
     ensureTopLevel,
     caseRootInfo,
+    reserveNewCaseRoot,
     syncCaseRoot,
     syncAllCaseRoots,
     ensureCaseLayout,

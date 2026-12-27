@@ -419,8 +419,8 @@ httpServer.listen(PORT, () => {
     require('./src/modules/notes/service').start();
     // Automatische Sicherung des Dokumentenspeichers (Plan D8): Minutentakt ueber doc_backup_jobs.
     require('./src/modules/backup/document-backup').start();
-    // Automatisch gepflegte, ohne die Software lesbare Fall-/Büroabbilder. Die
-    // Generatoren laufen ausschließlich serverseitig im Onlinebetrieb.
+    // Datenbankbasierte JSON-Abbilder, Passfotos und verschlüsselte Sicherungen.
+    // Arbeitsmappen entstehen nur bei einem ausdrücklichen Benutzerexport.
     require('./src/modules/documents/materializations').start({
       db,
       documents: require('./src/modules/documents/routes').intern

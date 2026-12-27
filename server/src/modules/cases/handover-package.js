@@ -617,7 +617,10 @@ function buildHandoverArtifacts(options) {
     ? opts.fullCaseBackup
     : caseData;
   const caseDataBytes = Buffer.from(JSON.stringify(caseData, null, 2) + '\n', 'utf8');
-  const fullCaseBackupBytes = Buffer.from(JSON.stringify(fullCaseBackup, null, 2) + '\n', 'utf8');
+  // Ein bereits erzeugtes Abbild muss in beiden Ordnern bytegleich bleiben.
+  const fullCaseBackupBytes = Buffer.isBuffer(fullCaseBackup)
+    ? fullCaseBackup
+    : Buffer.from(JSON.stringify(fullCaseBackup, null, 2) + '\n', 'utf8');
   const contentsPdf = createContentsPdf({ caseLabel, generatedAt, documents, missing });
   const protocolPdf = createProtocolPdf({ caseLabel, generatedAt, documents, missing });
   const generated = [

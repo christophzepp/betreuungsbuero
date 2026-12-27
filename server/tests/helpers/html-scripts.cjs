@@ -19,6 +19,7 @@ const additions = [
   'calendar-reminders-script-v1',
   'calendar-cleanup-script-v1',
   'case-notes-script-v1',
+  'case-excel-compare-v1',
   'actual-budget-script'
 ];
 

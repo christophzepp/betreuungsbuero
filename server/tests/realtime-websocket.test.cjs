@@ -75,6 +75,7 @@ test('Raum-Broadcast erreicht alle Betrachter, App-Ping wird beantwortet', async
 
   realtime.broadcastToCase('fall-1', { type: 'patch', scope: 'report', reportId: 'free_document', patches: [] }, 'wa');
   await warteBis(() => b.eingegangen.some((m) => m.type === 'patch' && m.reportId === 'free_document'));
+  assert.equal(b.eingegangen.find(m => m.type === 'patch').caseId, 'fall-1');
   assert.ok(!a.eingegangen.some((m) => m.type === 'patch'), 'Das ausloesende Fenster bekam sein eigenes Echo');
 
   a.send(JSON.stringify({ type: 'ping' }));

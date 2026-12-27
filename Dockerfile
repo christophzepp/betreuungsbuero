@@ -41,7 +41,11 @@ COPY server/ ./
 COPY outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html /app/outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html
 COPY Super-Productivity-Plugin/ /app/sp-plugin/
 
-RUN mkdir -p \
+RUN test -s docs/NOTFALL-KURZANLEITUNG.txt \
+    && test -s docs/NOTFALL-WIEDERHERSTELLUNG.txt \
+    && test -s .env.example \
+    && test -s .dockerignore \
+    && mkdir -p \
       /app/state/data \
       /app/state/database \
       /app/state/extension-artifacts \

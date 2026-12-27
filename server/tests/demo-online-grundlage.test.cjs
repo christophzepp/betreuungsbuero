@@ -633,8 +633,8 @@ test('Fallwechsler: einheitliche Beschriftung mit Aktenzeichen (Nutzerfund 30.08
   /* Nutzerwunsch 30.08. spät: „Nachname, Vorname (Az.)" - in ALLEN Betriebsarten. */
   assert.match(HTML, /const name=\(nach&&vor\)\?`\$\{nach\}, \$\{vor\}`:\(nach\|\|vor\|\|'Unbenannter Fall'\);/,
     'Die Fall-Beschriftung steht wieder auf „Vorname Nachname"');
-  assert.ok(HTML.includes("return {id,label:(az&&roh.indexOf(az)<0)?(roh+' ('+az+')'):roh};"),
-    'Der Online-Fallwechsler zeigt das Aktenzeichen nicht - die Modi wären wieder uneinheitlich');
+  assert.ok(HTML.includes('cases.push(caseChoice(entry,activeId,state.caseData))'),
+    'Die Fallauswahl muss den gemeinsamen Titel mit Aktenzeichen nutzen');
 });
 
 test('Fallwechsler: auch der GEÖFFNETE Fall trägt sein Aktenzeichen (Nutzerfund 30.08. abends)', () => {
@@ -645,7 +645,7 @@ test('Fallwechsler: auch der GEÖFFNETE Fall trägt sein Aktenzeichen (Nutzerfun
      das Aktenzeichen wurde nie nachgetragen. Beide Enden werden hier ausgeführt geprüft. */
 
   // 1) Der Wechsler selbst: Aktenzeichen notfalls aus den Falldaten.
-  const rumpf = schnitt('list=cache?[...cache.entries()].map(([id,e])=>{', '}):[];') + '}):[];';
+  const rumpf = schnitt('function caseChoice(entry,activeId,activeData){', 'async function caseChoices()');
   const cache = new Map([
     // wie vorgeladen (Aktenzeichen aus der Fallliste)
     ['a', { label: 'Auerbach, Margarete', fileNumber: '7 XVII 214/19', data: { stammdaten: { care: { fileNumber: '7 XVII 214/19' } } } }],
@@ -658,10 +658,14 @@ test('Fallwechsler: auch der GEÖFFNETE Fall trägt sein Aktenzeichen (Nutzerfun
     // gar kein Aktenzeichen - keine leere Klammer
     ['w', { label: 'Weidmann, Jonas', fileNumber: '', data: { stammdaten: { care: {} } } }]
   ]);
-  const ctx = { cache, list: null, String, Object, Array, Map };
+  const ctx = { norm:s=>s.toLowerCase() };
   vm.createContext(ctx);
   new vm.Script(rumpf, { filename: 'fallwechsler.js' }).runInContext(ctx);
-  const beschriftung = Object.fromEntries(ctx.list.map((e) => [e.id, e.label]));
+  const beschriftung = Object.fromEntries([...cache].map(([id,entry])=>[id,ctx.caseChoice({id,...entry}).title]));
+  assert.strictEqual(ctx.caseChoice({id:'k',label:'Kilic, Emre'},'k',{care:{fileNumber:'4 XVII 88/22'}}).title,
+    'Kilic, Emre (4 XVII 88/22)','Frische Serverliste ohne Aktenzeichen ergänzt den geöffneten Fall aus den Stammdaten');
+  assert.strictEqual(ctx.caseChoice({id:'w',label:'Weidmann, Jonas'},'k',{care:{fileNumber:'4 XVII 88/22'}}).title,
+    'Weidmann, Jonas','Das Aktenzeichen des geöffneten Falls darf nicht bei anderen Fällen stehen');
   assert.strictEqual(beschriftung.k, 'Kilic, Emre (4 XVII 88/22)',
     'Der geöffnete Fall steht wieder ohne Aktenzeichen im Wechsler');
   assert.strictEqual(beschriftung.n, 'Nowak, Halina (2 XVII 431/23)',

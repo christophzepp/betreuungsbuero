@@ -25,6 +25,9 @@ const vm = require('node:vm');
 
 const APP_HTML = path.join(__dirname, '..', '..', 'outputs', 'Betreuungsbuero_Dokumentenassistent_v0_7.html');
 const html = fs.readFileSync(APP_HTML, 'utf8');
+// Der Berichtsdruck nutzt die gemeinsame Zeitraumformatierung aus dem Hauptskript.
+const periodSource = html.match(/\/\* report-periods:begin \*\/([\s\S]*?)\/\* report-periods:end \*\//);
+assert.ok(periodSource, 'Zeitraum-Helfer in der ausgelieferten Einzeldatei fehlt.');
 
 function block(id) {
   const lines = html.split('\n');
@@ -87,6 +90,7 @@ function sandbox(office, caregiver) {
   sb.phase3ComponentBytes = async () => { throw new Error('nicht im Pruefstand'); };
   sb.embeddedPdfBytes = async () => null;
   vm.createContext(sb);
+  vm.runInContext(periodSource[1], sb, { filename: 'report-periods.js' });
   vm.runInContext(block('unified-document-print-layout-v230'), sb, { filename: 'v230.js' });
   return sb;
 }
@@ -262,6 +266,20 @@ test('Berichtsdruck: Kopf aus der Karte im Raster 48..547,28 - Band y=749 h=24, 
     T(OFFICE.name, 547.28 - 12 - w(OFFICE.name, 12.5), 756.5, 12.5, 'Helvetica-Bold', white),
     T('Jahresbericht', 48, 722, 17, 'Helvetica-Bold', BLAU)
   ]);
+});
+
+test('Berichtsdruck übernimmt den archivierten Zeitraum im Fallkasten ohne den Briefkopf zu verschieben', async () => {
+  const S = sandbox(OFFICE, 'Christoph Zepp');
+  S.SCHEMAS.annual_assets = S.SCHEMAS.annual_report;
+  S.state.reports.annual_assets = { meta: { periodFrom: '01.01.2026', periodTo: '31.12.2026' } };
+  await S.createUnifiedDocumentPrintPdf('annual_assets', {
+    meta: { periodFrom: '01.07.2024', periodTo: '2025-03-26' }, fields: { f1: { value: 'Text' } }
+  }, 'Jahresbericht');
+  const log = S.__pdf.pages[0].__log;
+  assert.deepEqual(log[7], T('Jahresbericht', 48, 722, 17, 'Helvetica-Bold', BLAU));
+  assert.equal(log.filter(e => e.text === 'BERICHTSZEITRAUM').length, 1);
+  assert.equal(log.filter(e => e.text === '01.07.2024 – 26.03.2025').length, 1);
+  assert.ok(!log.some(e => e.text?.includes('31.12.2026')));
 });
 
 /* ═══════════════════ 2. Geaenderte Karte: neue Bausteine ═══════════════════ */

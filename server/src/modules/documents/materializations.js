@@ -7,7 +7,6 @@ const path = require('path');
 const crypto = require('crypto');
 const backupData = require('../backup/portable-data');
 const cryptoHelper = require('../../security/crypto');
-const simpleXlsx = require('../../shared/simple-xlsx');
 const secureJson = require('../../security/secure-json');
 const recoveryKeyStore = require('../recovery/key-store');
 const operationCoordinator = require('./operation-coordinator');
@@ -27,11 +26,9 @@ const OFFICE_DELAY_MS = 30000;
 // COUNT/MAX(timestamp)/SUM(length) und konnten daher eine gleich lange Änderung
 // innerhalb derselben SQLite-Sekunde fälschlich als unverändert ansehen.
 const STRONG_REVISION_PREFIX = 's2:';
-const CASE_BASE_ARTIFACTS = Object.freeze([
-  'case-master-xlsx', 'case-addresses-xlsx', 'case-backup-json'
-]);
+const CASE_BASE_ARTIFACTS = Object.freeze(['case-backup-json']);
 const OFFICE_BASE_ARTIFACTS = Object.freeze([
-  'office-workbook', 'office-backup-json', 'calendar-todos-json'
+  'office-backup-json', 'calendar-todos-json'
 ]);
 const OFFICE_SECURITY_ARTIFACTS = Object.freeze([
   'security-encrypted', 'credentials-encrypted'
@@ -158,8 +155,8 @@ function createDocumentMaterializations(options) {
    *
    * Das bleibt bei vielen Fällen günstig: pro registrierter Tabelle läuft eine
    * Sammelabfrage, nicht pro Fall und Tabelle eine Abfrage. Erst wenn der Hash
-   * eines Falls vom publizierten s2-Präfix abweicht, ruft runCase() caseData()
-   * und die XLSX-Generatoren auf.
+   * eines Falls vom publizierten s2-Präfix abweicht, erzeugt runCase() das
+   * JSON-Abbild und gegebenenfalls das Passfoto.
    */
   function collectCaseStrongRevisions() {
     const specs = backupData.registryFor('case');
@@ -509,41 +506,52 @@ function createDocumentMaterializations(options) {
     markError.run(scopeType, scopeId, artifactKind, String(error && error.message || error).slice(0, 1000));
   }
 
-  function caseArtifacts(row) {
-    const full = backupData.caseData(db, row.id);
-    const data = parseJson(row.stammdaten_json, {});
+  function caseSnapshot(row) {
+    const label = String(row.label || `Fall ${String(row.id).slice(0, 8)}`).trim();
+    return {
+      full: backupData.caseData(db, row.id),
+      data: parseJson(row.stammdaten_json, {}),
+      prefix: `${stamp()} ${label}`
+    };
+  }
+
+  // Nur die ausdrücklich angeforderte Fallübergabe benötigt Arbeitsmappen.
+  // Die erzeugten Bytes gehen direkt ins ZIP, ohne Eintrag im Dateispeicher.
+  function handoverWorkbooks({full, data, prefix}) {
+    const simpleXlsx = require('../../shared/simple-xlsx');
     /* Audit 30.08.2026: rechtlicherBetreuer/vertretung tragen Personen-IDs - im
        menschenlesbaren Notfall-Abbild stuende sonst eine rohe UUID. Der Name kommt als
        Begleitfeld dazu (die ID bleibt, sie ist der Datenwert). */
     try {
-      const personen = require('../office/persons-routes');
       for (const feld of ['rechtlicherBetreuer', 'vertretung']) {
         if (!data[feld]) continue;
+        const personen = require('../office/persons-routes');
         const name = personen.personAnzeigeName(data[feld]);
         if (name && name !== data[feld]) data[`${feld}Name`] = name;
       }
     } catch (_e) { /* Abbild bleibt roh, wenn die Aufloesung scheitert */ }
-    const label = String(row.label || `Fall ${String(row.id).slice(0, 8)}`).trim();
-    const prefix = `${stamp()} ${label}`;
     const contacts = full.contacts.map((entry) => ({
       id: entry.id,
       ...parseJson(entry.data_json, {})
     }));
-    const definitions = [
+    return [
       {
         artifactKind: 'case-master-xlsx',
         name: `${prefix} Stammdaten.xlsx`,
         mime: XLSX_MIME,
-        source: data,
         bytes: simpleXlsx.workbook([{ name: 'Stammdaten', rows: [['Feld', 'Wert'], ...simpleXlsx.flatten(data)] }])
       },
       {
         artifactKind: 'case-addresses-xlsx',
         name: `${prefix} Adressverzeichnis.xlsx`,
         mime: XLSX_MIME,
-        source: contacts,
         bytes: simpleXlsx.workbook([tableSheet('Adressverzeichnis', contacts)])
-      },
+      }
+    ];
+  }
+
+  function caseArtifacts({full, data, prefix}) {
+    const definitions = [
       {
         artifactKind: 'case-backup-json',
         name: `${prefix} Sicherung.json`,
@@ -577,7 +585,8 @@ function createDocumentMaterializations(options) {
   // Die Übergaberoute prüft die Berechtigung vor dem Aufruf. Keine Dateien,
   // Versionsmarken oder Warteschlangeneinträge während der Erzeugung anlegen.
   function caseArtifactsForHandover(caseId) {
-    return caseArtifacts(liveCase(caseId)).map(({ artifactKind, name, mime, bytes }) => ({
+    const snapshot = caseSnapshot(liveCase(caseId));
+    return [...handoverWorkbooks(snapshot), ...caseArtifacts(snapshot)].map(({ artifactKind, name, mime, bytes }) => ({
       artifactKind, name: documents.cleanName ? documents.cleanName(name) : name, mime, bytes
     }));
   }
@@ -613,7 +622,7 @@ function createDocumentMaterializations(options) {
       }
     }
     const results = [];
-    const definitions = caseArtifacts(row);
+    const definitions = caseArtifacts(caseSnapshot(row));
     for (const item of definitions) {
       try {
         results.push({ ...publish({
@@ -652,15 +661,6 @@ function createDocumentMaterializations(options) {
     caseQueue.delete(String(row.id));
     knownCaseRevisions.set(String(row.id), revisionBefore);
     return results;
-  }
-
-  function officeWorkbook(data) {
-    const preferred = [
-      'office_profile', 'office_bank_accounts', 'persons', 'office_contacts',
-      'finance_entries', 'outgoing_invoices', 'private_vehicles', 'mileage_trips',
-      'betreuung_overview_entries'
-    ];
-    return simpleXlsx.workbook(preferred.map((table) => tableSheet(table, data.tables[table] || [])));
   }
 
   function runOffice(options) {
@@ -712,13 +712,6 @@ function createDocumentMaterializations(options) {
     const office = officeSource.office;
     const calendar = officeSource.calendar;
     const definitions = [
-      {
-        artifactKind: 'office-workbook',
-        name: `${stamp()} Betreuungsorganisation.xlsx`,
-        mime: XLSX_MIME,
-        source: office,
-        bytes: officeWorkbook(office)
-      },
       {
         artifactKind: 'office-backup-json',
         name: `${stamp()} Betreuungsorganisation.json`,
@@ -956,7 +949,11 @@ function createDocumentMaterializations(options) {
       recoveryKeyGeneration: Number(keyStatus.generation) || 0,
       recoveryKeySource: keyStatus.source,
       recoveryKeyError: keyStatus.error,
-      items: db.prepare('SELECT * FROM doc_materializations ORDER BY scope_type,scope_id,artifact_kind').all()
+      // Alte Arbeitsmappen sind historische Dateien und keine aktuellen
+      // Sicherungsstände. Ihre Indexeinträge und Originale bleiben erhalten.
+      items: db.prepare(`SELECT * FROM doc_materializations
+        WHERE artifact_kind NOT IN ('case-master-xlsx','case-addresses-xlsx','office-workbook')
+        ORDER BY scope_type,scope_id,artifact_kind`).all()
         .filter(row => row.scope_type !== 'case' || (!disabled && isLiveCaseId(row.scope_id)))
     };
   }

@@ -122,6 +122,9 @@ async function embeddedPdfBytes(id){const b64=__fontB64[id];return b64?__b64deco
 ${spreadJs}
 const SCHEMAS={annual_assets:${schemaJs}};
 `, sandbox, { filename: 'stubs.js' });
+  const periodSource = html.match(/\/\* report-periods:begin \*\/([\s\S]*?)\/\* report-periods:end \*\//);
+  assert.ok(periodSource, 'Zeitraum-Helfer in der ausgelieferten Einzeldatei fehlt.');
+  vm.runInContext(periodSource[1], sandbox, { filename: 'report-periods.js' });
   vm.runInContext(v230Js, sandbox, { filename: 'v230-block.js' });
   vm.runInContext(html.match(/^function documentSignatureLabel.*$/m)[0], sandbox, { filename: 'signature-label.js' });
 

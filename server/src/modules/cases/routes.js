@@ -345,8 +345,9 @@ router.use((req, res, next) => {
     try {
       const service = require('../documents/materializations').current();
       if (!service) return;
-      if (first && getCaseStmt.get(decodeURIComponent(first)) && typeof service.markCaseDirty === 'function') {
-        service.markCaseDirty(decodeURIComponent(first));
+      const target = res.locals.importedCaseId || (first && decodeURIComponent(first));
+      if (target && getCaseStmt.get(target) && typeof service.markCaseDirty === 'function') {
+        service.markCaseDirty(target);
       }
       if (typeof service.markOfficeDirty === 'function') service.markOfficeDirty();
     } catch (_error) { /* Der Revisionsscanner zieht den Stand notfalls nach. */ }
@@ -376,6 +377,8 @@ router.get('/', requireViewCases, (req, res) => {
   const sichtbar = erlaubt === null ? alle : alle.filter((c) => erlaubt.has(String(c.id)));
   res.json({ cases: sichtbar.map(publicCase) });
 });
+
+router.get('/cross-case', requireViewCases, require('./cross-case').handler(publicContact, publicDokuEntry));
 
 router.post('/', requireCaseManagement, (req, res) => {
   const { label, fileNumber } = req.body || {};
@@ -508,11 +511,13 @@ router.get('/:id/load', (req, res) => {
   if (!mayViewCases && !mayViewDocuments) {
     return res.status(403).json({ error: 'Keine Berechtigung, diesen Fall anzusehen.' });
   }
-  if (!getCaseStmt.get(req.params.id)) {
+  const record = mayViewCases ? caseStammdatenBody(req.params.id)
+    : db.prepare('SELECT id FROM live_cases WHERE id=?').get(req.params.id);
+  if (!record) {
     return res.status(404).json({ error: 'Fall nicht gefunden.' });
   }
-  res.json({
-    stammdaten: mayViewCases ? caseStammdatenBody(req.params.id) : null,
+  res.set('Cache-Control', 'private, no-store').json({
+    stammdaten: mayViewCases ? record : null,
     reports: mayViewDocuments ? caseReportsBody(req.params.id) : null,
     dokuEntries: mayViewCases ? caseDokuEntriesBody(req.params.id) : null,
     contacts: mayViewCases ? caseContactsBody(req.params.id) : null
@@ -536,9 +541,22 @@ router.get('/:id/remuneration-prefill', requireViewCases, (req, res) => {
   }
 });
 
+function canEditFromOverview(caseId, userId, windowId) {
+  return realtime?.canEditOverviewDeadline?.(caseId, userId, windowId) !== false;
+}
+
+const excelCompare = require('./excel-compare').create({
+  canEdit:canEditFromOverview, broadcast, storage:documentIntern.documentStorage, publicDokuEntry
+});
+router.get('/:id/excel-compare', requireViewCases, requireCaseManagement, excelCompare.preview);
+router.post('/:id/excel-compare', requireViewCases, requireEditCases, requireCaseManagement, excelCompare.apply);
+
+router.post('/:id/stammdaten/quick-entries', requireViewCases, requireEditCases,
+  require('./quick-entries').handler(canEditFromOverview, broadcast));
+
 router.patch('/:id/stammdaten/fristen/:deadlineId/status', requireViewCases, requireEditCases,
   (req, res, next) => {
-    if (realtime?.canEditOverviewDeadline?.(req.params.id, req.session.userId, req.get('X-Window-Id')) === false) {
+    if (!canEditFromOverview(req.params.id, req.session.userId, req.get('X-Window-Id'))) {
       return res.status(409).json({ error: 'Dieser Fall ist in einem anderen Fenster zur Bearbeitung geöffnet.' });
     }
     next();
@@ -948,6 +966,79 @@ router.put('/:id/access', requireCaseManagement, (req, res) => {
   res.json({ ownerUserId: owner, freigaben: sauber });
 });
 
+// Ein Neuimport trifft ausschließlich neu erzeugte IDs. Insbesondere gibt es
+// hier keinen Abgleich über Namen/Aktenzeichen und keine DELETE-Anweisungen.
+const importUserStmt = db.prepare('SELECT * FROM live_users WHERE id=? AND active=1 AND allow_online=1');
+// Kennungen, frühere Zellpositionen und ausstehende Client-Schreibvorgänge
+// gehören nicht in die neue Akte. Fachliche Felder bleiben unverändert.
+function importContentJson({id, caseId, case_id, _row, _pendingWrite, ...content}) {
+  return JSON.stringify(content);
+}
+const importNewCase = db.transaction((userId, input, reservation) => {
+  const { label, fileNumber, stammdaten, reports, dokuEntries, contacts, archiveOnImport } = input;
+  const id = crypto.randomUUID();
+  insertCaseStmt.run({ id, label, fileNumber, userId, stammdatenJson:importContentJson(stammdaten) });
+  if (archiveOnImport) {
+    db.prepare("UPDATE cases SET archived=1, archived_at=datetime('now'), archived_by=? WHERE id=?").run(userId, id);
+  }
+  for (const {reportId, data} of reports) {
+    insertReportStmt.run({ caseId:id, reportId, userId, dataJson:JSON.stringify(data) });
+  }
+  for (const [entries, statement] of [[dokuEntries, insertDokuStmt], [contacts, insertContactStmt]]) {
+    for (const entry of entries) {
+      const data = {...entry};
+      if (statement === insertDokuStmt) delete data.row;
+      statement.run({ id:crypto.randomUUID(), caseId:id, userId, dataJson:importContentJson(data) });
+    }
+  }
+  // Erst nach allen fachlichen INSERTs auf den Dateispeicher zugreifen.
+  // Im Cloud-Modus entstehen ausschließlich die Register im Index.
+  reservation.undo = documentIntern.documentStorage.reserveNewCaseRoot(id);
+  const storage = documentIntern.ensureCaseLayout(id, userId);
+  return { case:publicCase(getCaseWithName(id)), storage };
+});
+
+router.post('/import-new', requireCaseManagement, (req, res) => {
+  const user = importUserStmt.get(req.session.userId);
+  if (req.session.mode !== 'online' || !user ||
+      !require('../../middleware/authorization').hasPermission(user, 'online', 'caseManagement')) {
+    return res.status(403).json({ error:'Keine Berechtigung zum Import in die Fallverwaltung.' });
+  }
+  const { label, fileNumber = '', stammdaten, reports = [], dokuEntries = [], contacts = [],
+    archiveOnImport = false } = req.body || {};
+  const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const text = value => typeof value === 'string' && !/[\u0000-\u001f]/.test(value);
+  if (!text(label) || !label.trim() || !text(fileNumber) || !record(stammdaten) || typeof archiveOnImport !== 'boolean' ||
+      (Object.hasOwn(stammdaten, 'person') && !record(stammdaten.person)) ||
+      (Object.hasOwn(stammdaten, 'care') && !record(stammdaten.care)) ||
+      ![reports, dokuEntries, contacts].every(rows => Array.isArray(rows) && rows.every(record)) ||
+      reports.some(r => !text(r.reportId) || !r.reportId.trim() || pfadSicher.segmentVerboten(r.reportId) || !record(r.data)) ||
+      new Set(reports.map(r => r.reportId)).size !== reports.length) {
+    return res.status(400).json({ error:'Ungültige Fallbezeichnung, Stammdaten, Berichte, Dokumentationen oder Kontakte.' });
+  }
+  const reservation = {};
+  let result;
+  try {
+    result = importNewCase(req.session.userId, {
+      label:label.trim(), fileNumber:fileNumber.trim(), stammdaten, reports, dokuEntries, contacts, archiveOnImport
+    }, reservation);
+  } catch (error) {
+    try { reservation.undo?.(); }
+    catch {
+      return res.status(500).json({ error:'Import zurückgesetzt. Bitte den neuen Aktenordner auf Rückstände prüfen.' });
+    }
+    if (error.code === 'EEXIST') {
+      return res.status(409).json({ error:'Der Zielordner ist bereits belegt. Es wurde kein Fall importiert.' });
+    }
+    return res.status(500).json({ error:'Import fehlgeschlagen. Es wurde kein Fall angelegt.' });
+  }
+  res.locals.importedCaseId = result.case.id;
+  logAction(req, 'case.import-new', 'case', result.case.id, {
+    reportsCount:reports.length, dokuEntriesCount:dokuEntries.length, contactsCount:contacts.length, archiveOnImport
+  }, { caseId:result.case.id, kategorie:'aenderung', zweck:'betreuungsfuehrung' });
+  res.status(201).json(result);
+});
+
 router.post('/:id/migrate', requireCaseManagement, (req, res) => {
   const { id } = req.params;
   if (!getCaseStmt.get(id)) return res.status(404).json({ error: 'Fall nicht gefunden.' });
@@ -1101,8 +1192,7 @@ router.post('/:id/send-mail', requireEditDocuments, async (req, res) => {
 
 module.exports = router;
 module.exports.setRealtime = setRealtime;
-module.exports.canEditDeadline = (caseId, userId, windowId) =>
-  realtime?.canEditOverviewDeadline?.(caseId, userId, windowId) !== false;
+module.exports.canEditDeadline = canEditFromOverview;
 // Fuer serverseitige Blob-Schreibungen ausserhalb dieser Routen (MCP-Fernzugriff): offene
 // Betrachter des Falls sofort benachrichtigen. Message-Format siehe Client-handleMessage.
 module.exports.broadcastCase = broadcast;

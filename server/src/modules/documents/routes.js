@@ -21,7 +21,6 @@ const dokuAttachments = require('./case-note-attachments');
 const documentNames = require('./names');
 const documentTaxonomy = require('./taxonomy');
 const handoverPackage = require('../cases/handover-package');
-const backupData = require('../backup/portable-data');
 const operationCoordinator = require('./operation-coordinator');
 const {
   createDocumentStorage, joinRoot, overlappingRoot
@@ -38,7 +37,7 @@ const backupScheduler = require('../backup/document-backup');
 const {
   requireAuth, requireViewDocuments, requireEditDocuments, verifyPassword
 } = require('../../middleware/authentication');
-const { sichtbareFaelle } = require('../cases/case-visibility');
+const { sichtbareFaelle, darfSehen } = require('../cases/case-visibility');
 const { parseUserPermissions } = require('../../middleware/authorization');
 
 const router = express.Router();
@@ -815,6 +814,63 @@ function purgeExpiredTrash() {
 }
 
 /* ------------------------------ Baum & Liste ------------------------------ */
+// Pfade ausschließlich aus dem ausgewählten Ordnerbaum bilden. Ein beschädigter
+// Verweis darf weder in eine andere Akte führen noch den Aufruf blockieren.
+const folderNamesStmt = db.prepare('SELECT id, parent_id, name FROM live_doc_folders WHERE area = ? AND case_id = ?');
+function relativeFolderPaths(scope, rootId = '') {
+  const folders = new Map(folderNamesStmt.all(scope.area, scope.caseId).map(folder => [folder.id, folder]));
+  const paths = new Map([[rootId, '']]);
+  return folderId => {
+    if (rootId && !folders.has(rootId)) return null;
+    if (paths.has(folderId)) return paths.get(folderId);
+    const seen = new Set(), parts = [];
+    let id = folderId;
+    while (id !== rootId) {
+      const folder = folders.get(id);
+      if (!folder || seen.has(id)) {
+        // In der Gesamtansicht bleiben verwaiste Dateien ohne Pfad auffindbar.
+        // Einem Teilbaum lassen sie sich nicht verlässlich zuordnen.
+        paths.set(folderId, rootId ? null : '');
+        return paths.get(folderId);
+      }
+      seen.add(id);
+      parts.push(folder.name);
+      id = folder.parent_id;
+    }
+    const result = parts.reverse().join('/');
+    paths.set(folderId, result);
+    return result;
+  };
+}
+
+// Für die Dokumentenauswahl genügen Namen und Metadaten. Keine Dateiprüfung
+// pro Zeile, auch bei einer ausschließlich in der Cloud geführten Ablage.
+const editorFilesStmt = db.prepare(`
+  SELECT id, name, updated_at AS updatedAt, mime_type AS mimeType, folder_id
+  FROM live_doc_files
+  WHERE area = 'case' AND case_id = ? AND deleted_at = '' AND (visibility <> 'admin' OR ? = 1)
+    AND NOT (managed = 1 AND artifact_kind IN ('case-master-xlsx','case-addresses-xlsx'))
+  ORDER BY updated_at DESC, id
+`);
+router.get('/editor-index', requireViewDocuments, (req, res) => {
+  const { caseId, area = 'case' } = req.query;
+  if (area !== 'case' || typeof caseId !== 'string' || !caseId.trim()) {
+    return res.status(400).json({ error: 'Eine Fallakte ist erforderlich.' });
+  }
+  const rights = parseUserPermissions(req.liveDocumentUser).online;
+  // Das Explorer-Recht für sämtliche Akten erweitert die Fallauswahl des
+  // Editors nicht. Die konkrete Akte muss auch dort geöffnet werden dürfen.
+  if ((!req.session.isAdmin && (!rights.menuFileExplorer || !rights.viewCases)) ||
+      !darfSehen(req.session, caseId)) {
+    return res.status(403).json({ error: 'Kein Zugriff auf die Dokumente dieser Fallakte.' });
+  }
+  if (!caseExistsStmt.get(caseId)) return res.status(404).json({ error: 'Fall nicht gefunden.' });
+  const pathOf = relativeFolderPaths({area, caseId});
+  const files = editorFilesStmt.all(caseId, req.session.isAdmin ? 1 : 0)
+    .map(({folder_id, ...file}) => ({...file, pfad: pathOf(folder_id)}));
+  res.json({ caseId, files });
+});
+
 router.get('/tree', requireViewDocuments, (req, res) => {
   const scope = scopeFromReq(req, res); if (!scope) return;
   purgeExpiredTrash();
@@ -2848,7 +2904,7 @@ function handoverFolderParts(rows) {
   return parts;
 }
 
-function handoverCaseData(caseRow, generatedAt, documents) {
+function handoverCaseData(caseRow, generatedAt) {
   return {
     format: 'Betreuungsbuero-Falldaten',
     schemaVersion: 1,
@@ -2895,14 +2951,6 @@ function handoverCaseData(caseRow, generatedAt, documents) {
       data: handoverJson(row.data_json),
       createdAt: String(row.created_at || ''),
       updatedAt: String(row.updated_at || '')
-    })),
-    documents: documents.map((document) => ({
-      fileId: document.fileId,
-      path: document.path,
-      name: document.name,
-      mimeType: document.mimeType,
-      size: document.size,
-      sha256: document.sha256
     }))
   };
 }
@@ -3032,21 +3080,19 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
   if (!fallErlaubt(req.session, caseId)) {
     return res.status(403).json({ code: 'CASE_FORBIDDEN', error: 'Keine Berechtigung für diese Fallakte.' });
   }
-  let generated = [];
-  // Vor einer rechtlichen Herausgabe wird die lesbare Sicherung im Register 01
-  // ohne Entprellzeit auf den aktuellen Stand gebracht.
+  const generatedAt = new Date();
+  let generated, fullCaseBackup, caseData;
+  // Nur auf ausdrückliche Anforderung entstehen aktuelle Arbeitsmappen direkt
+  // für das Paket. Lokale und Cloud-Akten verwenden denselben SQLite-Stand.
   try {
     const materializations = require('./materializations').current();
-    if (cloudOnly() && !materializations) throw new Error('Der Dienst für aktuelle Fallabbilder ist nicht verfügbar.');
-    if (materializations && cloudOnly()) {
-      generated = materializations.caseArtifactsForHandover(caseId);
-    } else if (materializations) {
-      const materializationResult = materializations.runCase(caseId);
-      const materializationErrors = (materializationResult || []).filter((entry) => entry && entry.error);
-      if (materializationErrors.length) {
-        throw new Error(materializationErrors[0].error);
-      }
-    }
+    if (!materializations) throw new Error('Der Dienst für aktuelle Fallabbilder ist nicht verfügbar.');
+    generated = materializations.caseArtifactsForHandover(caseId);
+    // Vor den asynchronen Cloud-Abrufen alle Inhalte aus demselben Stand
+    // erfassen. Beide Sicherung.json im Paket verwenden dieselben Bytes.
+    fullCaseBackup = generated.find(item => item.artifactKind === 'case-backup-json')?.bytes;
+    if (!Buffer.isBuffer(fullCaseBackup) || !fullCaseBackup.length) throw new Error('Aktuelle Fallsicherung fehlt.');
+    caseData = handoverCaseData(caseRow, generatedAt);
   } catch (error) {
     return res.status(409).json({
       code: 'HANDOVER_MATERIALIZATION_FAILED',
@@ -3088,9 +3134,14 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
 
   const folderRows = folderAllStmt.all('case', caseId);
   const folderParts = handoverFolderParts(folderRows);
-  const fileRows = db.prepare(
-    "SELECT * FROM live_doc_files WHERE area='case' AND case_id=? AND deleted_at='' ORDER BY name COLLATE NOCASE"
-  ).all(caseId);
+  // Historische verwaltete Abbilder bleiben am Speicherort. Eigene Dateien,
+  // auch gleichartig benannte Excel-Originale, gehören weiterhin zur Übergabe.
+  const fileRows = db.prepare(`
+    SELECT * FROM live_doc_files WHERE area='case' AND case_id=? AND deleted_at=''
+      AND NOT (managed=1 AND artifact_kind IN ('case-master-xlsx','case-addresses-xlsx','case-backup-json','case-passphoto'))
+    ORDER BY name COLLATE NOCASE
+  `).all(caseId);
+  const expectedCount = fileRows.length + generated.length;
   const documents = [];
   const missing = [];
   const usedPaths = new Map();
@@ -3098,7 +3149,6 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
   try {
     let cloudBytes = 0;
     for (const row of fileRows) {
-      if (generated.length && row.managed && ['case-master-xlsx','case-addresses-xlsx','case-backup-json','case-passphoto'].includes(row.artifact_kind)) continue;
       const logicalPath = handoverPackage.safeZipPath(
         ['Fallakte', ...folderParts(row.folder_id), String(row.name || 'Unbenannt')].join('/')
       );
@@ -3197,9 +3247,9 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
   if (missing.length) {
     return res.status(409).json({
       code: 'HANDOVER_FILES_MISSING',
-      error: `Das Übergabepaket wurde nicht erstellt: ${missing.length} von ${fileRows.length} Dokument(en) fehlen.`,
+      error: `Das Übergabepaket wurde nicht erstellt: ${missing.length} von ${expectedCount} Dokument(en) fehlen.`,
       caseId,
-      expectedCount: fileRows.length,
+      expectedCount,
       includedCount: documents.length,
       missingCount: missing.length,
       missing
@@ -3217,13 +3267,14 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
     }
   };
   try {
-    const generatedAt = new Date();
+    caseData.documents = documents.map(({fileId, path, name, mimeType, size, sha256}) =>
+      ({fileId, path, name, mimeType, size, sha256}));
     const artifacts = handoverPackage.buildHandoverArtifacts({
       caseLabel: caseRow.label,
       generatedAt,
       documents,
-      caseData: handoverCaseData(caseRow, generatedAt, documents),
-      fullCaseBackup: backupData.caseData(db, caseId)
+      caseData,
+      fullCaseBackup
     });
     const entries = [
       ...documents.map((document) => ({
@@ -3259,8 +3310,8 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
         code: 'HANDOVER_FILES_MISSING',
         error: `Das Übergabepaket wurde nicht erstellt: ${result.fehlend} Dokument(e) verschwanden während des Lesens.`,
         caseId,
-        expectedCount: fileRows.length,
-        includedCount: fileRows.length - result.fehlend,
+        expectedCount,
+        includedCount: expectedCount - result.fehlend,
         missingCount: result.fehlend,
         missing: concurrentlyMissing
       });
@@ -3302,8 +3353,8 @@ router.get('/falluebergabe-zip', requireViewDocuments, async (req, res, next) =>
         code: 'HANDOVER_FILES_MISSING',
         error: 'Das Übergabepaket wurde nicht erstellt: Eine Datei verschwand während der Paketerstellung.',
         caseId,
-        expectedCount: fileRows.length,
-        includedCount: Math.max(0, fileRows.length - 1),
+        expectedCount,
+        includedCount: Math.max(0, expectedCount - 1),
         missingCount: 1,
         missing: [{
           fileId: '',
@@ -3397,22 +3448,13 @@ router.get('/ordner-zip', requireViewDocuments, (req, res, next) => {
 router.get('/ordner-dateien', requireViewDocuments, (req, res, next) => {
   const scope = scopeFromReq(req, res); if (!scope) return;
   const wurzelId = String(req.query.folderId || '');
-  const alle = folderAllStmt.all(scope.area, scope.caseId);
-  const kette = new Map();
-  function pfadVon(fid) {
-    if (!fid) return [];
-    if (kette.has(fid)) return kette.get(fid);
-    const o = alle.find((x) => String(x.id) === String(fid));
-    const seg = o ? pfadVon(String(o.parent_id || '')).concat(String(o.name || '')) : [];
-    kette.set(fid, seg);
-    return seg;
-  }
-  const basis = wurzelId ? pfadVon(wurzelId) : [];
-  const drin = (fid) => { const seg = pfadVon(String(fid || '')); return !wurzelId || (seg.length >= basis.length && basis.every((s, i) => seg[i] === s)); };
-  const rows = db.prepare("SELECT id, name, mime_type, size, sha256, folder_id, updated_at, cloud_mount_id FROM live_doc_files WHERE area = ? AND case_id = ? AND deleted_at = ''").all(scope.area, scope.caseId)
-    .filter((r) => drin(r.folder_id))
+  const pfadVon = relativeFolderPaths(scope, wurzelId);
+  const rows = db.prepare(`SELECT id, name, mime_type, size, sha256, folder_id, updated_at, cloud_mount_id
+    FROM live_doc_files WHERE area = ? AND case_id = ? AND deleted_at = '' AND (visibility <> 'admin' OR ? = 1)`)
+    .all(scope.area, scope.caseId, req.session.isAdmin ? 1 : 0)
+    .filter((r) => pfadVon(r.folder_id) !== null)
     .map((r) => ({ id: r.id, name: r.name, mimeType: r.mime_type, size: r.size, sha256: r.sha256 || '', updatedAt: r.updated_at,
-      pfad: pfadVon(String(r.folder_id || '')).slice(basis.length).join('/'), available: !!r.cloud_mount_id || !!findBlobPath(r) }));
+      pfad: pfadVon(r.folder_id), available: !!r.cloud_mount_id || !!findBlobPath(r) }));
   rows.sort((a, b) => (a.pfad + '/' + a.name).localeCompare(b.pfad + '/' + b.name, 'de'));
   res.json({ files: rows, expectedCount: rows.length, missingCount: rows.filter((row) => !row.available).length });
 });
@@ -5536,9 +5578,13 @@ router.post('/export-ablage', requireEditDocuments, (req, res) => {
   const monatRoh = String(req.body?.monat || '');
   const monat = /^(0[1-9]|1[0-2])$/.test(monatRoh) ? monatRoh : String(new Date().getMonth() + 1).padStart(2, '0');
   const reportId = String(req.body?.reportId || '').slice(0, 120);
+  // Für nachträgliche Ausgaben zählt der Zeitraum des ausgegebenen Dokuments.
+  const { from, to } = req.body?.reportPeriod || {};
+  const dated = typeof from === 'string' && typeof to === 'string' && from <= to
+    && documentTaxonomy.parseDatum(from)?.iso === from && documentTaxonomy.parseDatum(to)?.iso === to;
   const teile = documentTaxonomy.exportBerichtPfad(
     reportId,
-    scope.area === 'case' ? exReportPeriod(scope.caseId) : '',
+    scope.area === 'case' ? (dated ? { from, to } : exReportPeriod(scope.caseId)) : '',
     Number(jahr)
   ) || documentTaxonomy.ordnerPfad('11', EXPORT_ORDNER, jahr, monat);
   const folderId = ordnerSicherstellen(scope.area, scope.caseId, teile);

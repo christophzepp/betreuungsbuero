@@ -220,7 +220,10 @@ test('v0.7 exportiert die Formate der Texteditoren in PDF', {timeout: 180000}, a
     });
     for (const id of ['care_application_zepp', 'care_change_zepp']) await t.test('Lange Angaben ' + id, async () => {
       const pdf = await render(id, 'letterhead');
-      assert.ok(pdf.find('ErsterHinweis').y - pdf.find('ZweiterHinweis').y >= 30);
+      // Die PDF darf den Feldtitel und die erste Zeile als einen Textlauf ausgeben.
+      const first = pdf.items.find(i => /^(?:Ergänzende Hinweise: )?ErsterHinweis$/.test(i.text));
+      assert.ok(first && first.y - pdf.find('ZweiterHinweis').y >= 30);
+      if (id === 'care_application_zepp') assert.match(pdf.text, /Ergänzende Hinweise: ErsterHinweis/);
       assert.equal(pdf.items.filter(t => t.text === 'WeitererHinweis').length, 65);
       assert.ok(pdf.find('LetzterHinweis').page >= 2);
       assert.ok(pdf.items.filter(t => t.text.includes('Hinweis')).every(i => i.y >= 88));

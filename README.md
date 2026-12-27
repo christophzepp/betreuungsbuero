@@ -141,6 +141,14 @@ die Anwendung nutzbar.
 | **Außendienst** | Ein verschlüsseltes Fallpaket wird für einen Außentermin mitgenommen und anschließend zurückgespielt. |
 | **Demo** | Fiktive Vorführfälle werden getrennt von den Arbeitsdaten bereitgestellt. |
 
+Ab [0.8.2](docs/releases/v0.8.2.md) arbeitet der Online-Modus direkt mit der Serverdatenbank.
+Zum Anlegen eines Falls lassen sich Stammdaten und Adressverzeichnis gemeinsam auswählen.
+Für bestehende Akten gibt es unter **Fallorganisation → Excel-Abgleich** eine
+[Vorschau mit Einzelauswahl und optionaler KI-Zweitmeinung](docs/releases/v0.8.2.md#excel-abgleich-für-bestehende-fälle).
+Excel-Dateien entstehen bei einem ausdrücklich gestarteten Export. Frühere automatisch
+erzeugte Arbeitsmappen bleiben als Altbestand erhalten und werden nicht fortgeschrieben.
+Für die vollständige Wiederherstellung des Servers ist weiterhin die technische Sicherung nötig.
+
 Im lokalen Modus kann direkt über **„Leeren Fall anlegen“** begonnen werden. Externe Excel-
 Vorlagen sind dafür nicht erforderlich: Stammdatenblatt und Adressverzeichnis werden aus den
 integrierten Vorlagen erzeugt. Die lokale Gesamtsicherung enthält je Fall die JSON-
@@ -189,10 +197,9 @@ das Container-Image.
 
 ## Veröffentlichungskanäle
 
-Die aktuelle Freigabe ist [Betreuungsbüro 0.8.0](https://github.com/christophzepp/betreuungsbuero/releases/tag/v0.8.0).
-Die [Release Notes](docs/releases/v0.8.0.md) erklären das Update, den Wechsel von der Beta,
-die zentrale Editorwahl, die [DAV-Verbindungen](docs/schnittstellen/dav-07.md)
-und die neuen Anbindungen an Notizdienste und Actual Budget.
+Die aktuelle Freigabe ist [Betreuungsbüro 0.8.2](https://github.com/christophzepp/betreuungsbuero/releases/tag/v0.8.2).
+Die [Release Notes](docs/releases/v0.8.2.md) erklären das Update, die direkte Arbeit mit der
+Serverdatenbank und den Excel-Abgleich für bestehende Akten.
 
 | Kanal | Container-Image | Zweck |
 | --- | --- | --- |
@@ -200,7 +207,7 @@ und die neuen Anbindungen an Notizdienste und Actual Budget.
 | Stable | `ghcr.io/christophzepp/betreuungsbuero:stable` | Freigegebene Versionen |
 
 Änderungen am Branch `develop` erzeugen automatisch ein neues Beta-Image. Ein Versions-Tag wie
-`v0.8.0` erzeugt ein Stable-Image mit den Tags `stable`, `0.8.0` und `0.8`. Beide Images werden
+`v0.8.2` erzeugt ein Stable-Image mit den Tags `stable`, `0.8.2` und `0.8`. Beide Images werden
 für `linux/amd64` und `linux/arm64` gebaut und vor der Veröffentlichung durch einen
 Container-Starttest geprüft.
 

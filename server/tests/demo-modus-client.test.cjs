@@ -254,11 +254,39 @@ test('Online-Grundlage, 5. Runde: Badge D, Mail-Karte, Fallwechsler-Brücke, Ban
   /* Chat-Totmann-Uhr gilt auch für die Demo-WebSocket. */
   assert.ok(HTML.includes('if(!window.__wieOnline()||!ws)return;'),
     'Heartbeat/Totmann-Uhr lassen die Demo-Chatverbindung wieder unbewacht');
-  /* Sidebar-Suche und Fallübersicht speisen sich aus Registry bzw. Übungspostfach. */
-  assert.ok(HTML.includes("faelle=(window.caseRegistry||[]).map(r=>({id:r.id,label:r.label,fileNumber:r.fileNumber||''}))"),
-    'Die Fallsuche der Seitenleiste ist in der Vorführung wieder leer');
   assert.match(HTML, /window\.__mxDemoCaseMessages=function\(caseLabel\)\{/,
     'Die Fall-E-Mails der Fallübersicht fehlen der Vorführung');
+});
+
+test('Fallkopf und Menüsuche lesen Demo-Fälle ausschließlich aus der aktiven RAM-Registry',async()=>{
+  const region=(start,end)=>{
+    const i=HTML.indexOf(start),j=HTML.indexOf(end,i+start.length);
+    assert.ok(i>=0&&j>i,start);
+    return HTML.slice(i,j);
+  };
+  const registry=[
+    {id:'demo-a',label:'Eva Beispiel',fileNumber:'XY 42',state:{}},
+    {id:'demo-b',label:'Mara Muster',fileNumber:'XY 21',state:{}},
+    {id:'demo-c',label:'Eva Beispiel',fileNumber:'XY 40',state:{},archived:true},
+  ];
+  const window={__appMode:'local',__demoModus:true,caseRegistry:registry,
+    __activeServerCaseId:'alt',caseIdentityOf:()=>registry[0].id,
+    __onlineCaseSync:{list:()=>assert.fail('Serverabruf im Demo-Modus')}};
+  const picker=region('<script id="mobile-document-library-v1">','</script>');
+  const code=[
+    region('function normalizeNavSearchText(v){','const NAV_SEARCH_SYNONYMS='),
+    picker.slice(picker.indexOf('  const norm ='),picker.indexOf('  function draftDate(')),
+    picker.slice(picker.indexOf('  function caseGuard('),picker.indexOf('  async function switchCase(')),
+    'window.__mainMenuCases={list:caseChoices};',
+    region('async function searchMenuCases(','</script>'),
+    'searchMenuCases'
+  ].join('\n');
+  const search=require('node:vm').runInNewContext(code,{window,state:{},navSearchLauf:2});
+  assert.deepStrictEqual(Array.from(await search('Eva',2),c=>c.id),['demo-a']);
+  assert.deepStrictEqual(Array.from(await search('XY 21',2),c=>c.id),['demo-b']);
+  assert.equal((await search('XY',1)).length,0);
+  window.__menuPermissionAllowed=key=>key!=='menuCaseOrgCases';
+  assert.equal((await search('XY',2)).length,0);
 });
 
 test('Bürovorlagen: generell umbenannt, Alt-Erkennung unangetastet', () => {

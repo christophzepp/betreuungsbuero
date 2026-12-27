@@ -44,7 +44,7 @@ function speicherStub(anfang) {
 test('Gesamtsicherung: die ZIP-JSON entsteht aus der ANGEREICHERTEN Sammlung', () => {
   /* Sektion exakt wie html-runtime-modes.test.cjs geschnitten - dort gilt weiterhin das
      Verbot von /api/admin/-Text; die Anreicherung darf also nur AUFGERUFEN werden. */
-  const zip = schnipsel('  window.downloadAllCasesZip=async function(){', '\n\n  /* ===== Sammel-Indikator:');
+  const zip = schnipsel('  window.downloadAllCasesZip=async function(options={}){', '\n\n  /* ===== Sammel-Indikator:');
   assert.ok(zip.includes("typeof window.__bueroorgCollectDataAngereichert==='function'?window.__bueroorgCollectDataAngereichert():window.__bueroorgCollectData()"),
     'Die ZIP sammelt weiterhin roh - ihre JSON bleibt hinter dem Einzel-Export zurueck');
   assert.doesNotMatch(zip, /\/api\/admin\//, 'Kein /api/admin/-Text in der ZIP-Sektion (Pin des Betriebsarten-Pruefstands)');

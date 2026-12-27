@@ -86,7 +86,9 @@ test('Online-Fallstart lädt den aktiven Fall vor Panel-Render und Hintergrund-P
   assert.match(body, /serverCasesFetchInFlight/);
   assert.match(body, /priorityFetch\('\/api\/cases'/);
   assert.match(body, /priorityFetch\(`\/api\/cases\/\$\{encodedCaseId\}\/load`/);
-  assert.match(body, /priorityFetch\('\/api\/templates\/stammdaten'/);
+  const opening = region('  async function openServerCase(caseId,label,options={}){', '  function newCaseFormHTML(prefill)');
+  assert.match(opening, /await prepareOnlineSuggestions\(\)/);
+  assert.doesNotMatch(opening, /loadBlankTemplates|\/api\/templates|XLSX/);
   assert.match(body, /beginInitialCaseBoot\(\);/);
   assert.match(body, /finishInitialCaseBoot\(\);/);
   assert.match(

@@ -49,6 +49,20 @@ test('Falldaten: Neuladen warnt bei offenen Änderungen, pagehide verwirft sie n
 test('Falldaten: Background- und Online-Ereignis sichern noch ausstehende Eingaben',async()=>{
  const {c,server,listeners}=client();c.state.caseData.healthInfo.notes='Hintergrund';c.document.visibilityState='hidden';listeners.get('document:visibilitychange')();await c.__saveCaseNow();assert.equal(server.a.healthInfo.notes,'Hintergrund');c.state.caseData.healthInfo.notes='Wieder online';listeners.get('online')();await c.__saveCaseNow();assert.equal(server.a.healthInfo.notes,'Wieder online');
 });
+test('Online-Schließen schützt unbestätigte Berichte und Rechnungslegung unabhängig vom lokalen Excel-Status',()=>{
+ const {c,listeners}=client();
+ const warn=()=>{const event={preventDefault(){this.prevented=true}};listeners.get('beforeunload')(event);return !!event.prevented};
+ c.state.reports.initial={fields:{text:'Anfang'},meta:{}};
+ c.__onlineRealtime.joinCase('a');
+ assert.equal(warn(),false);
+ c.state.reports.initial.fields.text='Änderung';
+ assert.equal(warn(),true);
+ c.state.reports.initial.fields.text='Anfang';
+ assert.equal(warn(),false);
+ c.state.accounting={entries:[{amount:1}]};
+ c.__accPack=()=>c.state.accounting;
+ assert.equal(warn(),true);
+});
 test('Falldaten: Fallwechsel-Flush verschluckt Speicherfehler nicht',async()=>{
  const {c}=client();c.state.caseData.healthInfo.notes='Ungespeichert';c.fetch=async()=>new Response('{}',{status:503});await assert.rejects(c.__onlineRealtime.flush(),/503/);assert.equal(c.__onlineRealtime.zustand().fall,'a');
 });

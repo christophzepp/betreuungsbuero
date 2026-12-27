@@ -105,12 +105,26 @@ test('Mehrfallimport: ein Ordner voller JSON-Dateien wird erkannt (ausgefuehrt)'
   assert.match(meldungen.join(' '), /2 von 3 Fällen/);
 });
 
-test('Der Datei-Weg bietet die JSON als eigenstaendigen Weg an', () => {
-  assert.match(html, /Eine JSON-Datensicherung einlesen\?[\s\S]{0,200}nur die JSON-Datei/,
-    'die Rückfrage bietet den JSON-Weg nicht an');
-  /* Ohne Excel-Rueckfall darf eine unlesbare JSON keinen leeren Fall erzeugen. */
-  assert.ok(html.includes("if(gelesen===false&&!masterFile){toast('Die gewählte Datei ist keine lesbare Fall-Datensicherung.');return}"),
-    'eine unlesbare JSON wuerde einen leeren Fall anlegen');
+test('Dateiauswahl erkennt eine einzelne Fall-JSON und weist gemischte oder unvollständige Quellen ab', async () => {
+  const code=schnitt('async function migrateServerCaseFromFiles(){','async function migrateServerCaseFromZip(){','Dateiauswahl');
+  const imported=[],created=[],opened=[];
+  assert.ok(html.includes('id="onlineMigrateFilesInput"')&&html.includes('accept=".xlsx,.xlsm,.json" multiple'));
+  let files;
+  const read=vm.runInNewContext(code+'\nmigrateServerCaseFromFiles',{
+    demoSperre:()=>false,canStartMigration:()=>true,toast:()=>{},freshMigrationState:()=>{},
+    document:{getElementById(id){assert.equal(id,'onlineMigrateFilesInput');return {}}},
+    pickFolderFiles:async()=>files,importProject:async file=>{imported.push(file.name);return file.valid},
+    migrationDefaultsFromState:()=>({label:'Test'}),askMigrationCaseInfo:async data=>data,applyMigrationInfoToState:()=>{},
+    migrateCurrentStateAsServerCase:async(label,opt)=>{created.push([label,opt.fromExcel]);return 'neu'},
+    openServerCase:async id=>opened.push(id),renderServerCasesPanel:()=>{}
+  });
+  const json={name:'Akte.JSON',valid:true},master={name:'Stamm.xlsx'};
+  for(files of [null,[master],[json,master],[json,json],[{name:'defekt.json',valid:false}]])await read();
+  assert.deepEqual(created,[]);
+  files=[json];await read();
+  assert.deepEqual(imported,['defekt.json','Akte.JSON']);
+  assert.deepEqual(created,[['Test',false]]);
+  assert.deepEqual(opened,['neu']);
   /* Der flache Ordner darf nicht mehr pauschal abgewiesen werden. */
   assert.ok(!html.includes("toast('Im gewählten Ordner wurden keine Fall-Unterordner gefunden.')"),
     'die alte Sackgassen-Meldung lebt noch');

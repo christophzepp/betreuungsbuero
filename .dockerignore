@@ -46,7 +46,9 @@ deploy
 mockups
 extension
 server/tests
-server/docs
+server/docs/*
+!server/docs/NOTFALL-KURZANLEITUNG.txt
+!server/docs/NOTFALL-WIEDERHERSTELLUNG.txt
 coverage
 *.tar.gz
 *.zip

@@ -108,7 +108,7 @@ assert.match(streamUpload, /if\(!stromHasServer\(\)\)throw new Error\('Der zentr
 assert.match(streamUpload, /if\(stromHasServer\(\)\)try\{pruefen\(\)/);
 
 const legacyExport = section(
-  '  window.downloadAllCasesZip=async function(){',
+  '  window.downloadAllCasesZip=async function(options={}){',
   '\n\n  /* ===== Sammel-Indikator:',
   'Lokaler Arbeitsdatenexport'
 );

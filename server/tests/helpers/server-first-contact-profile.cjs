@@ -72,7 +72,7 @@ module.exports = async function contactProfile(t, { prepare, request, setActor, 
           c.lastSyncedCaseData = clone(c.combinedStammdatenView());
         } };
         c.__onlineRealtime.flush = async () => c.flushStammdatenSync({ strict: true, caseId: c.__activeServerCaseId });
-        new vm.Script(region('function frSave(', '\n') + '\n' + region('async function frWithCase(', '// Öffentlicher Name des generischen Cross-Case-Schreibhelfers')).runInContext(c);
+        new vm.Script(region('function frSave(', '\n') + '\n' + region('async function frWithCase(', 'try{window.__withCaseWrite=frWithCase;')).runInContext(c);
         c.__withCaseWrite = c.frWithCase;
       }
       return c;
@@ -234,7 +234,10 @@ module.exports = async function contactProfile(t, { prepare, request, setActor, 
   });
   await check('Kontaktprofil online: fehlgeschlagener Fallwechsel darf den aktiven Fall nicht als Schreibziel verwenden', async () => {
     const x = await client('online'); x.c.__onlineCaseSync.open = async () => {}; await x.open(other); const before = clone(x.c.state);
-    await assert.rejects(x.save(), /Fall.*geändert|erneut öffnen/); assert.deepEqual(clone(x.c.state), before); assert.equal(x.calls.length, 0);
+    await assert.rejects(x.save(), /Der Zielfall ist nicht zur Bearbeitung geöffnet\.$/);
+    assert.deepEqual(clone(x.c.state), before);
+    assert.equal(x.calls.length, 0);
+    assert.equal(x.c.frWithCase.busy, false);
   });
   await check('Kontaktprofil online: tatsächlicher Fallwechselhelfer speichert im berechtigten Zielfall und kehrt zurück', async () => {
     const x = await client('online'), id = 'sf-kontaktprofil-ziel', data = caseState(id).caseData;

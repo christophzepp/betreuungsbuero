@@ -169,11 +169,21 @@ test('Editor-Oberflaeche: Kernfunktionen sind veroeffentlicht', () => {
 
 /* ─── Review-Befunde vom 24.08.2026 (adversarialer Review), behoben und abgesichert ─── */
 
-test('XSS-Schutz: das Kürzel wird in der Seitenleiste escaped', () => {
-  /* Beide Nav-Renderer escapen jetzt r.icon (vorher roh -> gespeicherte XSS ueber katalog.icon). */
+test('XSS-Schutz für Kürzel und Titel in Seitenleiste, Suche und Dokumenteneditor', () => {
   const roh = (html.match(/<span>\$\{r\.icon\}<\/span>/g) || []).length;
   assert.equal(roh, 0, 'r.icon wird irgendwo unescaped gerendert');
-  assert.ok(html.includes('<span>${esc(r.icon)}</span>'), 'esc(r.icon) fehlt in der Nav');
+  const nav = region('function navGroupsHTML(', 'function wireNavContainer(', 'Navigation');
+  assert.ok(nav.includes('data-document-picker'));
+  assert.doesNotMatch(nav, /r\.(icon|title)|REPORTS/);
+  const hit = region('function navHitHTML(o)', 'function navSearchAbschnitt', 'Suchtreffer');
+  const result = vm.runInNewContext(hit+';navHitHTML({icon:"<b>AB</b>",titel:"<i>Formular</i>"})', {
+    esc: text => text.replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  });
+  assert.ok(result.includes('&lt;b&gt;AB&lt;/b&gt;'));
+  assert.ok(result.includes('&lt;i&gt;Formular&lt;/i&gt;'));
+  const picker = region('<script id="mobile-document-library-v1">', '</script>', 'Dokumenteneditor');
+  assert.ok(picker.includes('el.textContent = label'));
+  assert.doesNotMatch(picker, /innerHTML.*(?:\.title|\.icon|\.label|\.name)/);
 });
 
 test('XSS-Schutz: __cfNormalisieren entfernt gefaehrliche Zeichen und kappt Laengen', () => {

@@ -120,7 +120,8 @@ function createRealtimeServer(httpServer) {
   }
 
   function broadcast(caseId, message, exceptWs) {
-    const text = JSON.stringify(message);
+    // Beim Eintreffen kann der Empfänger bereits eine andere Akte geöffnet haben.
+    const text = JSON.stringify({ ...message, caseId });
     for (const client of roomOf(caseId)) {
       if (client === exceptWs) continue;
       /* try/catch wie in allen anderen Sendeschleifen dieser Datei: wirft send() auf einem

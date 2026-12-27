@@ -115,10 +115,11 @@ async function fuehreExportAus(cfg) {
   ctx.rowsToOds = () => new Uint8Array(0);
   ctx.curatedFachCsvEntries = () => [];
   ctx.phase4ZipStore = (entries) => { protokoll.zipEntries = Array.from(entries); return new Uint8Array([80, 75, 3, 4]); };
-  /* Wie im Original entsteht das Datensicherung.json waehrend die Schleife `state` auf den
-     jeweiligen Fall getauscht hat - der Stub serialisiert genau diesen Zustand. So ist messbar,
-     WELCHER Datenstand (frisch inkl. accounting oder nicht) im JSON des Falls landet. */
+  // Online wird ausschließlich die übergebene Kopie verarbeitet. Die lokalen
+  // Download-Hooks und der sichtbare Arbeitsstand müssen unangetastet bleiben.
+  ctx.__caseExportSnapshot = source => structuredClone(source);
   ctx.captureDownloadDuring = async (fn) => {
+    assert.notEqual(cfg.modus, 'online');
     await fn();
     return new TextEncoder().encode(JSON.stringify((ctx.state && ctx.state.caseData) || {}));
   };
@@ -165,6 +166,13 @@ async function fuehreExportAus(cfg) {
   if (cfg.modus === 'online') {
     let laufend = 0;
     ctx.__onlineCaseSync = {
+      exportBooks: () => new Map(),
+      buildOnlineWorkbook: async (kind,data) => {
+        assert.equal(ctx.state, cfg.aktivState || null);
+        assert.equal(ctx.parsedMasterArchive, null);
+        assert.equal(ctx.parsedAddressArchive, null);
+        return new TextEncoder().encode(JSON.stringify({ kind, person: data.caseData.person }));
+      },
       list: async (force) => { protokoll.listAufrufe.push(force); return cfg.fallListe || []; },
       preloadCache: async () => { protokoll.preloadCacheAufrufe++; },
       fetchState: async (id) => {
@@ -176,7 +184,8 @@ async function fuehreExportAus(cfg) {
     };
   }
 
-  await ctx.downloadAllCasesZip();
+  await ctx.downloadAllCasesZip(cfg.options);
+  if (cfg.modus === 'online') assert.equal(ctx.state, cfg.aktivState || null);
   return protokoll;
 }
 
@@ -324,6 +333,20 @@ test('Altbestand: die fünf fest gekennzeichneten Vorführfälle werden auch in 
     'Vorführfall hat einen Ordner in der Arbeitsdaten-ZIP erhalten');
 });
 
+test('Arbeitsdaten auf ausdrücklichen Wunsch entstehen trotz vorhandenem Serverabbild getrennt pro Fall', async () => {
+  const cfg = onlineKonfiguration();
+  cfg.options = { workingData: true };
+  cfg.antworten['/api/documents/backup-jobs/job-1/download-latest'] = antwortAttrappe(206, null);
+  const p = await fuehreExportAus(cfg);
+  assert.ok(!p.fetchUrls.some(url => url.includes('backup-jobs')));
+  for (const [prefix, person] of [['Aktiv, Anna (AZ 1)', 'Aktiv'], ['Bruch, Bernd (AZ 2)', 'Bruch'], ['Archiv/Chronik, Clara', 'Chronik']]) {
+    for (const kind of ['Stammdaten', 'Adressverzeichnis']) {
+      const file = JSON.parse(entryText(p, prefix + '/2026-08-25 1200 Person ' + kind + '.xlsx'));
+      assert.equal(file.person.lastName, person);
+    }
+  }
+});
+
 test('Die Rechnungslegung eines NICHT-aktiven Falls landet in dessen Datensicherung.json', async () => {
   const p = await onlineLauf();
   const json = entryText(p, 'Bruch, Bernd (AZ 2)/2026-08-25 1200 Person Datensicherung.json');
@@ -407,7 +430,7 @@ test('WAS-FEHLT.txt liegt NUR online unter Büroorganisation und benennt die Ker
 
 test('Die Betriebsarten-Pins gelten weiter: Sektion ohne /api/admin/, lokaler Name lebt', () => {
   const legacyExport = schnipsel(
-    '  window.downloadAllCasesZip=async function(){',
+    '  window.downloadAllCasesZip=async function(options={}){',
     '\n\n  /* ===== Sammel-Indikator:'
   );
   assert.match(legacyExport, /if\(backupMode==='online'\)/);
@@ -692,6 +715,43 @@ test('v255-Injektor behandelt nur Stammdaten-Mappen (ausgefuehrt)', () => {
   /* Stammdaten-Mappe: wird weiterhin ergaenzt und injiziert. */
   assert.deepEqual(lauf('<workbook><sheets><sheet name="01 - Stammdaten" r:id="rId1"/></sheets></workbook>'),
     ['ergaenzen', 'injizieren'], 'Stammdaten-Mappe verlor die Zusatzblatt-Pflege');
+});
+
+test('Fallaufnahme hängt Excel nur für den gewählten Fall an, auch bei Namensgleichheit', () => {
+  const S={targetMode:'existing',targetCaseId:'b',base:{firstName:'Eva',lastName:'Gleich'}};
+  const state={caseData:{person:{...S.base}}};
+  let calls=0;
+  const window={__activeServerCaseId:'a',__onlineCaseSync:{activeSnapshot:()=>{calls++;return structuredClone(state)}}};
+  const snapshot=vm.runInNewContext(schnipsel('function ciZipCaseSnapshot(){','window.__ciZipStructured=')+'\nciZipCaseSnapshot',
+    {S,state,window,ciOnline:()=>true});
+  assert.equal(snapshot(),null);
+  S.targetMode='new';
+  assert.equal(snapshot(),null);
+  assert.equal(calls,0);
+  S.targetMode='existing';window.__activeServerCaseId='b';
+  const data=snapshot();
+  state.caseData.person.lastName='Später';
+  assert.equal(data.caseData.person.lastName,'Gleich');
+  assert.equal(calls,1);
+});
+
+test('Online-Export erhält dokumentierten Versand und ältere Vorgänge ohne Bezug zum offenen Editor', () => {
+  const gather=vm.runInNewContext(schnipsel('  function onlineDocumentationRows(snapshot,entries){','  window.phase4DownloadUpdatedWorkbook=')+'\nonlineDocumentationRows',
+    {phase4Channels:e=>e.confirmedChannels,phase4ExcelContact:c=>c});
+  const doku=[{row:50,sourceExportId:'a',note:'Versand'},{row:60,sourceExportId:'alt',note:'Original'}];
+  const snapshot={caseData:{history:[{sourceExportId:'a:fax'},{sourceExportId:'b:print',note:'Altbestand'}]},ui:{exportHistory:[
+    {id:'a',status:'sent',confirmedChannels:['fax']},{id:'b',status:'printed',confirmedChannels:['print']},
+    {id:'c',reportId:'free_document',subject:'Brief',status:'sent',confirmedChannels:['mail','post']},
+    {id:'d',reportId:'buero_brief',status:'printed'}
+  ]}};
+  const rows=gather(snapshot,doku);
+  assert.equal(rows.length,5);
+  assert.equal(rows[1].note,'Original');
+  assert.equal(rows[2].freeDetail,'Altbestand');
+  assert.equal(rows[3].contactType,'mail');
+  assert.equal(rows[4].contactType,'post');
+  assert.ok(rows.every(row=>!row.row));
+  assert.equal(doku[0].row,50);
 });
 
 test('Moduldaten-Fehlschlag nennt den echten Status statt zu raten', () => {

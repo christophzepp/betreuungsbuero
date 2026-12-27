@@ -195,9 +195,9 @@ test('Auslieferung pinnt Umfang, Tabellenvertrag und Excel-Zeilenreparatur', () 
     'Stammdaten-ODS wird nicht aus der fertig befüllten XLSX gespiegelt');
   assert.match(html, /async function adressverzeichnisToOdsBytes\(contacts,xlsxBytes\)[\s\S]*?return workbookBytesToOds\(xlsxBytes,\{fileName:'Adressverzeichnis\.xlsx',excludeSheets:\['Daten'\]\}\)/,
     'Adressverzeichnis-ODS wird nicht aus der fertig befüllten XLSX gespiegelt');
-  assert.equal((html.match(/await stammdatenToOdsBytes\(state\.caseData\|\|\{\},masterBytesForOds\)/g) || []).length, 3,
+  assert.equal((html.match(/await stammdatenToOdsBytes\((?:state|data)\.caseData\|\|\{\},masterBytesForOds\)/g) || []).length, 3,
     'Nicht alle drei Sicherungswege reichen die erzeugte Stammdaten-XLSX an ODS weiter');
-  assert.equal((html.match(/await adressverzeichnisToOdsBytes\(state\.caseData\?\.contacts\|\|\[\],addressBytesForOds\)/g) || []).length, 3,
+  assert.equal((html.match(/await adressverzeichnisToOdsBytes\((?:state|data)\.caseData\?\.contacts\|\|\[\],addressBytesForOds\)/g) || []).length, 3,
     'Nicht alle drei Sicherungswege reichen die erzeugte Adressverzeichnis-XLSX an ODS weiter');
   assert.match(html, /const ods=await workbookBytesToOds\(bytes,\{[\s\S]*?fileName:'Betreuungsorganisation\.xlsx',[\s\S]*?sheetsOverride:sheets[\s\S]*?\}\);/,
     'Die Betreuungsorganisation-ODS wird nicht aus derselben fertig befüllten XLSX erzeugt');
