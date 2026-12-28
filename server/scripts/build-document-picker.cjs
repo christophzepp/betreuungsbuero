@@ -8,7 +8,7 @@ if(/<\/script/i.test(js)||/<\/style/i.test(css))throw Error('Unsicheres Ende des
 new (require('node:vm').Script)(js);
 const launch=`function navGroupsHTML(activeId=''){
   if(!canUseDocumentMenu())return '';
-  return '<button type="button" class="dp-launch'+(activeId?' active':'')+'" data-document-picker'+(activeId?' aria-current="page"':'')+' aria-haspopup="dialog" onclick="window.openDocumentPicker(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7 M7 8h4 M7 12h2 M18 3l3 3-9 9-4 1 1-4z"/></svg><span>Dokumenteneditor</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+  return '<button type="button" class="dp-launch'+(activeId?' active':'')+'" data-document-picker'+(activeId?' aria-current="page"':'')+' aria-haspopup="dialog" onclick="window.openDocumentPicker(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7 M7 8h4 M7 12h2 M18 3l3 3-9 9-4 1 1-4z"/></svg><span>Dokumenteneditor</span><span class="disclosure-arrow" aria-hidden="true">▸</span></button>';
 }
 function canUseDocumentMenu(){
   const u=window.__currentUser;
@@ -30,6 +30,10 @@ function replace(first,end,insert) {
   if(pos===-1||next===-1||html.lastIndexOf(first)!==pos)throw Error('Fehlender oder mehrdeutiger Einbaupunkt '+first);
   html=html.slice(0,pos)+insert+html.slice(next);
 }
+const widgets=fs.readFileSync(path.resolve(__dirname,'../frontend/sidebar-widgets.js'),'utf8');
+if(/<\/script/i.test(widgets))throw Error('Unsicheres Ende des Seitenleistenmoduls');
+new (require('node:vm').Script)(widgets);
+replace('// Beginn Seitenleisten-Widgets','/* Ruecksprung vom Google-/Microsoft-OAuth-', '// Beginn Seitenleisten-Widgets\n'+widgets+'\n');
 replace('function navGroupsHTML(', 'function wireNavContainer(',launch);
 // The remaining global sidebar search also renders custom form labels.
 html=html.replace("+'<span>'+(o.icon||'')+'</span><span class=\"nav-search-hit-title\"",

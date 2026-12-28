@@ -7,6 +7,7 @@ const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const portraitPath = '/:id/portrait';
 const { DATA_ROOT } = require('../../config/paths');
 const db = require('../../database/index');
 const {
@@ -158,6 +159,8 @@ const listCasesStmt = db.prepare(`
          json_extract(c.stammdaten_json, '$.person.lastName') AS sd_last_name,
          json_extract(c.stammdaten_json, '$.person.firstName') AS sd_first_name,
          json_extract(c.stammdaten_json, '$.person.birthDate') AS sd_birth_date,
+         json_type(c.stammdaten_json, '$.person.photo') = 'text' AND
+           substr(json_extract(c.stammdaten_json, '$.person.photo'),1,11) = 'data:image/' AS has_portrait,
          COALESCE(json_array_length(c.stammdaten_json, '$.exportHistory'), 0) AS export_history_count,
          (SELECT COUNT(*) FROM live_case_contacts cc WHERE cc.case_id = c.id) AS contacts_count,
          (SELECT COUNT(*) FROM live_case_reports cr WHERE cr.case_id = c.id) AS reports_count,
@@ -297,6 +300,7 @@ function publicCase(row) {
     // Sicherungsinhalte = Dokumente/Verlauf/Versandhistorie?). Nur listCasesStmt liefert diese
     // Spalten - bei Einzelfall-Antworten (getCaseStmt, SELECT *) bleiben die Felder weg.
     ...(row.contacts_count !== undefined ? {
+      hasPortrait: !row.archived && !!row.has_portrait,
       hasStammdaten: !!(String(row.sd_last_name || '').trim() || String(row.sd_first_name || '').trim()),
       contactsCount: row.contacts_count,
       reportsCount: row.reports_count,
@@ -360,7 +364,10 @@ router.use((req, res, next) => {
    den Schutz versehentlich auslassen. Lesen verlangt Sichtbarkeit, Schreiben Schreibrecht. */
 router.param('id', (req, res, next, id) => {
   const lesend = req.method === 'GET' || req.method === 'HEAD';
+  const portrait = lesend && req.route?.path === portraitPath;
+  if (portrait) res.set({'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'});
   if (lesend ? darfSehen(req.session, id) : darfBearbeiten(req.session, id)) return next();
+  if (portrait) return res.status(404).end();
   return res.status(403).json({
     error: lesend
       ? 'Dieser Fall ist Ihrem Konto nicht zugeordnet.'
@@ -523,6 +530,8 @@ router.get('/:id/load', (req, res) => {
     contacts: mayViewCases ? caseContactsBody(req.params.id) : null
   });
 });
+
+router.get(portraitPath, requireViewCases, require('./portrait'));
 
 router.get('/:id/stammdaten', requireViewCases, (req, res) => {
   const body = caseStammdatenBody(req.params.id);

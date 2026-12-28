@@ -37,6 +37,46 @@ test('HTML bleibt syntaktisch unverändert prüfbar', () => {
   assertScriptInventory(html, htmlPath);
 });
 
+test('Fallwechsler nutzt die freigegebenen Namen vor dem Laden der Akten und trennt Sitzungen', async () => {
+  const context = {
+    __appMode:'online', __currentUser:{id:1}, __onlineCaseCache:new Map(),
+    __menuPermissionAllowed:()=>true, caseRegistry:[{id:'demo',label:'Demo'}]
+  };
+  context.window=context;
+  const calls=[];
+  context.priorityFetch=async url=>{
+    calls.push(url);
+    return Response.json({cases:[
+      {id:'a',label:'Aktiv',fileNumber:'AZ 1',contactsCount:5},
+      {id:'b',label:'Archiv',archived:true},
+      {id:'c',label:'Archiviert',archivedAt:'2026-03-04'}
+    ]});
+  };
+  vm.runInNewContext(region('  let serverCases=[];', '  // Online-Refresh priorisieren:')+
+    region('  async function fetchServerCases(', '  async function fetchCaseState('),context);
+  await context.fetchServerCases(true,true);
+  assert.deepEqual([...context.__moduleCaseIndex().keys()],['a']);
+  assert.deepEqual(Object.keys(context.__moduleCaseIndex().get('a')),['label','fileNumber']);
+  assert.equal(context.__onlineCaseCache.size,0);
+  assert.deepEqual(calls,['/api/cases']);
+  context.__menuPermissionAllowed=()=>false;
+  assert.equal(context.__moduleCaseIndex().size,0);
+  context.__menuPermissionAllowed=()=>true;
+  context.__currentUser={id:2};
+  assert.equal(context.__moduleCaseIndex().size,0);
+  let release;
+  context.priorityFetch=()=>new Promise(resolve=>{release=resolve});
+  const delayed=context.fetchServerCases(false,true);
+  context.__currentUser={id:3};
+  release(Response.json({cases:[{id:'stale',label:'Vorherige Sitzung'}]}));
+  assert.equal((await delayed).length,0);
+  assert.equal(context.__moduleCaseIndex().size,0);
+  context.__demoModus=true;
+  assert.equal((await context.fetchServerCases())[0].id,'demo');
+  context.__demoModus=false;
+  assert.equal(context.__moduleCaseIndex().size,0);
+});
+
 test('Online-Erstfall bekommt beim appLoginReady Vorrang vor optionalen GET-/api-Abrufen', async () => {
   const body = scriptById('app-login-ready-replay-script-v1');
   const listeners = {};

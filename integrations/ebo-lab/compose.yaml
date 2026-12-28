@@ -1,0 +1,78 @@
+# Ausschließlich für eine neue isolierte Testinstanz. Keinerlei Portfreigabe.
+services:
+  office:
+    init: true
+    image: ${EBO_OFFICE_IMAGE:-ebo-lab-office:local}
+    build: ../..
+    env_file: ["${EBO_LAB_DIR:?Absolutes privates Testverzeichnis fehlt}/office.env"]
+    environment:
+      EBO_LAB: isolated-test
+      EBO_LAB_DIRECTORY: /run/secrets/directory
+      EBO_LAB_TOKEN_FILE: /run/secrets/osci
+      EBO_DSS_TOKEN_FILE: /run/secrets/dss
+      COOKIE_SECURE: "0"
+      CALENDAR_SYNC_INTERVAL_SECONDS: "0"
+    volumes:
+      - state:/app/state
+      - keys:/app/runtime-secrets
+    networks: [private]
+    secrets: [directory,osci,dss]
+    depends_on:
+      osci:
+        condition: service_healthy
+      signatures:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2800m
+    pids_limit: 200
+  osci:
+    init: true
+    image: ${EBO_OSCI_IMAGE:-ebo-lab-osci:local}
+    build: ../ebo-osci
+    read_only: true
+    tmpfs: ["/tmp:size=1024m,nosuid,nodev,noexec,mode=1777"]
+    networks: [private]
+    secrets: [osci]
+    environment:
+      EBO_LAB_BIND: 0.0.0.0
+      EBO_LAB_PORT: "8091"
+      EBO_LAB_TOKEN_FILE: /run/secrets/osci
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3200m
+    pids_limit: 120
+  signatures:
+    init: true
+    image: ${EBO_DSS_IMAGE:-ebo-lab-dss:local}
+    build: ../ebo-signatures
+    read_only: true
+    tmpfs: ["/tmp:size=256m,nosuid,nodev,noexec,mode=1777"]
+    networks: [private]
+    secrets: [dss]
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "--fail", "--silent", "--max-time", "3", "http://127.0.0.1:8092/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    environment:
+      EBO_DSS_BIND: 0.0.0.0
+      EBO_DSS_TOKEN_FILE: /run/secrets/dss
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1600m
+    pids_limit: 100
+volumes:
+  state:
+  keys:
+networks:
+  private:
+    internal: true
+secrets:
+  osci:
+    file: "${EBO_LAB_DIR}/osci.token"
+  dss:
+    file: "${EBO_LAB_DIR}/dss.token"
+  directory:
+    file: "${EBO_LAB_DIR}/directory.json"

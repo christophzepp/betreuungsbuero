@@ -1,0 +1,420 @@
+{
+  "maxLines": 500,
+  "generated": [
+    "package-lock.json",
+    "tools/architecture/extraction.json",
+    "tools/architecture/extraction-baseline.json",
+    "packages/legacy/provenance.json",
+    "assets/resources/inventory.json"
+  ],
+  "units": [
+    {"id": 4001, "purpose": "Offline-Werkzeug für den Verzeichnisimport im isolierten Prüfstand", "files": ["integrations/fints/release/directory.mjs"]},
+    {
+      "id": 69,
+      "purpose": "Private Workspaces, exakte Abhängigkeiten und TypeScript-Konfiguration",
+      "files": [
+        ".gitignore",
+        ".node-version",
+        ".npmrc",
+        "apps/editor/package.json",
+        "apps/offline/package.json",
+        "apps/portable/package.json",
+        "apps/probe/package.json",
+        "apps/server/package.json",
+        "apps/web/package.json",
+        "apps/worker/package.json",
+        "package.json",
+        "packages/http-context/package.json",
+        "packages/legacy/package.json",
+        "packages/offline/package.json",
+        "packages/pdf/package.json",
+        "packages/ui/package.json",
+        "tsconfig.json",
+        "tsconfig.runtime.json",
+        "vite.config.ts"
+      ]
+    },
+    {
+      "id": 70,
+      "purpose": "Gerichtete Anwendungsports, geteilter UI-Code und Trennung der Testanmeldung",
+      "files": [
+        "apps/offline/main.tsx",
+        "apps/server/main.ts",
+        "apps/server/server.ts",
+        "apps/web/root.tsx",
+        "apps/worker/reports.ts",
+        "packages/application/report-ports.ts",
+        "packages/application/report-worker.ts",
+        "packages/application/reports.ts",
+        "packages/persistence/schema.sql",
+        "tests/harness/server.ts",
+        "tests/report-worker-child.ts",
+        "tests/report-jobs.test.ts"
+      ]
+    },
+    {
+      "id": 71,
+      "purpose": "Import-, Zyklus-, Ressourcen- und Größenregeln mit negativen Prüffällen",
+      "files": [
+        "tests/architecture/boundaries.test.ts",
+        "tools/architecture/check.ts",
+        "tools/architecture/policy.json",
+        "tools/build/budgets.ts"
+      ]
+    },
+    {
+      "id": 72,
+      "purpose": "Kompilierter deterministischer Build und isolierter Laufzeitnachweis",
+      "files": [
+        "tests/architecture/artifacts.test.ts",
+        "tools/build/build.ts",
+        "tools/build/files.ts",
+        "tools/build/runtime-proof.ts",
+        "tools/build/runtime-smoke.mjs",
+        "tools/build/verify.ts",
+        "tools/build/evidence.ts"
+      ]
+    },
+    {
+      "id": 73,
+      "purpose": "Nachvollziehbare Extraktion und durchgesetzte Reviewgrößen",
+      "files": [
+        "tools/architecture/review.ts",
+        "tools/architecture/review-plan.json",
+        "tests/architecture/review.test.ts"
+      ]
+    },
+    {
+      "id": 74,
+      "purpose": "Frischer Git-Checkout und unabhängiger CI-Build",
+      "files": [
+        ".github/workflows/server-first-build.yml",
+        "tools/build/checkout.ts"
+      ]
+    },
+    {
+      "id": 75,
+      "purpose": "PostgreSQL-Testverbindungen vor Neustart vollständig schließen",
+      "files": [
+        "tools/test-lab/fixture.ts",
+        "tools/test-lab/draining-pool.ts",
+        "tests/fixture-lifecycle.test.ts"
+      ]
+    },
+    {
+      "id": 76,
+      "purpose": "Mechanische Ressourcenextraktion, Inventar und Byteabgleich",
+      "files": [
+        "tools/resources/extract.py",
+        "tools/resources/literals.ts",
+        "tools/resources/catalog.ts",
+        "tools/resources/verify.ts",
+        "tools/resources/metadata.json"
+      ]
+    },
+    {
+      "id": 77,
+      "purpose": "Geprüfte Hashressourcen und bedarfsweise Vordruckauslieferung",
+      "files": [
+        "packages/resources/package.json",
+        "packages/resources/store.ts",
+        "apps/server/resources.ts",
+        "apps/web/routes/templates.tsx",
+        "apps/web/routes.ts",
+        "apps/web/routes/reports.tsx"
+      ]
+    },
+    {
+      "id": 78,
+      "purpose": "Ressourcenfehler, Formularbestand und Browserauslieferung prüfen",
+      "files": [
+        "tests/resources.test.ts",
+        "tests/resources.browser.ts",
+        "tests/resource-ocr.browser.ts",
+        "playwright.config.ts"
+      ]
+    },
+    {
+      "id": 79,
+      "purpose": "Versionierte Laufzeitschemas, exakte Werte, Fehler und eindeutiges JSON",
+      "files": [
+        "packages/contracts/values.ts",
+        "packages/contracts/schema.ts",
+        "packages/contracts/definitions.ts",
+        "packages/contracts/health-note.ts",
+        "packages/contracts/documentation.ts",
+        "packages/contracts/report.ts",
+        "packages/contracts/note-view.ts",
+        "packages/contracts/errors.ts",
+        "packages/contracts/json.ts"
+      ]
+    },
+    {
+      "id": 80,
+      "purpose": "Datenhoheit, unbekannte Alt-Felder und explizite Alt-Adapter",
+      "files": [
+        "packages/contracts/module-catalog.ts",
+        "packages/contracts/dictionary.ts",
+        "packages/contracts/legacy.ts",
+        "packages/application/legacy-adapter.ts"
+      ]
+    },
+    {
+      "id": 81,
+      "purpose": "Zentrale Fallrechte und fachliche Dokumentationsableitung",
+      "files": [
+        "packages/application/access.ts",
+        "packages/application/health-note.ts",
+        "packages/application/documentation.ts",
+        "packages/persistence/mutation.ts",
+        "packages/persistence/postgres-note.ts",
+        "packages/persistence/postgres-documentation.ts",
+        "packages/persistence/postgres-report.ts",
+        "packages/domain/documentation.ts"
+      ]
+    },
+    {
+      "id": 82,
+      "purpose": "Gemeinsamer HTTP-Adapter und strikte Formularrevisionen",
+      "files": [
+        "packages/http-context/patch.ts",
+        "apps/web/routes/note-api.ts",
+        "apps/web/routes/documentation-api.ts",
+        "apps/web/routes/health.tsx",
+        "apps/web/routes/documentation.tsx"
+      ]
+    },
+    {
+      "id": 83,
+      "purpose": "OpenAPI aus den Laufzeitverträgen und überprüfte API-/Speichergrenzen",
+      "files": [
+        "packages/contracts/openapi.ts",
+        "tools/architecture/contracts.ts",
+        "tests/architecture/contracts.test.ts"
+      ]
+    },
+    {
+      "id": 84,
+      "purpose": "Vertrags-, Negativ-, Rechte- und Kompatibilitätsnachweis",
+      "files": [
+        "tests/ap06-contracts.test.ts",
+        "tests/ap06-http.test.ts"
+      ]
+    },
+    {
+      "id": 85,
+      "purpose": "Datenbankseitiger Revisionsschutz und eingeschränkte Laufzeitrolle",
+      "files": [
+        "packages/persistence/occ.ts",
+        "packages/persistence/occ.sql",
+        "tools/test-lab/writer-role.ts"
+      ]
+    },
+    {
+      "id": 86,
+      "purpose": "Gebundene Konfliktschnappschüsse und gesperrte Alt-Schreibwege",
+      "files": [
+        "packages/contracts/conflict.ts",
+        "packages/contracts/documentation-view.ts",
+        "packages/http-context/context.ts",
+        "apps/server/legacy-write-barrier.ts"
+      ]
+    },
+    {
+      "id": 87,
+      "purpose": "Zwei Nutzer und unabhängige Serverprozesse gegen dieselbe Datenbank",
+      "files": [
+        "tests/harness/occ-client.ts",
+        "tests/harness/occ-process.ts",
+        "tests/ap07-concurrency.test.ts"
+      ]
+    },
+    {
+      "id": 88,
+      "purpose": "Rechteumgehung, Revisionsgrenzen und langsame Browsernavigation prüfen",
+      "files": [
+        "tests/ap07-protection.test.ts",
+        "tests/ap07-navigation.browser.ts"
+      ]
+    },
+    {
+      "id": 89,
+      "purpose": "Bestehende Prüfstände auf geschützte Rolle umstellen und Offline-Antworten binden",
+      "files": [
+        "apps/offline/documentation.tsx",
+        "tests/documentation-http.test.ts",
+        "tests/documentation-offline.browser.ts",
+        "tests/documentation.test.ts",
+        "tests/http.test.ts",
+        "tests/offline.browser.ts",
+        "tests/postgres.test.ts",
+        "tests/reports-http.test.ts",
+        "tests/reports.test.ts",
+        "tools/test-lab/capacity-proof.ts",
+        "tools/test-lab/demo.ts",
+        "tools/test-lab/pdf-proof.ts"
+      ]
+    },
+    {
+      "id": 90,
+      "purpose": "Gemeinsamer Mutationsstatus, Aufbewahrungs- und Wiederholungsvertrag",
+      "files": [
+        "packages/contracts/mutation-status.ts",
+        "packages/contracts/retry.ts",
+        "packages/application/follow-up.ts"
+      ]
+    },
+    {
+      "id": 91,
+      "purpose": "Dauerhafte Folgeaufträge mit eingeschränkter Rolle und idempotenter Ordnernachführung",
+      "files": [
+        "packages/persistence/mutation-status.ts",
+        "packages/persistence/follow-up.ts",
+        "packages/persistence/case-folders.ts",
+        "apps/worker/follow-up.ts",
+        "packages/persistence/mutation-outbox.sql"
+      ]
+    },
+    {
+      "id": 92,
+      "purpose": "Getrennte HTTP- und Formularanzeige für Fachabschluss und Folgeauftrag",
+      "files": [
+        "apps/web/routes/mutation-status.ts",
+        "apps/web/routes/documentation-status.ts",
+        "apps/web/routes/mutation.tsx",
+        "packages/ui/follow-up.tsx",
+        "tests/ap08.browser.ts",
+        "tests/ap08-http.test.ts"
+      ]
+    },
+    {
+      "id": 93,
+      "purpose": "Ungewisse Offlineübertragung über ursprüngliche Quittung auflösen",
+      "files": [
+        "packages/offline/mutation-client.ts",
+        "packages/offline/sync.ts",
+        "packages/offline/documentation.ts"
+      ]
+    },
+    {
+      "id": 94,
+      "purpose": "Absturzgrenzen, Auftragsübernahme und fehlerhafte Antworten nachweisen",
+      "files": [
+        "tests/ap08-follow-up.test.ts",
+        "tests/ap08-retry.test.ts",
+        "tests/ap08-crash.test.ts",
+        "tests/ap08-recovery.test.ts",
+        "tests/harness/follow-up-process.ts"
+      ]
+    },
+    {
+      "id": 95,
+      "purpose": "AP09: Dokumentverträge, Port, Anwendung und Wiederanlaufkatalog",
+      "files": [
+        "packages/contracts/documents.ts",
+        "packages/contracts/document-api.ts",
+        "packages/application/documents.ts",
+        "packages/application/document-ports.ts",
+        "packages/application/document-maintenance.ts",
+        "apps/worker/documents.ts"
+      ]
+    },
+    {
+      "id": 96,
+      "purpose": "AP09: Streaming, haltbare Binärablage und transaktionale Versionierung",
+      "files": [
+        "packages/persistence/document-files.ts",
+        "packages/persistence/documents.sql",
+        "packages/persistence/postgres-documents.ts"
+      ]
+    },
+    {
+      "id": 97,
+      "purpose": "AP09: HTTP-Protokoll und sichere Dokumentvorschau",
+      "files": [
+        "apps/web/routes/document-version.ts",
+        "apps/web/routes/document-finalize.ts",
+        "apps/web/routes/document-content.ts",
+        "tests/ap09-http.test.ts",
+        "tests/ap09.browser.ts"
+      ]
+    },
+    {
+      "id": 98,
+      "purpose": "AP09: Speicherfehler, harte Abstürze, Integrität und Speicherverbrauch prüfen",
+      "files": [
+        "tests/ap09-documents.test.ts",
+        "tests/ap09-crash.test.ts",
+        "tests/ap09-streaming.test.ts",
+        "tests/harness/document-process.ts",
+        "tests/harness/document-memory.ts"
+      ]
+    },
+    {
+      "id": 99,
+      "purpose": "AP10: Verlustfreie Quellwerte, SQLite-Lesespeicher und Migrationsverträge",
+      "files": [
+        "packages/contracts/migration.ts",
+        "packages/application/migration-ports.ts",
+        "packages/persistence/migration-values.ts",
+        "packages/persistence/migration-source.ts",
+        "packages/persistence/migration-files.ts"
+      ]
+    },
+    {
+      "id": 100,
+      "purpose": "AP10: Explizite Feldregeln und unabhängiger Daten-/Dateivergleich",
+      "files": [
+        "packages/persistence/migration-policy.ts",
+        "packages/persistence/migration-policy-check.ts",
+        "packages/persistence/migration-compare.ts",
+        "packages/persistence/migration-verify.ts"
+      ]
+    },
+    {
+      "id": 101,
+      "purpose": "AP10: Isoliertes PostgreSQL-Ziel, Schema und gesteuerter Import",
+      "files": [
+        "packages/persistence/migration-schema.sql",
+        "packages/persistence/migration-target.ts",
+        "packages/persistence/migration-run.ts",
+        "packages/persistence/postgres-durability.ts",
+        "packages/persistence/migration-cli.ts"
+      ]
+    },
+    {
+      "id": 102,
+      "purpose": "AP10: Synthetische SQLite-Referenz und vollständiger Vergleich zweier Ziele",
+      "files": [
+        "tests/fixtures/migration.sql",
+        "tools/test-lab/migration-fixture.ts",
+        "tests/ap10-migration.test.ts",
+        "tests/ap10-cli-crash.test.ts",
+        "tests/ap10-policy.test.ts",
+        "tools/build/migration-runtime.ts",
+        "tests/harness/migration-process.ts"
+      ]
+    }
+  ],
+  "extensions": [
+    "review-ap11.json",
+    "review-ap12.json",
+    "review-ap13.json",
+    "review-ap14.json",
+    "review-ap15.json",
+    "review-ap16.json",
+    "review-ap17.json",
+    "review-ap18.json",
+    "review-ap19.json",
+    "review-ap20.json",
+    "review-ap21.json",
+    "review-ap22.json",
+    "review-ap23.json",
+    "review-restabschluss.json",
+    "review-foundation-rest.json",
+    "review-list-one.json",
+    "review-portable.json",
+    "review-registers.json",
+    "review-liste1-79.json", "review-liste1-82.json"
+  ]
+}

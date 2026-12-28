@@ -14,7 +14,7 @@
     "build": "node --import tsx tools/build/build.ts",
     "verify:build": "node --import tsx tools/build/verify.ts",
     "verify:checkout": "node --import tsx tools/build/checkout.ts",
-    "test": "node --import tsx --test --test-concurrency=4 --test-reporter=tap tests/*.test.ts",
+    "test": "node --import tsx --test --test-concurrency=2 --test-reporter=tap tests/*.test.ts",
     "test:architecture": "node --import tsx --test --test-reporter=tap tests/architecture/*.test.ts",
     "test:browser": "node --import tsx tools/build/browser-proof.ts",
     "demo": "tsx tools/test-lab/demo.ts",

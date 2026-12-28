@@ -276,7 +276,7 @@ test('Fallkopf und Menüsuche lesen Demo-Fälle ausschließlich aus der aktiven 
   const code=[
     region('function normalizeNavSearchText(v){','const NAV_SEARCH_SYNONYMS='),
     picker.slice(picker.indexOf('  const norm ='),picker.indexOf('  function draftDate(')),
-    picker.slice(picker.indexOf('  function caseGuard('),picker.indexOf('  async function switchCase(')),
+    picker.slice(picker.indexOf('  function caseGuard('),picker.indexOf('  const caseFields=')),
     'window.__mainMenuCases={list:caseChoices};',
     region('async function searchMenuCases(','</script>'),
     'searchMenuCases'

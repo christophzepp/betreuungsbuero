@@ -441,8 +441,9 @@
   }
   function caseGuard(authorized=allowed) {
     const owner=state, key=currentCase(), uid=window.__currentUser?.id, mode=window.__appMode,demo=window.__demoModus;
+    const snapshot=window.__adSnapshotId;
     return ()=>owner===state && key===currentCase() && uid===window.__currentUser?.id && mode===window.__appMode &&
-      demo===window.__demoModus && authorized();
+      demo===window.__demoModus && snapshot===window.__adSnapshotId && authorized();
   }
   // In der Außendienstdatei bleibt der zentrale Wähler der Datei zuständig.
   const canChooseCase=()=>!window.__adSnapshotId && permissions('viewCases','menuCaseOrganization','menuCaseOrgCases');
@@ -454,7 +455,7 @@
       .map(value=>String(value||'').trim()).find(Boolean)||'';
     const label=String(entry.label||'').trim()||'Unbenannter Fall';
     const title=number&&!label.includes(number)?label+' ('+number+')':label;
-    return {id,label,title,fileNumber:number,key:norm(title)};
+    return {id,label,title,fileNumber:number,key:norm(title),hasPortrait:entry.hasPortrait===true};
   }
   async function caseChoices(){
     const same=caseGuard(canChooseCase);
@@ -469,47 +470,287 @@
     }
     return cases.sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true,sensitivity:'base'}));
   }
-  async function switchCase(source,closeParent,{sidebar=false,targetId=''}={}) {
-    const permitted=sidebar?canChooseCase:canSwitch;
-    if(!permitted()||document.querySelector('.dp-switch[open]'))return;
-    const original=currentCase(),same=caseGuard(permitted),uid=window.__currentUser?.id;
+  // Fachansichten behalten ihre eigenen Einträge, Fallrechte und Wechselwege.
+  // Zuordnungsfelder in Formularen sind keine Fallwechsler.
+  const caseFields=[
+    ['#abCaseSwitcherSel','menuAddressbook'],['#dokuListCaseSelect','menuDocumentation'],
+    ['#calFullCaseFilter','menuCalendar'],
+    ['[data-tw-filter="caseFilter"],[data-tw-draft="caseFilter"]','menuTasks'],
+    ['#frCaseSel,#fristenWorkspace :is(#fd-side-scope,#fd-filter-scope)','menuDeadlines'],
+    ['#wiedervorlagenWorkspace :is([data-side="scope"],[data-filter="scope"])'],
+    ['#gdpCase','menuCaseFileGoalPlanning'],['#dokBereich','menuFileExplorer'],
+    ['#hkCaseSwitcherSel','menuCaseFileCash'],['#hiCaseSwitcherSel','menuCaseFileHealth'],
+    ['#apCaseSwitcherSel','menuCaseFileApprovals'],['[onchange*="__srScope"]','menuCaseFileDebtRegulation'],
+    ['.housing-case-select-v260','menuCaseFileHousing'],['.fph-case-v260','menuCaseFileFunctionalProfile'],
+    ['[onchange*="__bank.fall"]','menuCaseFileBanking'],
+    ['.mobile-case-picker-v171[onchange*="__mileageFilterChange"]','menuOfficeMileage'],
+    ['[onchange*="__inboxCaseFilter"]','menuOfficeInbox'],
+    ['.km-switch select','menuCaseOrgContactMonitor'],
+    ['#xcCase','menuCaseOrgCases'],['.mx-advpanel select[onchange*="caseId"]','menuEmail'],
+    ['#baCaseSel','menuAddressbook'],['#adFallWahl'],['#mobileStartCaseSelect,#modalCaseSwitcherSel,#covMobileCasePicker,#covCasePicker'],
+    ['.vam-case-switch select','menuCaseFileAssets'],['.lum-case-switch select','menuCaseFileLivelihood'],
+    ['.ab-case-switcher select,.mobile-case-picker-v171[onchange*="__moduleCaseSwitchGo"]'],
+    [':is(.mobile-filter-sheet,.mobile-module-filter) .mobile-module-field select:is([aria-label="Fall"],[aria-label="Fall wechseln"])']
+  ];
+  const caseFieldSelector='select:is('+caseFields.map(([selector])=>selector).join(',')+')';
+  // Auch nach einem Neuaufbau des Moduls gelten die gleichen Fokusmarkierungen.
+  const fieldStyle=node('style');
+  fieldStyle.textContent=`
+    ${caseFieldSelector}:enabled{cursor:pointer;border-radius:7px}
+    ${caseFieldSelector}:is(:focus-visible,[aria-expanded=true]){outline:2px solid #3983b5;outline-offset:1px}
+    html[data-theme=dark] ${caseFieldSelector}:is(:focus-visible,[aria-expanded=true]){outline-color:#80bee5}
+  `;
+  document.head.append(fieldStyle);
+  function fieldAccess(field){
+    if(!(field instanceof HTMLSelectElement)||!field.isConnected||field.matches(':disabled')||field.closest('[hidden],[inert]:not(dialog),[aria-hidden=true]'))return false;
+    const match=caseFields.find(([selector])=>field.matches(selector));
+    if(!match||!permissions('viewCases'))return false;
+    if(field.id==='adFallWahl')return !!window.__adSnapshotId;
+    if(field.id==='modalCaseSwitcherSel'&&!permissions('menuCaseFile'))return false;
+    if(field.matches('[onchange*="__moduleCaseSwitchGo"]')){
+      const handler=field.getAttribute('onchange');
+      if(handler.includes("'assets'")&&!permissions('menuCaseFileAssets'))return false;
+      if(handler.includes("'livelihood'")&&!permissions('menuCaseFileLivelihood'))return false;
+    }
+    return !match[1]||permissions(match[1]);
+  }
+  function fieldChoices(field){
+    return [...field.options].filter(o=>!o.hidden&&!o.parentElement.hidden).map(option=>{
+      const group=option.closest('optgroup')?.label||'',title=option.label||'Ohne Fallbezug';
+      return {id:option.value,title,group,key:norm(title+' '+group),option,disabled:option.matches(':disabled')};
+    });
+  }
+  let touching=null;
+  function activateField(e){
+    if(e.type==='pointercancel'){touching=null;return}
+    const select=e.target.closest?.('select');
+    if(!select||select.multiple||select.size>1||select.disabled||e.defaultPrevented||!select.matches(caseFieldSelector))return;
+    const typeAhead=e.type==='keydown'&&!e.altKey&&e.key.length===1&&e.key!==' ';
+    if(e.type==='keydown'){
+      if(e.isComposing||e.metaKey||e.ctrlKey||(!typeAhead&&!['Enter',' ','ArrowDown','ArrowUp','F4'].includes(e.key)))return;
+    }else if(e.button!==0)return;
+    // Mobiles WebKit sendet an nativen Selects nach pointerdown kein click.
+    // Bei einer Scrollgeste bleibt der Dialog geschlossen.
+    if(e.type==='pointerdown'&&e.pointerType==='touch'){
+      touching={select,id:e.pointerId,x:e.clientX,y:e.clientY};
+      // Chromium würde nach pointerup den Dialog bereits mit dem Folgeclick
+      // schließen oder eine zufällig unter dem Finger liegende Zeile wählen.
+      const finish=event=>{
+        select.removeEventListener('touchend',finish);
+        select.removeEventListener('touchcancel',finish);
+        if(event.type==='touchend'&&event.cancelable)event.preventDefault();
+      };
+      select.addEventListener('touchend',finish,{passive:false});
+      select.addEventListener('touchcancel',finish);
+    }
+    if(e.type==='pointerup'){
+      if(e.pointerType!=='touch')return;
+      const start=touching;touching=null;
+      if(start?.select!==select||start.id!==e.pointerId||Math.hypot(start.x-e.clientX,start.y-e.clientY)>10)return;
+    }
+    e.preventDefault();e.stopPropagation();
+    if(e.type==='mousedown'||e.type==='pointerdown'||!fieldAccess(select))return;
+    switchCase(select,null,{field:select,query:typeAhead?e.key:''});
+  }
+  // Eingabefelder bleiben native Selects. Änderungen, Formularbindung, Validierung
+  // und Entwurfsabfragen laufen durch den jeweiligen Modulhandler.
+  for(const name of ['pointerdown','pointerup','pointercancel','mousedown','click','keydown'])document.addEventListener(name,activateField,true);
+  // Die Fotokachel gehört nur zum Fallkopf und seiner Liste. Sie bleibt auch
+  // während des Ladens und bei ungültigen oder fehlenden Bildern sichtbar.
+  function showPortrait(tile,src,zoom=false){
+    const placeholder=icon('person');
+    tile.hidden=false;
+    tile.replaceChildren(placeholder);
+    tile.onclick=null;
+    tile.removeAttribute('title');
+    if(!src)return;
+    const image=node('img');
+    image.alt=zoom?'Passfoto':'';
+    image.decoding='async';
+    image.referrerPolicy='no-referrer';
+    image.onload=()=>{
+      if(placeholder.parentNode!==tile)return;
+      tile.replaceChildren(image);
+      if(zoom){
+        tile.title='Zum Vergrößern klicken';
+        tile.onclick=event=>{
+          event.stopPropagation();
+          document.querySelector('.dp-anchored[open]')?.close();
+          if(src===window.__caseFotoGet?.())window.__caseFotoZoom?.();
+        };
+      }
+    };
+    image.src=src;
+  }
+  const photoOf=data=>{
+    const src=data?.person?.photo;
+    return typeof src==='string'&&/^data:image\/(?:jpe?g|png|gif|webp);base64,/i.test(src)?src:'';
+  };
+  const headerSources=new WeakMap();
+  function refreshPortraits(){
+    const src=photoOf(state.caseData);
+    for(const id of ['startMiniFoto','miniFoto']){
+      const tile=document.getElementById(id);
+      if(!tile||headerSources.get(tile)===src)continue;
+      headerSources.set(tile,src);
+      showPortrait(tile,src,true);
+    }
+  }
+  function sidebarRows(rows,server,activeId,valid,signal){
+    const rendered=new Map();
+    // Nur sichtbare Treffer der berechtigten Auswahl abrufen. Eine Suche
+    // verwendet die Kacheln bis zum Schließen des Wechslers erneut.
+    const visible=new IntersectionObserver(items=>{
+      for(const {target,isIntersecting} of items){
+        if(!isIntersecting||!rows.contains(target)||!valid())continue;
+        visible.unobserve(target);
+        const id=target.dataset.portrait;
+        const src=server?'/api/cases/'+encodeURIComponent(id)+'/portrait':photoOf(window.findCaseEntry?.(id)?.state?.caseData);
+        if(src)showPortrait(target,src);
+      }
+    },{root:rows});
+    signal.addEventListener('abort',()=>visible.disconnect());
+    return (entry,choose)=>{
+      if(rendered.has(entry.id))return rendered.get(entry.id);
+      const selected=entry.id===activeId;
+      const row=button('dp-switch-row',entry.label,()=>choose(entry));
+      const tile=node('span','case-foto');
+      tile.setAttribute('aria-hidden','true');
+      showPortrait(tile,selected?photoOf(state.caseData):'');
+      if(!selected&&(!server||entry.hasPortrait)){
+        tile.dataset.portrait=entry.id;
+        visible.observe(tile);
+      }
+      if(entry.fileNumber&&!entry.label.includes(entry.fileNumber)){
+        row.querySelector('.dp-copy').append(node('small','',entry.fileNumber));
+      }
+      row.prepend(tile);
+      if(selected)row.append(icon('check'));
+      rendered.set(entry.id,row);
+      return row;
+    };
+  }
+  let switchOwner,switchSequence=0;
+  async function switchCase(source,closeParent,{sidebar=false,targetId='',field=null,chat=false,query=''}={}) {
+    source=source||document.querySelector('#startNav [data-document-picker]')||document.activeElement;
+    if(!source?.isConnected)return;
+    const anchored=sidebar&&source?.matches('.case-mini');
+    const permitted=field?()=>fieldAccess(field):chat?()=>canChooseCase()&&permissions('menuAiCase'):sidebar?canChooseCase:canSwitch;
+    const existing=document.querySelector('.dp-switch[open]');
+    if(existing){
+      existing.close();
+      if(switchOwner===source)return;
+    }
+    if(!permitted())return;
+    const original=field?field.value:currentCase(),same=caseGuard(permitted),user=window.__currentUser;
     const mode=window.__appMode,demo=window.__demoModus,server=mode==='online'&&!demo;
-    const dialog=node('dialog','dp-dialog dp-switch');
-    dialog.setAttribute('aria-labelledby','dp-switch-heading');
-    const head=node('header','dp-head'),heading=node('h2','',original?'Fall wechseln':'Fall auswählen');
-    heading.id='dp-switch-heading';
-    const close=()=>dialog.close();
-    const cancel=button('dp-close','Schließen',close,'close',true);
-    head.append(heading,cancel);
+    const dialog=node('dialog','dp-dialog dp-switch '+(anchored?'dp-anchored':'dp-dropdown'));
+    dialog.id='dp-case-dropdown-'+(++switchSequence);
+    const originalOption=field?.selectedOptions[0];
+    dialog.setAttribute('aria-label',field||!original?'Fall auswählen':'Fall wechseln');
+    const close=()=>{if(dialog.open)dialog.close()};
     const search=node('input','dp-switch-search'),status=node('p','dp-switch-status','Fälle werden geladen …');
     const rows=node('div','dp-switch-list');
-    search.type='search';search.placeholder='Name oder Aktenzeichen';search.autocomplete='off';
+    search.type='search';search.placeholder=field?'Fall suchen':'Name oder Aktenzeichen';search.autocomplete='off';
+    search.value=query;
     search.setAttribute('aria-label','Fälle durchsuchen');status.setAttribute('role','status');
-    dialog.append(head,search,status,rows);
+    const bar=node('div','dp-switch-bar');
+    bar.append(icon('search'),search,button('dp-switch-close','Schließen',close,'close',true));
+    dialog.append(bar,status,rows);
+    const listeners=new AbortController();
+    const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:listeners.signal,capture:true});
     let pending='',cases=[];
-    const authorized=()=>permitted()&&window.__appMode===mode&&window.__demoModus===demo&&uid===window.__currentUser?.id;
-    const valid=()=>dialog.open&&dialog.isConnected&&authorized()&&same()&&(!source||source.isConnected);
+    const authorized=()=>permitted()&&window.__appMode===mode&&window.__demoModus===demo&&user===window.__currentUser;
+    const sourceValid=()=>source.isConnected&&source.getClientRects().length>0&&(!field||field.selectedOptions[0]===originalOption&&field.value===original);
+    const valid=()=>dialog.open&&dialog.isConnected&&authorized()&&same()&&sourceValid();
+    const sidebarRow=anchored?sidebarRows(rows,server,original,valid,listeners.signal):null;
     function guard(){
       if(!authorized()||(!same()&&(!pending||currentCase()!==pending))||
-          (!pending&&source&&!source.isConnected))close();
+          (!pending&&!sourceValid()))close();
     }
     const observer=new MutationObserver(guard);
-    const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}};
-    window.addEventListener('keydown',escape,true);
+    const escape=e=>{if(dialog.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}};
+    listen(window,'keydown',escape);
+    function position(){
+      if(!dialog.open||pending)return;
+      const r=source.getBoundingClientRect();
+      if(!r.width||!r.height)return close();
+      const view=window.visualViewport;
+      const top=view?.offsetTop||0,left=view?.offsetLeft||0;
+      const vh=view?.height||innerHeight,vw=view?.width||innerWidth;
+      const pad=anchored?0:6,gap=anchored?2:4;
+      const width=Math.min(vw-2*pad,Math.max(r.width,anchored?220:320));
+      const x=r.left+width<=left+vw-pad?r.left:r.right-width;
+      const below=top+vh-r.bottom-gap-6,above=r.top-top-gap-6;
+      const up=!anchored&&below<300&&above>below;
+      dialog.style.left=Math.max(left+pad,Math.min(x,left+vw-width-pad))+'px';
+      dialog.style.width=width+'px';
+      dialog.style.maxHeight=Math.max(0,Math.min(anchored?320:360,up?above:below))+'px';
+      dialog.style.top=up?'auto':(r.bottom+gap)+'px';
+      dialog.style.bottom=up?(innerHeight-r.top+gap)+'px':'auto';
+    }
     dialog.onclose=()=>{
-      window.removeEventListener('keydown',escape,true);
-      observer.disconnect();dialog.remove();
-      if(source?.isConnected&&same())source.focus({preventScroll:true});
+      listeners.abort();observer.disconnect();dialog.remove();
+      if(switchOwner===source&&document.querySelector('.dp-switch[open]'))return;
+      if(switchOwner===source)switchOwner=null;
+      source.removeAttribute('aria-controls');
+      if(!anchored||source.classList.contains('case-mini-switchable'))source.setAttribute('aria-expanded','false');
+      if(source.isConnected&&same()&&(!document.activeElement||document.activeElement===document.body))source.focus({preventScroll:true});
     };
-    dialog.onclick=e=>{if(e.target===dialog)close()};
-    document.body.append(dialog);dialog.showModal();
+    // Ein geöffneter Dokumenteneditor lässt nur Nachfahren des Editors zu.
+    // Die Liste bleibt Teil dieses Menüs und legt keine zweite Sperre darüber.
+    const parent=source.closest('dialog[open]');
+    (parent||document.body).append(dialog);
+    switchOwner=source;
+    source.setAttribute('aria-expanded','true');
+    source.setAttribute('aria-controls',dialog.id);
+    if(parent)listen(parent,'close',close);
+    if(innerWidth<=740&&!anchored)dialog.querySelector('.dp-switch-close').autofocus=true;
+    dialog.show();position();
+    listen(window,'resize',position);
+    if(window.visualViewport){
+      listen(window.visualViewport,'resize',position);
+      listen(window.visualViewport,'scroll',position);
+    }
+    const outside=e=>{if(!dialog.contains(e.target)&&!source.contains(e.target))close()};
+    listen(document,'pointerdown',outside);listen(document,'focusin',outside);
+    listen(document,'click',outside);
+    listen(document,'scroll',e=>{
+      if(dialog.contains(e.target)||pending)return;
+      // Nach einem Klick auf einen Suchtreffer kann die Leiste selbst noch
+      // scrollen. Das darf die laufende Prüfung dieses Treffers nicht abbrechen.
+      if(!targetId&&e.target.contains(source)&&!e.target.contains(dialog))return close();
+      position();
+    });
+    const size=new ResizeObserver(position);
+    size.observe(source);
+    listeners.signal.addEventListener('abort',()=>size.disconnect());
+    if(field){
+      observer.observe(field,{attributes:true});
+      const changes=new MutationObserver(()=>{if(dialog.open)close()});
+      changes.observe(field,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','value','hidden','label','selected']});
+      listeners.signal.addEventListener('abort',()=>changes.disconnect());
+      listen(field,'change',close);
+    }
     observer.observe(document.getElementById('startNav'),{childList:true});
     observer.observe(document.getElementById('modalBody'),{childList:true});
-    if(innerWidth>740)search.focus({preventScroll:true});
+    if(innerWidth>740||query)search.focus({preventScroll:true});
     async function choose(entry){
       if(pending)return;
       if(!valid())return close();
+      if(field){
+        const option=entry.option;
+        if(!option.isConnected||option.closest('select')!==field||option.matches(':disabled')||option.hidden||
+           option.parentElement.hidden||option.value!==entry.id)return close();
+        if(option===originalOption)return close();
+        close();
+        field.selectedIndex=option.index;
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+        if(field.isConnected&&field.selectedOptions[0]===option)field.dispatchEvent(new Event('change',{bubbles:true}));
+        return;
+      }
       if(entry.id===original)return close();
+      if(chat&&(!window.__caseChatMaySwitch?.()||!valid()))return;
       pending=entry.id;
       search.disabled=true;
       rows.inert=true;
@@ -540,7 +781,8 @@
         leaveWorkspace();
         if(!dialog.open)return;
         close();
-        if(sidebar)document.querySelector('#startSidebar .case-mini')?.focus({preventScroll:true});
+        if(chat){window.closeCaseChat();caseChatSession=null;window.openCaseChat()}
+        else if(sidebar)document.querySelector('#startSidebar .case-mini')?.focus({preventScroll:true});
         else desktop(document.querySelector('#startNav [data-document-picker]'));
       }catch(error){
         if(!valid()){close();return}
@@ -552,22 +794,38 @@
     function draw(){
       const terms=norm(search.value).split(' ');
       const matches=cases.filter(c=>terms.every(t=>c.key.includes(t)));
-      status.textContent=matches.length?(matches.length===1?'1 Fall':matches.length+' Fälle'):
+      const count=matches.length;
+      if(field)status.textContent=count?(count===1?'1 Eintrag':count+' Einträge'):
+        (cases.length?'Kein passender Eintrag.':'Keine Einträge verfügbar.');
+      else status.textContent=count?(count===1?'1 Fall':count+' Fälle'):
         (cases.length?'Kein passender Fall.':'Keine aktiven Fälle verfügbar.');
       rows.replaceChildren();
+      let group='';
       for(const entry of matches){
-        const row=button('dp-switch-row',entry.title,()=>choose(entry),entry.id===original?'check':'person');
-        if(entry.id===original)row.setAttribute('aria-current','true');
+        if(group!==entry.group){
+          group=entry.group;
+          if(group)rows.append(node('h3','dp-switch-group',group));
+        }
+        const selected=field?entry.option===originalOption:entry.id===original;
+        const row=sidebarRow?sidebarRow(entry,choose):button('dp-switch-row',entry.title,()=>choose(entry),selected?'check':'person');
+        if(selected)row.setAttribute('aria-current','true');
+        if(entry.disabled)row.disabled=true;
         rows.append(row);
       }
       rows.scrollTop=0;
     }
     try{
-      cases=await caseChoices();
+      cases=field?fieldChoices(field):await caseChoices();
       if(!valid())return close();
       search.oninput=draw;
-      search.onkeydown=e=>{
-        if(!e.isComposing&&e.key==='Enter'&&rows.children.length===1){e.preventDefault();rows.firstElementChild.click()}
+      dialog.onkeydown=e=>{
+        if(e.isComposing)return;
+        const buttons=[...rows.querySelectorAll('button:enabled')];
+        if(e.target===search&&e.key==='Enter'&&buttons.length===1){e.preventDefault();buttons[0].click();return}
+        if(!['ArrowDown','ArrowUp'].includes(e.key)||!buttons.length)return;
+        e.preventDefault();
+        const i=buttons.indexOf(e.target),next=i<0?(e.key==='ArrowDown'?0:buttons.length-1):i+(e.key==='ArrowDown'?1:-1);
+        (buttons[next]||search).focus();
       };
       draw();
       if(targetId){
@@ -715,9 +973,13 @@
   window.openMobileDocumentLibrary=showMobile;
   window.openDocumentPicker=desktop;
   window.__mainMenuCases={
+    refreshPortraits,
     list:caseChoices,
-    open:(source,targetId)=>switchCase(source,null,{sidebar:true,targetId})
+    open:(source,targetId)=>switchCase(source,null,{sidebar:true,targetId}),
+    field:(select,trigger=select)=>switchCase(trigger,null,{field:select}),
+    chat:source=>switchCase(source,null,{chat:true})
   };
+  refreshPortraits();
   const mobileGuard=new MutationObserver(clearMobile);
   mobileGuard.observe(document.documentElement,{attributeFilter:['class']});
   mobileGuard.observe(document.getElementById('startNav'),{childList:true});

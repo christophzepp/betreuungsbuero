@@ -46,9 +46,36 @@ const app=fs.readFileSync(path.resolve(__dirname,'../../outputs/Betreuungsbuero_
    },{mobile,contacts});
    await page.locator('.fd-shell').waitFor();
    await page.waitForTimeout(250);
+   const check=async(name,fn)=>{await fn();console.log('PASS '+(mobile?'Mobil':'Desktop')+' '+name)};
+   await check('Fallwechsler in der Dokumentation öffnet direkt am Feld, sucht und bricht ohne Änderung ab',async()=>{
+    const field=page.locator('#dokuListCaseSelect'),trigger=mobile?page.locator('.fd-m-fall'):field;
+    const dropdown=page.locator('dialog.dp-switch.dp-dropdown[open]');
+    await trigger.waitFor({state:'visible'});
+    assert.equal(await field.inputValue(),'a');
+    if(mobile)await trigger.tap();else await trigger.click();
+    await dropdown.waitFor();
+    assert.equal(await dropdown.count(),1);
+    assert.ok(await trigger.evaluate(source=>{
+     const menu=document.querySelector('dialog.dp-switch.dp-dropdown[open]');
+     const a=source.getBoundingClientRect(),r=menu.getBoundingClientRect();
+     const top=el=>{const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))};
+     return !menu.matches(':modal')&&top(source)&&top(menu)&&Math.min(a.right,r.right)>Math.max(a.left,r.left)
+      &&Math.abs(Math.max(r.top-a.bottom,a.top-r.bottom)-4)<=1&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
+    }),'Auslöser und Dropdown sind direkt nebeneinander sichtbar und erreichbar');
+    const rows=dropdown.locator('.dp-switch-row');
+    assert.equal(await rows.count(),2);
+    await dropdown.getByRole('searchbox').fill('Beispiel');
+    assert.deepEqual(await rows.allTextContents(),['Jonas Beispiel']);
+    if(mobile)await dropdown.getByRole('button',{name:'Schließen',exact:true}).tap();
+    else await page.keyboard.press('Escape');
+    await dropdown.waitFor({state:'detached'});
+    assert.equal(await trigger.isVisible(),true);
+    assert.equal(await field.inputValue(),'a');
+    assert.equal(await page.evaluate(()=>window.__activeServerCaseId),'a');
+    assert.equal(writes.length,0);
+   });
    await page.evaluate(()=>window.openDokuEntryForm('a',-1));
 
-   const check=async(name,fn)=>{await fn();console.log('PASS '+(mobile?'Mobil':'Desktop')+' '+name)};
    const open=async()=>{await page.locator('#fdKontaktButton').click();await page.getByRole('button',{name:/Praxis Dr. Sommer/}).waitFor()};
    await open();
    await check('Fall- und Bürokontakte, Ende-Filter, sichere Textdarstellung',async()=>{

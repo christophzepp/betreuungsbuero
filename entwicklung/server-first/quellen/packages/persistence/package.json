@@ -5,6 +5,10 @@
   "type": "module",
   "license": "AGPL-3.0-or-later",
   "exports": {
+    "./banking-center": "./banking-center.ts",
+    "./office-bank": "./office-bank.ts",
+    "./fints-journal": "./fints-journal.ts",
+    "./fints-process": "./fints-process.ts",
     "./postgres-documentation": "./postgres-documentation.ts",
     "./postgres-report": "./postgres-report.ts",
     "./postgres-note": "./postgres-note.ts",
@@ -42,6 +46,7 @@
     "./finance-bank-import-cli": "./finance-bank-import-cli.ts",
     "./scheduling": "./scheduling.ts",
     "./scheduling-caldav": "./scheduling-caldav.ts",
+    "./scheduling-followup": "./scheduling-followup.ts",
     "./scheduling-import": "./scheduling-import.ts",
     "./scheduling-import-project": "./scheduling-import-project.ts",
     "./communication": "./communication.ts",

@@ -33,6 +33,16 @@ async function stop(){if(!child||child.exitCode!==null)return;await new Promise(
  async function prepare(lastName,number,amount){
    const {case:{id}}=await api('cases',{label:'Eva '+lastName,fileNumber:number});
    const patches=[{path:'person.firstName',value:'Eva'},{path:'person.lastName',value:lastName},{path:'care.fileNumber',value:number}];
+   if(number==='XY 1'){
+     const photo=await page.evaluate(()=>{
+       const canvas=document.createElement('canvas');
+       canvas.width=60;canvas.height=80;
+       const ctx=canvas.getContext('2d');
+       ctx.fillStyle='#387ea6';ctx.fillRect(0,0,60,80);
+       return canvas.toDataURL('image/jpeg',0.85);
+     });
+     patches.push({path:'person.photo',value:photo});
+   }
    await api('cases/'+id+'/stammdaten',{patches},'PATCH');
    const {folders}=await api('documents/tree?area=case&caseId='+id,undefined,'GET');
    const folderId=folders.find(f=>!f.parentId).id;
@@ -63,6 +73,23 @@ async function stop(){if(!child||child.exitCode!==null)return;await new Promise(
  assert.ok((await files.innerText()).includes('Muster-1'));
  console.log('PASS Wechsel zur zweiten Akte bei laufender Verbindung');
  await picker.locator('.dp-close').click();
+ const head=page.locator('#startSidebar .case-mini'),list=page.locator('.dp-anchored[open]');
+ await head.locator('.case-foto svg').waitFor();
+ await head.click();
+ const portrait=list.locator('.dp-switch-row').filter({hasText:'Beispiel'}).locator('.case-foto img');
+ await portrait.waitFor();
+ assert.equal(await portrait.evaluate(img=>img.naturalWidth),60);
+ await portrait.click();
+ await page.waitForFunction(id=>window.__activeServerCaseId===id,source);
+ await list.waitFor({state:'detached'});
+ await head.locator('.case-foto img').waitFor();
+ await head.press('Enter');
+ await list.locator('.dp-switch-row').filter({hasText:'Muster'}).locator('.case-foto svg').click();
+ await page.waitForFunction(id=>window.__activeServerCaseId===id,target);
+ await list.waitFor({state:'detached'});
+ await head.locator('.case-foto svg').waitFor();
+ assert.equal(await head.locator('img').count(),0);
+ console.log('PASS Seitenleiste wechselt mit Serverdaten zwischen JPEG und Ersatzsymbol');
  const query=page.locator('#startNav [data-nav-search]');
  await query.fill('XY 1');
  await page.locator('#startNav [data-nav-case]').click();

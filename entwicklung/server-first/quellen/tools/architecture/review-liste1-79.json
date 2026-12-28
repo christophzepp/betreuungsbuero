@@ -1,0 +1,62 @@
+{
+  "units": [
+    {
+      "id": 7900,
+      "purpose": "AP02/AP09/AP28 Schutz unzugeordneter Dateien und offener Offlinevorgänge",
+      "files": [
+        "tools/architecture/review-liste1-79.json",
+        "ops/backup/safety.ts",
+        "tests/ap28-holds.test.ts"
+      ]
+    },
+    {
+      "id": 7901,
+      "purpose": "AP17 CalDAV und Konfliktprüfung",
+      "files": [
+        "packages/persistence/scheduling-caldav-review.ts",
+        "tests/ap17-caldav-review.test.ts"
+      ]
+    },
+    {
+      "id": 7902,
+      "purpose": "AP02/AP09/AP28/AP30 Vollständigkeit des Dateibestands und Rückkehrvergleich",
+      "files": [
+        "ops/backup/storage.ts",
+        "ops/restore/comparison.ts",
+        "tests/ap28-storage.test.ts"
+      ]
+    },
+    {
+      "id": 7903,
+      "purpose": "AP17 getrennte Zeitblöcke",
+      "files": [
+        "apps/web/scheduling-blocks.ts",
+        "tests/ap17-time-blocks.test.ts"
+      ]
+    },
+    {
+      "id": 7904,
+      "purpose": "AP10/AP15/AP20 Altberichte und Zeitraumauswahl",
+      "files": [
+        "packages/domain/care-report-import.ts",
+        "packages/domain/care-report-period.ts",
+        "tests/ap15-legacy-reports.test.ts"
+      ]
+    },
+    {
+      "id": 7905,
+      "purpose": "AP11/AP28 Fallwechsel und Kalender für Dauerlauf",
+      "files": [
+        "tools/test-lab/continuous-cases.ts"
+      ]
+    },
+    {
+      "id": 7906,
+      "purpose": "AP17 Fristen mit vorgegebener Uhrzeit",
+      "files": [
+        "tests/ap17-deadline-times.test.ts",
+        "tests/ap17-deadline-times.browser.ts"
+      ]
+    }
+  ]
+}

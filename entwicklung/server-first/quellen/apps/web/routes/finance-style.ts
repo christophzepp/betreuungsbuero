@@ -1,0 +1,17 @@
+import {fintsStyle} from '../finance-fints-style.ts';
+import type {LoaderFunctionArgs} from 'react-router';
+import {appContext} from '@betreuungsbuero/http-context';
+import {effectiveTheme} from '@betreuungsbuero/contracts/settings';
+// A same-origin stylesheet satisfies both the server shell and resource-route CSP.
+const style = `body{margin:0;background:#f3f5f7;color:#193047;font:17px/1.5 system-ui,sans-serif}main{max-width:950px;margin:auto;padding:24px}h1{font-size:1.7rem;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:12px}a{color:#125996}form,article{background:white;border:1px solid #ccd6e0;border-radius:8px;padding:18px;margin:18px 0}label{display:block;margin:12px 0}.office-workbook-choice{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0}.office-workbook-choice input{flex:none;min-height:0;width:20px;height:20px;margin:0}input,select,textarea,button{box-sizing:border-box;font:inherit;max-width:100%;min-height:44px}input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:8px;border:1px solid #789;border-radius:4px}textarea{min-height:90px}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{padding:8px 16px;margin:12px 8px 0 0}button:disabled{opacity:.55}li{margin:12px 0;overflow-wrap:anywhere}dt{font-weight:650}dd{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}[role=alert]{border-left:5px solid #b33;padding:12px;background:#fff0ec}[role=status]{padding:12px;background:#dff2e5}small{display:block;color:#425b70}@media(max-width:500px){main{padding:14px}form{padding:12px}}`;
+const lists=`.case-results{list-style:none;padding:0}.case-results li{display:flow-root}
+.batch-check{float:left;display:grid;place-items:center;width:44px;height:44px;margin:0}
+.batch-check input{width:20px;height:20px;min-height:0}
+.case-find summary{cursor:pointer;min-height:44px;line-height:44px}
+@media(min-width:1050px){
+.case-find,.case-find details>div,.case-results{display:grid;gap:4px 14px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.case-find details{grid-column:1/-1}.case-find label,.case-find button,.case-results :is(li,p){margin:0}
+.case-results{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}`;
+const dark='body{background:#172431;color:#e7eff7;color-scheme:dark}form,article{background:#223648;border-color:#5d7588}a{color:#a8d6ff}small{color:#c2d6e5}[role=alert]{background:#542f2e}[role=status]{background:#224f3b}';
+export async function loader({context,request}:LoaderFunctionArgs){const ctx=appContext(context);let mode='system';if(ctx.actor&&ctx.settings){const p=await ctx.settings.read(ctx.actor);mode=effectiveTheme(p.theme,p.timeZone);}const palette=mode==='dark'?['#182624','#243936','#e2eeea','#b9cbc5','#708f84','#98d7d0','#318f85','#503f22','#244c3b','#efb057']:['#f3f6f4','#fff','#183536','#526a66','#b3c5be','#155b63','#17625d','#fff1d9','#e1f4e9','#ae6200'];if(new URL(request.url).searchParams.has('themeOnly'))return new Response(mode==='system'?'':':root{color-scheme:'+mode+';'+['canvas','paper','ink','muted','line','link','control','warning','success','focus'].map((k,i)=>'--'+k+':'+palette[i]).join(';')+'}',{headers:{'content-type':'text/css','cache-control':'private, no-store'}});return new Response(style+fintsStyle+lists+(mode==='dark'?dark:mode==='system'?'@media(prefers-color-scheme:dark){'+dark+'}':''),{headers:{'Content-Type':'text/css; charset=utf-8','Cache-Control':'private, no-store'}});}

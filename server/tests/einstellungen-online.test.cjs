@@ -1265,8 +1265,10 @@ test('Nutzerbereich: bleibt am unteren Rand stehen und scrollt nicht weg', () =>
      derselben Quelle wie die Leiste selbst, damit beide nie auseinanderlaufen. */
   assert.ok(html.includes('background:var(--sidebar-bg,#163952);'),
     'Der angeheftete Streifen hat keinen deckenden Hintergrund');
-  assert.ok(html.includes('.sidebar{background:#163952;--sidebar-bg:#163952;'),
-    'Die Leistenfarbe steht nicht als Variable bereit - Streifen und Leiste könnten auseinanderlaufen');
+  assert.ok(html.includes(':root{--sidebar-bg:#163952}') && html.includes('html[data-theme="dark"]{--sidebar-bg:#102c40}'));
+  assert.match(html,/\.sidebar\{background:var\(--sidebar-bg\);/);
+  assert.match(html,/\.case-mini\{[^}]*background:var\(--sidebar-bg\);/);
+  assert.match(html,/\.dp-dialog\.dp-switch\.dp-anchored\{[^}]*--dp-paper:var\(--sidebar-bg\);/);
 });
 
 test('Sortierer: das Nutzer-Menü darf nie in eine Gruppe einsortiert werden', () => {

@@ -40,7 +40,9 @@ schreibt einseitig nach außen. Einzelne Notizen können nach Vorschau als neue 
 **Schriftgut und Formulare.** Kuratierte Vorlagen decken typische Schreiben, Berichte,
 Rechnungslegungen und Behördenanträge ab. Amtliche PDF-Vordrucke werden auf ihren
 Originalseiten befüllt. Zusätzlich stehen ein Freidokument-Editor und Werkzeuge für eigene
-Vordrucke zur Verfügung.
+Vordrucke zur Verfügung. Für Schreiben lassen sich Adressbuchkontakte, das Betreuungsgericht
+oder eine einmalige Anschrift wählen. Mehrere Einzelschreiben können als ZIP mit einem PDF
+je Empfänger ausgegeben werden.
 
 **Dokumentenablage.** Der integrierte Datei-Explorer ordnet Dokumente nach Fall und Sachgebiet.
 PDFs können in einer Leseansicht durchsucht, kommentiert, markiert und mit Anmerkungen wieder
@@ -197,9 +199,10 @@ das Container-Image.
 
 ## Veröffentlichungskanäle
 
-Die aktuelle Freigabe ist [Betreuungsbüro 0.8.2](https://github.com/christophzepp/betreuungsbuero/releases/tag/v0.8.2).
-Die [Release Notes](docs/releases/v0.8.2.md) erklären das Update, die direkte Arbeit mit der
-Serverdatenbank und den Excel-Abgleich für bestehende Akten.
+Die aktuelle Freigabe ist [Betreuungsbüro 0.8.3](https://github.com/christophzepp/betreuungsbuero/releases/tag/v0.8.3).
+Die [Release Notes](docs/releases/v0.8.3.md) erklären das Update, die korrigierte
+Empfängerauswahl in Vorschau, PDF und Versand, die neue Fallauswahl in der Seitenleiste
+und den Modulen sowie die Änderungen beim Bankdateiimport und die eBO-Vorschau.
 
 | Kanal | Container-Image | Zweck |
 | --- | --- | --- |
@@ -207,7 +210,7 @@ Serverdatenbank und den Excel-Abgleich für bestehende Akten.
 | Stable | `ghcr.io/christophzepp/betreuungsbuero:stable` | Freigegebene Versionen |
 
 Änderungen am Branch `develop` erzeugen automatisch ein neues Beta-Image. Ein Versions-Tag wie
-`v0.8.2` erzeugt ein Stable-Image mit den Tags `stable`, `0.8.2` und `0.8`. Beide Images werden
+`v0.8.3` erzeugt ein Stable-Image mit den Tags `stable`, `0.8.3` und `0.8`. Beide Images werden
 für `linux/amd64` und `linux/arm64` gebaut und vor der Veröffentlichung durch einen
 Container-Starttest geprüft.
 

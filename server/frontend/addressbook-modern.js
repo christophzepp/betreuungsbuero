@@ -320,7 +320,7 @@ async function removeContact(c){if(!confirm('Kontakt „'+name(c)+'“ in den Pa
  M.selected='';window.showImportedAddressbook();
 }
 async function copyContact(c){c=personal(c,person());await navigator.clipboard.writeText([name(c),api().address(c),c.email,c.phone,c.mobile,c.fax,c.fileNumber,c.processNumber,c.customerNumber].filter(Boolean).join('\n'));message('Kontaktdaten kopiert')}
-async function useDocument(c,p){X.used(c);const k=c.key||window.phase5ContactKey?.(c)||api().key(c);window.phase5ApplyContact(k);{const eo=window.getExportOptions?.(currentReport);if(eo){state.ui.exportOptions[currentReport]={...(state.ui.exportOptions[currentReport]||{}),recipientPersonId:p?.id||'',recipientEmail:p?.email||c.email||''};saveState();window.renderReport?.()}}}
+async function useDocument(c,p){X.used(c);const k=c.key||window.phase5ContactKey?.(c)||api().key(c);window.phase5ApplyContact(k,p?.id||'')}
 async function mail(c,p,internal,emailOverride){X.used(c);const email=emailOverride||p?.email||c.email;if(!email)throw Error('Für diesen Kontakt ist keine E-Mail-Adresse hinterlegt.');const target={name:p?.name||name(c),email,subject:['Betreuungsangelegenheit',c.fileNumber].filter(Boolean).join(' '),contactLink:currentLink(c,p)};target.contactLink.snapshot.email=email;
  if(internal)await window.__mxComposeTo(target);else window.location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(target.subject);
 }
@@ -575,15 +575,15 @@ window.__abDefaultRecipient=function(purpose='document',reportId,role){
 };
 // Die Anwendung hat mehrere spätere Empfänger-Renderer. Ansprechpartner deshalb auch an
 // deren öffentlichen Ausgabegrenzen auflösen; die dauerhafte Schlüsselreferenz bleibt die Institution.
-function recipientPerson(eo){if(eo?.recipientType!=='contact'&&eo?._resolvedRecipientType!=='contact')return null;const c=window.phase5FindContact?.(eo.recipientContactKey);const p=c?.people?.find(p=>p.id===eo.recipientPersonId);return c?personal(c,p):null}
+function recipientPerson(eo){if((eo?._resolvedRecipientType||eo?.recipientType)!=='contact')return null;if(eo._effectiveContact&&eo._resolvedRecipientType==='contact')return eo._effectiveContact;const c=window.phase5FindContact?.(eo.recipientContactKey);const p=c?.people?.find(p=>p.id===eo.recipientPersonId);return c?personal(c,p):null}
 function recipientLines(c){return [c.institution,[c.title,c.firstName,c.lastName].filter(Boolean).join(' '),[c.street,[c.house,c.houseLetter].filter(Boolean).join('')].filter(Boolean).join(' ')||(c.postbox?'Postfach '+c.postbox:''),[c.postal,c.city].filter(Boolean).join(' '),c.country||''].filter(Boolean)}
 for(const key of ['exportRecipientHTML','phase3RecipientLines','resolveExportRecipientLabel']){const previous=window[key];if(typeof previous!=='function')continue;window[key]=function(eo){const c=recipientPerson(eo);if(!c)return previous.apply(this,arguments);const lines=recipientLines(c);return key==='phase3RecipientLines'?lines:key==='resolveExportRecipientLabel'?lines.join(', '):lines.map(s=>{const d=E('div','',s);return d.innerHTML}).join('<br>')}}
-const oldHistory=window.phase4CreateHistory;if(typeof oldHistory==='function')window.phase4CreateHistory=function(eo){const h=oldHistory.apply(this,arguments),c=window.phase5FindContact?.(eo?.recipientContactKey);if(h&&!h.__buero&&c){h.contactLink=currentLink(c,(c.people||[]).find(p=>p.id===eo.recipientPersonId));saveState()}return h};
+const oldHistory=window.phase4CreateHistory;if(typeof oldHistory==='function')window.phase4CreateHistory=function(eo){const h=oldHistory.apply(this,arguments),c=recipientPerson(eo)&&window.phase5FindContact?.(eo?.recipientContactKey);if(h&&!h.__buero&&c){h.contactLink=currentLink(c,(c.people||[]).find(p=>p.id===eo.recipientPersonId));saveState()}return h};
 const previousOptions=window.getExportOptions;window.getExportOptions=function(id){
  const eo=previousOptions.apply(this,arguments),saved=state.ui?.exportOptions?.[id]||{};
  // Standardvorschlag erst nach allen älteren Exportadaptern auflösen. Eine ausdrücklich
  // gewählte Adresse (einschließlich einer Auswahl nur für diesen Export) hat weiter Vorrang.
- if(!String(id||'').startsWith('buero_')&&!saved.recipientContactKey&&(!saved.recipientType||saved.recipientType==='export')&&!eo._persistentRecipientType){const def=window.__abDefaultRecipient('document',id,window.__abReportRole(id,eo));if(def){eo.recipientType='contact';eo._resolvedRecipientType='contact';eo.recipientContactKey=def.contact.key||window.phase5ContactKey(def.contact);eo.recipientPersonId=def.person?.id||''}}
+ if(!eo._resolvedRecipientType&&!eo.recipientContactKey&&!String(id||'').startsWith('buero_')&&!saved.recipientContactKey&&(!saved.recipientType||saved.recipientType==='export')&&!eo._persistentRecipientType){const def=window.__abDefaultRecipient('document',id,window.__abReportRole(id,eo));if(def){eo.recipientType='contact';eo._resolvedRecipientType='contact';eo.recipientContactKey=def.contact.key||window.phase5ContactKey(def.contact);eo.recipientPersonId=def.person?.id||''}}
  const c=recipientPerson(eo);if(c){eo._effectiveContact=c;eo.recipientEmail=c.email||'';eo.recipientFax=c.fax||''}return eo;
 };
 // Safari hält einzelne früh deklarierte Ausgabe-Funktionen zusätzlich als globale Bindung.

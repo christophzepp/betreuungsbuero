@@ -62,7 +62,8 @@ const calendarBlock = between(html, 'function caseRefRecords(extra){', '\n\n/* =
 assert.match(calendarBlock, /window\.__caseRefMatches=/);
 assert.match(calendarBlock, /if\(itemId\)return itemId===targetId/);
 assert.match(html, /knownCaseRecordsCache\.map\(c=>`<option value="\$\{escAttr\(c\.id\)\}"/);
-assert.match(html, /const activeRef=await activeCaseRef\(\)/);
+assert.match(html, /Promise\.all\(\[activeCaseRef\(valid\),loadCalConnections\(options\)/);
+assert.match(html, /const activeRef=status\.active;/);
 assert.match(html, /caseId:t\.caseId\|\|'',caseLabel:t\.caseLabel/);
 
 const deadlineBlock = between(html, 'function frTodoPayload(fr){', '\nasync function frPushCal', 'Fristen-Todo');

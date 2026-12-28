@@ -1,0 +1,111 @@
+{
+  "units": [
+    {
+      "id": 231,
+      "purpose": "AP20: Versionierte PDF-Verträge und Quellenzuordnung",
+      "files": [
+        "packages/contracts/pdf-export.ts",
+        "packages/contracts/pdf-api.ts",
+        "packages/domain/pdf-assets.ts",
+        "packages/domain/pdf-payload.ts"
+      ]
+    },
+    {
+      "id": 232,
+      "purpose": "AP20: Geprüfter Vorlagenkatalog und eingefrorenes Rendererpaket",
+      "files": [
+        "tools/resources/templates.ts",
+        "tools/resources/template-fields.ts",
+        "packages/pdf/catalog.ts",
+        "tools/build/pdf-renderer.ts"
+      ]
+    },
+    {
+      "id": 233,
+      "purpose": "AP20: Begrenztes Seitenlayout, Formularfelder und Unterschriftsposition",
+      "files": [
+        "packages/pdf/layout.ts",
+        "packages/pdf/asset-form.ts",
+        "packages/pdf/template-render.ts",
+        "packages/pdf/template-worker.ts"
+      ]
+    },
+    {
+      "id": 234,
+      "purpose": "AP20: Unveränderlicher Exportspeicher und Anwendungsports",
+      "files": [
+        "packages/application/pdf-exports.ts",
+        "packages/pdf/export-store.ts",
+        "ops/pdf-runtime.ts",
+        "ops/pdf-replay.ts"
+      ]
+    },
+    {
+      "id": 235,
+      "purpose": "AP20: Atomare Quellschnappschüsse und eingezäunte Auftragsbestätigung",
+      "files": [
+        "packages/persistence/pdf-exports.sql",
+        "packages/persistence/pdf-exports.ts"
+      ]
+    },
+    {
+      "id": 236,
+      "purpose": "AP20: Native PDF-Auswahl und HTTP-Vertrag",
+      "files": [
+        "apps/web/pdf-html.ts",
+        "apps/web/routes/pdf-api.ts",
+        "apps/web/routes/pdf-content.ts",
+        "apps/web/routes/pdf-outputs.ts",
+        "apps/web/routes/pdf-output.ts"
+      ]
+    },
+    {
+      "id": 237,
+      "purpose": "AP20: Korpus, unabhängiger PDF-Leser und Summenreferenzen",
+      "files": [
+        "tools/test-lab/pdf-corpus.ts",
+        "tools/test-lab/pdf-inspect.py",
+        "tools/test-lab/pdf_fields.py",
+        "tests/helpers/pdf-fixture.ts",
+        "tests/ap20-domain.test.ts"
+      ]
+    },
+    {
+      "id": 238,
+      "purpose": "AP20: Persistenz-, Wiederholungs- und Browserabnahme",
+      "files": [
+        "tests/ap20-pipeline.test.ts",
+        "tests/ap20-pdf.browser.ts",
+        "tools/architecture/review-ap20.json"
+      ]
+    },
+    {
+      "id": 334,
+      "purpose": "Original initial-report coordinate mapping, strict payload and bounded direct rendering",
+      "files": [
+        "tools/resources/initial-overlay.ts",
+        "packages/domain/pdf-coordinate.ts",
+        "packages/pdf/coordinate-render.ts",
+        "tools/resources/initial-extra.ts"
+      ]
+    },
+    {
+      "id": 335,
+      "purpose": "Initial original-position output, loss prevention and native browser proof",
+      "files": [
+        "tests/ap20-coordinate.test.ts",
+        "tests/ap20-coordinate.browser.ts"
+      ]
+    },
+    {
+      "id": 452,
+      "purpose": "AP20 Textbriefkopf, Archivabsätze und DOCX-Arbeitskopie",
+      "files": [
+        "packages/persistence/pdf-legacy-text.ts",
+        "packages/pdf/text-letter.ts",
+        "packages/pdf/text-docx.ts",
+        "tests/ap20-text-documents.test.ts"
+      ]
+    }
+  ]
+}

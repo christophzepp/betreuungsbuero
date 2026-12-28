@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	elementFormDefault="qualified" attributeFormDefault="unqualified">
+
+	<xs:complexType name="VHN">
+		<xs:sequence>
+			<xs:element name="Fachlich" type="fachlichType"
+				maxOccurs="1" minOccurs="1" />
+			<xs:element name="Technisch" type="technischType"
+				maxOccurs="1" minOccurs="1" />
+		</xs:sequence>
+		<xs:attribute name="Version" type="xs:string" use="required"></xs:attribute>
+	</xs:complexType>
+
+	<xs:complexType name="fachlichType">
+		<xs:sequence>
+			<xs:element name="Absender" type="VisitenkarteType"
+				maxOccurs="1" minOccurs="1" />
+			<xs:sequence>
+				<xs:element name="EGVP_Rollenwerte" type="xs:string"  minOccurs="1" maxOccurs="unbounded"/>
+			</xs:sequence>
+			<xs:element name="Sicherer_Uebermittlungsweg"
+				type="JaNeinType" maxOccurs="1" minOccurs="1" />
+			<xs:element name="Dokument" type="DokumentType"
+				maxOccurs="unbounded" minOccurs="1" />
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="technischType">
+		<xs:sequence>
+			<xs:element name="HerstellerInformation"
+				type="HerstellerType" maxOccurs="unbounded" minOccurs="1" />
+		</xs:sequence>
+	</xs:complexType>
+
+
+	<xs:complexType name="VisitenkarteType">
+		<xs:all>
+			<xs:element name="Nutzer_ID" type="xs:string" />
+			<xs:element name="Titel" type="xs:string" minOccurs="0" />
+			<xs:element name="Vorname" type="xs:string" minOccurs="0" />
+			<xs:element name="Name" type="xs:string" />
+			<xs:element name="Strasse" type="xs:string" />
+			<xs:element name="Hausnummer" type="xs:string" />
+			<xs:element name="Postleitzahl" type="xs:string" />
+			<xs:element name="Ort" type="xs:string" />
+			<xs:element name="Bundesland" type="xs:string" />
+			<xs:element name="Land" type="xs:string" />
+			<xs:element name="Organisation" type="xs:string" minOccurs="0" />
+			<xs:element name="Organisationszusatz" type="xs:string" minOccurs="0" />
+			<xs:element name="Berufstraegereigenschaft" type="xs:string" minOccurs="0" />
+			<xs:element name="Externe_ID" type="xs:string" minOccurs="0" />
+		</xs:all>
+	</xs:complexType>
+
+	<xs:complexType name="DokumentType">
+		<xs:sequence>
+			<xs:element name="Hashwert" type="xs:base64Binary" maxOccurs="1"
+				minOccurs="1" >
+				<xs:annotation>
+					<xs:documentation>Base64-Kodierung</xs:documentation></xs:annotation></xs:element>
+		</xs:sequence>
+		<xs:attribute name="Algorithm" type="HashAlgorithm" use="required"></xs:attribute>
+	</xs:complexType>
+
+	<xs:complexType name="HerstellerType">
+		<xs:all>
+			<xs:element name="Name_des_Produkts_und_Softwareversion"
+				type="xs:string" maxOccurs="1" minOccurs="1" />
+			<xs:element name="Hersteller_des_Produkts"
+				type="xs:string" maxOccurs="1" minOccurs="1" />
+			<xs:element name="Registrierungs_ID" type="xs:string"
+				maxOccurs="1" minOccurs="1" />
+		</xs:all>
+	</xs:complexType>
+
+	<xs:simpleType name="HashAlgorithm">
+	<xs:restriction base="xs:string">
+		<xs:enumeration value="SHA256"/>
+		<xs:enumeration value="SHA384"/>
+		<xs:enumeration value="SHA512"/>
+	</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="JaNeinType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="ja" />
+			<xs:enumeration value="nein" />
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:element name="VHN" type="VHN" />
+
+</xs:schema>

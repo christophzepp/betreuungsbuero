@@ -1,0 +1,21 @@
+# Herstellerdateien und Laufzeitwerte gehören außerhalb des Projekts.
+*.jar
+*.class
+*.zip
+*.args
+*.properties
+*.p12
+*.pfx
+*.key
+*.jks
+*.pem
+*.cer
+*.crt
+*.log
+*.env
+.env.*
+config/
+lib/
+keys/
+vendor/
+payload/

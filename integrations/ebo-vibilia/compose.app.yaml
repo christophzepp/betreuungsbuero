@@ -1,0 +1,4 @@
+# Optionale Ergänzung für eine getrennte Testinstanz des Büroservers.
+services:
+  betreuungsbuero:
+    networks: [default, ebo-private]

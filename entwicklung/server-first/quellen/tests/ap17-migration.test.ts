@@ -9,7 +9,7 @@ import {migrateSqlite} from '@betreuungsbuero/persistence/migration-run';
 import {prepareCareImport} from '@betreuungsbuero/persistence/care-import-source';
 import {applyCareImport} from '@betreuungsbuero/persistence/care-import-target';
 import {prepareScheduleImport,applyScheduleImport} from '@betreuungsbuero/persistence/scheduling-import';
-import {projectScheduleImport} from '@betreuungsbuero/persistence/scheduling-import-project';
+import {projectScheduleImport,scheduleImportIdentity} from '@betreuungsbuero/persistence/scheduling-import-project';
 import {scheduling} from '@betreuungsbuero/application/scheduling';
 import {postgresScheduling} from '@betreuungsbuero/persistence/scheduling';
 import {textCell} from '@betreuungsbuero/persistence/migration-values';
@@ -73,20 +73,118 @@ test('AP17 nonstandard source priorities require an explicit choice and retain t
 });
 test('AP17 verified archive migration retains disabled sources, provider identities and personal defaults; replay and rollback are atomic',{timeout:90000},async t=>{
  const db=await fixture(),target=await migrationTarget(db.pool,db.adminOptions);t.after(async()=>{await target.close();await db.close();});await mkdir(db.artifactDirectory);
- const schema:Record<string,string[]>={calendar_events:['id','title','start_at','end_at','all_day','case_id','owner_user_id','visibility','unknown_legacy'],calendar_connections:['id','provider','display_name','enabled','owner_user_id','visibility','calendar_id','password'],user_ui_prefs:['id','user_id','pref_key','data_json']};
+ const schema:Record<string,string[]>={
+  calendar_reminder_ack:['id','case_id','deadline_id','user_id','due_date','warning_day','warning_time','acknowledged_at'],
+  calendar_reminder_settings:['id','data_json'],
+  calendar_plan_links:['id','kind','local_id','case_id','connection_id','calendar_ref','external_uid','source_type','source_id','status','remote_json'],
+  calendar_events:['id','title','start_at','end_at','all_day','case_id','owner_user_id','visibility','unknown_legacy','connection_id','calendar_ref','external_uid'],calendar_connections:['id','provider','display_name','enabled','owner_user_id','visibility','calendar_id','password'],user_ui_prefs:['id','user_id','pref_key','data_json']};
  const f=await careImportFixture(join(db.artifactDirectory,'source'),sql=>{for(const [table,cols] of Object.entries(schema))sql.exec(`CREATE TABLE ${table}(${cols.map(c=>c+' TEXT').join(',')})`);
-  sql.prepare('INSERT INTO calendar_events VALUES(?,?,?,?,?,?,?,?,?)').run('legacy-event','Altbestand','2026-10-02','2026-10-03','1',migrationCase,'91','private','preserved extra');
+  sql.prepare('INSERT INTO calendar_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run('legacy-event','Altbestand','2026-10-02','2026-10-03','1',migrationCase,'91','private','preserved extra','google-1','remote-calendar','remote-uid');
+  sql.prepare('INSERT INTO calendar_plan_links VALUES(?,?,?,?,?,?,?,?,?,?,?)').run('l','event','legacy-event',migrationCase,'google-1','remote-calendar','remote-uid','event','legacy-event','held','DO_NOT_LOG_RESPONSE');
+  const fr={id:'a',title:'Frist',status:'offen',priority:'high',critical:true,officeDeadline:true,responsibleUserId:91,
+   dueDate:'2026-10-13',dueTime:'10:00',calendarPlan:1,warningTime:'08:15',warningDays:[3,0]};
+  sql.prepare('UPDATE cases SET stammdaten_json=?,owner_user_id=91 WHERE id=?').run(JSON.stringify({fristen:[fr,{...fr,status:'erledigt',id:'closed'}]}),migrationCase);
+  sql.prepare('INSERT INTO office_json VALUES(?,?)').run('system_time',JSON.stringify({timeZone:'Europe/Berlin'}));
+  sql.prepare('INSERT INTO calendar_reminder_settings VALUES(?,?)').run('1',JSON.stringify({region:'BUND',workdays:[1,2,3,4,5],closed:['2026-10-09'],opened:[]}));
+  sql.prepare('INSERT INTO calendar_reminder_ack VALUES(?,?,?,?,?,?,?,?)').run('ack',migrationCase,fr.id,'91',fr.dueDate,'2026-10-08','08:15','2026-10-08T06:16:00.000Z');
   sql.prepare('INSERT INTO calendar_connections VALUES(?,?,?,?,?,?,?,?)').run('google-1','google','Büro','0','91','private','remote-calendar','DO_NOT_LOG_AP17');
   sql.prepare('INSERT INTO user_ui_prefs VALUES(?,?,?,?)').run('prefs','91','calendar-sources',JSON.stringify({version:1,localCalendar:false,localTasks:true,defaultCalendar:{connectionId:'google-1',calendarRef:'remote-calendar'},defaultTasks:null}));
  });
- const policy:MigrationPolicy=JSON.parse(f.policy);for(const [table,cols] of Object.entries(schema))policy.tables[table]={identity:['id'],columns:Object.fromEntries(cols.map(k=>[k,{types:['text']}]))};f.policy=JSON.stringify(policy);const output=join(db.artifactDirectory,'archive'),run=await migrateSqlite(target.pool,{snapshot:f.snapshot,policy:f.policy,output});assert.equal(run.status,'verified',await readFile(join(output,'diagnostics.ndjson'),'utf8'));f.mapping.sourceIdentity=run.sourceIdentity;
+ const policy:MigrationPolicy=JSON.parse(f.policy);
+ const caseRule=policy.tables.cases.columns.stammdaten_json.json,officeRule=policy.tables.office_json.columns.data_json.json;
+ assert.ok(caseRule?.type==='object'&&officeRule?.type==='object');
+ caseRule.properties.fristen={type:'array',items:{type:'object',properties:{
+  id:{type:'string'},title:{type:'string'},status:{type:'string'},priority:{type:'string'},critical:{type:'boolean'},officeDeadline:{type:'boolean'},
+  responsibleUserId:{type:'number'},dueDate:{type:'string'},dueTime:{type:'string'},calendarPlan:{type:'number'},warningTime:{type:'string'},warningDays:{type:'array',items:{type:'number'}}
+ }}};
+ officeRule.properties.timeZone={type:'string'};
+ for(const [table,cols] of Object.entries(schema))policy.tables[table]={identity:['id'],columns:Object.fromEntries(cols.map(k=>[k,{types:['text']}]))};f.policy=JSON.stringify(policy);const output=join(db.artifactDirectory,'archive'),run=await migrateSqlite(target.pool,{snapshot:f.snapshot,policy:f.policy,output});assert.equal(run.status,'verified',await readFile(join(output,'diagnostics.ndjson'),'utf8'));f.mapping.sourceIdentity=run.sourceIdentity;
  const options={snapshot:f.snapshot,policy:f.policy,objects:join(output,'objects'),mapping:f.mapping},care=await prepareCareImport(target.pool,options),mapping={version:1 as const,actors:{'91':'legacy-local-91'},values:{},attachments:{}},prepared=await prepareScheduleImport(target.pool,options,mapping);
- assert.equal(prepared.plan.items.length,1);assert.equal(prepared.plan.sources.length,1);assert.equal(prepared.plan.sources[0].enabled,false);assert.equal(prepared.plan.defaults.length,1);assert.doesNotMatch(JSON.stringify(prepared),/DO_NOT_LOG_AP17/);assert.equal(prepared.plan.items[0].value.endDate,'2026-10-03');
+ const raw=prepared.plan.raw,deadline=prepared.plan.items[1],active=care.plan.cases.find(c=>c.legacyId===migrationCase)!;
+ assert.equal(deadline.table,'case-fristen');assert.equal(deadline.value.caseId,active.runtimeId);
+ assert.equal(deadline.officeDeadline,true);assert.equal(deadline.value.warnings?.region,'DE');assert.equal(deadline.value.warnings?.critical,true);
+ assert.equal(deadline.value.warnings?.recipients,'assigned');assert.equal(deadline.owner,'legacy-local-91');
+ assert.deepEqual(prepared.plan.acknowledgements,[{itemId:deadline.id,day:'2026-10-13',at:'2026-10-08T06:15:00.000Z',actor:deadline.owner}]);
+ assert.equal(prepared.plan.items[0].syncState,'conflict');assert.equal(prepared.plan.sources[0].writable,false);
+ assert.equal(raw.find(r=>r.table==='calendar_plan_links')!.values.remote_json,undefined);
+ assert.equal(raw.find(r=>r.table==='calendar_connections')!.values.password,undefined);
+ assert.equal(prepared.plan.items.length,2);assert.equal(prepared.plan.sources.length,1);assert.equal(prepared.plan.sources[0].enabled,false);assert.equal(prepared.plan.defaults.length,1);assert.doesNotMatch(JSON.stringify(prepared),/DO_NOT_LOG_AP17/);assert.equal(prepared.plan.items[0].value.endDate,'2026-10-03');
  const ambiguous=structuredClone(prepared.plan.raw);ambiguous.find(r=>r.table==='calendar_events')!.values.start_at=textCell('2026-10-02T00:00:00Z');assert.throws(()=>projectScheduleImport(care,ambiguous,mapping),/EXPLICIT_TIME_MAPPING/);
+ const change=(table:string,changes:Record<string,string>)=>{
+  const copy=structuredClone(raw),row=copy.find(r=>r.table===table)!;
+  for(const [k,v] of Object.entries(changes))row.values[k]=textCell(v);
+  return projectScheduleImport(care,copy,mapping);
+ };
+ const invalidAcks:Record<string,string>[]=[{warning_day:'2026-10-09'},{warning_time:'08:16'},{due_date:'2026-10-14'},{case_id:'unknown'},{deadline_id:'unknown'},{acknowledged_at:'2026-10-08T06:14:00.000Z'}];for(const pair of invalidAcks){
+  assert.throws(()=>change('calendar_reminder_ack',pair),/ACK_MAPPING/);
+ }
+ assert.throws(()=>change('calendar_reminder_ack',{user_id:'unknown'}),/ACTOR_MAPPING/);
+ assert.throws(()=>projectScheduleImport(care,raw,{...mapping,values:{'todos:missing':deadline.value}}),/EXPLICIT_ROW_MISSING/);
+ assert.throws(()=>change('calendar_plan_links',{case_id:'other'}),/PLAN_LINK/);
+ assert.throws(()=>change('user_ui_prefs',{data_json:'{"localCalendar":true,"localTasks":false}'}),/DEADLINE_SOURCE_DISABLED/);
+ assert.throws(()=>change('office_json',{data_json:'{"timeZone":"no-such-zone"}'}),/DEADLINE_OFFICE/);
+ assert.throws(()=>change('calendar_plan_links',{status:'pending'}),/PLAN_LINK/);
+ assert.throws(()=>change('calendar_plan_links',{source_type:'deadline'}),/DEADLINE_MIRROR/);
+ assert.equal(change('calendar_connections',{enabled:'1'}).sources[0].enabled,false);
+ assert.throws(()=>change('calendar_reminder_settings',{data_json:'{"opened":["2026-10-10"]}'}),/EXCEPTIONAL_OPEN_DAYS/);
+ const missing=raw.filter(r=>!['office_json','calendar_reminder_settings'].includes(r.table));
+ assert.throws(()=>projectScheduleImport(care,missing,mapping),/DEADLINE_OFFICE/);
+ const deadlineOffice={timeZone:'Europe/Berlin',region:'DE' as const,workingDays:[1,2,3,4,5],holidays:['2026-10-09']};
+ assert.deepEqual(projectScheduleImport(care,missing,{...mapping,deadlineOffice}).items,prepared.plan.items);
+ assert.throws(()=>projectScheduleImport(care,raw,{...mapping,deadlineOffice:{...deadlineOffice,timeZone:'UTC'}}),/OFFICE_MISMATCH/);
+ const duplicated=[...raw,raw.find(r=>r.table==='calendar_reminder_ack')!];
+ assert.throws(()=>projectScheduleImport(care,duplicated,mapping),/ACK_DUPLICATE/);
+ const revised=structuredClone(care),original=revised.plan.cases.find(c=>c.legacyId===migrationCase)!;
+ const list=original.data.fristen as Record<string,unknown>[];
+ list.push(list[0]);assert.throws(()=>projectScheduleImport(revised,raw,mapping),/DEADLINE_DUPLICATE/);list.pop();
+ const withoutAck=raw.filter(r=>r.table!=='calendar_reminder_ack');
+ const before=list[0];
+ assert.equal(deadline.value.endTime,'10:00');
+ for(const dueTime of ['',undefined,'00:00']){
+  list[0]={...before,dueTime};
+  const item=projectScheduleImport(revised,withoutAck,mapping).items[1];
+  assert.equal(item.value.endTime,dueTime??'');assert.equal(item.value.endDate,'2026-10-13');
+ }
+ for(const changes of [{dueDate:'2026-03-29',warningDays:[0],warningTime:'02:10'},
+   {dueDate:'2026-10-25',warningDays:[0],warningTime:'02:10'},{warningTime:undefined},{dueTime:'25:00'},{dueTime:0},
+   {dueDate:'2026-03-29',dueTime:'02:10'},{dueDate:'2026-10-25',dueTime:'02:10'},
+   {id:''},{responsibleUserId:92},{interval:'yearly'},{calEventId:'existing'}]){
+  list[0]={...before,...changes};
+  assert.throws(()=>projectScheduleImport(revised,withoutAck,mapping));
+ }
+ list[0]={title:'Vorlauf',id:'legacy',status:'offen',dueDate:'2026-10-13',remindDays:3};
+ const lead=projectScheduleImport(revised,withoutAck,mapping).items[1];
+ assert.equal(lead.owner,'legacy-local-91');assert.deepEqual(lead.value.warnings?.days,[3,0]);
+ assert.equal(lead.value.warnings?.time,'08:00');assert.equal(lead.value.warnings?.region,undefined);
+ list[0]=before;
+ const sibling=revised.plan.cases.find(c=>c.legacyId!==migrationCase)!;
+ sibling.archivedAt=null;sibling.data.fristen=[list[0]];sibling.grants=original.grants;
+ const two=projectScheduleImport(revised,raw,mapping);
+ assert.notEqual(two.items[1].id,two.items[2].id);assert.equal(two.acknowledgements.length,1);
+ original.grants=[];assert.throws(()=>projectScheduleImport(revised,raw,mapping),/DEADLINE_RIGHTS/);
  await assert.rejects(applyScheduleImport(db.writerPool,prepared,prepared.identity),/OWNER_REQUIRED/);await assert.rejects(applyScheduleImport(db.pool,prepared,'0'.repeat(64)),/PREVIEW_CHANGED/);await assert.rejects(applyScheduleImport(db.pool,prepared,prepared.identity),/CARE_SOURCE_MISMATCH/);
- await db.pool.query('TRUNCATE poc_cases,poc_case_managers CASCADE');await applyCareImport(db.pool,care,care.identity);await db.pool.query("CREATE FUNCTION ap17_fail() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN RAISE EXCEPTION 'synthetic rollback';END$$;CREATE TRIGGER ap17_fail BEFORE INSERT ON poc_schedule_imports FOR EACH ROW EXECUTE FUNCTION ap17_fail()");await assert.rejects(applyScheduleImport(db.pool,prepared,prepared.identity),/synthetic rollback/);assert.equal((await db.pool.query('SELECT count(*) n FROM poc_schedule_items')).rows[0].n,'0');await db.pool.query('DROP TRIGGER ap17_fail ON poc_schedule_imports');
+ await db.pool.query('TRUNCATE poc_cases,poc_case_managers CASCADE');await applyCareImport(db.pool,care,care.identity);
+ const changedPlan=structuredClone(prepared.plan);changedPlan.acknowledgements=[];
+ const changedId=scheduleImportIdentity(changedPlan);
+ await assert.rejects(applyScheduleImport(db.pool,{identity:changedId,plan:changedPlan},changedId),/PREVIEW_CHANGED/);
+ await db.pool.query("UPDATE poc_cases SET data=data-'fristen' WHERE id=$1",[active.runtimeId]);
+ await assert.rejects(applyScheduleImport(db.pool,prepared,prepared.identity),/CASE_CHANGED/);
+ await db.pool.query("UPDATE poc_cases SET data=$2 WHERE id=$1",[active.runtimeId,active.data]);
+ await db.pool.query("CREATE FUNCTION ap17_fail() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN RAISE EXCEPTION 'synthetic rollback';END$$;CREATE TRIGGER ap17_fail BEFORE INSERT ON poc_schedule_imports FOR EACH ROW EXECUTE FUNCTION ap17_fail()");await assert.rejects(applyScheduleImport(db.pool,prepared,prepared.identity),/synthetic rollback/);assert.equal((await db.pool.query('SELECT count(*) n FROM poc_schedule_items')).rows[0].n,'0');await db.pool.query('DROP TRIGGER ap17_fail ON poc_schedule_imports');
+ assert.equal((await db.pool.query('SELECT count(*) n FROM poc_schedule_warning_acks')).rows[0].n,'0');
  assert.equal((await applyScheduleImport(db.pool,prepared,prepared.identity)).status,'imported');assert.equal((await applyScheduleImport(db.pool,prepared,prepared.identity)).status,'already-imported');assert.equal((await db.pool.query('SELECT count(*) n FROM poc_schedule_grants')).rows[0].n,'0');
- const s=scheduling(postgresScheduling(db.writerPool));await assert.rejects(s.read('legacy-local-91',{from:'2026-10-01',through:'2026-10-31',caseId:'',kind:'',after:''}),(e:any)=>e.status===403);await db.pool.query("INSERT INTO poc_schedule_grants VALUES('legacy-local-91',true,true,false)");const page=await s.read('legacy-local-91',{from:'2026-10-01',through:'2026-10-31',caseId:'',kind:'',after:''});assert.equal(page.entries.length,1);assert.equal(page.sources.find(s=>s.provider==='local'&&s.kind==='event')?.selected,false);assert.deepEqual(page.defaults,{});assert.deepEqual((await db.pool.query('SELECT original FROM poc_schedule_imports')).rows[0].original.raw,prepared.plan.raw);
+ const s=scheduling(postgresScheduling(db.writerPool));await assert.rejects(s.read('legacy-local-91',{from:'2026-10-01',through:'2026-10-31',caseId:'',kind:'',after:''}),(e:any)=>e.status===403);await db.pool.query("INSERT INTO poc_schedule_grants VALUES('legacy-local-91',true,true,false)");const page=await s.read('legacy-local-91',{from:'2026-10-01',through:'2026-10-31',caseId:'',kind:'',after:''});assert.equal(page.entries.length,2);
+ assert.equal(page.occurrences.find(o=>o.id===deadline.id)?.value.endTime,'10:00');
+ assert.deepEqual(page.warningAcks,[{id:deadline.id,actor:'legacy-local-91',day:'2026-10-13',at:'2026-10-08T06:15:00.000Z'}]);
+ assert.deepEqual(page.occurrences.find(o=>o.id===deadline.id)?.warnings,
+  ['2026-10-08T06:15:00.000Z','2026-10-10T06:15:00.000Z','2026-10-13T06:15:00.000Z']);
+ assert.equal(page.entries.find(e=>e.id===deadline.id)?.officeDeadline,true);
+ assert.equal((await db.pool.query("SELECT sync_state FROM poc_schedule_items WHERE external_uid='remote-uid'")).rows[0].sync_state,'conflict');
+ assert.equal((await db.pool.query('SELECT count(*) n FROM poc_schedule_outbox')).rows[0].n,'0');
+ const ack=(await db.pool.query('SELECT item_id,day::text,remind_at,actor FROM poc_schedule_warning_acks')).rows;
+ assert.equal(ack.length,1);assert.equal(ack[0].actor,deadline.owner);assert.equal(ack[0].item_id,deadline.id);
+ assert.equal(ack[0].day,'2026-10-13');assert.equal(ack[0].remind_at.toISOString(),'2026-10-08T06:15:00.000Z');
+ assert.equal(page.sources.find(s=>s.provider==='local'&&s.kind==='event')?.selected,false);assert.deepEqual(page.defaults,{});assert.deepEqual((await db.pool.query('SELECT original FROM poc_schedule_imports')).rows[0].original.raw,prepared.plan.raw);
 });
 
 test('AP17 explicit local-form dates preserve exclusive midnight and task due day through SQLite archive and restart',async t=>{

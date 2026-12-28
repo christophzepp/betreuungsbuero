@@ -1,0 +1,38 @@
+{
+  "units": [
+    {
+      "id": 109,
+      "purpose": "AP12: HTML-Hülle, direkte Bereichsrouten und gemeinsame Fehlergrenze",
+      "files": [
+        "packages/ui/shell.tsx",
+        "packages/ui/page-error.tsx",
+        "apps/web/route-error.tsx",
+        "apps/web/routes/not-found.tsx",
+        "packages/ui/style.css",
+        "apps/web/routes/editor-probe.tsx"
+      ]
+    },
+    {
+      "id": 110,
+      "purpose": "AP12: Unabhängiger Ladeschutz, CSP und kompatible Darstellungsumschaltung",
+      "files": [
+        "packages/contracts/presentation.ts",
+        "apps/server/presentation.ts",
+        "apps/web/bootstrap.ts",
+        "packages/ui/case-events.ts",
+        "apps/web/entry.client.tsx",
+        "apps/web/entry.server.tsx",
+        "tools/build/shell.ts"
+      ]
+    },
+    {
+      "id": 111,
+      "purpose": "AP12: Fehler-, Versions-, Formular- und Navigationsabnahme",
+      "files": [
+        "tests/ap12-presentation.test.ts",
+        "tests/ap12.browser.ts",
+        "tools/architecture/review-ap12.json"
+      ]
+    }
+  ]
+}

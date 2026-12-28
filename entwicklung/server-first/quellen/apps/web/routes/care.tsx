@@ -9,7 +9,7 @@ import {careDraftValues,type CareTarget} from '@betreuungsbuero/offline/care-dra
 import {uuidPattern} from '@betreuungsbuero/contracts';
 import {randomUUID} from 'node:crypto';
 import {data,redirect,useLoaderData,useActionData,type LoaderFunctionArgs,type ActionFunctionArgs} from 'react-router';
-import {appContext,careContext,communicationContext,publicFailure,verifyWrite} from '@betreuungsbuero/http-context';
+import {officeToday,appContext,careContext,communicationContext,publicFailure,verifyWrite} from '@betreuungsbuero/http-context';
 import {careLinkedSections,careSections,careAreas,careSection,careLink,careReference,careInvalid,type CarePage as CarePageModel} from '@betreuungsbuero/contracts/care';
 import {formRevision} from '@betreuungsbuero/contracts/values';
 import {careChanges,careForm} from '../care-http.ts';
@@ -20,7 +20,7 @@ export async function loader({request,params,context}:LoaderFunctionArgs){const 
   if(q.has('view')&&q.get('view')!=='basic')throw careInvalid();
   if(q.has('draft')&&(!uuidPattern.test(q.get('draft')!)||q.get('entry')!=='new'))throw careInvalid();
   const service=careContext(ctx);let page;let stale=false;
-  try{page=await service.read(ctx.actor,params.caseId!,params.section!,q.get('entry')??'',q.get('cursor')??'0');}catch(error){
+  try{page=await service.read(ctx.actor,params.caseId!,params.section!,q.get('entry')??'',q.get('cursor')??'0',params.section?.startsWith('report-')?await officeToday(ctx):undefined);}catch(error){
     const status=publicFailure(error,ctx).status;
     if(!(status===412&&q.get('entry')?.includes('@')||status===404&&careReference(q.get('entry')??'')))throw error;
     const list=await service.read(ctx.actor,params.caseId!,params.section!);stale=true;page={...list,record:{entry:q.get('entry')!.split('@')[0],legacyId:null,values:{},origins:{},extraFields:0}};
@@ -34,8 +34,8 @@ export async function loader({request,params,context}:LoaderFunctionArgs){const 
 }catch(error){const f=publicFailure(error,ctx);return data({shortcuts:[],copiedContact:false,basic:basicCare(request,ctx.careBasicAreas),caseAccess:false,page:null,receipt:null,csrf:ctx.csrf,mutationId:'',failure:f,draftIdentity:{actor:ctx.actor,installationId:ctx.installationId??''},target:null,stale:false},f.status);}}
 export async function action({request,params,context}:ActionFunctionArgs){const ctx=appContext(context);let draft:Record<string,string>={};try{
   const form=await careForm(request);draft={...Object.fromEntries(form),...Object.fromEntries(Object.entries(careFormValues(params.section!,form)).map(([key,value])=>['field.'+key,value]))};verifyWrite(request,ctx,form.get('csrf'));
-  const service=careContext(ctx),page=await service.read(ctx.actor,params.caseId!,params.section!,form.get('entry')??'');
-  const command={caseId:params.caseId!,section:params.section!,entry:form.get('entry')??'',mutationId:form.get('mutationId')??'',expectedRevision:formRevision(form.get('revision')??''),action:form.get('action'),changes:careChanges(form,page)};
+  const service=careContext(ctx),page=await service.read(ctx.actor,params.caseId!,params.section!,form.get('entry')??'','0',form.has('period')?await officeToday(ctx):undefined);
+  const command={caseId:params.caseId!,section:params.section!,entry:form.get('entry')??'',mutationId:form.get('mutationId')??'',expectedRevision:formRevision(form.get('revision')??''),action:form.has('period')?'change':form.get('action'),changes:careChanges(form,page)};
   const receipt=await service.change(ctx.actor,command);
   return redirect(`/faelle/${params.caseId}/betreuung/${params.section}?mutation=${receipt.mutationId}${basicCare(request,ctx.careBasicAreas)?'&view=basic':''}`,303);
 }catch(error){const f=publicFailure(error,ctx);return data({draft,section:params.section??'',caseId:params.caseId??'',error:f.body,locked:f.status!==422},f.status);}}

@@ -11,6 +11,7 @@
     "./artifacts": "./artifacts.ts",
     "./render": "./render.mjs",
     "./finance": "./finance.ts",
+    "./bank-parts": "./bank-parts.ts",
     "./finance-table": "./finance-table.ts",
     "./catalog": "./catalog.ts",
     "./export-store": "./export-store.ts",

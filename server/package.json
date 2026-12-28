@@ -1,6 +1,6 @@
 {
   "name": "betreuungsbuero-server",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "description": "Phase 2.1 Server-Fundament: Login, Lokal-/Online-Modus, Fall-Sync fuer den Betreuungsbuero-Dokumentenassistenten.",
   "license": "AGPL-3.0-or-later",

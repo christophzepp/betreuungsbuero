@@ -1,71 +1,82 @@
-# Quellnachtrag für die modulare Serverentwicklung vom 27. Dezember 2026
+# Quellnachtrag zur modularen Serverentwicklung für 0.8.3
 
-Dieser Ordner dokumentiert die Änderungen am gesonderten PostgreSQL-Projekt
-`betreuungsbuero-workspace@0.8.0-dev.1`. Wer das GitHub-Release installieren
-möchte, verwendet die Installationsanleitung im Hauptverzeichnis des Releases.
-Der Nachtrag setzt einen vollständigen Entwicklungsstand R68 voraus und lässt
-sich allein weder bauen noch als Serverupdate einspielen. Niemals in das
-Installationsverzeichnis der laufenden Anwendung kopieren.
+**Entwicklungsstand vom 28. Dezember 2026.** Dieser Ordner gehört zum separaten
+PostgreSQL-Projekt `betreuungsbuero-workspace@0.8.0-dev.1`. Für das Update des
+Büroservers gilt die [Anleitung im Hauptverzeichnis](../../README.md).
+Die hier enthaltenen Dateien dürfen weder in den laufenden SQLite-Server
+kopiert noch als Migrationspaket ausgeführt werden.
 
-## Änderungen seit R68
+## Änderungen gegenüber dem Nachtrag von 0.8.2
 
-Der Vergleich der Build-Eingaben mit dem letzten belegten Stand vom
-13. Oktober 2026 ergibt 42 geänderte und zwei neue Dateien. Alle 44 liegen
-unter [quellen](quellen/). Für den Querverweis zur PDF-Ausgabe liegt dort
-auch die unveränderte Anleitung `ops/runbooks/file-annotation-export.md`.
+Die gemeinsame Fassung R85 umfasst 2.256 Build-Eingaben. Gegenüber den 2.119
+Eingaben der vorherigen Fassung haben sich 222 Dateien geändert, 137 sind
+neu hinzugekommen. Alle 359 Änderungen liegen in [quellen](quellen/).
+Dort bleiben außerdem 27 unveränderte Dateien aus dem bisherigen Nachtrag
+verfügbar. Damit lassen sich unter anderem die [Bauanleitung](quellen/ops/runbooks/modular-build.md)
+und das unveränderte Lockfile direkt hier einsehen.
 
-- Die Terminübernahme berücksichtigt Ganztagstermine und verschobene Serien.
-  Berichtsdaten und die monatliche Berechnung von Einnahmen, Ausgaben und
-  getilgten Raten wurden korrigiert.
-- Die Ablage von Dateiversion, Chat-Anhang und zugehörigen Verläufen erfolgt
-  gemeinsam in einer Transaktion. Weitere Korrekturen betreffen verschachtelte
-  PDF-Vorlagen und gleichzeitige Prüfungen gespeicherter Zugangsdaten.
-- Die Lastprobe startet den Hintergrunddienst und behandelt vorübergehende
-  Ablehnungen durch die Warteschlange. Die Kapazitätsgrenze blieb bestehen.
-- Aktualisierte Abhängigkeiten, eine getrennte npm-Prüfung der Produktionspakete
-  und ein gemeinsamer Katalog für die Betreuungsformulare ergänzen den Build.
+- Die direkte Navigation zum nächsten Fall prüft die Berechtigungen erneut
+  und beendet noch offene Anfragen des zuvor geöffneten Falls.
+- Die Banking-Zentrale kann nach eBO-Aktenkopien suchen. Fall-, Datei- und
+  Bankrechte werden dabei getrennt geprüft. Das persönliche eBO-Postfach
+  verwendet weiterhin den bisherigen Server.
+- Die Kalenderübernahme berücksichtigt Serien und zeitgenaue Wiedervorlagen.
+  Weitere Änderungen betreffen Sicherungen, portable Dokumente und Berichte.
 
-Der Nachtrag enthält keine Fallakten, Laufzeitdatenbanken, externen Vordrucke
-oder installierten Pakete. Das [Quellenverzeichnis](quellenverzeichnis.json)
-nennt die Dateipfade, Bytezahlen und SHA-256-Werte der benötigten Eingaben.
-Die unveränderten Eingaben müssen in der Entwicklungsumgebung vorliegen.
-Für die Projektquellen gilt die [AGPL ab Version 3](LICENSE).
+## Eigenständige FinTS-Quellen
+
+Unter [integrations/fints](quellen/integrations/fints/README.md) liegen Java-Quellen,
+Tests, Maven-Konfiguration und Vorlagen zum Paketbau. Das Verzeichniswerkzeug
+`release/directory.mjs` zählt bereits zu den 2.256 Build-Eingaben. Die weiteren
+31 Dateien sind im Quellenverzeichnis separat erfasst. Der Java-Hauptcode
+und die Maven-Konfiguration stimmen mit der offline geprüften Übergabe
+überein. Bankverzeichnisse, JAR-Dateien und Zugangsdaten sind nicht enthalten.
+Das Release aktiviert keinen neuen Bankzugang. Die Vorlagen unter
+`integrations/fints/release` sind ausschließlich für den getrennten
+Entwicklungsaufbau vorgesehen.
 
 ## Nachvollziehen
 
-Im Verzeichnis dieses Nachtrags mit Node 22.23.2 oder 24.18.0 ausführen.
+Für die Prüfung mit Node 22.23.2 oder 24.18.0 im Verzeichnis dieses
+Nachtrags ausführen.
 
 ```sh
 node pruefen.mjs
+node pruefen.mjs --fints quellen
 ```
 
-Diese Prüfung vergleicht die Dateien mit [SHA256SUMS](SHA256SUMS), berechnet
-die Quellidentitäten aus den Verzeichniseinträgen und prüft die Zuordnung der
-Nachweise. Sie benötigt weder Netz noch Datenbank. Die Prüfsummen belegen
-die Übereinstimmung innerhalb dieses Pakets. Die Herkunft ergibt sich aus
-dem zugehörigen Git-Stand.
+Der Prüfer vergleicht die enthaltenen Dateien mit [SHA256SUMS](SHA256SUMS),
+berechnet beide Quellkennungen aus dem [Quellenverzeichnis](quellenverzeichnis.json)
+und prüft die Zuordnung der älteren Nachweise. Dafür sind weder Netzwerk
+noch Datenbank nötig. Für die Herkunft der Prüfsummen ist der zugehörige
+Git-Stand maßgeblich.
 
-Wer die vollständige Basis besitzt, kann zuerst eine getrennte Arbeitskopie
-mit `node pruefen.mjs --basis PFAD_ZUR_KOPIE` prüfen. Anschließend den Inhalt
-von `quellen/` mit den jeweiligen Unterverzeichnissen in diese Kopie übernehmen.
-`node pruefen.mjs --ziel PFAD_ZUR_KOPIE` prüft die 2.119 verzeichneten
-Zieldateien. Zusätzliche Dateien bleiben dabei unberücksichtigt.
-Die [Bauanleitung](quellen/ops/runbooks/modular-build.md) beschreibt die
-weiteren Schritte im vollständigen Entwicklungsprojekt. Die vorhandenen
-Prüfberichte ersetzen keine Freigabe zur Migration von Bestandsdaten.
+Für einen vollständigen Aufbau ist eine getrennte Arbeitskopie des
+modularen Quellstands aus **0.8.2** erforderlich. Wer mit R68 beginnt,
+wendet zuerst den [vorherigen Nachtrag](https://github.com/christophzepp/betreuungsbuero/tree/v0.8.2/entwicklung/server-first)
+an. Die frühere Quellkennung endet auf `117f7c0d`.
 
-## Stand der Prüfungen
+1. Mit `node pruefen.mjs --basis PFAD_ZUR_KOPIE` die 2.119 Eingaben prüfen.
+2. Den vollständigen Inhalt von `quellen/` einschließlich des versteckten
+   Verzeichnisses `.github` in die Kopie übernehmen. Die Verzeichnisstruktur
+   beibehalten.
+3. Mit `node pruefen.mjs --ziel PFAD_ZUR_KOPIE` die 2.256 Eingaben prüfen.
+   `node pruefen.mjs --fints PFAD_ZUR_KOPIE` prüft zusätzlich die vollständige
+   Auswahl der 32 FinTS-Dateien. Die Prüfung umfasst die verzeichneten Dateien.
+   Für einen sauberen Build eine Kopie ohne fremde Zusätze verwenden.
 
-Die [npm-Prüfberichte](nachweise/npm/README.md) dokumentieren zum Prüfzeitpunkt
-null von zuvor 14 gemeldeten Paketen. Unter macOS waren 734 Integrationsprüfungen
-und 15 Architekturprüfungen unter Node 22 sowie 46 ausgewählte Tests unter Node 24
-erfolgreich. Hinzu kamen 267 ausgewählte Browserprüfungen. Beide Node-Versionen
-erzeugten dieselben 1.604 Build-Dateien. Die [Ergebnisse](nachweise/npm/checks.json)
-gehören zu der im Quellenverzeichnis angegebenen Zielfassung. Die unabhängige
-Abnahme auf echten Mobilgeräten ist darin nicht enthalten.
+Für die Projektquellen gilt die [AGPL ab Version 3](LICENSE).
 
-Die [Kennzahlen der Lastprobe](nachweise/lastprobe.json) stammen aus einem
-früheren Zwischenstand desselben Tages. Der Quelltext der Probe stimmt mit
-dem Nachtrag überein. Unter beiden Node-Versionen blieben nach dem Neustart
-je 200 Schreibvorgänge nachweisbar. Der Versuch mit 2.000 künstlichen Fällen
-ohne Dokumente erlaubt keine Aussage zur erforderlichen Bürohardware.
+## Aussagekraft der bisherigen Prüfungen
+
+Der Doppelbuild der gemeinsamen Fassung ergab unter Node 24.18.0 auf macOS
+1.718 identische Laufzeitdateien. In den gezielten Prüfungen bestanden
+je 154 Tests mit Node 22 und 24. Die 66 ausgewählten Browserprüfungen liefen
+mit Node 24. Der Speichergrenzwert von 250 MB wurde bei automatischer
+Fallauswahl teilweise überschritten. Die vollständige Plattformprüfung,
+der reale Bankzugriff und die unabhängige Geräteabnahme bleiben offen.
+
+Die [npm-Prüfberichte](nachweise/npm/README.md) und die
+[frühere Lastprobe](nachweise/lastprobe.json) stammen vom 27. Dezember 2026
+und beziehen sich auf den vorherigen Nachtrag beziehungsweise dessen
+Zwischenstand. Sie belegen keine neue Freigabe für diese Fassung.

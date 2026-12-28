@@ -2199,6 +2199,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS calendar_occurrences (
 )`);
 require('../modules/calendar/reminder-schema').install(db);
 require('../modules/notes/schema').install(db);
+require('../modules/ebo/schema').install(db);
 // Ein Nutzer kann sein eigenes Budget verknüpfen. Keine Buchungsdaten im Fall.
 db.exec(`
   CREATE TABLE IF NOT EXISTS actual_budget_links (

@@ -1,0 +1,7 @@
+import {keys,scheduleId,scheduleValue,scheduleInvalid,type ScheduleValue} from './scheduling.ts';
+export type ScheduleRemote={remoteId:string;etag:string;value:ScheduleValue};
+export type ScheduleReview={id:string;itemId:string;revision:number;local:ScheduleValue;remote:ScheduleRemote;provider:string;sourceName:string;createdAt:string;expiresAt:string};
+export type ScheduleReviewChoice={reviewId:string;mutationId:string;expectedRevision:number;choice:'local'|'remote'|'remoteTime'|'remoteLocation'|'remoteTimeLocation'|'remoteStatus'};
+export function reviewRevision(v:unknown){if(!Number.isSafeInteger(v)||Number(v)<1||Number(v)>=2147483647)throw scheduleInvalid();return Number(v);}
+export function scheduleRemote(raw:unknown):ScheduleRemote{keys(raw,['remoteId','etag','value']);const r=raw as ScheduleRemote;for(const v of [r.remoteId,r.etag])if(typeof v!=='string'||!v||v.length>2000||/[\u0000-\u001f\u007f]/.test(v))throw scheduleInvalid('Anbieterstand ist nicht vollständig bestätigt.');return {remoteId:r.remoteId,etag:r.etag,value:scheduleValue(r.value)};}
+export function scheduleReviewChoice(raw:unknown):ScheduleReviewChoice{keys(raw,['reviewId','mutationId','expectedRevision','choice']);if(typeof raw.choice!=='string'||!['local','remote','remoteTime','remoteLocation','remoteTimeLocation','remoteStatus'].includes(raw.choice))throw scheduleInvalid();return {reviewId:scheduleId(raw.reviewId),mutationId:scheduleId(raw.mutationId),expectedRevision:reviewRevision(raw.expectedRevision),choice:raw.choice as 'local'|'remote'};}

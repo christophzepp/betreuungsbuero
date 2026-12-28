@@ -36,6 +36,12 @@ const TABLE_REGISTRY = Object.freeze([
   // Sitzungen sind absichtlich nur klassifiziert, aber in keinem portablen Artefakt:
   // nach einem Disaster-Restore müssen sich alle Nutzer neu anmelden.
   { key: 'sessions', table: 'sessions', groups: [], restore: false },
+  { key: 'eboProfiles', table: 'ebo_profiles', groups: [], restore: false },
+  { key: 'eboMessages', table: 'ebo_messages', groups: [], restore: false,
+    caseExcludedReason: 'Das persönliche eBO bleibt in der SQLite-Vollsicherung. Bewusste Ablagen sind normale Falldokumente.' },
+  { key: 'eboFiles', table: 'ebo_files', groups: [], restore: false },
+  { key: 'eboControl', table: 'ebo_control', groups: [], restore: false },
+  { key: 'eboJobs', table: 'ebo_jobs', groups: [], restore: false },
   { key: 'apiTokens', table: 'api_tokens', groups: ['security'], restorePolicy: 'explicit-token' },
   // Ab Schema 3 sind security und credentials disjunkt. Damit kann die Reihenfolge
   // zweier Teil-Restores nie mehr dieselbe Tabelle mit verschiedenen Generationen überschreiben.

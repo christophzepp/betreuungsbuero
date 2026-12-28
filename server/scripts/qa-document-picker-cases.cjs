@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const app=process.env.QA_PICKER_HTML||path.join(__dirname,'../../outputs/Betreuungsbuero_Dokumentenassistent_v0_7.html');
 const browserName=process.env.QA_BROWSER||'chromium';
 (async()=>{
-  const browser=await require('playwright')[browserName].launch({headless:true});
+  const browser=await require(process.env.PLAYWRIGHT_MODULE||'playwright')[browserName].launch({headless:true});
   const page=await browser.newPage({locale:'de-DE',timezoneId:'Europe/Berlin',viewport:{width:1380,height:840},
     isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',serviceWorkers:'block'});
   const errors=[];
@@ -13,6 +13,13 @@ const browserName=process.env.QA_BROWSER||'chromium';
   const picker=page.locator('.dp-dialog:not(.dp-switch)[open]'),list=page.locator('.dp-switch[open]');
   const mobile=page.locator('.mobile-document-library');
   const current=()=>page.evaluate(()=>window.__activeServerCaseId);
+  const checkDropdown=async trigger=>{
+    const card=await trigger.boundingBox(),menu=await list.boundingBox();
+    assert.ok(card&&menu&&Math.abs(menu.y-card.y-card.height-4)<1.1,'Fallauswahl direkt am Auslöser');
+    assert.ok(menu.x+menu.width>card.x&&menu.x<card.x+card.width);
+    assert.equal(await list.evaluate(el=>el.matches(':modal')),false);
+    assert.equal(await trigger.getAttribute('aria-controls'),await list.getAttribute('id'));
+  };
   try{
     await page.routeWebSocket('**/*',()=>{});
     await page.route('**/*',r=>r.request().url()==='http://auswahl.invalid/'?
@@ -60,6 +67,7 @@ const browserName=process.env.QA_BROWSER||'chromium';
     await picker.locator('.dp-who').click();
     const rows=list.locator('.dp-switch-row'),search=list.getByRole('searchbox');
     assert.deepEqual(await rows.allTextContents(),['Beispiel, Eva (XY 1)','Müller, Eva (XY 2)']);
+    await checkDropdown(picker.locator('.dp-who'));
     if(process.env.QA_OUTPUT)await page.screenshot({path:path.join(process.env.QA_OUTPUT,'switch-desktop-'+browserName+'.png')});
     await search.fill('mueller XY 2');
     assert.equal(await rows.count(),1);
@@ -138,6 +146,7 @@ const browserName=process.env.QA_BROWSER||'chromium';
     await page.evaluate(()=>openMobileDocumentLibrary());
     await mobile.locator('.dp-mobile-switch').click();
     await rows.first().waitFor();
+    await checkDropdown(mobile.locator('.dp-mobile-switch'));
     if(process.env.QA_OUTPUT)await page.screenshot({path:path.join(process.env.QA_OUTPUT,'switch-mobile-'+browserName+'.png')});
     assert.ok(await list.evaluate(el=>el.offsetWidth<=innerWidth&&el.scrollWidth<=el.clientWidth+1));
     await rows.filter({hasText:'Beispiel'}).click();
@@ -155,15 +164,26 @@ const browserName=process.env.QA_BROWSER||'chromium';
       window.caseRegistry=[];state.ui.localCaseId='localA';window.updateActiveCaseSnapshot();
       const other=structuredClone(state);
       other.ui.localCaseId='localB';other.caseData.person.lastName='Winter';other.archives[0].title='Lokales Archiv';
+      other.caseData.person.photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
       window.caseRegistry.push({id:'localB',label:'Winter, Eva',state:other});
       buildStartNav();
     });
+    const header=page.locator('#startSidebar .case-mini');
+    let remotePictures=0;
+    page.on('request',req=>{if(req.url().endsWith('/portrait'))remotePictures++});
+    await header.press('Enter');
+    await rows.filter({hasText:'Winter'}).locator('.case-foto img').waitFor();
+    assert.equal(remotePictures,0);
+    await page.keyboard.press('Escape');
+    await list.waitFor({state:'detached'});
     await button.click();await picker.locator('.dp-who').click();
     assert.equal(await rows.count(),2);
     await rows.filter({hasText:'Winter'}).click();
     await picker.locator('.dp-who').filter({hasText:'Winter'}).waitFor();
     assert.match(await picker.locator('.dp-last').innerText(),/Lokales Archiv/);
     assert.equal(await page.evaluate(()=>caseIdentityOf(state)),'localB');
+    await page.waitForFunction(()=>document.querySelector('#startMiniFoto img')?.naturalWidth===1);
+    assert.equal(await picker.locator('.case-foto').count(),0);
     console.log('PASS lokaler Wechsel über die Fallablage');
     await picker.locator('.dp-who').click();
     await page.evaluate(()=>{
@@ -176,6 +196,45 @@ const browserName=process.env.QA_BROWSER||'chromium';
     await page.evaluate(()=>window.saveCaseRegistry=window.__saveRegistry);
     await page.keyboard.press('Escape');
     await picker.locator('.dp-close').click();
+    // Nur die lokale Zugangsvoraussetzung simulieren. Es wird keine Nachricht gesendet.
+    await page.evaluate(()=>{
+      window.__qaProviderCheck=aiProviderKeyConfigured;aiProviderKeyConfigured=()=>true;
+      openCaseChat();
+    });
+    const chat=page.locator('#caseChatInput'),chooseChatCase=async()=>{
+      await page.locator('.cc2-fallchip').click();
+      await page.locator('#caseChatCaseList button').click();
+      await rows.first().waitFor();
+      await checkDropdown(page.locator('.cc2-fallchip'));
+    };
+    await chat.fill('Lokaler Entwurf Winter');
+    await chooseChatCase();
+    const otherCase=rows.filter({hasText:'Beispiel'}),prompts=[];
+    const cancel=d=>{prompts.push(d.message());return d.dismiss()};
+    page.on('dialog',cancel);
+    await otherCase.click();
+    assert.equal(prompts.length,1);assert.match(prompts[0],/Eingabe und Anhänge/);
+    assert.equal(await chat.inputValue(),'Lokaler Entwurf Winter');
+    assert.equal(await page.evaluate(()=>caseIdentityOf(state)),'localB');
+    await page.evaluate(()=>document.getElementById('caseChatSend').disabled=true);
+    await otherCase.click();
+    assert.equal(prompts.length,1);
+    assert.equal(await page.evaluate(()=>caseIdentityOf(state)),'localB');
+    assert.equal(await chat.inputValue(),'Lokaler Entwurf Winter');
+    page.off('dialog',cancel);
+    await page.evaluate(()=>document.getElementById('caseChatSend').disabled=false);
+    page.once('dialog',d=>d.accept());
+    await otherCase.click();
+    await list.waitFor({state:'detached'});
+    await page.locator('#caseChatScopeLbl').filter({hasText:'Beispiel'}).waitFor();
+    assert.equal(await page.evaluate(()=>caseIdentityOf(state)),'localA');
+    assert.equal(await chat.inputValue(),'');
+    await chooseChatCase();
+    await rows.filter({hasText:'Winter'}).click();
+    await list.waitFor({state:'detached'});
+    await page.locator('#caseChatScopeLbl').filter({hasText:'Winter'}).waitFor();
+    await page.evaluate(()=>{closeCaseChat();aiProviderKeyConfigured=window.__qaProviderCheck;delete window.__qaProviderCheck});
+    console.log('PASS Fallchat behält abgebrochene Entwürfe, sperrt laufende Antworten und wechselt erst nach Bestätigung');
     await page.evaluate(()=>{
       window.__adSnapshotId='ad';window.__adFallAktuell='localB';
       window.findCaseEntry('localB').adCaseId='serverB';

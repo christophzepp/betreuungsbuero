@@ -1,0 +1,37 @@
+{
+  "units": [
+    {"id": 8510, "purpose": "Fallnavigation und fallbezogene Suche nach eBO-Aktenkopien in der Banking-Zentrale", "files": [
+      "tests/ap12-viewport.browser.ts", "tests/ap12-next-case.browser.ts", "tests/ap16-case-copies.test.ts"
+    ]},
+    {"id": 8509, "purpose": "AP17 Lokale Übernahme geprüfter eBO-Wiedervorlagen", "files": [
+      "packages/persistence/scheduling-followup.ts", "tests/ap17-followup-time.test.ts"
+    ]},
+    {"id": 4005, "purpose": "AP23 WebDAV-Eigenschaften und Ordnerabgleich", "files": ["apps/server/dav-properties.ts","tests/ap23-dav-properties.test.ts"]},
+    {
+      "id": 4002,
+      "purpose": "AP12 Fallwechsel und erneute Zugriffsprüfung",
+      "files": [
+        "apps/web/case-navigation.ts",
+        "tests/ap12-case-navigation.browser.ts",
+        "tools/architecture/review-liste1-82.json"
+      ]
+    },
+    {
+      "id": 4003,
+      "purpose": "AP19 Zuordnung historischer Anlagen zur Dokumentation",
+      "files": [
+        "packages/persistence/doku-attachment-project.ts",
+        "packages/persistence/doku-attachment-import.ts",
+        "ops/doku-attachment-import-main.ts",
+        "tests/ap19-doku-attachment-import.test.ts"
+      ]
+    },
+    {
+      "id": 4004,
+      "purpose": "AP17 Serien mit Fälligkeitszeiten",
+      "files": [
+        "tests/ap17-deadline-series.test.ts"
+      ]
+    }
+  ]
+}

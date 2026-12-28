@@ -1,0 +1,59 @@
+name: Server-first modular build
+on:
+  pull_request:
+    paths: ['integrations/fints/**', 'apps/**', 'packages/**', 'assets/**', 'tests/**', 'ops/**', 'tools/build/**', 'tools/architecture/**', 'tools/test-lab/**', 'tools/resources/**', 'package*.json', 'tsconfig*.json', '*.config.ts', '.node-version', '.npmrc', '.github/workflows/server-first-build.yml']
+  push:
+    branches: ['**']
+    paths: ['integrations/fints/**', 'apps/**', 'packages/**', 'assets/**', 'tests/**', 'ops/**', 'tools/build/**', 'tools/architecture/**', 'tools/test-lab/**', 'tools/resources/**', 'package*.json', 'tsconfig*.json', '*.config.ts', '.node-version', '.npmrc', '.github/workflows/server-first-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: modular-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ['ubuntu-24.04', 'windows-2025']
+        node: ['22.23.2', '24.18.0']
+        include:
+          - os: macos-15
+            node: '24.18.0'
+    steps:
+      - name: Preserve source bytes on Windows
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '${{ matrix.node }}'
+          package-manager-cache: false
+      - run: npm install --global npm@11.16.0 --ignore-scripts --no-audit --no-fund
+      - name: PostgreSQL 18.4 client tools / Linux and macOS
+        if: runner.os != 'Windows'
+        run: bash ops/ci/postgres-linux.sh
+      - name: PostgreSQL 18.4 client tools / Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./ops/ci/postgres-windows.ps1
+      - run: npm ci --include=dev --no-audit --no-fund
+      - run: npm run verify:checkout
+      - run: npx --no-install playwright install --with-deps chromium webkit
+      - name: Test FinTS integration with simulated banking data
+        if: runner.os == 'Linux' && matrix.node == '24.18.0'
+        shell: bash
+        run: JAVA_HOME="$JAVA_HOME_21_X64" mvn -B -ntp -f integrations/fints/pom.xml package
+      - run: npm run build
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: foundation-${{ matrix.os }}-node-${{ matrix.node }}-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 14

@@ -14,8 +14,8 @@ export type FileRepository={
  explorerChange(actor:string,c:ExplorerCommand):Promise<ExplorerReceipt>;
  explorerReceipt(actor:string,scope:string,mutationId:string):Promise<ExplorerReceipt>;
  explore(actor:string,scope:string,q:{after:string;view:string;search:string;parent:string}):Promise<FilePage & {state:ExplorerState}>;
- read(actor:string,scope:string,after:string,view:string,search:string,parent?:string):Promise<FilePage>;
- entry(actor:string,scope:string,id:string,write?:boolean):Promise<FileEntry>;
+ read(actor:string,scope:string,after:string,view:string,search:string,parent?:string,versionInfo?:boolean):Promise<FilePage>;
+ entry(actor:string,scope:string,id:string,write?:boolean,versionInfo?:boolean):Promise<FileEntry>;
  change(actor:string,c:FileCommand):Promise<FileReceipt>;
  commitChat(actor:string,link:FileCommand,attachment?:CommunicationCommand):Promise<FileReceipt>;
  details(actor:string,scope:string,id:string,cursors?:Record<string,string>,collection?:string):Promise<{history:any[];proposals:any[];annotations:any[];versions:any[];next:Record<string,string>}>;

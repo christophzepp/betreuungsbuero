@@ -1,0 +1,6 @@
+**
+!pom.xml
+!build-lab.sh
+!src/
+!src/**/*.java
+!src/main/resources/de/betreuungsbuero/ebo/vhn.xsd

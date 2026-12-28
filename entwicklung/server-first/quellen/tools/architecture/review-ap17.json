@@ -1,0 +1,129 @@
+{
+  "units": [
+    {
+      "id": 175,
+      "purpose": "AP17: Fachpaket-Exporte einschließlich bestehender Modulverträge",
+      "files": [
+        "packages/application/package.json",
+        "packages/contracts/package.json",
+        "packages/domain/package.json",
+        "packages/persistence/package.json"
+      ]
+    },
+    {
+      "id": 176,
+      "purpose": "AP17: Typen, Laufzeitprüfung und Schnittstellenverträge",
+      "files": [
+        "packages/contracts/scheduling.ts",
+        "packages/contracts/scheduling-api.ts"
+      ]
+    },
+    {
+      "id": 177,
+      "purpose": "AP17: Zivildaten, Zeitzonen, Serienausnahmen und Kalenderaustausch",
+      "files": [
+        "packages/domain/scheduling-time.ts",
+        "packages/domain/scheduling-recurrence.ts",
+        "packages/domain/scheduling-ical.ts",
+        "packages/domain/scheduling-timezone.ts"
+      ]
+    },
+    {
+      "id": 178,
+      "purpose": "AP17: Dauerhafte Organisationsablage und Quellenrechte",
+      "files": [
+        "packages/persistence/scheduling.sql",
+        "packages/persistence/scheduling.ts"
+      ]
+    },
+    {
+      "id": 179,
+      "purpose": "AP17: Fachdienst und bedingter Anbietertransport",
+      "files": [
+        "packages/application/scheduling.ts",
+        "packages/persistence/scheduling-caldav.ts",
+        "ops/scheduling-runtime.ts"
+      ]
+    },
+    {
+      "id": 180,
+      "purpose": "AP17: Native Organisationsansicht, Formulare und API",
+      "files": [
+        "apps/web/scheduling-html.ts",
+        "apps/web/routes/scheduling.ts",
+        "apps/web/routes/scheduling-api.ts",
+        "apps/web/routes/scheduling-receipt.ts"
+      ]
+    },
+    {
+      "id": 181,
+      "purpose": "AP17: Abnahmen und Reviewregister",
+      "files": [
+        "tools/architecture/review-ap17.json",
+        "tests/ap17-scheduling.test.ts"
+      ]
+    },
+    {
+      "id": 182,
+      "purpose": "AP17: Geprüfte Altdatenübernahme mit Originalarchiv und expliziten Zuordnungen",
+      "files": [
+        "packages/persistence/scheduling-import-project.ts",
+        "packages/persistence/scheduling-import.ts",
+        "packages/persistence/scheduling-import.sql",
+        "packages/persistence/scheduling-import-cli.ts"
+      ]
+    },
+    {
+      "id": 183,
+      "purpose": "AP17: Anbieter-, Migrations- und Browserabnahme",
+      "files": [
+        "tests/ap17-provider.test.ts",
+        "tests/ap17-migration.test.ts",
+        "tests/ap17.browser.ts"
+      ]
+    },
+    {
+      "id": 390,
+      "purpose": "AP10/AP17 Fristwarnungen, Bürofristen und additive Rechteinstallation",
+      "files": [
+        "packages/contracts/scheduling-warnings.ts",
+        "packages/domain/scheduling-warnings.ts",
+        "packages/persistence/scheduling-deadlines.sql",
+        "apps/web/scheduling-fields.ts",
+        "apps/web/scheduling-warnings.ts"
+      ]
+    },
+    {
+      "id": 391,
+      "purpose": "AP10/AP17 Grenzfälle für Zeitumstellungen, Fristüberwachung und Bestätigungen",
+      "files": [
+        "tests/ap17-time-changes.test.ts",
+        "tests/ap17-deadline-warnings.test.ts",
+        "tests/ap17-forms.test.ts"
+      ]
+    },
+    {
+      "id": 392,
+      "purpose": "AP17 Google-Serienanlage und CalDAV-Zielprüfung",
+      "files": [
+        "packages/persistence/scheduling-google-series.ts",
+        "tests/ap17-provider-series.test.ts"
+      ]
+    },
+    {
+      "id": 431,
+      "purpose": "AP17 Regionale Büroarbeitstage und tägliche Übersicht mit aktueller Vertretung",
+      "files": [
+        "packages/domain/scheduling-holidays.ts",
+        "packages/application/scheduling-attention.ts"
+      ]
+    },
+    {
+      "id": 432,
+      "purpose": "AP17 Tagesübersicht, Vertretungswechsel und regionale Zusatzwarnungen",
+      "files": [
+        "tests/ap17-attention.test.ts"
+      ]
+    }
+  ]
+}

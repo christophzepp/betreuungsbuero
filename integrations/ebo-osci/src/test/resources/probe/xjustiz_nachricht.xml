@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:nachricht.gds.uebermittlungSchriftgutobjekte.0005005 xmlns:tns="http://www.xjustiz.de">
+  <tns:nachrichtenkopf xjustizVersion="3.6.2">
+    <tns:erstellungszeitpunkt>2026-12-28T07:28:02.761Z</tns:erstellungszeitpunkt>
+    <tns:absender>
+      <tns:informationen>
+        <tns:auswahl_kommunikationspartner>
+          <tns:sonstige>Testbüro</tns:sonstige>
+        </tns:auswahl_kommunikationspartner>
+      </tns:informationen>
+      <tns:aktenzeichen>2026/52</tns:aktenzeichen>
+      <tns:eigeneNachrichtenID>a6b8cc76-923d-41e2-a99b-0bd6dc586876</tns:eigeneNachrichtenID>
+    </tns:absender>
+    <tns:empfaenger>
+      <tns:informationen>
+        <tns:auswahl_kommunikationspartner>
+          <tns:gericht listVersionID="3.7">
+            <code>R3201</code>
+          </tns:gericht>
+        </tns:auswahl_kommunikationspartner>
+        <tns:auswahl_verweisGrunddaten>
+          <tns:ref.instanznummer>1</tns:ref.instanznummer>
+        </tns:auswahl_verweisGrunddaten>
+      </tns:informationen>
+      <tns:auswahl_aktenzeichen>
+        <tns:aktenzeichen.neu>true</tns:aktenzeichen.neu>
+      </tns:auswahl_aktenzeichen>
+    </tns:empfaenger>
+    <tns:herstellerinformation>
+      <tns:nameDesProdukts>Betreuungsbüro</tns:nameDesProdukts>
+      <tns:herstellerDesProdukts>Betreuungsbüro</tns:herstellerDesProdukts>
+      <tns:version>0.8.2</tns:version>
+    </tns:herstellerinformation>
+  </tns:nachrichtenkopf>
+  <tns:grunddaten>
+    <tns:verfahrensdaten>
+      <tns:instanzdaten>
+        <tns:instanznummer>1</tns:instanznummer>
+        <tns:sachgebiet listVersionID="2.6">
+          <code>004</code>
+        </tns:sachgebiet>
+        <tns:auswahl_instanzbehoerde>
+          <tns:gericht listVersionID="3.7">
+            <code>R3201</code>
+          </tns:gericht>
+        </tns:auswahl_instanzbehoerde>
+        <tns:verfahrensgegenstand>
+          <tns:gegenstand>Musterantrag</tns:gegenstand>
+        </tns:verfahrensgegenstand>
+      </tns:instanzdaten>
+    </tns:verfahrensdaten>
+  </tns:grunddaten>
+  <tns:schriftgutobjekte>
+    <tns:dokument>
+      <tns:identifikation>
+        <tns:id>b60b119a-df7c-4c5e-8d44-6396f6fcdbbb</tns:id>
+        <tns:nummerImUebergeordnetenContainer>1</tns:nummerImUebergeordnetenContainer>
+      </tns:identifikation>
+      <tns:xjustiz.fachspezifischeDaten>
+        <tns:dokumentklasse listVersionID="1.4">
+          <code>001</code>
+        </tns:dokumentklasse>
+        <tns:datei>
+          <tns:dateiname>Antrag.pdf</tns:dateiname>
+          <tns:bestandteil>
+            <code>001</code>
+          </tns:bestandteil>
+        </tns:datei>
+      </tns:xjustiz.fachspezifischeDaten>
+    </tns:dokument>
+  </tns:schriftgutobjekte>
+</tns:nachricht.gds.uebermittlungSchriftgutobjekte.0005005>

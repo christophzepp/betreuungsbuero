@@ -253,7 +253,12 @@ async function run() {
   await group.locator('[data-case-list-menu]').click();
   await locator('[data-excel-compare]:visible').first().click();
   await visible('#xcCase:enabled');
-  await locator('#xcCase').selectOption(b);
+  await click('#xcCase');
+  const dropdown=page.locator('#excelCompare .dp-dropdown[open]');
+  await dropdown.getByRole('searchbox').fill('Muster');
+  await dropdown.locator('.dp-switch-row').filter({hasText:'Muster'}).click();
+  await dropdown.waitFor({state:'detached'});
+  assert.equal(await locator('#xcCase').inputValue(),b);
   await screenshot('start');
   await compare(b, filesB);
   await screenshot('vorschau');

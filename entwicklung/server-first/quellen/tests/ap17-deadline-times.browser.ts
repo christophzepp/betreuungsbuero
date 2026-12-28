@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {login} from './helpers/offline-browser.ts';
+
+test('AP17 native deadline cut-off survives editing, independent warning time and return to civil day',async({page})=>{
+ await login(page);
+ await page.goto('/fall-anlegen');
+ await page.getByLabel('Fallname',{exact:true}).fill('AP17 '+crypto.randomUUID());
+ const save=()=>page.getByRole('button',{name:'Auf dem Server speichern'}).click();
+ await save();
+ await expect(page.getByRole('status')).toBeVisible();
+ const caseId=new URL(page.url()).pathname.split('/')[2];
+ const base='/organisation?kind=deadline&from=2026-10-24&through=2026-10-30&caseId='+caseId;
+ await page.goto(base+'&entry=new');
+ await page.getByLabel('Speicherziel',{exact:true}).selectOption('17171717-0000-4000-8000-000000000002');
+ await page.getByLabel('Titel',{exact:true}).fill('Fristzeit');
+ const time=page.getByLabel('Fällig um (optional)',{exact:true});
+ await expect(time).toHaveValue('');
+ await expect(page.getByLabel('Warnzeit',{exact:true})).toHaveValue('08:00');
+ await page.getByLabel('IANA-Zeitzone',{exact:true}).fill('Europe/Berlin');
+ await time.fill('00:15');
+ await save();
+ await expect(page.getByRole('status')).toContainText('bestätigt');
+ await page.reload();
+ const article=page.locator('article').filter({hasText:'Fristzeit'});
+ await expect(article).toContainText('Fällig um 00:15 Uhr');
+ await expect(article.locator('time[datetime="2026-10-23T22:15:00.000Z"]')).toHaveCount(1);
+ const exported=async()=>{
+  const link=await article.getByRole('link',{name:'iCalendar exportieren'}).getAttribute('href');
+  return (await page.request.get(new URL(link!,page.url()).href)).text();
+ };
+ expect(await exported()).toContain('DUE:20261023T221500Z');
+ await article.getByRole('link',{name:'Eintrag bearbeiten'}).click();
+ await expect(time).toHaveValue('00:15');
+ await expect(page.getByLabel('Warnzeit',{exact:true})).toHaveValue('08:00');
+ await time.fill('');
+ await time.blur();
+ await expect(time).toHaveValue('');
+ await save();
+ await expect(page.getByRole('status')).toContainText('bestätigt');
+ await expect(article).not.toContainText('Fällig um');
+ expect(await exported()).toContain('DUE;VALUE=DATE:20261024');
+});

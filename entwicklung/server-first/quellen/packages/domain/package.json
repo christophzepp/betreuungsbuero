@@ -1,0 +1,40 @@
+{
+  "name": "@betreuungsbuero/domain",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./banking-center": "./banking-center.ts",
+    "./finance-bank-report": "./finance-bank-report.ts",
+    "./report-selection": "./report-selection.ts",
+    "./documentation": "./documentation.ts",
+    "./care-derived": "./care-derived.ts",
+    "./care-mirrors": "./care-mirrors.ts",
+    "./care-benefits": "./care-benefits.ts",
+    "./care-summary": "./care-summary.ts",
+    "./care-reports": "./care-reports.ts",
+    "./care-import-project": "./care-import-project.ts",
+    "./care-linked": "./care-linked.ts",
+    "./finance-ledger": "./finance-ledger.ts",
+    "./finance-money": "./finance-money.ts",
+    "./finance-filter": "./finance-filter.ts",
+    "./finance-deadlines": "./finance-deadlines.ts",
+    "./finance-payment": "./finance-payment.ts",
+    "./finance-qr": "./finance-qr.ts",
+    "./finance-statement": "./finance-statement.ts",
+    "./finance-xml": "./finance-xml.ts",
+    "./finance-proposal": "./finance-proposal.ts",
+    "./finance-template": "./finance-template.ts",
+    "./scheduling-time": "./scheduling-time.ts",
+    "./scheduling-recurrence": "./scheduling-recurrence.ts",
+    "./scheduling-ical": "./scheduling-ical.ts",
+    "./pdf-payload": "./pdf-payload.ts",
+    "./pdf-assets": "./pdf-assets.ts",
+    "./office": "./office.ts",
+    "./office-remuneration": "./office-remuneration.ts"
+  },
+  "dependencies": {
+    "@betreuungsbuero/contracts": "0.8.0-dev.1"
+  }
+}

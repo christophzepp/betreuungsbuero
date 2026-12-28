@@ -1,0 +1,29 @@
+# Isolierter Testdienst. Kein automatischer Start im regulären Büro-Stack.
+services:
+  ebo-vibilia:
+    image: "${EBO_VIBILIA_IMAGE:?Lokales Testimage fehlt}"
+    pull_policy: never
+    command: ["@/opt/vibilia/config/start.args"]
+    user: "10001:10001"
+    init: true
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    logging:
+      driver: "none"
+    networks: [ebo-private]
+    volumes:
+      - type: bind
+        source: "${EBO_VIBILIA_CONFIG:?Absoluter Pfad zur Testkonfiguration fehlt}"
+        target: /opt/vibilia/config
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
+      - /var/lib/vibilia:rw,noexec,nosuid,nodev,size=128m,uid=10001,gid=10001,mode=0700
+networks:
+  ebo-private:
+    internal: true

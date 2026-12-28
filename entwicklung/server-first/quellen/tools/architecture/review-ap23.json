@@ -1,0 +1,60 @@
+{
+  "units": [
+    {"id": 401, "purpose": "AP23: Super Productivity, Auswahl und Rückmeldung", "files": ["apps/extension/sp-tasks.ts", "apps/extension/sp-plugin.ts", "apps/extension/sp-manifest.json", "tests/ap23-plugin.test.ts"]},
+    {
+      "id": 254,
+      "purpose": "AP23: Vertrag, kompatible Clientadapter und begrenzte Zug\u00e4nge",
+      "files": [
+        "packages/contracts/integrations.ts",
+        "packages/contracts/integration-client.ts",
+        "packages/contracts/integration-api.ts",
+        "packages/application/integrations.ts",
+        "packages/persistence/integrations.ts",
+        "packages/persistence/integrations.sql"
+      ]
+    },
+    {
+      "id": 255,
+      "purpose": "AP23: Gemeinsame Dienstgrenzen, Tokenverwaltung, MCP-Best\u00e4tigung und bedingtes WebDAV",
+      "files": [
+        "apps/server/integration-command.ts",
+        "apps/server/integration-transport.ts",
+        "apps/server/integration-http.ts",
+        "apps/server/integration-management.ts",
+        "apps/server/integration-mcp.ts",
+        "apps/server/integration-dav.ts"
+      ]
+    },
+    {
+      "id": 256,
+      "purpose": "AP23: DNS-Pr\u00fcfung, angeheftete Zieladressen und begrenzter Providertransport",
+      "files": [
+        "packages/persistence/provider-network.ts",
+        "packages/persistence/provider-fetch.ts",
+        "tests/ap23-provider-network.test.ts"
+      ]
+    },
+    {
+      "id": 257,
+      "purpose": "AP23: Protokoll-, Rechte-, Wiederholungs- und Browserpr\u00fcfungen",
+      "files": [
+        "tests/helpers/integration-fixture.ts",
+        "tests/ap23-integrations.test.ts",
+        "tests/ap23-mcp-dav.test.ts",
+        "tests/ap23-client.test.ts",
+        "tests/ap23.browser.ts"
+      ]
+    },
+    {
+      "id": 258,
+      "purpose": "AP23: Additives Upgrade und Nachweis aus dem kompilierten Paket",
+      "files": [
+        "ops/integration-admin.ts",
+        "ops/integration-install.ts",
+        "tools/build/integration-runtime.mjs",
+        "ops/identity-runtime.ts",
+        "tools/architecture/review-ap23.json"
+      ]
+    }
+  ]
+}

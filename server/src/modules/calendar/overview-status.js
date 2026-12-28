@@ -437,9 +437,10 @@ function plannedEvent(ctx,fr,existing,target) {
   if (!existing && ctx.probe) ctx.proposed={target,row,fr};
   if (!existing) plan.create('event',row,ctx.actor,{},{
     sourceType:'deadline',sourceId:fr.id,occurrence:fr.occurrenceDate,
-    confirmed:ctx.mandatory?.data,status:ctx.mandatory ? 'synced' : c ? 'pending' : 'missing-target',reason:c ? '' : 'Intern gespeichert · Arbeitskalender auswählen.'
+    confirmed:ctx.mandatory?.data,status:ctx.localOnly ? 'local' : ctx.mandatory ? 'synced' : c ? 'pending' : 'missing-target',
+    reason:c || ctx.localOnly ? '' : 'Intern gespeichert · Arbeitskalender auswählen.'
   });
-  if (!ctx.mandatory && !ctx.probe && plan.get('event',id)?.status!=='held') {
+  if (!ctx.localOnly && !ctx.mandatory && !ctx.probe && plan.get('event',id)?.status!=='held') {
     if (row.connection_id) outbox.enqueue('event',existing?.external_uid?'update':'create',row,ctx.caseId,ctx.actor);
     ctx.pending=true;
   }
@@ -553,6 +554,23 @@ function saveDeadline(ctx,req) {
   const link=fr?.calEventId && plan.get('event',fr.calEventId);
   return {deadline:fr,fristen:list,links:ctx.links,syncStatus:link?.status || 'local'};
 }
+
+// Der Aufrufer speichert den Bezug zum privaten eBO in derselben Transaktion.
+// Keine automatische Weitergabe an ein später gewähltes Standardkonto.
+function saveLocalDeadline(actor,caseId,deadline,windowId) {
+  if (!db.inTransaction || deadline?.sourceModule!=='ebo' || !deadline.dueDate ||
+      deadline.status!=='offen' || deadline.interval) fail('Ungültige lokale Frist.');
+  preferences.assertLocalAllowed(actor,'event');
+  const ctx={actor,entries:[],pending:false,areas:new Set(),localOnly:true};
+  const result=saveDeadline(ctx,{
+    params:{caseId,id:deadline.id},body:{deadline,expected:null,connectionId:'local'},
+    method:'PUT',get:key=>key==='X-Window-Id' ? windowId : undefined
+  });
+  if (result.syncStatus!=='local' || !result.deadline.calEventId ||
+      eventById.get(result.deadline.calEventId)?.connection_id) fail('Ungültiges Kalenderziel.');
+  return {...result,entries:ctx.entries};
+}
+module.exports.saveLocalDeadline=saveLocalDeadline;
 
 // Nur eine bereits gespeicherte Zuordnung darf nach einer späteren Wahl des
 // Arbeitskalenders nachgeliefert werden. Nie Fallbezeichnungen als Schlüssel nutzen.

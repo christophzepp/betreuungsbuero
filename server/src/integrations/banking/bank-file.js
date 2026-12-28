@@ -77,7 +77,11 @@ function parseMt940(text, opt) {
   for (const block of mt940Bloecke(t)) {
     // Kontokennung :25: (haeufig BLZ/Konto oder IBAN) - je Auszugsblock
     const kto = (block.match(/:25:([^\n]+)/) || [])[1] || '';
-    const ibanKto = (kto.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/) || [])[0] || '';
+    // A supplied fallback may fill in a missing IBAN, never replace an IBAN
+    // hidden by grouping or case. Reject two account declarations in a single block.
+    if (opt?.multi && (block.match(/^:25:/gm) || []).length > 1) throw Error('MT940: mehrdeutige Kontokennung.');
+    const account = opt?.multi ? kto.replace(/\s+/g,'').toUpperCase() : kto;
+    const ibanKto = (account.match(/[A-Z]{2}\d{2}[A-Z0-9]{8,30}/) || [])[0] || '';
     const waehrung = ((block.match(/:60[FM]:[CD](\d{6})([A-Z]{3})/) || [])[2]) || 'EUR';
     // Fortsetzungsblock ohne eigenes :25: gehoert zum vorherigen Konto.
     const key = (ibanKto || kto.replace(/\s+/g, '')).toUpperCase() || letzterKey || '';
@@ -154,7 +158,14 @@ function parseCamt(text, opt) {
   const gruppen = [], nachIban = new Map();
   let letzteIbanCamt = '';
   for (const s of stmts) {
-    const ib = xmlText(xmlBlock(xmlBlock(s, 'Acct'), 'Id'), 'IBAN') || letzteIbanCamt;
+    const account = xmlBlock(s, 'Acct');
+    const declared = xmlText(xmlBlock(account, 'Id'), 'IBAN');
+    if (opt?.multi && ((s.match(/<Acct(?:\s[^>]*)?>/g) || []).length > 1 ||
+        (account.match(/<IBAN(?:\s[^>]*)?>/g) || []).length > 1 ||
+        (/<IBAN(?:\s[^>]*)?>/.test(account) && !declared))) {
+      throw Error('CAMT: mehrdeutige Kontokennung.');
+    }
+    const ib = declared || letzteIbanCamt;
     letzteIbanCamt = ib;
     let g = nachIban.get(ib);
     if (!g) { g = { iban: ib, currency: '', entries: [] }; nachIban.set(ib, g); gruppen.push(g); }

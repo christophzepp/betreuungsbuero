@@ -20,6 +20,7 @@ const additions = [
   'calendar-cleanup-script-v1',
   'case-notes-script-v1',
   'case-excel-compare-v1',
+  'ebo-postfach',
   'actual-budget-script'
 ];
 

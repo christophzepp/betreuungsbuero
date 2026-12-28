@@ -5,6 +5,10 @@
   "type": "module",
   "license": "AGPL-3.0-or-later",
   "exports": {
+    "./banking-center": "./banking-center.ts",
+    "./office-bank": "./office-bank.ts",
+    "./fints-ports": "./fints-ports.ts",
+    "./fints": "./fints.ts",
     "./reports": "./reports.ts",
     "./report-worker": "./report-worker.ts",
     "./health-note": "./health-note.ts",

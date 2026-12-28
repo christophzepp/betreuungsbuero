@@ -1,0 +1,295 @@
+{
+  "units": [
+    {
+      "id": 122,
+      "purpose": "AP15: Fachfeldkatalog und bereichsgebundene Schreibverträge",
+      "files": [
+        "packages/contracts/care-fields.ts",
+        "packages/contracts/care-master.ts",
+        "packages/contracts/care-health-housing.ts",
+        "packages/contracts/care-planning.ts",
+        "packages/contracts/care-documentation.ts",
+        "packages/contracts/care.ts"
+      ]
+    },
+    {
+      "id": 123,
+      "purpose": "AP15: Fachport und HTTP-Verträge",
+      "files": [
+        "packages/application/care.ts",
+        "packages/contracts/care-api.ts"
+      ]
+    },
+    {
+      "id": 124,
+      "purpose": "AP15: Herkunft und gemeinsame fachliche Ableitungen",
+      "files": [
+        "packages/domain/care-derived.ts",
+        "packages/domain/care-mirrors.ts"
+      ]
+    },
+    {
+      "id": 125,
+      "purpose": "AP15: Feldbezogener PostgreSQL-Schreibweg und Bestandsarchiv",
+      "files": [
+        "packages/persistence/care.sql",
+        "packages/persistence/care-catalog.sql",
+        "packages/persistence/care-mirrors.sql"
+      ]
+    },
+    {
+      "id": 126,
+      "purpose": "AP15: Fachlesemodelle und atomare Schreibkoordination",
+      "files": [
+        "packages/persistence/care-read.ts",
+        "packages/persistence/postgres-care.ts"
+      ]
+    },
+    {
+      "id": 127,
+      "purpose": "AP15: Normalisierte Falldokumentation und sichere Entfernung",
+      "files": [
+        "packages/persistence/care-documentation.sql",
+        "packages/persistence/care-documentation.ts"
+      ]
+    },
+    {
+      "id": 128,
+      "purpose": "AP15: Native Fachformulare, Historie und Transportadapter",
+      "files": [
+        "apps/web/care-http.ts",
+        "apps/web/care-fields.tsx",
+        "apps/web/routes/care.tsx",
+        "apps/web/routes/care-history-page.tsx",
+        "apps/web/routes/care-api.ts",
+        "apps/web/routes/care-history.ts",
+        "apps/web/routes/care-receipt.ts"
+      ]
+    },
+    {
+      "id": 129,
+      "purpose": "AP15: Verlust-, Rechte-, Atomizitäts- und Browserprüfungen",
+      "files": [
+        "tests/ap15-care.test.ts",
+        "tests/ap15-documentation.test.ts",
+        "tests/ap15-http.test.ts",
+        "tests/ap15.browser.ts"
+      ]
+    },
+    {
+      "id": 130,
+      "purpose": "AP15: Rechtegefilterte Kontaktfälligkeit und Betreuungsübersicht",
+      "files": [
+        "packages/contracts/care-dashboard.ts",
+        "packages/persistence/care-dashboard.ts",
+        "packages/persistence/care-dashboard.sql",
+        "apps/web/routes/care-dashboard.tsx",
+        "apps/web/routes/care-dashboard-api.ts",
+        "tests/ap15-dashboard.test.ts"
+      ]
+    },
+    {
+      "id": 131,
+      "purpose": "AP15: Feldbezogene Entwürfe und quittungsgebundene Wiederherstellung",
+      "files": [
+        "packages/contracts/care-form.ts",
+        "packages/offline/care-draft.ts",
+        "packages/offline/care-draft-transport.ts",
+        "apps/web/drafts/care-tools.tsx",
+        "tests/ap15-drafts.test.ts"
+      ]
+    },
+    {
+      "id": 132,
+      "purpose": "AP15: Browsernachweis für verschlüsselte Fachentwürfe und Listenkonflikte",
+      "files": [
+        "tests/ap15-drafts.browser.ts",
+        "tests/hydration.browser.ts"
+      ]
+    },
+    {
+      "id": 133,
+      "purpose": "AP15: Bestandsprojektion und stabile Listenreferenzen mit Verlusttests",
+      "files": [
+        "packages/persistence/care-collections.sql",
+        "tests/ap15-collections.test.ts"
+      ]
+    },
+    {
+      "id": 134,
+      "purpose": "AP15: Explizite Leistungsübernahme, Bedarfsschnellanlage und Kopieren mit atomaren Verlusttests",
+      "files": [
+        "packages/domain/care-benefits.ts",
+        "packages/persistence/care-actions.ts",
+        "tests/ap15-actions.test.ts",
+        "tests/ap15-actions.browser.ts"
+      ]
+    },
+    {
+      "id": 135,
+      "purpose": "AP15: Berechtigte zeitbezogene Fachübersichten ohne Veränderung historischer Werte",
+      "files": [
+        "packages/contracts/care-summary.ts",
+        "packages/domain/care-summary.ts",
+        "packages/persistence/care-summary.ts",
+        "apps/web/routes/care-summary.tsx",
+        "apps/web/routes/care-summary-api.ts",
+        "tests/ap15-summary.test.ts"
+      ]
+    },
+    {
+      "id": 136,
+      "purpose": "AP15: Bewusst verglichene Wiederzuordnung verschlüsselter Altentwürfe",
+      "files": [
+        "packages/offline/care-draft-relocation.ts",
+        "apps/web/drafts/care-relocation.tsx",
+        "tests/ap15-relocation.test.ts"
+      ]
+    },
+    {
+      "id": 137,
+      "purpose": "AP15: Strukturerhaltende Modulzugriffe und geprüfte native Auswahl",
+      "files": [
+        "apps/web/care-links.tsx",
+        "tests/ap15-links.test.ts"
+      ]
+    },
+    {
+      "id": 138,
+      "purpose": "AP15: Berichtsfeldvertrag und verlustfreie Fachvorbelegungen",
+      "files": [
+        "packages/contracts/care-reports.ts",
+        "packages/domain/care-report-common.ts",
+        "packages/domain/care-report-planning.ts",
+        "packages/domain/care-report-health-housing.ts",
+        "packages/domain/care-report-social.ts",
+        "packages/domain/care-reports.ts"
+      ]
+    },
+    {
+      "id": 139,
+      "purpose": "AP15: Normalisierter Berichtsspeicher mit gebundener Vorschau und nativer Übernahme",
+      "files": [
+        "packages/persistence/care-reports.sql",
+        "packages/persistence/care-reports.ts",
+        "apps/web/care-report-preview.tsx"
+      ]
+    },
+    {
+      "id": 140,
+      "purpose": "AP15: Berichtsvorbelegung, manuelle Sperren und Transaktionsnachweise",
+      "files": [
+        "tests/ap15-reports.test.ts",
+        "tests/ap15-reports.browser.ts"
+      ]
+    },
+    {
+      "id": 141,
+      "purpose": "AP15: Vollständig zugeordnete Altkennungen und getrennte Zugangsrechte",
+      "files": [
+        "packages/contracts/care-import.ts",
+        "packages/domain/care-import-rights.ts",
+        "packages/domain/care-import-project.ts"
+      ]
+    },
+    {
+      "id": 142,
+      "purpose": "AP15: Geprüfte Übernahme mit atomarem Datenabgleich und Bedienwerkzeug",
+      "files": [
+        "packages/persistence/care-import.sql",
+        "packages/persistence/care-import-source.ts",
+        "packages/persistence/care-import-target.ts",
+        "packages/persistence/care-import-verify.ts",
+        "packages/persistence/care-import-cli.ts"
+      ]
+    },
+    {
+      "id": 143,
+      "purpose": "AP15: Echte Übernahmeprüfung mit künstlicher SQLite-Quelle",
+      "files": [
+        "tools/test-lab/care-import-fixture.ts",
+        "tests/ap15-import.test.ts"
+      ]
+    },
+    {
+      "id": 144,
+      "purpose": "AP15: Bereichsweise native Rückschaltung und alte Fallaufrufe",
+      "files": [
+        "packages/http-context/care-presentation.ts",
+        "apps/web/routes/legacy-case.ts",
+        "tests/ap15-presentation.test.ts",
+        "tests/ap15-fallback.browser.ts"
+      ]
+    },
+    {
+      "id": 145,
+      "purpose": "AP15: Historische Telefon- und Adressdarstellungen mit geschützten Ableitungen",
+      "files": [
+        "packages/domain/care-aliases.ts",
+        "tests/ap15-aliases.test.ts",
+        "tools/architecture/care-catalog.ts",
+        "packages/domain/care-values.ts"
+      ]
+    },
+    {
+      "id": 146,
+      "purpose": "AP15: Konkrete Fachverknüpfungen und geschützte Nebenaktionen",
+      "files": [
+        "packages/contracts/care-linked.ts",
+        "packages/domain/care-linked.ts",
+        "packages/persistence/care-linked.sql",
+        "packages/persistence/care-linked.ts",
+        "packages/persistence/care-linked-read.ts"
+      ]
+    },
+    {
+      "id": 147,
+      "purpose": "AP15: Fachverknüpfungen gegen Verlust, Wiederholung und Teiltransaktionen prüfen",
+      "files": [
+        "tests/ap15-linked.test.ts",
+        "tests/ap15-linked.browser.ts"
+      ]
+    },
+    {
+      "id": 148,
+      "purpose": "AP15: Fallgebundene AP09-Dateianlagen mit revisionsbezogener Quittung und Historie",
+      "files": [
+        "packages/contracts/care-attachments.ts",
+        "packages/persistence/care-attachments.sql",
+        "packages/persistence/care-attachments.ts",
+        "apps/web/routes/care-attachments.tsx",
+        "tests/ap15-attachments.test.ts",
+        "tests/ap15-attachments.browser.ts",
+        "apps/web/routes/care-attachment-receipt.ts"
+      ]
+    },
+    {
+      "id": 149,
+      "purpose": "AP15: Getrennt gespeicherte Aufgaben, Fristen und Terminentwürfe aus bestätigter Planung",
+      "files": [
+        "packages/contracts/care-followups.ts",
+        "packages/persistence/care-followups.sql",
+        "packages/persistence/care-followups.ts",
+        "tests/ap15-followups.test.ts",
+        "tests/ap15-followups.browser.ts"
+      ]
+    },
+    {
+      "id": 150,
+      "purpose": "Prüfstand-Lebenszyklus und ergänzende Reviewaufteilung",
+      "files": [
+        "tools/test-lab/browser-server.ts",
+        "tools/architecture/review-ap15.json"
+      ]
+    },
+    {
+      "id": 451,
+      "purpose": "AP15 Berichtsdatum und Altformatabgleich",
+      "files": [
+        "packages/domain/report-day.ts",
+        "packages/domain/report-selection.ts",
+        "tests/ap15-report-compatibility.test.ts"
+      ]
+    }
+  ]
+}

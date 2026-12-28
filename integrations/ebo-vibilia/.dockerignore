@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!.dockerignore
+!payload/
+payload/*
+!payload/app.jar
+!payload/lib/
+payload/lib/*
+!payload/lib/*.jar
+!payload/state/
+payload/state/*
+!payload/state/vibilia/
+payload/state/vibilia/*

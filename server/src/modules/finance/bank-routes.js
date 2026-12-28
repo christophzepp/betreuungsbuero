@@ -8,7 +8,7 @@
 //   initiatePayments (Zahlungen anlegen/freigeben/einreichen).
 // - Zahlungs-Lebenszyklus: entwurf -> freigegeben -> eingereicht -> ausgefuehrt. Die eigentliche
 //   Ausfuehrung (inkl. TAN) uebernimmt der Hibiscus Payment Server; wir reichen ein und gleichen
-//   beim naechsten Umsatzabruf ueber end_to_end_id bzw. Betrag+IBAN+Zeitfenster ab.
+//   beim naechsten Umsatzabruf ueber eindeutige Referenz, Betrag, IBANs und Zeitraum ab.
 // - Intervall-Zahlungen erzeugen beim Lauf ENTWUERFE - niemals eine stille Einreichung.
 'use strict';
 
@@ -18,6 +18,8 @@ const db = require('../../database/index');
 const appCrypto = require('../../security/crypto');
 const hibiscus = require('../../integrations/banking/hibiscus');
 const applicationWriteBarrier = require('../../middleware/application-write-barrier');
+const { canImport } = require('./bank-account-review');
+const { matchSubmittedOrders } = require('./bank-reconciliation');
 const { sichtbareFaelle, darfSehen, darfBearbeiten } = require('../cases/case-visibility');
 
 const router = express.Router();
@@ -415,32 +417,10 @@ async function doSync(days) {
   }
   // Salden mitziehen.
   try { await refreshAccounts(); } catch (_e) { /* Salden sind nachrangig */ }
-  matchSubmittedOrders();
+  matchSubmittedOrders(db, GATEWAY_ID, normAccountIban, ibanValid, contentHash);
   db.prepare(`UPDATE bank_gateway_config SET last_sync_at=datetime('now'), last_sync_status=? WHERE id=1`)
     .run('OK: ' + neu + ' neue von ' + gesamt + ' Umsätzen');
   return { neu, gesamt, konten: accounts.length };
-}
-
-// Eingereichte Auftraege im Umsatz wiederfinden: zuerst ueber end_to_end_id im Zweck/raw,
-// sonst Betrag+Empfaenger-IBAN in einem 14-Tage-Fenster nach Einreichung.
-function matchSubmittedOrders() {
-  const open = db.prepare(`SELECT * FROM bank_payment_orders WHERE status='eingereicht'`).all();
-  if (!open.length) return;
-  const upd = db.prepare(`UPDATE bank_payment_orders SET status='ausgefuehrt', matched_tx_id=?,
-    status_detail='Im Kontoumsatz wiedergefunden.', updated_at=datetime('now') WHERE id=?`);
-  for (const o of open) {
-    let tx = null;
-    if (o.end_to_end_id) {
-      tx = db.prepare(`SELECT id FROM bank_transactions WHERE account_iban=? AND (purpose LIKE ? OR raw_json LIKE ?) LIMIT 1`)
-        .get(o.konto_iban, '%' + o.end_to_end_id + '%', '%' + o.end_to_end_id + '%');
-    }
-    if (!tx) {
-      tx = db.prepare(`SELECT id FROM bank_transactions WHERE account_iban=? AND counterparty_iban=?
-          AND ABS(amount + ?) < 0.005 AND booking_date >= COALESCE(date(?), date('now','-14 days')) LIMIT 1`)
-        .get(o.konto_iban, o.empfaenger_iban, o.betrag_cents / 100, (o.submitted_at || '').slice(0, 10));
-    }
-    if (tx) upd.run(tx.id, o.id);
-  }
 }
 
 router.post('/sync', requireView, async (req, res) => {
@@ -930,7 +910,12 @@ router.post('/recurring/run', requirePay, (req, res) => {
 // Rueckfallweg ohne FinTS-Verbindung: Kontoauszugs-DATEI (MT940/.sta oder CAMT.053/052/.xml)
 // einspielen. Gleiche Zieltabelle und Dedupe-Mechanik wie der Hibiscus-Sync - ein spaeterer
 // FinTS-Abruf derselben Umsaetze erzeugt also KEINE Dubletten (contentHash-Basis).
-router.post('/import-file', gate('canEditFinance', 'Keine Berechtigung, Finanzen zu bearbeiten.'), express.json({ limit: '12mb' }), (req, res) => {
+const importDenied = { error: 'Keine eindeutige Berechtigung für alle angegebenen Konten.' };
+function mayImport(session, ibans, officeOnly) {
+  return canImport(db, session, GATEWAY_ID, normAccountIban, ibans, officeOnly);
+}
+
+router.post('/import-file', requireManage, requireView, gate('canEditFinance', 'Keine Berechtigung, Finanzen zu bearbeiten.'), express.json({ limit: '12mb' }), (req, res) => {
   const text = String(req.body && req.body.text || '');
   if (!text.trim()) return res.status(400).json({ error: 'text (Dateiinhalt) fehlt.' });
   let parsed;
@@ -949,10 +934,17 @@ router.post('/import-file', gate('canEditFinance', 'Keine Berechtigung, Finanzen
     return res.status(400).json({ error: 'Die Datei enthält Kontoauszüge mehrerer Konten (' +
       gruppenV1592.map(g => g.iban || 'ohne IBAN').join(', ') + '); eine vorgegebene Konto-IBAN kann dann nicht zugeordnet werden. Bitte die Datei ohne IBAN-Vorgabe einspielen oder je Konto getrennt.' });
   }
-  const zieleV1592 = gruppenV1592.map(g => ({
-    iban: (gruppenV1592.length === 1 && vorgabeV1592) ? vorgabeV1592 : String(g.iban || '').replace(/\s+/g, '').toUpperCase(),
-    entries: Array.isArray(g.entries) ? g.entries : []
-  }));
+  const groups = new Map();
+  for (const group of gruppenV1592) {
+    const declared = normAccountIban(group.iban);
+    if (vorgabeV1592 && declared && vorgabeV1592 !== declared) {
+      return res.status(400).json({ error: 'Die vorgegebene IBAN weicht von der Datei ab.' });
+    }
+    const iban = declared || vorgabeV1592;
+    if (!groups.has(iban)) groups.set(iban, { iban, entries: [] });
+    for (const entry of group.entries || []) groups.get(iban).entries.push(entry);
+  }
+  const zieleV1592 = [...groups.values()];
   const ohneIbanV1592 = zieleV1592.filter(z => !ibanValid(z.iban));
   if (ohneIbanV1592.length) {
     return res.status(400).json({ error: 'Konto-IBAN fehlt oder ist ungültig (in der Datei stand: ' +
@@ -964,6 +956,7 @@ router.post('/import-file', gate('canEditFinance', 'Keine Berechtigung, Finanzen
   let neu = 0, uebersprungen = 0;
   const kontenV1592 = [];
   const txV1592 = db.transaction(() => {
+    if (!mayImport(req.session, [...groups.keys()])) return false;
     for (const ziel of zieleV1592) {
       /* A2: Zaehler je Konto und je Datei - die zweite gleichlautende Buchung DERSELBEN Datei ist
          eine andere Buchung, dieselbe Datei erneut eingelesen trifft wieder aufeinander. */
@@ -981,8 +974,9 @@ router.post('/import-file', gate('canEditFinance', 'Keine Berechtigung, Finanzen
       kontenV1592.push({ iban: ziel.iban, neu: n, uebersprungen: u, gesamt: ziel.entries.length });
       neu += n; uebersprungen += u;
     }
+    return true;
   });
-  txV1592();
+  if (!txV1592.immediate()) return res.status(403).json(importDenied);
   res.json({
     ok: true, format: parsed.format, iban: zieleV1592[0].iban,
     konten: kontenV1592, mehrereKonten: zieleV1592.length > 1,
@@ -990,46 +984,44 @@ router.post('/import-file', gate('canEditFinance', 'Keine Berechtigung, Finanzen
   });
 });
 
-router.post('/import-office', gate('canEditFinance', 'Keine Berechtigung, Finanzen zu bearbeiten.'), (req, res) => {
+router.post('/import-office', requireManage, requireView, gate('canEditFinance', 'Keine Berechtigung, Finanzen zu bearbeiten.'), (req, res) => {
   const b = req.body || {};
   const iban = String(b.iban || '').replace(/\s+/g, '').toUpperCase();
   if (!iban) return res.status(400).json({ error: 'iban fehlt.' });
-  const assignment = effectiveAccountCaseEntries().get(iban);
-  if (assignment && assignment.caseId) {
-    return res.status(400).json({ error: 'Dieses Konto ist einem Fall zugeordnet und kann nicht in die Büro-Finanzen übernommen werden.' });
-  }
-  if (!visibleIbanFilter(req.session)(iban)) {
-    return res.status(403).json({ error: 'Dieses Konto ist für Ihr Benutzerkonto nicht sichtbar.' });
-  }
+  if (!ibanValid(iban)) return res.status(400).json({ error: 'Konto-IBAN ist ungültig.' });
   const from = String(b.from || '').slice(0, 10);
   const to = String(b.to || '').slice(0, 10);
   const konto = b.konto === 'privat' ? 'privat' : 'geschaeftlich';
-  const rows = db.prepare(`SELECT * FROM bank_transactions WHERE account_iban=?
-      AND (?='' OR booking_date>=?) AND (?='' OR booking_date<=?) ORDER BY booking_date`).all(iban, from, from, to, to);
-  if (!rows.length) return res.status(404).json({ error: 'Im gewählten Zeitraum liegen keine abgerufenen Umsätze vor (zuerst „Umsätze abrufen").' });
-  const stId = crypto.randomUUID();
-  db.prepare(`INSERT INTO finance_statements (id, filename, mime_type, size, konto, parse_status, uploaded_by, source, connection_id)
-    VALUES (?,?,?,0,?, 'done', ?, 'fints', ?)`)
-    .run(stId, 'Bankabruf ' + iban.slice(0, 8) + '… ' + (from || 'Beginn') + ' – ' + (to || 'heute'),
-      'application/json', konto, req.session.userId, GATEWAY_ID);
-  const ins = db.prepare(`INSERT INTO finance_transactions
-      (id, statement_id, konto, booking_date, counterparty, purpose, amount, currency, bank_tx_hash)
-    VALUES (?,?,?,?,?,?,?,?,?)`);
-  let neu = 0, dubletten = 0;
-  const tx = db.transaction((list) => {
-    for (const t of list) {
+  const result = db.transaction(() => {
+    if (!mayImport(req.session, [iban], true)) return null;
+    const rows = db.prepare(`SELECT * FROM bank_transactions WHERE account_iban=?
+        AND (?='' OR booking_date>=?) AND (?='' OR booking_date<=?) ORDER BY booking_date`).all(iban, from, from, to, to);
+    if (!rows.length) return { missing: true };
+    const stId = crypto.randomUUID();
+    db.prepare(`INSERT INTO finance_statements (id, filename, mime_type, size, konto, parse_status, uploaded_by, source, connection_id)
+      VALUES (?,?,?,0,?, 'done', ?, 'fints', ?)`)
+      .run(stId, 'Bankabruf ' + iban.slice(0, 8) + '… ' + (from || 'Beginn') + ' – ' + (to || 'heute'),
+        'application/json', konto, req.session.userId, GATEWAY_ID);
+    const ins = db.prepare(`INSERT INTO finance_transactions
+        (id, statement_id, konto, booking_date, counterparty, purpose, amount, currency, bank_tx_hash)
+      VALUES (?,?,?,?,?,?,?,?,?)`);
+    let neu = 0, dubletten = 0;
+    for (const t of rows) {
       const schon = db.prepare('SELECT 1 FROM finance_transactions WHERE bank_tx_hash=?').get(t.dedupe_hash);
       if (schon) { dubletten++; continue; }
       ins.run(crypto.randomUUID(), stId, konto, t.booking_date, t.counterparty, t.purpose, t.amount, t.currency || 'EUR', t.dedupe_hash);
       neu++;
     }
-  });
-  tx(rows);
-  if (neu === 0) {
-    // Leeres Statement wieder entfernen - sonst sammeln sich Huellen an.
-    db.prepare('DELETE FROM finance_statements WHERE id=?').run(stId);
-    return res.json({ ok: true, neu: 0, dubletten, hinweis: 'Alle Umsätze waren bereits übernommen.' });
-  }
+    if (neu === 0) {
+      // Leeres Statement wieder entfernen - sonst sammeln sich Huellen an.
+      db.prepare('DELETE FROM finance_statements WHERE id=?').run(stId);
+    }
+    return { neu, dubletten, stId };
+  }).immediate();
+  if (!result) return res.status(403).json(importDenied);
+  if (result.missing) return res.status(404).json({ error: 'Im gewählten Zeitraum liegen keine abgerufenen Umsätze vor (zuerst „Umsätze abrufen").' });
+  const { neu, dubletten, stId } = result;
+  if (!neu) return res.json({ ok: true, neu: 0, dubletten, hinweis: 'Alle Umsätze waren bereits übernommen.' });
   require('../office/events').emit('finance', { kind: 'bank-import' });
   res.status(201).json({ ok: true, statementId: stId, neu, dubletten });
 });

@@ -1,0 +1,8 @@
+**
+!target/
+!target/lab/
+!target/lab/classes/
+!target/lab/classes/**/*.class
+!target/lab/classes/de/betreuungsbuero/ebo/vhn.xsd
+!target/lab/lib/
+!target/lab/lib/*.jar

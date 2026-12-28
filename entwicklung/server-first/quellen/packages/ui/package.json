@@ -1,0 +1,21 @@
+{
+  "name": "@betreuungsbuero/ui",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./documentation-form": "./documentation-form.tsx",
+    "./native-note": "./native-note.tsx",
+    "./style.css": "./style.css",
+    "./follow-up": "./follow-up.tsx",
+    "./case-events": "./case-events.ts",
+    "./live-case": "./live-case.tsx",
+    "./shell": "./shell.tsx",
+    "./page-error": "./page-error.tsx"
+  },
+  "dependencies": {
+    "@betreuungsbuero/contracts": "0.8.0-dev.1",
+    "react": "19.3.0"
+  }
+}

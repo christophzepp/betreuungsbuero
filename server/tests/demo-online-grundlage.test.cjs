@@ -345,14 +345,15 @@ test('Vertretungs-Attrappe: Seed passt zum RAM-Personenregister der Vorführung'
 test('Datenadministration: Fallliste aus der Registry, Schreibwege gesperrt', () => {
   /* Der Demo-Zweig endet mit return - deshalb in eine Funktion gewickelt ausführen. */
   const code = schnitt('if(window.__demoModus){\n      serverCases=(window.caseRegistry||[]).map(function(r){',
-    '    if(!force&&serverCasesFetchInFlight)');
+    '    if(caseListOwner!==window.__currentUser||caseListDemo)');
   const ctx = { window: { __demoModus: true, caseRegistry: [{ id: 'k1', label: 'Auerbach, Margarete', fileNumber: '7 XVII 214/19',
     state: { caseData: { person: { lastName: 'Auerbach', firstName: 'Margarete', birthDate: '1941-03-14' }, contacts: [1, 2, 3], documentationEntries: [1] }, reports: { a: {}, b: {} }, ui: { exportHistory: [1] } } }] },
-    serverCases: [], serverCasesFetchedAt: 0, Array, Object, String, Boolean, Date };
+    serverCases: [], serverCasesFetchedAt: 0, caseListDemo:false, Array, Object, String, Boolean, Date };
   vm.createContext(ctx);
   new vm.Script('__exp=(function(){' + code + '})();', { filename: 'datenadmin-attrappe.js' }).runInContext(ctx);
   const [fall] = ctx.__exp;
   assert.ok(ctx.serverCasesFetchedAt > 0, 'Der Demo-Zweig setzt den Zeitstempel nicht - die 10s-Drossel liefe ins Leere');
+  assert.equal(ctx.caseListDemo,true);
   assert.strictEqual(fall.id, 'k1', 'Die Kennung MUSS die Registry-Kennung bleiben - daran hängt die open()-Brücke');
   assert.strictEqual(fall.hasStammdaten, true);
   assert.strictEqual(fall.contactsCount, 3);
@@ -440,7 +441,7 @@ test('Fallbezug: die Vorführung kennt ihren offenen Fall (Nutzerfund: fehlende 
   /* Online unverändert: der Helfer gibt dort __activeServerCaseId zurück. */
   assert.match(HTML, /if\(window\.__activeServerCaseId\)return String\(window\.__activeServerCaseId\);/,
     'Der Helfer liefert online nicht mehr die Server-Kennung - Regressionsgefahr');
-  const a = HTML.indexOf('async function activeCaseRef(){');
+  const a = HTML.indexOf('async function activeCaseRef(current){');
   const block = HTML.slice(a, a + 700);
   assert.ok(block.includes('if(window.__demoModus){'),
     'activeCaseRef ist wieder blind für die Vorführung - Kalender und Aufgaben verlieren ihren Umschalter');
@@ -574,7 +575,7 @@ test('Datenfülle und Leseansicht (Nutzerfund: kaum Mail, kaum Dateien, leere Le
   /* 1. Kalender-Widget: Es zeichnete AUSSCHLIESSLICH echte Termine - Fristen (rot),
      Wiedervorlagen (orange) und Aufgaben (lila) kannte nur die Vollansicht. Deshalb gab es
      im Widget nie einen roten Punkt, auch online nicht. */
-  assert.match(HTML, /const pseudo=await calTodoPseudoEvents\(\(activeRef&&calMiniFilter==='case'\)\?activeRef:null\);/,
+  assert.match(HTML, /const pseudo=await calTodoPseudoEvents\(\(activeRef&&calMiniFilter==='case'\)\?activeRef:null,status\.todos\|\|\[\]\);/,
     'Das Kalender-Widget holt die Pseudo-Einträge nicht - kein roter Punkt für Fristen');
   assert.ok(HTML.includes('const gridHTML=calendarMonthGridHTML(now,rasterEvents,false);'),
     'Das Monatsraster zeichnet wieder nur echte Termine');

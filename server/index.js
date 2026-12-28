@@ -283,6 +283,7 @@ if (recoveryMode.isActive()) {
   }));
 } else {
   app.use('/api/mailbox', require('./src/modules/mail/mailbox-routes'));
+  app.use('/api/ebo', require('./src/modules/ebo/routes'));
 }
 // Online-Formulare: session-authentifizierte Verwaltung der trainierten Site-Profile (dieselbe
 // Tabelle wie die Extension-Bearer-Route, hier fuer das App-Modul "Online-Formulare").
@@ -416,6 +417,7 @@ httpServer.listen(PORT, () => {
   } else {
     startAutoSync();
     require('./src/modules/calendar/reminder-push').start();
+    require('./src/modules/ebo/lab').start();
     require('./src/modules/notes/service').start();
     // Automatische Sicherung des Dokumentenspeichers (Plan D8): Minutentakt ueber doc_backup_jobs.
     require('./src/modules/backup/document-backup').start();

@@ -1,0 +1,31 @@
+# Linux server with the existing HTTPS proxy and PostgreSQL on the host.
+name: betreuungsbuero-server-first
+x-runtime: &runtime
+  image: ${BANKING_IMAGE:-betreuungsbuero-server-first:local}
+  network_mode: host
+  user: "${APP_UID:-1000}:${APP_GID:-1000}"
+  read_only: true
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777
+  restart: unless-stopped
+services:
+  server:
+    <<: *runtime
+    volumes:
+      - ${PRIVATE_DIR:?Pfad zum privaten Installationsverzeichnis}/installation.json:/run/private/installation.json:ro
+      - ${PRIVATE_DIR}/master.key:/run/private/master.key:ro
+      - ${DATA_DIR:?Pfad zum Datenverzeichnis}/documents:/var/lib/buero/documents
+      - ${DATA_DIR}/artifacts:/var/lib/buero/artifacts
+  worker:
+    <<: *runtime
+    profiles: [worker]
+    command: [node, ops/worker-main.js, run]
+    environment:
+      AP11_WORKER_CONFIG: /run/private/worker.json
+    volumes:
+      - ${PRIVATE_DIR}/worker.json:/run/private/worker.json:ro
+      - ${DATA_DIR}/artifacts:/var/lib/buero/artifacts
+      - ${DATA_DIR}/folders:/var/lib/buero/folders

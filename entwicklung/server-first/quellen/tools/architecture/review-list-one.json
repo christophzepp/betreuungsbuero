@@ -1,0 +1,497 @@
+{
+  "units": [
+    {
+      "id": 280,
+      "purpose": "AP28 verschl\u00fcsselte externe Sicherungen und getrennte Schl\u00fcsselrettung mit Negativpr\u00fcfungen",
+      "files": [
+        "ops/backup/sealed-crypto.ts",
+        "ops/backup/sealed.ts",
+        "ops/backup/key-recovery.ts",
+        "tests/ap28-sealed-backup.test.ts",
+        "tests/helpers/sealed-backup.ts"
+      ]
+    },
+    {
+      "id": 281,
+      "purpose": "AP28 \u00fcberpr\u00fcfbare Aufbewahrungsplanung mit erneuter Integrit\u00e4tspr\u00fcfung vor best\u00e4tigter L\u00f6schung",
+      "files": [
+        "ops/backup/retention.ts",
+        "ops/retention-main.ts",
+        "tests/ap28-retention.test.ts"
+      ]
+    },
+    {
+      "id": 282,
+      "purpose": "AP11/AP28 begrenzter Dienstneustart, Schutzstatus und Alarm\u00fcberg\u00e4nge",
+      "files": [
+        "ops/supervision/supervisor.ts",
+        "ops/supervise-main.ts",
+        "ops/monitoring-main.ts",
+        "ops/monitoring/protection.ts",
+        "tests/ap28-supervision.test.ts",
+        "ops/supervision/heartbeat.ts"
+      ]
+    },
+    {
+      "id": 283,
+      "purpose": "AP14 verschl\u00fcsselte Audioteile mit atomarer lokaler Best\u00e4tigung und Wiederherstellung nach Browserneustart",
+      "files": [
+        "packages/offline/audio-vault.ts",
+        "tests/ap14-audio-recovery.browser.ts"
+      ]
+    },
+    {
+      "id": 286,
+      "purpose": "AP28 dauerhafte Alarmwarteschlange, SMTP-Annahmepr\u00fcfung und Schutzstatus trotz fehlendem Sicherungsschl\u00fcssel",
+      "files": [
+        "ops/monitoring/outbox.ts",
+        "ops/monitoring/mail.ts",
+        "tests/ap28-monitor-alerts.test.ts"
+      ]
+    },
+    {
+      "id": 285,
+      "purpose": "AP16 quellgepr\u00fcfter Bank-Nachimport in verwendete Ziele mit unver\u00e4nderten Buchungsidentit\u00e4ten, Vorschau und atomarem Vergleich",
+      "files": [
+        "packages/persistence/finance-bank-supplement.ts",
+        "tests/ap16-bank-supplement.test.ts"
+      ]
+    },
+    {
+      "id": 284,
+      "purpose": "AP11/AP22/AP28 deklarative Betriebssystem-Startdateien mit begrenztem Dienstkonto und Eingabepr\u00fcfung",
+      "files": [
+        "ops/supervision/service-files.ts",
+        "ops/services-main.ts",
+        "tests/ap28-service-files.test.ts"
+      ]
+    },
+    {
+      "id": 287,
+      "purpose": "AP15 urspr\u00fcngliche Fachbl\u00e4tter, lange Aufgabenkreis- und Merkzeichenlisten sowie gepr\u00fcfte R\u00fcck\u00fcbernahme",
+      "files": [
+        "packages/contracts/care-legacy-extra.ts",
+        "packages/pdf/legacy-care-special.ts",
+        "tests/ap15-workbook-expanded.test.ts",
+        "packages/pdf/legacy-date-styles.ts",
+        "packages/contracts/care-legacy-shapes.ts"
+      ]
+    },
+    {
+      "id": 288,
+      "purpose": "AP11/AP17 dauerhafte automatische E-Mail-Erinnerungen mit aktuellen Rechten, \u00dcbernahmefrist, Wiederholung und Betriebsstatus",
+      "files": [
+        "packages/application/scheduling-reminders.ts",
+        "packages/persistence/scheduling-reminders.sql",
+        "packages/persistence/scheduling-reminders.ts",
+        "ops/reminder-worker.ts",
+        "ops/reminders/mail.ts",
+        "ops/reminders/install.ts",
+        "tests/ap17-reminders.test.ts",
+        "tools/build/reminder-runtime.ts"
+      ]
+    },
+    {
+      "id": 289,
+      "purpose": "AP19 grafische versionsgebundene PDF-/Bildmarkierungen mit Konfliktvergleich und Antwortverlustschutz",
+      "files": [
+        "apps/web/file-annotation-panel.ts",
+        "apps/web/file-annotations.ts",
+        "tests/ap19-annotations.browser.ts"
+      ]
+    },
+    {
+      "id": 290,
+      "purpose": "AP19 gepr\u00fcfte Kommentar-Pins, begrenzte Zeichnungen und ausdr\u00fccklich ausgew\u00e4hlte Unterschriftsbilder",
+      "files": [
+        "packages/contracts/file-geometry.ts",
+        "apps/web/file-mark-geometry.ts",
+        "tests/ap19-geometry.test.ts",
+        "tests/ap19-shapes.browser.ts"
+      ]
+    },
+    {
+      "id": 291,
+      "purpose": "AP19 eingefrorene Anmerkungskopien mit Warteschlange, Fencing, Berechtigungen, Wiederholung und reproduzierbarer PDF-Ausgabe",
+      "files": [
+        "packages/contracts/file-export.ts",
+        "packages/persistence/file-exports.sql",
+        "packages/persistence/file-exports.ts",
+        "packages/application/file-exports.ts",
+        "packages/pdf/file-annotation-render.ts",
+        "ops/file-export-install.ts",
+        "ops/file-export-runtime.ts",
+        "tests/ap19-export.test.ts",
+        "tools/build/file-export-smoke.mjs"
+      ]
+    },
+    {
+      "id": 292,
+      "purpose": "AP19 native Bedienung und API der unver\u00e4nderlichen PDF-Anmerkungskopien mit Seiten- und Versionsnachweis",
+      "files": [
+        "apps/web/file-export-panel.ts",
+        "apps/web/routes/file-export.ts",
+        "apps/web/routes/file-export-page.ts",
+        "tests/ap19-export.browser.ts"
+      ]
+    },
+    {
+      "id": 293,
+      "purpose": "AP22 tats\u00e4chlicher TLS-Transport mit Zertifikatspr\u00fcfung, installiertem Server, Proxy, sicheren Cookies und Sitzungswiderruf",
+      "files": [
+        "tests/ap22-tls.test.ts"
+      ]
+    },
+    {
+      "id": 294,
+      "purpose": "AP19 explizite historische Anmerkungszuordnung mit urspr\u00fcnglichen Quellen, unver\u00e4nderlicher Dateiversion, Vorschau und atomarem Nachimport",
+      "files": [
+        "packages/persistence/file-annotation-project.ts",
+        "packages/persistence/file-annotation-import.ts",
+        "packages/persistence/file-annotation-import.sql",
+        "ops/file-annotation-import-main.ts",
+        "tests/ap19-annotation-import.test.ts",
+        "tools/build/annotation-runtime.ts"
+      ]
+    },
+    {
+      "id": 295,
+      "purpose": "AP19 verschl\u00fcsselte grafische Entw\u00fcrfe mit versionsgebundener Wiederherstellung, Rettungsexport und eingefrorener Schreibwiederholung",
+      "files": [
+        "apps/web/file-annotation-draft.ts",
+        "apps/web/file-annotation-recovery.ts",
+        "tests/ap19-annotation-recovery.test.ts",
+        "tests/ap19-annotation-recovery.browser.ts",
+        "packages/offline/vault-recovery.ts"
+      ]
+    },
+    {
+      "id": 296,
+      "purpose": "AP19 speicherbegrenzte Ordner-Leseansicht mit versionsgebundenen Originalen, aktuellen Rechten, Markierungen und nativer Fortsetzung",
+      "files": [
+        "apps/web/routes/file-reader.ts",
+        "apps/web/file-reader.ts",
+        "apps/web/file-reader-source.ts",
+        "tests/ap19-reader.browser.ts"
+      ]
+    },
+    {
+      "id": 297,
+      "purpose": "AP00/AP03/AP11 reproduzierbare Kapazit\u00e4tsprofile mit 200000/400000 Dokumentmetadaten, Schieflast, best\u00e4tigten Fachschreibungen und vollst\u00e4ndiger Fortsetzung",
+      "files": [
+        "tools/test-lab/capacity-profiles.ts"
+      ]
+    },
+    {
+      "id": 298,
+      "purpose": "AP19 indexgest\u00fctzte, vor Zusammenf\u00fchrung begrenzte Dateilisten mit l\u00fcckenloser autorisierter Fortsetzung",
+      "files": [
+        "tests/ap19-pagination.test.ts"
+      ]
+    },
+    {
+      "id": 299,
+      "purpose": "AP15 vollst\u00e4ndiger Export aller Betreuungsabschnitte mit lesbarem Zusatzblatt, exakten Nachweiswerten und bestehenden Bearbeitungsgrenzen",
+      "files": [
+        "packages/pdf/legacy-workbook-extra.ts",
+        "tests/ap15-workbook-complete.test.ts"
+      ]
+    },
+    {
+      "id": 300,
+      "purpose": "AP19 indexgest\u00fctzte Fallberechtigungspr\u00fcfung mit identischer Ablehnung ung\u00fcltiger Bereiche und wiederholbarem Schema-Upgrade",
+      "files": [
+        "packages/persistence/file-access-index.sql",
+        "ops/file-access-install.ts",
+        "tests/ap19-file-access-index.test.ts"
+      ]
+    },
+    {
+      "id": 301,
+      "purpose": "AP19/AP16 feste Belegversion vom Dokument bis zum Schuldenvorschlag auch jenseits der ersten Auswahlseite erhalten",
+      "files": [
+        "tests/ap19-finance-link.browser.ts"
+      ]
+    },
+    {
+      "id": 302,
+      "purpose": "AP19 pers\u00f6nliche Explorer-Einstellungen mit eigenen Revisionen, stabiler Fortsetzung und aktuellen Leserechten",
+      "files": [
+        "packages/contracts/file-explorer.ts",
+        "packages/persistence/file-explorer.ts",
+        "packages/persistence/file-explorer.sql",
+        "ops/file-explorer-install.ts"
+      ]
+    },
+    {
+      "id": 303,
+      "purpose": "AP19 native Ansichten, Favoriten und bewusste Merkliste einschlie\u00dflich skriptfreier Bedienung",
+      "files": [
+        "apps/web/file-explorer.ts",
+        "apps/web/routes/file-explorer.ts",
+        "tests/ap19-explorer.test.ts",
+        "tests/ap19-explorer.browser.ts",
+        "tools/build/file-explorer-smoke.mjs"
+      ]
+    },
+    {
+      "id": 304,
+      "purpose": "AP17 OpenProject-Einzelaufgaben mit best\u00e4tigter Identit\u00e4t, Versionsschutz und rein lesender Kl\u00e4rung ungewisser Anlage",
+      "files": [
+        "packages/persistence/scheduling-openproject.ts",
+        "tests/ap17-openproject.test.ts"
+      ]
+    },
+    {
+      "id": 305,
+      "purpose": "AP12 versp\u00e4teter Programmstart w\u00e4hrend Seitenwechsel und sichere Wiederaufnahme des Ereigniskanals",
+      "files": [
+        "tests/ap12-lifecycle.browser.ts"
+      ]
+    },
+    {
+      "id": 306,
+      "purpose": "AP17 Google-Einzeltermine mit fester Anlegekennung, bedingten \u00c4nderungen und erneuerbaren privaten Zugangsdaten",
+      "files": [
+        "packages/persistence/scheduling-google.ts",
+        "tests/ap17-google.test.ts"
+      ]
+    },
+    {
+      "id": 307,
+      "purpose": "AP17 eingefrorener Anbieterabgleich mit expliziter lokaler Auswahl, eigenen Quittungen und aktuellen Rechten",
+      "files": [
+        "packages/contracts/scheduling-review.ts",
+        "packages/application/scheduling-review.ts",
+        "packages/application/scheduling-types.ts",
+        "packages/persistence/scheduling-review.ts",
+        "packages/persistence/scheduling-review.sql",
+        "ops/scheduling-review-install.ts",
+        "tests/ap17-review.test.ts"
+      ]
+    },
+    {
+      "id": 308,
+      "purpose": "AP17 verst\u00e4ndliche native Vergleichsansicht ohne versteckte externe Schreibwirkung und mit erhaltener Konfliktauswahl",
+      "files": [
+        "apps/web/scheduling-review-html.ts",
+        "apps/web/routes/scheduling-review.ts",
+        "tools/test-lab/scheduling-review-provider.ts",
+        "tests/ap17-review.browser.ts",
+        "tools/build/scheduling-review-smoke.mjs"
+      ]
+    },
+    {
+      "id": 309,
+      "purpose": "AP17 Google-Anbieterwerte ohne Informationsverlust darstellen und ausdr\u00fccklich lokal ausw\u00e4hlen",
+      "files": [
+        "packages/persistence/scheduling-google-review.ts",
+        "tests/ap17-google-review.test.ts"
+      ]
+    },
+    {
+      "id": 310,
+      "purpose": "AP19 pers\u00f6nliche Ordnerbaumzust\u00e4nde mit aktueller Berechtigung, eigener Revision und wiederholbarer Quittung",
+      "files": [
+        "packages/contracts/file-tree.ts",
+        "packages/persistence/file-tree.ts",
+        "packages/persistence/file-tree.sql",
+        "tests/ap19-tree.test.ts"
+      ]
+    },
+    {
+      "id": 311,
+      "purpose": "AP19 begrenzte native Ordnerbaumansicht mit gespeicherter Aufklappauswahl und vollst\u00e4ndigem Navigationsweg",
+      "files": [
+        "apps/web/file-tree.ts",
+        "tests/ap19-tree.browser.ts"
+      ]
+    },
+    {
+      "id": 312,
+      "purpose": "AP19 versionsgebundene serverseitige PDF-Seitenzahl mit begrenztem isolierten Pr\u00fcfprozess",
+      "files": [
+        "packages/contracts/file-page-count.ts",
+        "packages/pdf/page-count.ts",
+        "packages/pdf/page-count-worker.ts",
+        "packages/persistence/file-page-count.ts",
+        "packages/persistence/file-page-count.sql",
+        "ops/file-page-count-install.ts",
+        "tests/ap19-page-count.test.ts"
+      ]
+    },
+    {
+      "id": 313,
+      "purpose": "AP19 Seitenzahlsortierung und additive pers\u00f6nliche Einstellungen mit gebundener Listenfortsetzung",
+      "files": [
+        "packages/persistence/file-explorer-change.sql",
+        "tests/ap19-page-count.browser.ts",
+        "packages/persistence/file-version-state.sql"
+      ]
+    },
+    {
+      "id": 314,
+      "purpose": "Expliziter revisionsgebundener Finanzstand f\u00fcr die Originalarbeitsmappe",
+      "files": [
+        "packages/contracts/finance-workbook.ts",
+        "packages/application/finance-workbook.ts",
+        "tests/ap15-finance-workbook.test.ts"
+      ]
+    },
+    {
+      "id": 315,
+      "purpose": "Erhaltene Finanzvorlage, exakte Werte und erg\u00e4nzte Nachweisbl\u00e4tter",
+      "files": [
+        "packages/pdf/legacy-finance-export.ts",
+        "packages/pdf/workbook-sheet.ts",
+        "tests/ap15-finance-workbook.browser.ts"
+      ]
+    },
+    {
+      "id": 316,
+      "purpose": "Pr\u00fcfzuordnung der technischen Liste-1-Erg\u00e4nzungen",
+      "files": [
+        "tools/architecture/review-list-one.json"
+      ]
+    },
+    {
+      "id": 317,
+      "purpose": "Privater gepr\u00fcfter Nachimport alter Dokumentansichten ohne Rechte\u00fcbernahme",
+      "files": [
+        "packages/persistence/file-preference-project.ts",
+        "packages/persistence/file-preference-import.ts",
+        "packages/persistence/file-preference-import.sql",
+        "ops/file-preference-import-main.ts",
+        "tests/ap19-preference-import.test.ts"
+      ]
+    },
+    {
+      "id": 318,
+      "purpose": "Installierter Pr\u00e4ferenznachimport und gemeinsame Wiederherstellung seines Ursprungsnachweises",
+      "files": [
+        "tools/test-lab/preference-fixture.ts",
+        "tools/build/preference-runtime.ts"
+      ]
+    },
+    {
+      "id": 319,
+      "purpose": "Installierbare lesende Browsererweiterung mit begrenzten Fall-/Fachabfragen",
+      "files": [
+        "apps/extension/index.ts",
+        "apps/extension/client.ts",
+        "tools/build/extension.ts",
+        "apps/extension/index.html",
+        "apps/extension/style.css",
+        "apps/extension/manifest.json",
+        "apps/extension/package.json",
+        "apps/extension/LICENSE"
+      ]
+    },
+    {
+      "id": 320,
+      "purpose": "Tats\u00e4chlich geladenes Erweiterungspaket und Rechte-/Clientnachweis",
+      "files": [
+        "tests/ap23-extension.test.ts",
+        "tests/ap23-extension.browser.ts"
+      ]
+    },
+    {
+      "id": 321,
+      "purpose": "AP28 synthetische gemischte HTTP-/Bin\u00e4rlast und unmittelbarer Datenbankabbruch mit exakter Wiederherstellungspr\u00fcfung",
+      "files": [
+        "tools/test-lab/mixed-crash-proof.ts", "tools/test-lab/continuous-load.ts",
+        "tests/ap28-mixed-crash.test.ts"
+      ]
+    },
+    {
+      "id": 322,
+      "purpose": "AP00 quellengebundene Zuordnung referenzierter Pr\u00fcfungen zu vollst\u00e4ndigen bestandenen Gesamtnachweisen mit ausdr\u00fccklichen semantischen L\u00fccken",
+      "files": [
+        "tools/architecture/evidence-links.ts",
+        "tests/architecture/evidence-links.test.ts"
+      ]
+    },
+    {
+      "id": 323,
+      "purpose": "Ausgew\u00e4hlte freigegebene B\u00fcrobereiche als eingefrorene Originalarbeitsmappe mit erneutem Rechte- und Datenvergleich",
+      "files": [
+        "packages/contracts/office-workbook.ts",
+        "packages/application/office-workbook.ts",
+        "apps/web/routes/office-workbook.ts"
+      ]
+    },
+    {
+      "id": 324,
+      "purpose": "Hashgebundene urspr\u00fcngliche B\u00fcrovorlage, exakte Zahlen und vollst\u00e4ndige ausgew\u00e4hlte Fahrzeug-/Fahrerjahre",
+      "files": [
+        "packages/pdf/office-workbook.ts",
+        "packages/pdf/office-workbook-template.ts",
+        "packages/pdf/office-workbook-values.ts",
+        "packages/pdf/office-workbook-trips.ts"
+      ]
+    },
+    {
+      "id": 325,
+      "purpose": "Originale B\u00fcroarbeitsmappe: exakte Betr\u00e4ge, alle ausgew\u00e4hlten Jahre, Rechteentzug, Parallel\u00e4nderung und sichtbare Grenzen",
+      "files": [
+        "tests/ap15-office-workbook.test.ts",
+        "tests/ap15-office-workbook.browser.ts"
+      ]
+    },
+    {
+      "id": 326,
+      "purpose": "B\u00fcroeigenes Adressbuch aus urspr\u00fcnglicher Vorlage mit vollst\u00e4ndiger Seitenfortsetzung, aktuellem Rechtevergleich und expliziten Grenzen",
+      "files": [
+        "packages/contracts/contact-workbook.ts",
+        "packages/application/contact-workbook.ts",
+        "packages/pdf/contact-workbook.ts",
+        "apps/web/routes/contact-workbook.ts",
+        "tests/ap15-contact-workbook.test.ts",
+        "tests/ap15-contact-workbook.browser.ts"
+      ]
+    },
+    {
+      "id": 327,
+      "purpose": "Urspr\u00fcngliche Kalender-/Aufgabenmappe mit ausgew\u00e4hlten Quellen, Serienausnahmen, Rechtevergleich und expliziten Grenzen",
+      "files": [
+        "packages/contracts/scheduling-workbook.ts",
+        "packages/application/scheduling-workbook.ts",
+        "packages/pdf/scheduling-workbook.ts",
+        "apps/web/routes/scheduling-workbook.ts",
+        "tests/ap15-scheduling-workbook.test.ts",
+        "tests/ap15-scheduling-workbook.browser.ts",
+        "packages/pdf/scheduling-workbook-deadlines.ts"
+      ]
+    },
+    {
+      "id": 336,
+      "purpose": "Explicit office-profile and staff workbook snapshots with current export rights",
+      "files": [
+        "packages/contracts/identity-workbook.ts",
+        "packages/application/identity-workbook.ts",
+        "packages/pdf/identity-workbook.ts",
+        "packages/pdf/workbook-logo.ts"
+      ]
+    },
+    {
+      "id": 337,
+      "purpose": "Original office profile and staff workbook acceptance",
+      "files": [
+        "tests/ap15-identity-workbook.test.ts",
+        "tests/ap15-identity-workbook.browser.ts"
+      ]
+    },
+    {"id": 338, "purpose": "Complete permission-scoped per-file workbook with bounded paginated history and raw retained source", "files": ["packages/contracts/file-workbook.ts", "packages/application/file-workbook.ts", "packages/pdf/file-workbook.ts", "apps/web/routes/file-workbook.ts"]},
+    {"id": 339, "purpose": "Per-file workbook acceptance and native download", "files": ["tests/ap15-file-workbook.test.ts", "tests/ap15-file-workbook.browser.ts"]},
+    {"id": 340, "purpose": "Fresh browser reports bound to verified build, unchanged source and actual passing tests", "files": ["tools/build/browser-evidence.ts", "tools/build/browser-proof.ts", "tests/ap04-browser-proof.test.ts"]},
+    {"id": 341, "purpose": "Original one-page court death notice with explicit sender lines and signature", "files": ["tools/resources/death-overlay.ts", "tests/ap20-death-coordinate.test.ts", "tests/ap20-death-coordinate.browser.ts"]},
+    {"id": 342, "purpose": "Pinned original funeral directive, every deliberate choice and person field, explicit signature and native acceptance", "files": ["tools/resources/funeral-overlay.ts", "tests/ap20-funeral-coordinate.test.ts", "tests/ap20-funeral-coordinate.browser.ts", "tools/build/coordinate-smoke.mjs"]},
+    {"id": 343, "purpose": "Original extension request with explicit duration and scope boxes, preserved medical forms and literal reference prefix", "files": ["tools/resources/extension-overlay.ts", "tests/ap20-extension-coordinate.test.ts", "tests/ap20-extension-coordinate.browser.ts"]},
+    {"id":344,"purpose":"Original closing report with explicit handover and attachment choices; reject misleading historic aliases","files":["tools/resources/closing-overlay.ts","tests/ap20-closing-coordinate.test.ts","tests/ap20-closing-coordinate.browser.ts"]},
+    {"id":345,"purpose":"Original care suggestion with deliberate proposal correction, all applicant fields and signature","files":["tools/resources/suggestion-overlay.ts","tools/resources/suggestion-extra.ts","tests/ap20-suggestion-coordinate.test.ts","tests/ap20-suggestion-coordinate.browser.ts"]},
+    {"id":346,"purpose":"Original annual reports with independently selected signatures and explicit financial fields","files":["tools/resources/annual-overlay.ts","tools/resources/annual-extra.ts","tools/resources/annual-assets.ts","tools/resources/annual-labels.ts","tools/resources/annual-boxes.ts","apps/web/pdf-signatures.ts","tests/ap20-annual-coordinate.test.ts","tests/ap20-annual-coordinate.browser.ts"]},
+    {"id":347,"purpose":"Explicit complete paginated care-field history export with current permissions, independent documentation sequence and no silent truncation","files":["packages/application/care-workbook-history.ts","packages/pdf/care-workbook-history.ts","tests/ap15-care-history-workbook.test.ts","tests/ap15-care-history-workbook.browser.ts"]},
+    {"id":348,"purpose":"Complete bounded scheduling history continuation instead of refusing the first 100 records","files":["packages/application/scheduling-workbook-history.ts","tests/ap15-scheduling-history-workbook.test.ts"]},
+    {"id":349,"purpose":"Complete paginated office workbook history with current rights and shared bounds","files":["packages/application/office-workbook-history.ts","tests/ap15-office-history-workbook.test.ts"]}
+  ]
+}

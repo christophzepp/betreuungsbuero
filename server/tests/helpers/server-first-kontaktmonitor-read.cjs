@@ -37,7 +37,7 @@ module.exports = async function kontaktmonitorRead(t, { prepare, request, raw })
       } };
     context.window = context; context.priorityFetch = context.fetch;
     vm.createContext(context);
-    new vm.Script(`let serverCases=[],serverCasesFetchedAt=0,serverCasesFetchInFlight=null,cachePreloadInProgress=false;\n${provider}\n${monitor}`)
+    new vm.Script(`let serverCases=[],serverCasesFetchedAt=0,serverCasesFetchInFlight=null,cachePreloadInProgress=false,caseListOwner,caseListDemo=false;\n${provider}\n${monitor}`)
       .runInContext(context);
     if (cases) context.__dashAllCases = cases;
     return { context, nodes, notices, calls, downloads, sheets };
