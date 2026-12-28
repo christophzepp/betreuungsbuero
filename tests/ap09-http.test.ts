@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID,createHash } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import { fixture,caseId,otherCaseId } from '../tools/test-lab/fixture.ts';
+import { documentFiles } from '@betreuungsbuero/persistence/document-files';
+import { postgresDocuments } from '@betreuungsbuero/persistence/postgres-documents';
+import { documents } from '@betreuungsbuero/application/documents';
+import { healthNotes } from '@betreuungsbuero/application/health-note';
+import { postgresNotes } from '@betreuungsbuero/persistence/postgres-note';
+import { startServer } from './harness/server.ts';
+test('AP09 HTTP: raw streaming, strict metadata limits, authorized finalize, safe preview and original-byte download', {timeout:60000},async t=>{
+  const db=await fixture();await mkdir(db.artifactDirectory);
+  const service=documents(postgresDocuments(db.writerPool),await documentFiles(db.artifactDirectory));
+  const app=await startServer(healthNotes(postgresNotes(db.writerPool)),0,undefined,undefined,undefined,undefined,service);
+  t.after(async()=>{await app.close();await db.close();});
+  const login=await fetch(app.origin+'/_demo/session',{method:'POST',redirect:'manual',headers:{origin:app.origin,'content-type':'application/x-www-form-urlencoded'},body:'actor=editor'});
+  const cookie=login.headers.get('set-cookie')!.split(';')[0],session=await(await fetch(app.origin+'/api/v2/offline-session',{headers:{cookie}})).json();
+  const headers={cookie,origin:app.origin,'x-csrf-token':session.csrf},id=randomUUID(),doc=randomUUID(),url=`${app.origin}/api/v2/cases/${caseId}/documents/${doc}/versions/${id}`;
+  const chunk=Buffer.from('<script>globalThis.ap09Unsafe=true</script>'),body=Buffer.alloc(8*1024*1024,65);chunk.copy(body);
+  const spec={schemaVersion:1,filename:'preview.html',bytes:body.length,sha256:createHash('sha256').update(body).digest('hex'),baseVersionId:null};
+  const post=(value:string,extra={})=>fetch(url,{method:'POST',headers:{...headers,'content-type':'application/json',...extra},body:value});
+  assert.equal((await post(JSON.stringify(spec),{'x-csrf-token':'wrong'})).status,403);
+  assert.equal((await post(' '.repeat(4097))).status,413);
+  assert.equal((await post(JSON.stringify(spec).replace('{','{"schemaVersion":1,'))).status,422);
+  assert.equal((await post(JSON.stringify(spec))).status,200);
+  assert.equal((await fetch(url)).status,401); // Unauthenticated reads must not disclose the upload.
+  async function* chunks(){for(let n=0;n<body.length;n+=65536)yield body.subarray(n,n+65536);}
+  const uploaded=await fetch(url,{method:'PUT',headers:{...headers,'content-type':'application/octet-stream'},body:chunks(),duplex:'half'} as unknown as RequestInit);
+  assert.equal(uploaded.status,200,await uploaded.clone().text());assert.equal((await uploaded.json()).state,'staged');
+  assert.equal((await fetch(url+'/content',{headers})).status,409);
+  const finalized=await fetch(url+'/finalize',{method:'POST',headers});assert.equal(finalized.status,200,await finalized.clone().text());const receipt=await finalized.json();
+  assert.deepEqual(await(await fetch(url+'/finalize',{method:'POST',headers})).json(),receipt);
+  const download=await fetch(url+'/content',{headers});assert.equal(download.status,200);assert.equal(download.headers.get('content-type'),'application/octet-stream');assert.match(download.headers.get('content-disposition')!,/^attachment;/);
+  assert.equal(createHash('sha256').update(Buffer.from(await download.arrayBuffer())).digest('hex'),spec.sha256);
+  const preview=await fetch(url+'/preview',{headers}),html=await preview.text();assert.match(preview.headers.get('content-security-policy')!,/sandbox; default-src 'none'/);assert.match(html,/&lt;script&gt;/);assert.doesNotMatch(html,/<script>/);assert.ok(html.length<68000);
+  assert.equal((await fetch(url.replace(caseId,otherCaseId)+'/content',{headers})).status,404);
+  assert.equal((await(await fetch(url+'/manifest',{headers})).json()).manifest.sha256,spec.sha256);
+  assert.equal((await db.pool.query('SELECT count(*)::int n FROM poc_receipts WHERE mutation_id=$1',[id])).rows[0].n,1);
+});

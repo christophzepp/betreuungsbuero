@@ -1,0 +1,9 @@
+import {Fault} from '@betreuungsbuero/contracts';import {scheduleInvalid} from '@betreuungsbuero/contracts/scheduling';import type {ScheduleFieldHistory} from '@betreuungsbuero/contracts/scheduling-field-history';import type {SchedulingHistoryBudget} from './scheduling-workbook-history.ts';
+type Reader={fieldHistory?(actor:string,id:string,before?:number):Promise<ScheduleFieldHistory[]>};
+export async function schedulingWorkbookFieldHistory(repo:Reader,actor:string,id:string,revision:number,history:{revision:number;action:string;at:string}[],budget:SchedulingHistoryBudget){
+ if(!repo.fieldHistory)throw new Fault(503,'SCHEDULING_UNAVAILABLE','Organisationsfeldverlauf ist nicht eingerichtet.');const rows:ScheduleFieldHistory[]=[];let before=0;
+ for(;;){const page=await repo.fieldHistory(actor,id,before);if(!Array.isArray(page)||page.length>50)throw new Fault(412,'REVISION_CONFLICT','Der Organisationsfeldverlauf ist nicht vollständig lesbar.');if(!page.length)break;
+  for(const row of page){if(!Number.isSafeInteger(row.revision)||row.revision<1||row.revision>revision||before&&row.revision>=before||typeof row.action!=='string'||typeof row.at!=='string'||!row.fields||!Number.isSafeInteger(row.omittedUnknownFields)||row.omittedUnknownFields<0)throw new Fault(412,'REVISION_CONFLICT','Der Organisationsfeldverlauf hat sich geändert.');budget.bytes+=Buffer.byteLength(JSON.stringify(row));if(rows.length>=10000||budget.bytes>4*1024*1024)throw scheduleInvalid('Der Organisationsfeldverlauf überschreitet 10.000 Ereignisse oder zusammen mit den Ereignisangaben 4 MiB.');rows.push(row);before=row.revision;}
+ }
+ if(JSON.stringify(rows.map(({revision,action,at})=>({revision,action,at})))!==JSON.stringify(history))throw new Fault(412,'REVISION_CONFLICT','Die gespeicherten Feldwerte stimmen nicht mit dem vollständigen Organisationsverlauf überein.');return rows;
+}

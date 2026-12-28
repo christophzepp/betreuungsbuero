@@ -1,0 +1,13 @@
+
+/* Version 1.30 – Startseite global stabilisiert; keine CSS-Injektion in Vorschau-Strings */
+html,body{width:100%;min-width:0}
+#startPage.start-layout{width:100%;min-width:0;align-items:start}
+#startPage.start-layout>.start-shell{grid-column:2;width:100%;min-width:0;max-width:1320px;margin:0 auto;padding:28px 16px 50px}
+#startPage.start-layout.no-case>.start-shell{grid-column:1}
+#startPage .hero.hero-with-logo{width:100%;min-width:0;height:auto!important;min-height:0!important;grid-template-columns:minmax(0,1fr) minmax(260px,300px);align-items:center!important}
+#startPage .hero-copy{min-width:0;width:auto}
+#startPage .hero-logo{align-self:center!important;width:100%;min-width:0;height:200px!important;min-height:0!important;max-height:200px!important}
+#startPage .hero-logo img{width:100%!important;height:100%!important;max-width:100%!important;max-height:180px!important;object-fit:contain!important}
+@media(max-width:1100px) and (min-width:901px){#startPage .hero.hero-with-logo{grid-template-columns:minmax(0,1fr) 240px}#startPage .hero-logo{height:170px!important;max-height:170px!important}}
+@media(max-width:900px){#startPage.start-layout{display:block!important}#startPage.start-layout>.start-shell{grid-column:auto;width:100%;max-width:none;padding:18px 14px 38px}}
+@media(max-width:760px){#startPage .hero.hero-with-logo{grid-template-columns:1fr}#startPage .hero-logo{height:120px!important;max-height:120px!important}}

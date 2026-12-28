@@ -1,0 +1,41 @@
+import type {FinanceTemplateData} from '@betreuungsbuero/contracts/finance-template';
+import type {BankOrderRepository,SubmitOrders} from './finance-orders.ts';
+import type {StatementCommand} from '@betreuungsbuero/contracts/finance-statement';
+import type {DebtImportCommand,DebtSources} from '@betreuungsbuero/contracts/finance-import';
+import type {FinanceReport} from '@betreuungsbuero/contracts/finance-report';
+import type {FinanceQuery} from '@betreuungsbuero/contracts/finance-query';
+import type {FinanceCommand,FinancePage,FinanceReceipt} from '@betreuungsbuero/contracts/finance';
+import type {BankWindow,ProviderAccount,BankAssignment,BankBatch,BankTransaction} from '@betreuungsbuero/contracts/finance-bank';
+export type BankSyncCommand={caseId:string;mutationId:string;expectedRevision:number;entry:string;window?:BankWindow};
+export type BookingLink={sourceId:string;incoming:BankTransaction};
+export interface BankProvider {submitOrders?:SubmitOrders;readTransactions(providerAccountKey:string,window?:BankWindow):Promise<BankBatch>;listAccounts?():Promise<ProviderAccount[]>}
+export type SnapshotCommand={caseId:string;mutationId:string;expectedRevision:number;day:string;label:string};
+export type FinanceSnapshot={bankFrom?:string;id:string;revision:number;day:string;label:string;at:string;assets:Record<string,unknown[]>;totals:Record<string,string|null>};
+export type FinanceHistory={revision:number;section:string;entry:string;reason:string;actor:string;at:string;changes:{label:string;before:unknown;after:unknown}[]};
+export interface FinanceRepository {
+ bankReports:import('./finance-bank-report.ts').BankReports;
+ debtBanking:import('./finance-bank-debt.ts').DebtBankRepository;
+ officeBankHistory(actor:string,offset:number):Promise<import('@betreuungsbuero/contracts/finance-legacy-orders').OfficeBankHistory>;
+ legacyOrders(actor:string,id:string,cursor:string):Promise<import('@betreuungsbuero/contracts/finance-legacy-orders').LegacyBankPage>;
+ orders:BankOrderRepository;
+ template(actor:string,id:string,snapshot:string):Promise<FinanceTemplateData>;
+ proposalDocument(actor:string,id:string,version:string):Promise<void>;
+ importStatement(actor:string,c:StatementCommand):Promise<FinanceReceipt>;
+ debtSources(actor:string,id:string):Promise<DebtSources>;
+ importDebt(actor:string,command:DebtImportCommand):Promise<FinanceReceipt>;
+ overview(actor:string,query:FinanceQuery,after:string):Promise<{items:{caseId:string;title:string;revision:number;entry:string;creditor:string;status:string;reference:string;totals:Record<string,string|null>}[];next:string|null}>;
+ bankAssignments(actor:string,id:string,providers?:ProviderAccount[]):Promise<{revision:number;items:BankAssignment[]}>;
+ report(actor:string,id:string,snapshot:string,kind:'assets'|'cash'|'accounting'):Promise<FinanceReport>;
+ hibiscusCandidate(actor:string,c:BankSyncCommand):Promise<{providerAccountKey:string;iban:string}>;
+ restoreHibiscus(actor:string,c:BankSyncCommand,verified?:{providerAccountKey:string;iban:string}):Promise<FinanceReceipt>;
+ bankAccount(actor:string,id:string,entry:string,write:boolean):Promise<{providerAccountKey:string;revision:number;direct?:boolean}>;
+ bankWindow(actor:string,id:string,entry:string,window:BankWindow,write?:boolean,offset?:number):Promise<BankTransaction[]>;
+ bankTransactions(actor:string,id:string,entry:string,after:string):Promise<BankTransaction[]>;
+ bankSync(actor:string,c:BankSyncCommand,batch:BankBatch,links?:BookingLink[],references?:{id:string;endToEndId:string;iban:string}[],review?:import('@betreuungsbuero/contracts/finance-statement').HibiscusDecisions):Promise<FinanceReceipt>;
+ read(actor:string,id:string,section:string,parent:string,entry:string,cursor:string,query:FinanceQuery):Promise<FinancePage>;
+ change(actor:string,c:FinanceCommand):Promise<FinanceReceipt>;
+ receipt(actor:string,id:string,mutation:string):Promise<FinanceReceipt>;
+ history(actor:string,id:string,before:number):Promise<FinanceHistory[]>;
+ snapshot(actor:string,c:SnapshotCommand):Promise<FinanceReceipt>;
+ snapshots(actor:string,id:string,before:string):Promise<FinanceSnapshot[]>;
+}

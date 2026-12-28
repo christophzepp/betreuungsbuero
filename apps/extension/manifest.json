@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Betreuungsbüro – Fallnachschlagehilfe",
+  "version": "0.8.0",
+  "version_name": "0.8.0-dev.1 · Schnittstellenvertrag 1",
+  "description": "Freigegebene Fallangaben lesen und im Büroprogramm öffnen.",
+  "minimum_chrome_version": "120",
+  "action": {
+    "default_title": "Fallnachschlagehilfe",
+    "default_popup": "index.html"
+  },
+  "options_page": "index.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src https:; form-action 'none'"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwjBT2c6DFBetq0uY68pABf7gdSD+pHlreSWlvCgiS/Bk+1yO13EtnT+uFAy26wvqjsYjoZcnbSd8BkTNroBiyzDJO9jegAzRjpjd1MPGXNBS8M/0ibEfvAOOeeqsIAvcWhLpWiPMknHj1RptDkl1nCRA5Nkppsfbks3/bxsI8JH2HbdpKlXvqnfnpZpSvC82zImyygOuFKYxBKCIOPOzNTSNXoJYhbSE0zJ8RDi5VyViwl4xMDvcnVXRkrpnExFTBlNXMjhc4fZyu50tHNxnCi22QkctTam52znPCQL7BKQrcJ2VBRP1aEoKA9KUwQOcC5i1bS6Bh5QyuSyr9TosBwIDAQAB"
+}

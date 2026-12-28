@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test';
+import { login, caseId } from './helpers/offline-browser.ts';
+test('legacy editor is lazy and isolated; formatting, tables and source roundtrip work', async ({ page, javaScriptEnabled }) => {
+  await login(page); const paths: string[] = []; page.on('request', r => paths.push(r.url()));
+  await page.goto(`/faelle/${caseId}/editorversuch`);
+  await expect(page.getByLabel('HTML-Quelltext')).toHaveValue(/<table>/);
+  expect(paths.some(path => path.includes('/editor-probe/'))).toBe(false);
+  if (javaScriptEnabled === false) { await expect(page.locator('body')).toContainText('benötigen JavaScript'); return; }
+  await page.getByRole('button', { name: 'Alt-Editor laden' }).click();
+  const frame = page.frameLocator('iframe'); await expect(frame.getByRole('textbox')).toContainText('Formatierter Text');
+  await expect(frame.locator('table')).toHaveCount(1); await expect(frame.locator('[data-page-break]')).toHaveCount(1);
+  await page.getByLabel('HTML-Quelltext').fill('<p>Neuer Text aus dem Alt-Editor</p>');
+  await page.getByRole('button', { name: 'Alt-Editor laden' }).click();
+  await expect(frame.getByRole('textbox')).toHaveText('Neuer Text aus dem Alt-Editor');
+  await frame.getByRole('textbox').selectText(); await frame.getByTitle('Fett', { exact: true }).click();
+  await frame.getByRole('button', { name: 'HTML ins Formular übernehmen' }).click();
+  await expect(page.getByLabel('HTML-Quelltext')).toHaveValue(/<(b|strong)>Neuer Text/);
+  await frame.getByRole('textbox').press('ArrowRight');
+  await frame.getByTitle('Tabelle einfügen', { exact: true }).focus();
+  await frame.getByTitle('Tabelle einfügen', { exact: true }).press('Enter');
+  await frame.getByLabel('Spalten', { exact: true }).fill('3');
+  await frame.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await expect(frame.locator('table tr')).toHaveCount(2); await expect(frame.locator('table th')).toHaveCount(3);
+  await page.getByLabel('HTML-Quelltext').fill('<p>Verweis</p>'); await page.getByRole('button', { name: 'Alt-Editor laden' }).click();
+  await expect(frame.getByRole('textbox')).toHaveText('Verweis'); await frame.getByRole('textbox').selectText();
+  await frame.getByTitle('Link einfügen', { exact: true }).click();
+  await frame.getByLabel('Webadresse oder E-Mail-Adresse').fill('https://example.invalid/reference');
+  await frame.getByRole('button', { name: 'Einfügen', exact: true }).click();
+  await expect(frame.getByRole('textbox').locator('a')).toHaveAttribute('href', 'https://example.invalid/reference');
+  await frame.getByRole('textbox').locator('a').click({ button: 'middle' });
+  await frame.getByRole('button', { name: 'HTML ins Formular übernehmen' }).click();
+  await expect(page.getByLabel('HTML-Quelltext')).toHaveValue(/href="https:\/\/example.invalid\/reference"/);
+  expect(paths.some(path => path.startsWith('https://example.invalid/'))).toBe(false);
+  await frame.getByRole('textbox').press('ArrowRight');
+  const chooser = page.waitForEvent('filechooser'); await frame.getByTitle('Bild einbetten', { exact: true }).click();
+  await (await chooser).setFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64') });
+  await expect(frame.getByRole('textbox').locator('img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  await frame.getByRole('button', { name: 'HTML ins Formular übernehmen' }).click();
+  await expect(page.getByLabel('HTML-Quelltext')).toHaveValue(/<img/);
+  const frameElement = page.locator('iframe'); await expect(frameElement).toHaveAttribute('sandbox', 'allow-scripts');
+  expect(paths.some(path => path.includes('Betreuungsbuero_Dokumentenassistent'))).toBe(false);
+});
+test('active HTML and nested wrapper attacks cannot execute or escape the editor', async ({ page, javaScriptEnabled }) => {
+  if (javaScriptEnabled === false) { await login(page); await page.goto(`/faelle/${caseId}/editorversuch`); await expect(page.getByRole('heading')).toBeVisible(); return; }
+  await login(page); await page.goto(`/faelle/${caseId}/editorversuch`);
+  await page.getByLabel('HTML-Quelltext').fill('<unknown><img src=x onerror="parent.document.body.innerHTML=\'attack\'"><script>parent.postMessage({type:"attack"},"*")</script><p onclick="alert(1)">Erhaltener Text</p></unknown>');
+  await page.getByRole('button', { name: 'Alt-Editor laden' }).click();
+  const frame = page.frameLocator('iframe'); await expect(frame.getByRole('textbox')).toContainText('Erhaltener Text');
+  await expect(frame.getByRole('textbox').locator('[onerror], [onclick], [src="x"]')).toHaveCount(0);
+  await frame.getByRole('button', { name: 'HTML ins Formular übernehmen' }).click();
+  await expect(page.getByLabel('HTML-Quelltext')).not.toHaveValue(/onerror|onclick|<script/);
+  await expect(page.getByRole('heading', { name: 'Alt-Editor im SSR-Versuch' })).toBeVisible();
+});

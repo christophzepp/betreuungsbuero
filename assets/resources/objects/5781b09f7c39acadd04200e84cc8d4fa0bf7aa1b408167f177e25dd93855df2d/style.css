@@ -1,0 +1,59 @@
+
+.ext-view{font-size:13.5px}
+.ext-hero{display:flex;gap:14px;align-items:flex-start;background:#f2f7fb;border:1px solid #dce7f0;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.ext-hero-ic{flex:0 0 auto;width:42px;height:42px;border-radius:11px;background:#e2eef8;color:#1f4e78;display:flex;align-items:center;justify-content:center}
+.ext-hero h3{margin:0 0 4px;font-size:15px;color:#1f4e78}
+.ext-hero p{margin:0;color:#51606c;font-size:12.5px;line-height:1.55}
+.ext-create{border:1px solid #d6e0e8;border-radius:12px;padding:13px 15px;margin-bottom:16px;background:#fff}
+.ext-create>label{display:block;font-size:12px;font-weight:700;color:#43617a;margin-bottom:8px}
+.ext-create-row{display:flex;gap:9px;flex-wrap:wrap}
+.ext-create-row input{flex:1 1 240px;min-width:180px;border:1px solid #c4d2dd;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px;box-sizing:border-box}
+.ext-create .ext-hint{margin:8px 0 0;font-size:11.5px;color:#7a8894}
+.ext-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.ext-list-head h4{margin:0;font-size:13px;color:#2b4a63}
+.ext-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:#51606c;cursor:pointer}
+.ext-toggle input{width:auto;margin:0}
+.ext-cards{display:flex;flex-direction:column;gap:9px}
+.ext-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dbe4ec;border-radius:11px;padding:11px 13px;background:#fff}
+.ext-card.off{opacity:.66;background:#f7f9fb}
+.ext-card-main{display:flex;align-items:center;gap:11px;min-width:0}
+.ext-card-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:#eef4f9;color:#3a6ea5;display:flex;align-items:center;justify-content:center}
+.ext-card.off .ext-card-ic{background:#eceff2;color:#98a4ad}
+.ext-card-title{font-weight:600;font-size:13.5px;color:#243a4b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ext-card-meta{font-size:11.5px;color:#78868f;margin-top:2px}
+.ext-card-right{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.ext-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.ext-badge.on{background:#e4f3ea;color:#1f7a45}
+.ext-badge.off{background:#eef1f3;color:#8a97a1}
+.ext-empty{text-align:center;color:#8593a0;padding:26px 12px;border:1px dashed #ccd7e0;border-radius:11px;font-size:13px;line-height:1.6}
+.ext-fresh{border:1px solid #2f79c2;background:#eaf3fb;border-radius:11px;padding:12px 14px;margin-bottom:14px}
+html[data-theme="dark"] .ext-view{color:#d7e3ec}
+html[data-theme="dark"] .ext-hero,
+html[data-theme="dark"] .ext-create,
+html[data-theme="dark"] .ext-card{background:#1b2a35;border-color:#40586a}
+html[data-theme="dark"] .ext-hero-ic{background:#213b4d;color:#a9d6f5}
+html[data-theme="dark"] .ext-hero h3,
+html[data-theme="dark"] .ext-list-head h4{color:#b9e0f7}
+html[data-theme="dark"] .ext-hero p,
+html[data-theme="dark"] .ext-create .ext-hint,
+html[data-theme="dark"] .ext-toggle,
+html[data-theme="dark"] .ext-card-meta{color:#a5b7c5}
+html[data-theme="dark"] .ext-create>label{color:#c9dbe7}
+html[data-theme="dark"] .ext-create-row input{background:#10202a;color:#e8f1f7;border-color:#466173}
+html[data-theme="dark"] .ext-create-row input::placeholder{color:#8197a8}
+html[data-theme="dark"] .ext-card.off{background:#18242d}
+html[data-theme="dark"] .ext-card-ic{background:#213b4d;color:#a8d8f7}
+html[data-theme="dark"] .ext-card.off .ext-card-ic{background:#293641;color:#a4b3bf}
+html[data-theme="dark"] .ext-card-title{color:#e3edf3}
+html[data-theme="dark"] .ext-badge.on{background:#173e2b;color:#9bdbb4}
+html[data-theme="dark"] .ext-badge.off{background:#293641;color:#afbdc8}
+html[data-theme="dark"] .ext-empty{color:#a7bbc8;border-color:#466173;background:#17242e}
+html[data-theme="dark"] .ext-fresh,
+html[data-theme="dark"] #extInstallBox{background:#19384b!important;border-color:#438fc2!important;color:#d7e3ec}
+html[data-theme="dark"] .ext-fresh [style*="color:#1f4e78"],
+html[data-theme="dark"] #extInstallBox [style*="color:#1f4e78"]{color:#b9e0f7!important}
+html[data-theme="dark"] .ext-fresh [style*="color:#5c6d78"],
+html[data-theme="dark"] #extInstallBox [style*="color:#5c6d78"]{color:#a5b7c5!important}
+html[data-theme="dark"] #extFreshTokenValue{background:#10202a!important;color:#e8f1f7!important;border-color:#466173!important}
+html[data-theme="dark"] #extInstallBox p[style*="color:#7a5b00"]{color:#e5bf73!important}
+html[data-theme="dark"] #extInstallBox ol[style*="color:#33475b"]{color:#c5d6e1!important}

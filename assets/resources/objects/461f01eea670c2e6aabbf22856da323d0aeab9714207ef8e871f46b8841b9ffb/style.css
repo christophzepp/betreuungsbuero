@@ -1,0 +1,27 @@
+
+/* Version 0.95 – einheitliche Filterhöhe und Mehrfachbestätigung */
+.phase4-history-toolbar{
+  display:grid!important;
+  grid-template-columns:185px 185px minmax(230px,1fr) auto;
+  gap:10px!important;
+  align-items:end!important;
+}
+.phase4-history-toolbar>div{display:flex;flex-direction:column;min-width:0}
+.phase4-history-toolbar label{height:15px;line-height:15px;margin-bottom:4px!important}
+.phase4-history-toolbar select,
+.phase4-history-toolbar input,
+.phase4-history-toolbar .excel-action{
+  box-sizing:border-box!important;
+  height:38px!important;
+  min-height:38px!important;
+  margin:0!important;
+}
+.phase4-history-toolbar select,.phase4-history-toolbar input{width:100%!important;min-width:0!important;padding:7px 9px!important}
+.phase4-history-toolbar .excel-action{align-self:end!important;white-space:nowrap;padding:7px 14px!important}
+.phase4-confirm-actions button.confirmed,
+.phase4-history-actions button.confirmed{background:#e7f4ea!important;border-color:#8fc39d!important;color:#23653a!important}
+@media(max-width:900px){
+ .phase4-history-toolbar{grid-template-columns:1fr 1fr!important}
+ .phase4-history-toolbar>div:nth-child(3),.phase4-history-toolbar .excel-action{grid-column:1/-1}
+ .phase4-history-toolbar .excel-action{width:100%}
+}

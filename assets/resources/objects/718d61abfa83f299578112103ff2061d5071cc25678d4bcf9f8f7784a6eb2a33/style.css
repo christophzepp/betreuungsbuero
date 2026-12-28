@@ -1,0 +1,4 @@
+
+/* V1.57.28 – Anlagen werden im Exportdialog nur noch lokal aktualisiert. */
+#modalBody[data-v15721-export="1"] > [data-role="attachments"]{overflow-anchor:none!important}
+#modalBody[data-v15721-export="1"] > [data-role="attachment-output"]{overflow-anchor:none!important}

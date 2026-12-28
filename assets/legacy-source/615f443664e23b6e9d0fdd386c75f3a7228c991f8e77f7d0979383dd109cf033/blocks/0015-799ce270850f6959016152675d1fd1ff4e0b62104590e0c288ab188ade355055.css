@@ -1,0 +1,177 @@
+
+/* Version 0.60 – Exportzentrale, Briefkopf und Versandoptionen */
+.export-options-card{
+  margin-top:16px;
+  padding:14px;
+  border:1px solid #cfdae1;
+  border-radius:10px;
+  background:#f6f9fb;
+}
+.export-options-card h3{
+  margin:0 0 10px;
+  color:#244f6d;
+  font-size:15px;
+}
+.export-mode-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px 14px;
+}
+.export-mode-check{
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+  padding:8px;
+  border:1px solid #dbe4e9;
+  border-radius:8px;
+  background:#fff;
+}
+.export-mode-check:has(input:disabled){opacity:.48;cursor:not-allowed}
+.export-mode-check input{margin-top:2px;accent-color:#2a648b}
+.export-mode-check strong{display:block;font-size:12px;color:#324e61}
+.export-mode-check small{display:block;color:#6e7e89;line-height:1.35;margin-top:2px}
+.export-config-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 14px;
+  margin-top:12px;
+}
+.export-config-grid .wide{grid-column:1/-1}
+.export-config-grid label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:#405866;
+  margin-bottom:4px;
+}
+.export-config-grid input,
+.export-config-grid select,
+.export-config-grid textarea{
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid #bdcad3;
+  border-radius:7px;
+  padding:8px 9px;
+  font:inherit;
+  background:#fff;
+}
+.export-config-grid textarea{min-height:84px;resize:vertical}
+.export-dialog-modes{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:10px 0 14px;
+}
+.export-choice{
+  border:1px solid #cbd8e0;
+  background:#fff;
+  border-radius:10px;
+  padding:12px;
+  text-align:left;
+  cursor:pointer;
+}
+.export-choice:hover{border-color:#6b98b6;background:#f7fbfd}
+.export-choice.active{
+  border-color:#2a648b;
+  box-shadow:0 0 0 2px #2a648b20;
+  background:#eef6fa;
+}
+.export-choice[disabled]{
+  opacity:.48;
+  cursor:not-allowed;
+}
+.export-choice strong{display:block;color:#244f6d;margin-bottom:4px}
+.export-choice small{display:block;color:#6f7f8b;line-height:1.35}
+.export-summary{
+  border:1px solid #d9e2e8;
+  border-radius:9px;
+  padding:11px;
+  background:#f8fafb;
+  font-size:11px;
+  line-height:1.5;
+}
+.export-warning{
+  margin-top:10px;
+  padding:9px 10px;
+  border-left:3px solid #c69c4d;
+  background:#fff8e9;
+  color:#705d37;
+  font-size:11px;
+  line-height:1.4;
+}
+.post-export-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:14px;
+}
+.post-export-actions .btn{width:100%}
+.export-letterhead{
+  font-family:Arial,Helvetica,sans-serif;
+  color:#111;
+  max-width:780px;
+  margin:0 auto;
+  padding:22mm 20mm 18mm;
+  box-sizing:border-box;
+  background:#fff;
+}
+.export-letterhead-header{
+  color:var(--bk-ci,#1f4e78);
+  font-size:24px;
+  text-align:center;
+  padding-bottom:6px;
+  border-bottom:2px solid var(--bk-ci,#1f4e78);
+  margin-bottom:26mm;
+}
+.export-sender-line{
+  font-size:9px;
+  text-decoration:underline;
+  margin-bottom:4px;
+}
+.export-address{
+  min-height:43mm;
+  font-size:12px;
+  line-height:1.45;
+}
+.export-date{
+  margin:7mm 0 5mm;
+  font-weight:700;
+}
+.export-case-block{
+  font-weight:700;
+  line-height:1.45;
+  margin-bottom:10mm;
+}
+.export-body{
+  font-size:12px;
+  line-height:1.5;
+}
+.export-body p{margin:0 0 6mm}
+.export-letterhead-footer{
+  margin-top:18mm;
+  padding-top:5mm;
+  color:var(--bk-ci,#1f4e78);
+  font-size:9px;
+  line-height:1.45;
+  border-top:1px solid #d7e2ec;
+}
+/* Briefkopf-Editor P3 (06.09.2026): Druckansicht aus der Briefkopf-Karte - Kopfzeilen links/rechts,
+   Band oder Linie, Infoblock rechtsbündig, Fußzeilen; Farben je Zeile über --bkf, Flächen über --bkb. */
+.export-letterhead{--bk-ci:#1f4e78;--bk-grau:#59636b}
+.export-bk-kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:8px}
+.export-bk-links,.export-bk-rechts{display:flex;flex-direction:column;gap:1px;min-width:0}
+.export-bk-rechts{text-align:right}
+.export-bk-zl{color:var(--bkf,#1f2933);line-height:1.35;white-space:pre-wrap}
+.export-bk-band{display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;padding:0 8px;background:var(--bkb,#1f4e78);color:var(--bkf,#fff);font-weight:700;margin-bottom:20mm}
+.export-bk-linie{border-top:1pt solid var(--bkb,#1f4e78);margin-bottom:20mm}
+.export-bk-leer{height:12pt;margin-bottom:20mm}
+.export-date .export-bk-zl{font-weight:400}
+.export-letterhead-footer .export-bk-zl{color:var(--bkf,var(--bk-ci,#1f4e78))}
+.export-page-break{break-after:page;page-break-after:always}
+.export-cloned-form{
+  font-family:Arial,Helvetica,sans-serif;
+}
+@media(max-width:720px){
+  .export-mode-grid,.export-dialog-modes,.export-config-grid,.post-export-actions{grid-template-columns:1fr}
+  .export-config-grid .wide{grid-column:auto}
+}

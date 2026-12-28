@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {fixture,caseId} from '../tools/test-lab/fixture.ts';
+import {finance,type BankProvider} from '@betreuungsbuero/application/finance';
+import {postgresFinance} from '@betreuungsbuero/persistence/postgres-finance';
+const p={id:randomUUID(),date:'2026-10-02',name:'Synthetischer Empfänger',iban:'DE89370400440532013000',bic:'COBADEFFXXX',amount:'0.01',purpose:'Synthetisch',debtorName:'Testfall',debtorIban:'DE12500105170648489890',debtorBic:''};
+const status=(n:number)=>(e:unknown)=>(e as {status:number}).status===n;
+test('AP16 payment orders: explicit rights, approvals, concurrency, provider uncertainty and no resubmission',{timeout:90000},async t=>{
+ const db=await fixture();t.after(()=>db.close());await db.pool.query("INSERT INTO poc_bank_grants VALUES('editor',true,true),('reader',true,false)");
+ let calls=0,uncertain=false;const provider:BankProvider={readTransactions:async key=>({providerAccountKey:key,transactions:[]}),submitOrders:async()=>{calls++;if(uncertain)throw new Error('Connection lost after bank accepted');return {providerId:'123'};}};
+ const s=finance(postgresFinance(db.writerPool),provider),a=await s.change('editor',{caseId,mutationId:randomUUID(),expectedRevision:1,section:'accounts',parent:'',entry:'new',action:'add',changes:{institution:'Testkonto',iban:p.debtorIban,providerKey:'hibiscus:1'},reason:''});
+ const create={caseId,mutationId:randomUUID(),expectedRevision:a.revision,id:randomUUID(),action:'create',account:a.entry,payments:[p],note:''};
+ await assert.rejects(s.order('editor',create),status(403));await db.pool.query("INSERT INTO poc_bank_payment_grants VALUES('editor',true)");
+ let r=await s.order('editor',create);assert.deepEqual(await s.order('editor',create),r);
+ const act=(action:string,id=create.id)=>({caseId,mutationId:randomUUID(),expectedRevision:r.revision,id,action,account:'',payments:[],note:''});
+ await assert.rejects(s.order('editor',act('submit')),status(409));assert.equal(calls,0);
+ r=await s.order('editor',act('approve'));const submit=act('submit');await Promise.all([s.order('editor',submit),s.order('editor',submit)]);assert.equal(calls,1);assert.equal((await s.orders('editor',caseId))[0].state,'submitted');
+ await s.order('editor',submit);assert.equal(calls,1);
+ const revision=(await s.read('editor',caseId,'accounts')).revision;
+ await assert.rejects(s.order('editor',{...act('submit'),expectedRevision:revision}),status(409));
+ await assert.rejects(s.order('editor',{...create,mutationId:randomUUID(),id:randomUUID(),expectedRevision:revision}),status(409));
+ const second={...create,mutationId:randomUUID(),id:randomUUID(),expectedRevision:revision,payments:[{...p,id:randomUUID()}]};r=await s.order('editor',second);r=await s.order('editor',act('approve',second.id));uncertain=true;
+ const attempt=act('submit',second.id);r=await s.order('editor',attempt);assert.equal(calls,2);assert.equal((await s.orders('editor',caseId)).find(o=>o.id===second.id)!.state,'unknown');
+ await s.order('editor',attempt);await assert.rejects(s.order('editor',act('submit',second.id)),status(409));assert.equal(calls,2);
+ r=await s.order('editor',{...act('resolve',second.id),note:'Bankportal geprüft: Auftrag 321 angenommen; Nachweis 2026-10-02'});await assert.rejects(s.order('editor',act('submit',second.id)),status(409));assert.equal(calls,2);
+ await db.pool.query("UPDATE poc_bank_payment_grants SET can_pay=false WHERE actor='editor'");await assert.rejects(s.order('editor',submit),status(403));
+ assert.equal((await s.read('editor',caseId,'cash')).total,0);assert.equal((await s.read('editor',caseId,'payments','0').catch(()=>null)),null);
+});
+test('AP16 recurring payment drafts clamp dates to month end and preserve, unique payment identities and atomic replay',{timeout:90000},async t=>{
+ const db=await fixture();t.after(()=>db.close());await db.pool.query("INSERT INTO poc_bank_grants VALUES('editor',true,true); INSERT INTO poc_bank_payment_grants VALUES('editor',true)");
+ const s=finance(postgresFinance(db.writerPool)),a=await s.change('editor',{caseId,mutationId:randomUUID(),expectedRevision:1,section:'accounts',entry:'new',parent:'',action:'add',changes:{institution:'Test',iban:p.debtorIban,providerKey:'hibiscus:2'},reason:''});
+ const c={caseId,mutationId:randomUUID(),expectedRevision:a.revision,id:randomUUID(),action:'create',account:a.entry,payments:[{...p,id:randomUUID(),date:'2026-01-31'}],note:'',recurrence:{interval:'monatlich',through:'2026-04-30'}};
+ const receipt=await s.order('editor',c);assert.deepEqual(await s.order('editor',c),receipt);const orders=await s.orders('editor',caseId);assert.equal(orders.length,4);assert.deepEqual(orders.map(o=>o.payments[0].date).sort(),['2026-01-31','2026-02-28','2026-03-31','2026-04-30']);assert.ok(orders.every(o=>o.state==='draft'));assert.equal(new Set(orders.map(o=>o.payments[0].id)).size,4);
+ await assert.rejects(s.order('editor',{...c,mutationId:randomUUID(),id:randomUUID(),expectedRevision:receipt.revision,recurrence:{interval:'täglich',through:'2027-01-31'}}),status(422));assert.equal((await s.orders('editor',caseId)).length,4);
+});

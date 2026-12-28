@@ -1,0 +1,13 @@
+{
+  "name": "@betreuungsbuero/portable",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@betreuungsbuero/offline": "0.8.0-dev.1",
+    "@betreuungsbuero/contracts": "0.8.0-dev.1",
+    "pdf-lib": "1.17.1",
+    "@pdf-lib/fontkit": "1.1.1"
+  }
+}

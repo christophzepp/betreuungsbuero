@@ -1,0 +1,7 @@
+
+/* Rechnungslegungs-Exportdialog: Fußzeile und Anlagenbereich exakt an das Standard-Exportmenü angleichen */
+#modalBody .accstd-footer{justify-content:flex-end;align-items:center;gap:8px;margin-top:2px;padding-top:12px;border-top:1px solid #d7e1e8}
+#modalBody .accstd-footer .btn{min-height:40px}
+#modalBody .accstd-output-intro{margin:0 0 10px;font-size:12.5px;color:#43535e;line-height:1.45}
+#modalBody .accstd-attachment-summary{margin-top:8px;font-size:11.5px;color:#5e6e79}
+@media(max-width:760px){#modalBody .accstd-footer{flex-direction:column;align-items:stretch}#modalBody .accstd-footer .btn{width:100%}}

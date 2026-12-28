@@ -1,0 +1,25 @@
+
+/* V1.58.01 – „Durchscheinen" des Dokuments hinter dem Exportdialog beheben. Tritt NUR in Safari/WebKit
+   auf (Firefox/Chrome rendern korrekt): der weiße .modal-box-Hintergrund liegt dort in der Paint-/
+   Stacking-Reihenfolge nicht sauber hinter dem Dialoginhalt, wodurch zwischen den Karten die Seite
+   durchscheint. Fix ausschließlich für WebKit (@supports -webkit-hyphens:none), damit die funktionierenden
+   Browser garantiert unberührt bleiben: die Box + den Abdunkel-Hintergrund als eigene, deckende
+   Compositing-Ebene mit sauberem Stapelkontext erzwingen und die Boxhöhe hart aufs Sichtfenster begrenzen. */
+@supports (-webkit-hyphens:none){
+  #modal:has(#modalBody[data-v15721-export="1"]){
+    -webkit-transform:translateZ(0);
+    transform:translateZ(0);
+  }
+  #modal:has(#modalBody[data-v15721-export="1"]) .modal-box{
+    isolation:isolate;
+    -webkit-transform:translateZ(0);
+    transform:translateZ(0);
+    max-height:90vh!important;
+    background:#fff!important;
+  }
+  /* Sticky-Fußzeilen im Dialog behalten in Safari zuverlässig ihren deckenden Hintergrund. */
+  #modal:has(#modalBody[data-v15721-export="1"]) .v15721-footer,
+  #modal:has(#modalBody[data-v15721-export="1"]) .doc-info-actions{
+    background:#fff!important;
+  }
+}

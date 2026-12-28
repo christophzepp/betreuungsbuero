@@ -1,0 +1,17 @@
+
+.ms-card{border:1px solid var(--line,#cfdae2);border-radius:10px;padding:12px 13px;margin:0 0 12px;background:var(--paper,#fff);color:var(--ink,#1f2933)}
+.ms-card>h4{margin:0 0 8px;font-size:14px;color:#214f77}
+.ms-seg{display:inline-flex;border:1px solid #c4d2dd;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.ms-seg button{border:0;background:#f3f7fa;color:#3a5064;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.ms-seg button.active{background:#2f6db3;color:#fff;font-weight:600}
+.ms-seg button:disabled{cursor:not-allowed;opacity:.55}
+.ms-note{font-size:12px;color:#5c6d78;margin:4px 0 0}
+.ms-src{font-size:12px;font-weight:600;margin-left:8px}
+.ms-src.user{color:#2f6db3}.ms-src.admin{color:#6a7a86}
+.ms-fields{margin-top:8px;display:grid;gap:7px}
+.ms-fields input[type=text],.ms-fields input[type=password],.ms-fields input[type=number]{width:100%;box-sizing:border-box;border:1px solid #c9d3dc;border-radius:6px;padding:6px 8px;font-size:12.5px;font-family:inherit}
+.ms-fields select{border:1px solid #c9d3dc;border-radius:6px;padding:6px 8px;font-size:12.5px;font-family:inherit}
+/* Als Grid mit einheitlichem gap - sonst erzeugen die 100%-breiten inline-block-Inputs durch
+   Zeilenhöhe/Whitespace ungleichmäßige Abstände (Nutzerhinweis Versandkonten-Spacing). */
+.ms-prov,.ms-grp{border-top:1px dashed #e0e8ee;padding-top:9px;display:grid;gap:6px}
+.ms-prov strong,.ms-grp strong{font-size:12px;color:#43617a;margin:0}

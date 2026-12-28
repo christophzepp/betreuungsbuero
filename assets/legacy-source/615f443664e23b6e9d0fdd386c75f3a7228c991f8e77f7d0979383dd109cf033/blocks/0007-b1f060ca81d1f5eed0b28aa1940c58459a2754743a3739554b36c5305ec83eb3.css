@@ -1,0 +1,116 @@
+
+/* Version 0.51 – dokumentbezogene Unterschrifteneinstellungen */
+.doc-options-card{
+  margin-top:16px;
+  padding:14px;
+  border:1px solid #cfdae1;
+  border-radius:10px;
+  background:#f6f9fb;
+}
+.doc-options-card h3{
+  margin:0 0 10px;
+  color:#244f6d;
+  font-size:15px;
+}
+.doc-option-row{
+  display:grid;
+  /* 280px statt 150px: Die Spalte war auf das 90px-Zahlenfeld zugeschnitten. Der Unterschriften-Wähler
+     ist mit „— Freilassen (Unterschrift nach Druck) —" bis zu 260px breit; da .doc-option-control
+     rechtsbündig ausrichtet, wuchs er nach LINKS aus der Spalte heraus und legte sich über den
+     Beschreibungstext (Nutzerfund). Grid-Spalten clippen nicht – deshalb muss die Spalte passen. */
+  grid-template-columns:minmax(0,1fr) 280px;
+  gap:16px;
+  align-items:center;
+  padding:9px 0;
+  border-top:1px solid #dfe7ec;
+}
+.doc-option-row:first-of-type{border-top:0}
+.doc-option-row label{
+  font-weight:700;
+  color:#354d5e;
+}
+.doc-option-row small{
+  display:block;
+  margin-top:3px;
+  color:#6c7c88;
+  font-weight:400;
+  line-height:1.35;
+}
+.doc-option-control{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  min-width:0;
+}
+/* Der Wähler füllt seine Spalte und kann nicht mehr herauswachsen. max-width hebt die 260px-Kappung
+   von .sig-pick hier gezielt auf – im Feld-Kontext bleibt sie sinnvoll, im Modal hat er seine Spalte. */
+.doc-option-control .sig-pick{
+  width:100%;
+  max-width:100%;
+  height:34px;
+  font-size:13px;
+  padding:0 8px;
+}
+.doc-option-control input[type="checkbox"]{
+  width:20px;
+  height:20px;
+  accent-color:#2a648b;
+}
+.doc-option-control input[type="number"]{
+  width:90px;
+  padding:8px 9px;
+  border:1px solid #bdcad3;
+  border-radius:7px;
+  background:#fff;
+  text-align:center;
+}
+.doc-info-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px solid #d8e1e7;
+}
+/* Dialoge mit eigener Abbrechen/Speichern-Zeile (.doc-info-actions) sollen nicht zusätzlich die
+   feste "Schließen"-Schaltfläche unter dem Dialog zeigen – beide hätten dieselbe Funktion. */
+#modal:has(.doc-info-actions) > .modal-box > .modal-actions{
+  display:none;
+}
+/* Feste Fußzeilen (Nutzerwunsch): eigene Abbrechen/Speichern-Zeile (.doc-info-actions, z. B. Export-/
+   Versandkonten) und die KI-Einstellungen (.ai-config-grid → .button-row) bleiben unten stehen. */
+#modal:has(.doc-info-actions) .modal-box,#modal:has(.ai-config-grid) .modal-box{max-height:90vh;overflow:hidden;display:flex;flex-direction:column}
+#modal:has(.doc-info-actions) #modalBody,#modal:has(.ai-config-grid) #modalBody{flex:1 1 auto;min-height:0;overflow:auto}
+#modal:has(.doc-info-actions) .doc-info-actions{position:sticky;bottom:0;background:#fff;z-index:2}
+/* 28.08.2026, gemeldeter Fehler: Auf der Seite „Versandwege" klebte die Speichern-Leiste des
+   eingebetteten Bausteins am unteren Rand und verdeckte den eBO.connect-Kasten darunter.
+   Ursache ist die Regel eine Zeile darueber: .doc-info-actions ist die allgemeine Klasse fuer
+   klebende Fusszeilen (fuenf Dialoge tragen sie). In einem EIGENSTAENDIGEN Dialog ist das
+   richtig - die Leiste ist dort der untere Rand. EINGEBETTET im Einstellungsmenue ist sie
+   mitten auf einer laengeren Seite, und alles darunter verschwindet hinter ihr.
+   Fuenfte Ausprägung dieser Bauart; Merksatz unveraendert: `#modal:has(X) Y` ist zu weit. */
+#modal .set-einbett .doc-info-actions{position:static;background:transparent;z-index:auto}
+/* NUR die eigene Fußzeile des KI-Dialogs (.ai-config-actions), nicht jede Knopfleiste im
+   geteilten Modal. Vorher traf `.button-row` ALLE - im Einstellungsmenü klebten dadurch auf
+   der KI-Seite neun Leisten gleichzeitig unten fest (die acht Anbieter-Reihen des Büro-Blocks
+   mitgezählt) und verdeckten beim Scrollen den Inhalt darunter (gemeldet 28.08.2026,
+   nachgemessen: 9 von 9 Leisten sticky). Dieselbe Sorte Übergriff wie bei den beiden
+   CSS-Entführungen zuvor - eine modul-gedachte Regel, die auf das ganze Modal wirkt. */
+#modal:has(.ai-config-grid) .ai-config-actions{position:sticky;bottom:0;background:#fff;padding-top:10px;margin-top:10px;border-top:1px solid var(--line);z-index:2}
+.foreign-signature-row{
+  display:grid;
+  grid-template-columns:1fr 1.5fr;
+  gap:32px;
+  align-items:end;
+  margin:26px 0 8px;
+  break-inside:avoid;
+}
+.foreign-signature-label{
+  font-size:10px;
+  color:#6e7a84;
+  margin-top:2px;
+}
+@media(max-width:650px){
+  .doc-option-row{grid-template-columns:1fr}
+  .doc-option-control{justify-content:flex-start}
+}

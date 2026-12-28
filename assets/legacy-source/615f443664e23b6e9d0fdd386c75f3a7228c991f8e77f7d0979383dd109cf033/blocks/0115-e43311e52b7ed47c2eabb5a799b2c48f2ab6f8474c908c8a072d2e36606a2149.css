@@ -1,0 +1,116 @@
+
+/* Version 1.52 – kompakte, auf- und zuklappbare Archivfassungen */
+.archive-list-controls-v152{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 10px;
+}
+.archive-list-controls-buttons-v152{display:flex;gap:6px;flex-wrap:wrap}
+.archive-list-control-button-v152{
+  border:1px solid #bfd0dc;
+  background:#fff;
+  color:var(--blue);
+  border-radius:6px;
+  padding:5px 8px;
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.archive-list-count-v152{font-size:10px;color:#667985}
+.archive-list-v152{gap:8px!important}
+.archive-list-v152 .archive-item-v152{
+  display:block!important;
+  grid-template-columns:none!important;
+  padding:0!important;
+  overflow:hidden;
+  /* Die Archivliste (.archive-list.modal-scroll) ist selbst ein flex-column-Scrollcontainer.
+     Ohne flex-shrink:0 stauchen die Flexbox-Regeln jede Karte auf die verfügbare Höhe zusammen -
+     zusammen mit overflow:hidden werden aufgeklappte Fassungen dann auf ~22px abgeschnitten und
+     die Liste läuft nie über, also erscheint auch kein Scrollbalken. flex-shrink:0 lässt die Karten
+     ihre natürliche (auch aufgeklappte) Höhe behalten -> Inhalt sichtbar + Liste scrollbar. */
+  flex-shrink:0;
+}
+.archive-summary-v152{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr);
+  align-items:stretch;
+  min-height:54px;
+}
+.archive-summary-v152 .archive-star{
+  align-self:stretch;
+  border-right:1px solid #e0e7ec;
+  border-radius:0;
+}
+.archive-toggle-v152{
+  width:100%;
+  display:grid;
+  grid-template-columns:18px minmax(0,1fr);
+  gap:8px;
+  align-items:center;
+  border:0;
+  background:transparent;
+  color:inherit;
+  padding:9px 11px 9px 8px;
+  text-align:left;
+  cursor:pointer;
+}
+.archive-toggle-v152:hover{background:#f5f9fb}
+.archive-item-v152.favorite .archive-toggle-v152:hover{background:#fff6df}
+.archive-chevron-v152{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:18px;
+  color:#5b7485;
+  font-size:13px;
+  transition:transform .16s ease;
+}
+.archive-item-v152.expanded .archive-chevron-v152{transform:rotate(90deg)}
+.archive-summary-text-v152{min-width:0}
+.archive-summary-title-v152{
+  display:block;
+  color:#29475e;
+  font-weight:700;
+  line-height:1.25;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.archive-summary-meta-v152{
+  display:block;
+  margin-top:3px;
+  color:#6b7882;
+  font-size:10px;
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.archive-summary-note-v152{
+  display:block;
+  margin-top:3px;
+  color:#71818c;
+  font-size:9px;
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.archive-details-v152{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 190px;
+  gap:12px;
+  padding:12px 12px 12px 50px;
+  border-top:1px solid #e0e7ec;
+  background:rgba(248,251,253,.72);
+}
+.archive-details-v152.hidden{display:none!important}
+.archive-details-v152 .archive-actions-v148{width:190px!important}
+@media(max-width:760px){
+  .archive-list-controls-v152{align-items:flex-start;flex-direction:column}
+  .archive-summary-v152{grid-template-columns:34px minmax(0,1fr)}
+  .archive-details-v152{grid-template-columns:1fr;padding:10px}
+  .archive-details-v152 .archive-actions-v148{width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

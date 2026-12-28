@@ -1,0 +1,6 @@
+import type {CommunicationRepository} from './communication-ports.ts';
+import {commId,dispatchWarningLabels} from '@betreuungsbuero/contracts/communication';
+
+export async function dispatchWarnings(repo:CommunicationRepository,actor:string,id:string){const entry=await repo.entry(actor,commId(id));if(entry.value.kind!=='draft'||entry.deleted)return [];const d=entry.value.data;if(!d.accountId)return [];const account=await repo.entry(actor,d.accountId),profiles=[];let after='';do{const page=await repo.read(actor,'profile',after);profiles.push(...page.entries.filter(e=>e.owner===actor&&!e.deleted&&(!e.value.data.accountId||e.value.data.accountId===account.id)));after=page.next??'';}while(after);const flags=profiles.map(p=>p.value.data),warnings:(keyof typeof dispatchWarningLabels)[]=[];
+ if(flags.some(p=>p.attachmentWarning)&&/(?:anhang|anlage|beigefügt|attached|attachment)/i.test(d.subject+' '+d.text)&&!(await repo.attachments(actor,id)).length)warnings.push('attachments');const domain=account.value.data.address.toLowerCase().split('@')[1];if(account.value.data.channel==='email'&&flags.some(p=>p.externalWarning)&&[...d.to,...d.cc,...d.bcc].some((a:string)=>a.toLowerCase().split('@')[1]!==domain))warnings.push('external');return warnings;
+}

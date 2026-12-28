@@ -1,0 +1,7 @@
+{
+  "name": "@betreuungsbuero/resources",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "exports": {"./server": "./store.ts"}
+}

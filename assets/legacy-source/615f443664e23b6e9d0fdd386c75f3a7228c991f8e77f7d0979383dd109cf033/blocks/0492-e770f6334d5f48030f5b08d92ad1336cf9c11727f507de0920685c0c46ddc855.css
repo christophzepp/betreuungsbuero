@@ -1,0 +1,15 @@
+
+@media screen {
+html.mobile-online-active .mobile-document-library>.mobile-ui-body{padding:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+.mobile-document-library .mdl-tools{padding:12px 16px;border-bottom:1px solid var(--mobile-line);background:var(--mobile-paper)}
+.mobile-document-library .mdl-search{width:100%;min-width:0;min-height:46px;padding:10px 12px;font-size:16px;box-sizing:border-box;border:1px solid var(--mobile-line);border-radius:8px;background:var(--mobile-paper);color:var(--mobile-ink)}
+.mobile-document-library .mdl-count{font-size:13px;color:var(--mobile-muted);margin:8px 0 0;overflow-wrap:anywhere}
+.mobile-document-library .mdl-group{font-size:13px;font-weight:600;color:var(--mobile-muted);background:var(--mobile-soft);padding:10px 16px;margin:0;border-bottom:1px solid var(--mobile-line);overflow-wrap:anywhere}
+.mobile-document-library .mdl-row{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:14px 16px;margin:0;border:0;border-bottom:1px solid var(--mobile-line);border-radius:0;background:var(--mobile-paper);color:var(--mobile-ink);text-align:left;box-shadow:none}
+.mobile-document-library .mdl-row:focus-visible{outline:2px solid var(--mobile-blue);outline-offset:-3px}
+.mobile-document-library .mdl-row>span:first-child{flex:1;min-width:0}
+.mobile-document-library .mdl-row strong{display:block;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.mobile-document-library .mdl-row small{display:block;font-size:13px;font-weight:400;color:var(--mobile-muted);margin-top:5px}
+.mobile-document-library .mdl-arrow{font-size:23px;color:var(--mobile-muted);flex:none}
+.mobile-document-library .mdl-empty{padding:24px 16px;color:var(--mobile-muted)}
+}

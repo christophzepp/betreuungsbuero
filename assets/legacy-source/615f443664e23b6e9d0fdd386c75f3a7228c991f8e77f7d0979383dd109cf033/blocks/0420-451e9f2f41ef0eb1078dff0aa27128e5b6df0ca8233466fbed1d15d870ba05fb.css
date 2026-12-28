@@ -1,0 +1,51 @@
+
+.ad-dialog{max-width:760px}
+.ad-intro{margin:0 0 14px;font-size:13px;line-height:1.5;color:#41576a}
+.ad-sekt{margin:0 0 16px;padding:12px 14px;border:1px solid #dbe4ec;border-radius:8px;background:#fbfdff}
+.ad-sekt-kopf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.ad-sekt-kopf h4{margin:0;font-size:14px;color:var(--blue)}
+.ad-links{margin-left:auto;display:flex;gap:12px}
+.ad-txtlink{background:none;border:0;padding:0;font-size:12px;color:var(--blue);cursor:pointer;text-decoration:underline}
+.ad-txtlink:hover{color:#1c3550}
+.ad-bulk-actions{display:flex!important;align-items:center;gap:8px;margin:2px 0 9px;font-size:11.5px;color:#6b7d89;visibility:visible!important}
+/* Nutzerwunsch 30.08.2026: keine Knöpfe mehr, sondern dezente Textlinks wie die
+   "Alle auswählen · Auswahl aufheben"-Zeile des Adressbuchs (.ab-link-btn). */
+.ad-bulk-btn{display:inline!important;background:none!important;border:none!important;border-radius:0;min-height:0;padding:0!important;color:var(--blue)!important;font:600 11.5px/1.4 inherit!important;cursor:pointer;text-decoration:underline;visibility:visible!important;opacity:1!important}
+.ad-bulk-btn:hover{background:none!important;color:#12385e!important}
+.ad-bulk-btn:disabled{color:#9db0bf!important;text-decoration:none;cursor:default}
+.ad-bulk-sep{color:#b3c1cc}
+.ad-hint{margin:0 0 8px;font-size:12px;line-height:1.45;color:#5a6b7a}
+.ad-hint-warn{padding:7px 9px;border-left:3px solid #e0b48b;background:#fdf7f1;border-radius:0 5px 5px 0}
+.ad-warn{margin:0 0 12px;padding:8px 10px;border-left:3px solid #d99;background:#fdf3f3;border-radius:0 5px 5px 0;font-size:12px}
+.ad-warn ul{margin:4px 0 0;padding-left:18px}
+.ad-liste{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}
+.ad-dokument-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;max-height:320px}
+.ad-dokument-liste .ad-zeile{align-items:flex-start;min-width:0}
+.ad-dokument-liste .ad-name{min-width:0}
+.ad-dokument-liste .ad-sub{margin-left:auto;max-width:44%;text-align:right}
+@media(max-width:680px){.ad-dokument-liste{grid-template-columns:1fr}.ad-dokument-liste .ad-sub{max-width:50%}}
+@media(max-width:480px){.ad-bulk-actions{flex-wrap:wrap}}
+.ad-zeile{display:flex;align-items:baseline;gap:8px;padding:5px 6px;border-radius:5px;cursor:pointer;font-size:13px}
+.ad-zeile:hover{background:#eef4fa}
+.ad-name{font-weight:600;color:#24384a}
+.ad-sub{font-size:11.5px;color:#7c8b98}
+.ad-tag{font-size:11px;color:#7c8b98;border:1px solid #dbe4ec;border-radius:9px;padding:0 7px}
+.ad-leer{font-size:12.5px;color:#7c8b98;font-style:italic}
+/* Aktionsleiste: Statustext links, Knöpfe rechts. `flex:1 1 240px` mit `min-width:0` lässt den
+   Text umbrechen, statt die Knöpfe zu verdrängen — sonst rückten sie in den Text hinein. */
+.ad-fuss{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+         margin:22px 0 4px;padding-top:16px;border-top:1px solid #e6edf3}
+/* Der Statustext nimmt den freien Platz und schiebt die Knöpfe nach rechts. `min-width:0` lässt
+   ihn umbrechen statt sie zu verdrängen; die 12px gelten dann als Abstand ZWISCHEN den Knöpfen
+   (die Außendienst-Datei zeigt hier zwei). */
+.ad-fortschritt{flex:1 1 240px;min-width:0;margin-right:8px;font-size:12px;line-height:1.45;color:#5a6b7a}
+.ad-fuss .btn{flex:0 0 auto;margin:0}
+/* Der Import-Abschnitt wird nachträglich angehängt und stand sonst direkt unter dem Knopf. */
+#adImportSekt{margin-top:26px}
+#adImportSekt .btn{display:inline-flex;margin-top:12px}
+#adImportMeldung{margin-top:10px}
+.ad-lade{font-size:13px;color:#5a6b7a}
+/* „Schließen" saß zu dicht am Rückgabe-Kasten. Bewusst NUR für diesen Dialog gelöst — die
+   Fußzeile `.modal-actions` gehört allen Modals, eine globale Änderung träfe jedes davon.
+   Muster wie im Bestand (vgl. `#modal:has(.doc-info-actions)`, `#modal:has(.og-footer)`). */
+#modal:has(.ad-dialog)>.modal-box>.modal-actions{margin-top:30px;padding-top:18px}

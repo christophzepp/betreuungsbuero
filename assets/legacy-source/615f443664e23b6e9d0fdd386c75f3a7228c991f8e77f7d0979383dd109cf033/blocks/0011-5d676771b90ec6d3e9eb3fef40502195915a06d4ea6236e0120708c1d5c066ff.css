@@ -1,0 +1,22 @@
+
+/* Version 0.56 – Schrift der KI-Direktverbindung exakt wie bei den übrigen unteren Menüs */
+.sidebar-bottom > button,
+.ai-direct-menu > summary{
+  font-family:Arial,Helvetica,sans-serif !important;
+  font-size:14px !important;
+  font-style:normal !important;
+  font-weight:400 !important;
+  line-height:normal !important;
+  letter-spacing:normal !important;
+  text-transform:none !important;
+  color:#fff !important;
+  opacity:1 !important;
+  -webkit-font-smoothing:auto !important;
+  text-rendering:auto !important;
+}
+.ai-direct-menu > summary{
+  min-height:37px;
+}
+.ai-direct-menu > summary .ai-status-indicator{
+  margin-left:auto;
+}

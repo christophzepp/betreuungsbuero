@@ -1,0 +1,119 @@
+
+/* Modal und Grundabstände wie beim Standarddialog */
+#modal:has(#modalBody[data-accounting-unified="1"]) .modal-box{
+  overflow-y:scroll!important;
+  scrollbar-gutter:stable both-edges;
+}
+#modalBody[data-accounting-unified="1"]{
+  gap:12px!important;
+  overflow-anchor:none;
+}
+
+/* Empfängerauswahl: linksbündige Radiobuttons und identische Kartenhöhe */
+#modalBody[data-accounting-unified="1"] .accu-recipient-modes label{
+  min-height:48px!important;
+  justify-content:flex-start!important;
+  text-align:left!important;
+  padding:10px 12px!important;
+  gap:9px!important;
+  line-height:1.25!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-recipient-modes input{
+  margin:0!important;
+  flex:0 0 auto!important;
+}
+
+/* Adressbuch: identische Spalten, Listenhöhe und Bulk-Höhe */
+#modalBody[data-accounting-unified="1"] .accu-section:nth-of-type(2){
+  background:#fff!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-address-grid{
+  grid-template-columns:minmax(0,1fr) 250px!important;
+  gap:14px!important;
+  align-items:stretch!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-contact-list{
+  height:auto!important;
+  min-height:220px!important;
+  max-height:280px!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-bulk{
+  height:100%!important;
+  min-height:100%!important;
+  align-self:stretch!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-bulk-note{
+  flex:1 1 auto!important;
+}
+
+/* Anschreiben: das globale 420px-Textarea darf hier nicht greifen */
+#modalBody[data-accounting-unified="1"] .accu-package-grid textarea{
+  height:122px!important;
+  min-height:122px!important;
+  max-height:220px!important;
+  resize:vertical!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid{
+  align-items:end!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid .accu-check{
+  min-height:40px!important;
+  align-items:center!important;
+}
+
+/* Anlagen: gleiche 220px-Aktionsspalte wie im Standarddialog */
+#modalBody[data-accounting-unified="1"] .accu-source-row{
+  grid-template-columns:minmax(0,1fr) 220px!important;
+  gap:10px!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-source-row > .btn,
+#modalBody[data-accounting-unified="1"] .accu-source-row > label.btn,
+#modalBody[data-accounting-unified="1"] .accu-source-row > button{
+  width:220px!important;
+  min-width:220px!important;
+  height:40px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-source-row > select,
+#modalBody[data-accounting-unified="1"] .accu-file-display{
+  width:100%!important;
+  height:40px!important;
+  min-height:40px!important;
+}
+
+/* Fußleiste wie im Standard: Vorschau/Export oben, Schließen separat darunter */
+#modalBody[data-accounting-unified="1"] .accu-footer{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-end!important;
+  gap:9px!important;
+  padding-top:12px!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-footer::before{
+  content:"";
+  flex-basis:100%;
+  height:0;
+  order:2;
+}
+#modalBody[data-accounting-unified="1"] .accu-footer > .btn:not(.close){order:1}
+#modalBody[data-accounting-unified="1"] .accu-footer > .close{
+  order:3!important;
+  margin-left:auto!important;
+  width:auto!important;
+  flex:0 0 auto!important;
+}
+
+@media(max-width:850px){
+  #modalBody[data-accounting-unified="1"] .accu-address-grid,
+  #modalBody[data-accounting-unified="1"] .accu-source-row{
+    grid-template-columns:1fr!important;
+  }
+  #modalBody[data-accounting-unified="1"] .accu-source-row > .btn,
+  #modalBody[data-accounting-unified="1"] .accu-source-row > label.btn,
+  #modalBody[data-accounting-unified="1"] .accu-source-row > button{
+    width:100%!important;
+    min-width:0!important;
+  }
+}

@@ -1,0 +1,17 @@
+
+/* KI-Konfiguration: Die Excel-Option hatte hier bis 2026-07-26 eine EIGENE Optionskarte
+   (Rahmen am Label + ::after-Hinweistext + Checkbox-Groesse). Seit alle drei Optionsschalter
+   einheitlich in einer .ai-optbox-Karte sitzen, erzeugte diese Regel einen Kasten im Kasten.
+   Ersatzlos entfernt - Kartenoptik, Checkbox-Groesse und Hinweistext kommen jetzt fuer alle
+   drei Optionen aus "ai-optbox-style-v1" am Dateiende bzw. aus dem Markup.
+   (Ueberschreiben genuegte nicht: ":has(> #id)" hat hoehere Spezifitaet als die Klassenregel.) */
+
+/* Historie: JSON-Schaltfläche optisch wie die übrigen Aktionen */
+.phase4-history-actions button.phase4-json-button{
+  border-color:#9ebfd4;
+  background:#eef6fa;
+  color:#1f567b;
+}
+.phase4-history-actions button.phase4-json-button:hover{
+  background:#dfedf5;
+}

@@ -1,0 +1,27 @@
+
+/* Version 0.93 – Phase 4: Versandvorbereitung und Exporthistorie */
+.phase4-history-toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:12px;padding:10px;border:1px solid #d2dde5;border-radius:9px;background:#f7fafc}
+.phase4-history-toolbar label{display:block;font-size:10px;font-weight:700;color:#526676;margin-bottom:3px}
+.phase4-history-toolbar select,.phase4-history-toolbar input{border:1px solid #b9c7d1;border-radius:7px;padding:7px 8px;background:#fff;min-width:170px}
+.phase4-history-list{display:flex;flex-direction:column;gap:9px}
+.phase4-history-item{border:1px solid #cbd7df;border-radius:10px;background:#fff;padding:11px 12px}
+.phase4-history-target-v1{outline:2px solid var(--blue2,#2b79ad);outline-offset:2px;scroll-margin-block:12px}
+.phase4-history-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.phase4-history-title{font-weight:800;color:#244f6d}.phase4-history-meta{margin-top:3px;font-size:10px;color:#6a7984;line-height:1.4}
+.phase4-status{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;font-size:10px;font-weight:800;white-space:nowrap}
+.phase4-status.created{background:#e9f1f6;color:#2c5d7d}.phase4-status.prepared{background:#fff4dc;color:#815f19}.phase4-status.sent{background:#e7f4ea;color:#2b6940}.phase4-status.printed{background:#eeeaf8;color:#62488a}.phase4-status.cancelled{background:#f6e9e8;color:#8c3f39}
+.phase4-history-summary{margin-top:9px;padding:8px 9px;border-radius:8px;background:#f8fafb;border:1px solid #e0e7eb;font-size:11px;line-height:1.5}
+.phase4-history-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.phase4-history-actions button{border:1px solid #bfd0dc;background:#fff;color:#1f4e78;border-radius:6px;padding:6px 8px;font-size:10px;font-weight:700}.phase4-history-actions button.primary{background:#1f4e78;color:#fff}.phase4-history-actions button.danger{color:#9a3a33;border-color:#d9aaa6}
+/* „JSON herunterladen" + „Löschen" gemeinsam in einer eigenen, rechtsbündigen Zeile (Nutzerwunsch). */
+.phase4-actions-right{flex:1 0 100%;display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.phase4-send-grid{display:flex;flex-direction:column;gap:8px;margin-top:12px}.phase4-send-grid button{min-height:46px}
+.phase4-send-row{display:grid;gap:8px}
+.phase4-send-row.phase4-send-row-primary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.phase4-send-row.phase4-send-row-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.phase4-confirm-box{margin-top:12px;border:1px solid #cbd8e0;border-radius:9px;background:#f8fafb;padding:10px}.phase4-confirm-box h4{margin:0 0 7px;color:#244f6d}.phase4-confirm-actions{display:flex;gap:7px;flex-wrap:wrap}.phase4-confirm-actions button{border:1px solid #b9c9d4;background:#fff;color:#1f4e78;border-radius:7px;padding:7px 9px;font-weight:700;font-size:11px}
+.phase4-route-note{font-size:10px;color:#657782;margin-top:7px;line-height:1.4}
+.bulk-recipient-block{margin-top:14px;border:1px solid #c8d6df;border-radius:10px;background:#fff;padding:12px 13px}
+.bulk-recipient-heading{margin:0 0 10px;color:#1f4e78;font-size:13px;padding-bottom:8px;border-bottom:1px solid #e1e9ee}
+.bulk-recipient-block .v15775-history-preview{margin:0 0 10px;padding:0}
+.bulk-recipient-block .phase4-send-grid{margin-top:6px}
+@media(max-width:760px){.phase4-send-row-primary,.phase4-send-row-secondary{grid-template-columns:1fr 1fr}.phase4-history-head{display:block}.phase4-status{margin-top:6px}}

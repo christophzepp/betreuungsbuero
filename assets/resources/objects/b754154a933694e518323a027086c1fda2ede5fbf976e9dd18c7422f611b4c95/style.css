@@ -1,0 +1,33 @@
+
+/* Version 0.52 – exakt ausgerichtete Unterschriftszeilen */
+.signature-row,
+.foreign-signature-row{
+  align-items:end !important;
+}
+.signature-row > div,
+.foreign-signature-row > div{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  min-height:74px;
+}
+.signature-row .signature-line,
+.foreign-signature-row .signature-line{
+  min-height:22px;
+  display:flex;
+  align-items:flex-end;
+}
+.foreign-signature-label,
+.foreign-signature-date-label{
+  min-height:14px;
+  margin-top:2px;
+  font-size:10px;
+  line-height:1.2;
+  color:#6e7a84;
+}
+.signature-img{
+  display:block;
+  max-height:58px;
+  object-fit:contain;
+  object-position:left bottom;
+}

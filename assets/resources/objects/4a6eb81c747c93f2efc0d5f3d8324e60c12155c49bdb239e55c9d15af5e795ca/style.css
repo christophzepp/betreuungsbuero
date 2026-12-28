@@ -1,0 +1,9 @@
+
+.deferred-signature-export{margin:12px 0;padding:12px;border:1px solid #c7d6e1;border-radius:10px;background:#f8fbfd}
+.deferred-signature-export label{display:block;margin-bottom:4px;font-size:11px;font-weight:800;color:#405866}
+.deferred-signature-export select{width:100%;height:40px;box-sizing:border-box;border:1px solid #aebfca;border-radius:7px;padding:0 9px;background:#fff;color:#1f2933;font:inherit}
+.deferred-signature-export small{display:block;margin-top:5px;color:#607481;line-height:1.4}
+/* Nutzerwunsch 30.08.2026: Blockiert eine fehlende Auswahl den Export, wird das Feld
+   rot umrandet und in Sicht gescrollt (window.__exportFehltZeigen). */
+.export-fehlt{border-color:#c0392b!important;outline:2px solid #c0392b;outline-offset:1px;box-shadow:0 0 0 4px rgba(192,57,43,.14)!important}
+html[data-theme="dark"] .export-fehlt{border-color:#ff8a7a!important;outline-color:#ff8a7a;box-shadow:0 0 0 4px rgba(255,138,122,.18)!important}

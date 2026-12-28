@@ -1,0 +1,29 @@
+
+  /* Nutzerwunsch: die Datei-Auswahl-Buttons ("Stammdatenblatt" .. "Zugangsdaten") sollen die volle
+     Kartenbreite ausfuellen statt links buendig mit Leerraum rechts zu stehen. flex:1 auf jedem
+     dieser 6 Buttons laesst sie gleichmaessig wachsen und die verfuegbare Breite ihrer Flex-Zeile
+     ausfuellen - da .button-row per flex-wrap umbricht, gilt das unabhaengig von "Alle Inhalte
+     löschen"/"Weiter" (bleiben bewusst NICHT erfasst, behalten ihre natuerliche Breite auf der
+     zweiten Zeile). Ersetzt die vorherige JS-Loesung (start-import-row-width-sync-v1, mass die Zeile
+     per getBoundingClientRect() nach und erzwang eine max-width) - die war noetig, um die zweite
+     Zeile NICHT ueber die (damals content-breite, nicht volle) erste Zeile hinausragen zu lassen. Da
+     jetzt beide Zeilen dieselbe volle Containerbreite nutzen, richten sich beide Zeilen bereits rein
+     per CSS am selben rechten Rand aus - keine JS-Nachmessung mehr noetig.
+     "Ordner/ZIP auswählen" (.folder-zip-menu, ein <details>/<summary>-Paar statt eines echten
+     <button>) bewusst NICHT mit flex:1 versehen - Testmessung ergab, dass <details>-Elemente trotz
+     identischem flex-basis:0/min-width:0 nachweislich einen kleineren Anteil des verfuegbaren Platzes
+     erhalten als echte <button>-Geschwister (Chromium-Eigenheit bei list-item-Kindern, vermutlich
+     durch den intern reservierten Markierungs-Kasten des <summary>-Elements) - der Button waere trotz
+     gleichem flex-grow-Faktor sichtbar schmaler als die uebrigen geblieben. Bleibt daher bei seiner
+     natuerlichen Inhaltsbreite (wie zuvor); die 6 echten Buttons wachsen entsprechend etwas mehr, um
+     die volle Breite dennoch auszufuellen.
+     WICHTIG flex-basis:auto statt 0 (Nutzerfund: "Texte ragen raus, sind nicht auf die Buttons
+     angepasst"): mit flex-basis:0 bekamen alle Buttons exakt gleiche Breite UNABHAENGIG von ihrer
+     Textlaenge - laengere Labels ("Stammdatenblatt", "Adressverzeichnis") wurden auf schmaleren
+     Bildschirmen vom Nachbarbutton ueberdeckt/abgeschnitten, weil min-width:0 das Schrumpfen unter
+     die Inhaltsbreite erlaubte. flex-basis:auto laesst jeden Button bei seiner Inhaltsbreite starten
+     und verteilt nur den UEBERSCHUSS gleichmaessig - kein Button wird je schmaler als sein Text;
+     reicht die Zeile nicht, bricht .button-row (flex-wrap) normal um. */
+  #startImportButtonRow>.btn.light{flex:1 1 auto}
+  .case-review-heading-mobile{display:none}
+  

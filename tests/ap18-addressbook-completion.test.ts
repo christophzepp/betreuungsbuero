@@ -1,0 +1,52 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {mkdir} from 'node:fs/promises';
+import {fixture} from '../tools/test-lab/fixture.ts';
+import {communication} from '@betreuungsbuero/application/communication';
+import {postgresCommunication} from '@betreuungsbuero/persistence/communication';
+import {communicationCarddav} from '@betreuungsbuero/application/communication-carddav';
+import {postgresCommunicationCarddav,communicationCarddavProvider} from '@betreuungsbuero/persistence/communication-carddav';
+import {documentFiles} from '@betreuungsbuero/persistence/document-files';
+import {exportContactVcard,importContactVcard} from '@betreuungsbuero/contracts/communication-vcard';
+import {organizerDefaults} from '@betreuungsbuero/contracts/communication-organizer';
+import {communicationGraph} from '@betreuungsbuero/persistence/communication-graph';
+const contact={kind:'contact' as const,caseId:'',visibility:'private' as const,title:'Kontakt',data:{email:'one@example.invalid'}};
+const status=(n:number)=>(e:unknown)=>(e as {status:number}).status===n;
+async function setup(t:import('node:test').TestContext){const db=await fixture();t.after(()=>db.close());await db.pool.query("INSERT INTO poc_comm_grants VALUES('editor',true,true,true),('other',true,true,false),('reader',true,false,false)");const root=db.artifactDirectory+'/addressbook-complete';await mkdir(root,{recursive:true});const repo=postgresCommunication(db.writerPool),store=await documentFiles(root);return {db,repo,store,s:communication(repo,store)};}
+test('AP18 batch contact import is atomic, replay-safe, private and cannot overwrite an existing contact',async t=>{
+ const {db,s}=await setup(t),items=Array.from({length:3},(_,i)=>({id:randomUUID(),value:{...contact,title:'Kontakt '+i}})),c={action:'importContacts',id:items[0].id,items,mutationId:randomUUID(),expectedRevision:1};
+ const first=await s.change('editor',c);assert.equal(first.revision,4);assert.deepEqual(await s.change('editor',c),first);assert.equal((await s.read('other','contact')).entries.length,0);assert.equal((await s.read('editor','contact')).entries.length,3);
+ const fresh={id:randomUUID(),value:contact};await assert.rejects(s.change('editor',{...c,id:fresh.id,items:[fresh,items[0]],mutationId:randomUUID(),expectedRevision:4}),status(409));await assert.rejects(s.entry('editor',fresh.id),status(404));assert.equal((await s.read('editor')).revision,4);
+ await assert.rejects(s.change('reader',{...c,mutationId:randomUUID(),expectedRevision:4}),status(403));await assert.rejects(s.change('editor',{...c,items:[{...items[0],value:{...contact,title:'Changed'}}]}),status(409));
+ await assert.rejects(db.writerPool.query('INSERT INTO poc_comm_items(id,owner,value) VALUES($1,$2,$3)',[randomUUID(),'editor',contact]));
+});
+test('AP18 saved contact filters and both name sort directions paginate all ties without exposing private cursors',async t=>{
+ const {db,s}=await setup(t);for(let i=0;i<107;i++)await db.pool.query('INSERT INTO poc_comm_items(id,owner,value) VALUES($1,$2,$3)',[randomUUID(),'editor',{...contact,title:'Person '+i,data:{firstName:'Vorname',lastName:'Name '+String(i).padStart(3,'0'),city:'Bonn',institution:'Praxis',role:'Arzt',status:'aktiv',email:''}}]);
+ for(const direction of ['asc','desc']){const id=randomUUID(),view={kind:'view',caseId:'',visibility:'private',title:'Ansicht',data:{...organizerDefaults.view,city:'bon',role:'arzt',status:'aktiv',contactKind:'institution',missingEmail:true,direction}};await s.change('editor',{id,action:'save',value:view,expectedRevision:(await s.read('editor')).revision,mutationId:randomUUID()});const one=await s.read('editor','contact','',id),two=await s.read('editor','contact',one.next!,id),all=[...one.entries,...two.entries];assert.equal(all.length,107);assert.equal(new Set(all.map(e=>e.id)).size,107);assert.equal(all[0].value.data.lastName,direction==='asc'?'Name 000':'Name 106');assert.equal(two.next,null);await assert.rejects(s.read('other','contact',all[0].id),status(404));}
+});
+test('AP18 vCard changed, grouped and removed standard properties override stale extensions without erasing untouched fields',()=>{
+ const value={...contact,data:{...contact.data,phone:'123',street:'Weg 1',city:'Bonn',tags:['test'],note:'Unverändert',contactWays:[{id:'secondary',type:'email',value:'two@example.invalid'}]}};
+ const raw=exportContactVcard(value);assert.match(raw,/EMAIL;TYPE=INTERNET:two@example.invalid/);assert.deepEqual(importContactVcard(raw),value);
+ const changed=raw.replace('TEL;TYPE=VOICE:123','item1.TEL;TYPE=VOICE:456').replace('EMAIL;TYPE=INTERNET:one@example.invalid\r\n','').replace('ADR;TYPE=WORK:;;Weg 1;Bonn;;','ADR;TYPE=WORK:;;Platz 2;Berlin;;');const out=importContactVcard(changed);assert.equal(out.data.phone,'456');assert.equal(out.data.email,'two@example.invalid');assert.equal(out.data.city,'Berlin');assert.equal(out.data.note,'Unverändert');assert.deepEqual(out.data.tags,['test']);
+ const removed=importContactVcard(raw.replace(/^EMAIL[^\r]+\r\n/gm,''));assert.equal(removed.data.email,'');assert.ok(!removed.data.contactWays.some((w:any)=>w.type==='email'));
+});
+test('AP18 CardDAV creates with If-None-Match, reconciles lost response and requires resolution before unlink',async t=>{
+ const {db,repo,store}=await setup(t),source=randomUUID(),id=randomUUID();let saved='',calls=0,lose=true;
+ const provider=communicationCarddavProvider([{type:'carddav',accountId:source,connector:'test',collectionUrl:'https://dav.example.invalid/book/',authorization:'Basic synthetic'}],async(_url,init)=>{if(init?.method==='PUT'){calls++;assert.equal((init.headers as any)['if-none-match'],'*');saved=String(init.body);if(lose)throw Error('Lost reply');return new Response(null,{status:201,headers:{etag:'"created"'}});}return saved?new Response(saved,{headers:{etag:'"created"'}}):new Response(null,{status:404});});
+ const s=communication(repo,store,undefined,undefined,communicationCarddav(repo,postgresCommunicationCarddav(db.writerPool),provider));
+ const run=async(action:string,key:string,rest={})=>s.change('editor',{action,id:key,mutationId:randomUUID(),expectedRevision:(await s.read('editor')).revision,...rest});await run('save',source,{value:{kind:'addressbook',caseId:'',visibility:'private',title:'Buch',data:{connector:'test',enabled:true}}});await run('save',id,{value:contact});const c={action:'cardCreate',id,sourceId:source,mutationId:randomUUID(),expectedRevision:(await s.read('editor')).revision};await Promise.all([s.change('editor',c),s.change('editor',c)]);assert.equal(calls,1);assert.equal((await s.cardBinding('editor',id))?.state,'unknown');await assert.rejects(run('cardUnlink',id),status(409));await run('cardCheck',id);assert.equal((await s.cardBinding('editor',id))?.state,'confirmed');await run('cardUnlink',id);assert.equal(await s.cardBinding('editor',id),null);assert.equal((await s.entry('editor',id)).value.title,'Kontakt');assert.ok(saved.includes('BEGIN:VCARD'));
+});
+test('AP18 Graph folder pagination follows only links inside the current collection and includes child folders',async()=>{
+ const id=randomUUID();let evil=false;const graph=communicationGraph([{type:'graph',accountId:id,connector:'test',accessToken:'synthetic'}],async(url)=>{const path=String(url);if(path.includes('childFolders'))return Response.json({value:[{id:'child',displayName:'Child',childFolderCount:0}]});if(path.includes('skiptoken'))return Response.json({value:[{id:'b',displayName:'B',childFolderCount:0}]});return Response.json({value:[{id:'a',displayName:'A',childFolderCount:1}], '@odata.nextLink':evil?'https://graph.microsoft.com/v1.0/users/other/mailFolders':'https://graph.microsoft.com/v1.0/me/mailFolders?$skiptoken=two'});});
+ const source={id,value:{data:{connector:'test'}}} as any;assert.deepEqual((await graph.mail.folders(source)).map(f=>f.name),['A','B','A / Child']);evil=true;await assert.rejects(graph.mail.folders(source),/URL_SCOPE/);
+});
+test('AP18 favorites and recent use are personal even for a reader, while shared contact data stays unchanged',async t=>{
+ const {db,s}=await setup(t),id=randomUUID(),otherId=randomUUID(),view=randomUUID();for(const key of [id,otherId])await s.change('editor',{action:'save',id:key,value:{...contact,visibility:'office'},mutationId:randomUUID(),expectedRevision:(await s.read('editor')).revision});const saved=(await s.entry('reader',id)).value;
+ const command={action:'contactPreference',id,favorite:true,used:true,mutationId:randomUUID(),expectedRevision:(await s.read('reader')).revision};const result=await s.change('reader',command);assert.deepEqual(await s.change('reader',command),result);assert.equal((await s.entry('reader',id)).favorite,true);assert.ok((await s.entry('reader',id)).lastUsedAt);assert.equal((await s.entry('editor',id)).favorite,false);assert.equal((await s.entry('editor',id)).lastUsedAt,'');assert.deepEqual((await s.entry('reader',id)).value,saved);assert.ok(!(await s.history('editor',id)).some(h=>h.action==='contactPreference'));
+ await s.change('editor',{action:'save',id:view,value:{kind:'view',caseId:'',visibility:'office',title:'Favoriten',data:{...organizerDefaults.view,favoritesOnly:true,sortBy:'recent',direction:'desc'}},mutationId:randomUUID(),expectedRevision:(await s.read('editor')).revision});assert.deepEqual((await s.read('reader','contact','',view)).entries.map(e=>e.id),[id]);assert.equal((await s.read('editor','contact','',view)).entries.length,0);await db.pool.query("UPDATE poc_comm_grants SET can_view=false WHERE actor='reader'");await assert.rejects(s.change('reader',command),status(404));
+});
+import {importContactVcards,prepareContactVcards} from '@betreuungsbuero/contracts/communication-vcard';
+test('AP18 vCard batch remaps only explicitly co-imported representative identities and discloses missing targets',()=>{
+ const oldA=randomUUID(),oldB=randomUUID(),newA=randomUUID(),newB=randomUUID(),cards=importContactVcards(exportContactVcard({...contact,title:'A',data:{substituteContactId:oldB}},oldA)+exportContactVcard({...contact,title:'B'},oldB)),batch=prepareContactVcards(cards,[newA,newB]);assert.equal(batch.items[0].value.data.substituteContactId,newB);assert.equal(batch.warnings.length,0);const one=prepareContactVcards(cards.slice(0,1),[newA]);assert.equal(one.items[0].value.data.substituteContactId,undefined);assert.equal(one.warnings.length,1);assert.throws(()=>prepareContactVcards([cards[0],cards[0]],[newA,newB]),/vCard-Herkunftskennung/);
+});

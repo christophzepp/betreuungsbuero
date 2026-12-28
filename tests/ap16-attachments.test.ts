@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdir} from 'node:fs/promises';
+import {fixture,caseId,otherCaseId} from '../tools/test-lab/fixture.ts';
+import {finance} from '@betreuungsbuero/application/finance';
+import {postgresFinance} from '@betreuungsbuero/persistence/postgres-finance';
+import {documents} from '@betreuungsbuero/application/documents';
+import {postgresDocuments} from '@betreuungsbuero/persistence/postgres-documents';
+import {documentFiles} from '@betreuungsbuero/persistence/document-files';
+test('AP16 receipts bind available AP09 versions in the same case; documentation stays protected',{timeout:60000},async t=>{
+ const db=await fixture();t.after(()=>db.close());await mkdir(db.artifactDirectory);const files=documents(postgresDocuments(db.writerPool),await documentFiles(db.artifactDirectory)),service=finance(postgresFinance(db.writerPool));
+ const upload=async(id:string,staged=false)=>{const key={caseId:id,documentId:randomUUID(),versionId:randomUUID()},bytes=Buffer.from('Synthetic receipt');await files.reserve('editor',key,{schemaVersion:1,filename:'Beleg.txt',bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),baseVersionId:null});if(!staged){await files.upload('editor',key,(async function*(){yield bytes;})());await files.finalize('editor',key);}return key;};
+ const own=await upload(caseId),foreign=await upload(otherCaseId),staged=await upload(caseId,true),base={caseId,mutationId:randomUUID(),expectedRevision:1,section:'cash',parent:'',entry:'new',action:'add',reason:'',changes:{date:'2026-10-01',type:'einnahme',purpose:'Beleg',amount:'10.00',receiptVersion:own.versionId}};
+ for(const version of [foreign.versionId,staged.versionId])await assert.rejects(service.change('editor',{...base,changes:{...base.changes,receiptVersion:version}}),(e:unknown)=>(e as {status:number}).status===422);
+ const saved=await service.change('editor',base);await service.change('editor',base);assert.equal((await service.read('editor',caseId,'cash','',saved.entry)).record?.receiptDocumentId,own.documentId);
+ const mirrors=()=>db.pool.query("SELECT d.* FROM poc_documentation d JOIN poc_care_mirrors m ON m.case_id=d.case_id AND m.entry_id=d.id WHERE m.case_id=$1 AND m.source LIKE 'care:cash:%'",[caseId]);
+ let entries=(await mirrors()).rows;assert.equal(entries.length,1);assert.equal(entries[0].data.reportRelevant,false);assert.match(entries[0].data.freeDetail,/10.00 EUR/);
+ await db.pool.query("UPDATE poc_documentation SET data=data||'{\"note\":\"Eigenständig\",\"reportRelevant\":true,\"freeDetail\":\"Freigegeben\"}' WHERE case_id=$1 AND id=$2",[caseId,entries[0].id]);
+ await service.change('editor',{...base,mutationId:randomUUID(),expectedRevision:saved.revision,entry:saved.entry,action:'change',changes:{amount:'11.00'},reason:'Korrektur'});
+ entries=(await mirrors()).rows;assert.equal(entries.length,1);assert.equal(entries[0].data.freeDetail,'Freigegeben');assert.equal(entries[0].data.note,'Eigenständig');
+ await service.change('editor',{...base,mutationId:randomUUID(),expectedRevision:saved.revision+1,entry:saved.entry,action:'remove',changes:{},reason:'Storniert'});
+ entries=(await mirrors()).rows;assert.equal(entries[0].care_removed_at,null);assert.equal(entries[0].data.__sfCareSourceRemoved,true);assert.equal((await files.read('editor',own)).state,'available');
+});

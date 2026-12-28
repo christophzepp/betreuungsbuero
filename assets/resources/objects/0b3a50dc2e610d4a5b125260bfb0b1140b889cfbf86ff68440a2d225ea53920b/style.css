@@ -1,0 +1,48 @@
+
+#modal:has(.finance-detail-view) .modal-box{width:min(1360px,98vw);max-width:1360px}
+.finance-detail-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.finance-detail-tabs button.active{background:var(--blue);color:#fff}
+.finance-upload-zone{border:2px dashed #c9d6df;border-radius:8px;padding:16px;text-align:center;margin-bottom:12px;background:#f7f9fb}
+.finance-upload-zone label.btn{display:inline-block;cursor:pointer}
+.finance-detail-table-wrap{overflow-x:auto;border:1px solid #c9d6df;border-radius:8px;background:#fff}
+.finance-detail-table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+.finance-detail-table th,.finance-detail-table td{border:1px solid #aebbc5;padding:5px;text-align:left}
+.finance-detail-table th{background:#dceaf4;color:#27475e;position:sticky;top:0}
+/* Nutzerwunsch: Aktions-Buttons rechtsbuendig, dafuer die Aktionsspalte auf Inhaltsbreite
+   schrumpfen (width:1% = shrink-to-fit bei table-layout:auto) und den frei werdenden Platz der
+   ersten Spalte (Dateiname) geben. padding-right haelt die Buttons vom Rand weg. */
+.finance-detail-table th:last-child,.finance-detail-table td:last-child{text-align:right;white-space:nowrap;width:1%;padding-right:14px}
+/* KORREKTUR: vorher hing die Breite an td:first-child - das passte fuer „Datei" (Kontoauszuege/
+   Belege), traf aber auch „Buchungen", wo Spalte 1 nur ein DATUM ist. Ergebnis: die Tabelle wurde
+   unnoetig breit und die Aktionsspalte rutschte aus dem Sichtbereich. Jetzt wird gezielt die
+   jeweils lange Spalte markiert (Datei bzw. Zweck) - sie darf umbrechen und bekommt den Platz. */
+.finance-detail-table th.fin-col-wide,.finance-detail-table td.fin-col-wide{white-space:normal;word-break:break-word;min-width:220px}
+.finance-detail-table select,.finance-detail-table input{font:inherit;border:1px solid #c9d6df;border-radius:5px;padding:3px 5px;background:#fff}
+.finance-detail-table tr.fin-edit-row td{vertical-align:top;padding:6px}
+.finance-detail-table tr.fin-edit-row .finance-edit-input{height:32px;min-height:32px}
+.finance-detail-table tr.fin-edit-row textarea.finance-edit-input{height:58px;min-height:58px;max-height:120px;resize:vertical;line-height:1.25;font-family:inherit}
+.finance-detail-table tr.fin-edit-row .fin-edit-actions{display:flex;gap:6px;justify-content:flex-end;align-items:flex-start;min-width:190px}
+.finance-detail-table tr.fin-edit-row .fin-edit-actions .btn{padding:7px 10px}
+.finance-private-suspect{background:#fdecea}
+.finance-status-chip{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10.5px;font-weight:600}
+.finance-status-offen{background:#fdf3d8;color:#8a6100}
+.finance-status-zugeordnet{background:#e3f3e6;color:#1a7a3c}
+.finance-status-ignoriert{background:#eceff1;color:#546e7a}
+/* Punkt 2: Die Belegmarke in den Buchungen sieht aus wie eine Marke, verhaelt sich aber
+   wie ein Knopf - sie fuehrt in den Reiter „Belege", auf diese Buchung gefiltert. */
+.finance-beleg-marke{border:0;font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;text-decoration:underline}
+.finance-beleg-marke:hover{filter:brightness(.94)}
+.finance-beleg-marke:focus-visible{outline:2px solid var(--blue,#2f6ca8);outline-offset:1px}
+.finance-filter-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.finance-bulk-row{display:flex;gap:12px;align-items:center;margin:0 0 8px;font-size:12px;flex-wrap:wrap}
+.finance-bulk-row button{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+.finance-bulk-row button:disabled{color:var(--muted);cursor:not-allowed;text-decoration:none}
+.finance-bulk-count{color:var(--muted);font-size:11.5px}
+.finance-select-col{width:28px!important;min-width:28px!important;text-align:center!important;padding-left:6px!important;padding-right:6px!important}
+.finance-select-col input{width:16px!important;height:16px;margin:0;vertical-align:middle}
+.finance-receipts-table{table-layout:fixed;min-width:0}
+.finance-receipts-table th,.finance-receipts-table td{white-space:normal;overflow-wrap:anywhere}
+.finance-receipts-table th.fin-col-wide,.finance-receipts-table td.fin-col-wide{min-width:0}
+.finance-receipts-table th:last-child,.finance-receipts-table td:last-child{width:auto;text-align:right;white-space:normal;padding-right:8px}
+.finance-receipts-actions{display:grid;grid-template-columns:repeat(3,minmax(78px,1fr));gap:5px;justify-content:end;align-items:center;max-width:340px;margin-left:auto}
+.finance-receipts-actions .btn{padding:6px 8px;font-size:11px;line-height:1.15;width:100%}

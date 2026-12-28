@@ -1,0 +1,72 @@
+
+.login-gate-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,var(--blue),#173a59);display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .18s ease}
+.login-gate-overlay.is-leaving{opacity:0;pointer-events:none}
+/* Die Anmeldeseite darf sich nicht scrollen lassen (Nutzerauftrag 04.09.2026) - weder am
+   Schreibtisch noch mobil; es ist dieselbe Schicht fuer beides. Ursache war, dass das Overlay
+   die App nur ABDECKT: Der komplette App-Rumpf steht als statisches Markup darunter weiter in
+   voller Hoehe im Dokument, also scrollte die Seite hinter der Anmeldung mit (mobil zusaetzlich
+   mit Gummiband-Effekt). Die Sperre haengt bewusst am VORHANDENSEIN des Overlays statt an einer
+   JS-Klasse: removeOverlay() nimmt es nach dem Login aus dem DOM, damit loest sich die Sperre
+   von selbst - es gibt keinen Pfad, der sie vergessen koennte. Die drei Zustaende, die
+   isAppReady() als "Login vorbei" wertet (entfernt / [hidden] / .hidden), sind mitgedacht.
+   Der Wiederherstellungs-Dialog nutzt dasselbe Overlay und behaelt seinen INNEREN Bildlauf
+   (eigenes overflow:auto auf seiner Karte) - gesperrt wird nur das Dokument darunter. */
+html:has(#loginGateOverlay:not([hidden]):not(.hidden)),
+html:has(#loginGateOverlay:not([hidden]):not(.hidden)) body{overflow:hidden;overscroll-behavior:none}
+.login-gate-overlay{overflow:hidden;overscroll-behavior:contain}
+/* Sicherheitsventil fuer sehr flache Fenster (Telefon im Querformat): Dort darf die Karte in
+   sich rollen, statt oben und unten abgeschnitten und damit unbedienbar zu werden. Bei
+   normaler Fensterhoehe greift das nie - die Karte passt dann ohne jeden Bildlauf. */
+.login-gate-card{max-height:100%;overflow:auto;overscroll-behavior:contain}
+.login-gate-card{width:min(400px,94vw);background:var(--paper);color:var(--ink);border-radius:16px;padding:30px 28px;box-shadow:0 24px 70px #0006}
+.login-gate-card h1{margin:0 0 4px;font-size:20px;color:var(--blue)}
+.login-gate-card p.login-gate-sub{margin:0 0 20px;color:var(--muted);font-size:12.5px;line-height:1.4}
+.login-gate-field{margin-bottom:14px}
+.login-gate-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700}
+.login-gate-field input{width:100%;border:1px solid var(--line);border-radius:7px;padding:9px 10px;background:var(--paper);color:var(--ink);font-size:14px}
+.login-gate-field input:focus{outline:2px solid var(--blue2);outline-offset:1px}
+.login-gate-mode-row{display:flex;gap:8px;margin-bottom:18px}
+.login-gate-theme-label{display:block;font-size:11px;color:var(--muted);margin:-2px 0 6px;font-weight:700}
+.login-gate-theme-row{margin-bottom:14px}
+.login-gate-mode-btn{flex:1;border:1px solid #bdd0df;background:var(--blue-soft);color:var(--blue);border-radius:8px;padding:9px 8px;font-weight:700;font-size:13px}
+.login-gate-mode-btn[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.login-gate-submit{width:100%;border:0;border-radius:8px;background:var(--blue);color:#fff;padding:11px 14px;font-weight:700;font-size:14px}
+.login-gate-submit:hover{background:var(--blue2)}
+.login-gate-submit:disabled{opacity:.6;cursor:default}
+.login-gate-error{margin-top:12px;padding:9px 11px;border-radius:7px;background:#fff0ef;border:1px solid #e0aaa6;color:#7e2924;font-size:12.5px;line-height:1.4}
+.login-gate-forgot{margin-top:14px;text-align:center}
+.login-gate-forgot-link{border:0;background:none;color:var(--blue);font-size:12.5px;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+.login-gate-loading{color:#fff;font-size:13px;text-align:center}
+.login-gate-appboot{
+  width:min(420px,92vw);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;
+  padding:30px 28px;border:1px solid rgba(255,255,255,.2);border-radius:18px;
+  background:rgba(8,37,58,.32);box-shadow:0 22px 70px rgba(0,0,0,.22);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+}
+.login-gate-appboot-mark{
+  width:54px;height:54px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+  border-radius:15px;background:#fff;color:var(--blue);font:800 21px/1 inherit;
+  box-shadow:0 8px 24px rgba(0,0,0,.18)
+}
+.login-gate-appboot-mark.has-image{
+  width:min(180px,68vw);height:64px;padding:7px 10px;border-radius:12px
+}
+.login-gate-appboot-mark img{
+  display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain
+}
+.login-gate-appboot strong{font-size:18px;line-height:1.25}
+.login-gate-appboot-status{margin-top:7px;color:rgba(255,255,255,.82);font-size:12.5px;line-height:1.4}
+.login-gate-appboot-progress{
+  position:relative;width:min(230px,70vw);height:3px;margin-top:20px;overflow:hidden;border-radius:999px;
+  background:rgba(255,255,255,.2)
+}
+.login-gate-appboot-progress::after{
+  content:"";position:absolute;inset:0 auto 0 -40%;width:42%;border-radius:inherit;background:#fff;
+  animation:login-gate-appboot-slide 1.15s cubic-bezier(.45,0,.55,1) infinite
+}
+@keyframes login-gate-appboot-slide{to{left:100%}}
+@media(prefers-reduced-motion:reduce){
+  .login-gate-overlay{transition:none}.login-gate-appboot-progress::after{animation-duration:2.4s}
+}
+.user-sidebar-menu{margin-top:7px}
+.user-sidebar-menu summary strong{font-weight:700}

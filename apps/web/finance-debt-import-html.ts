@@ -1,0 +1,7 @@
+import {randomUUID} from 'node:crypto';
+import type {DebtSources} from '@betreuungsbuero/contracts/finance-import';
+import {esc,hidden} from './finance-html.ts';
+export function debtImportHtml(sources:DebtSources,csrf:string){
+  const select=(name:string,label:string,items:DebtSources['begin'])=>`<label>${label}<select aria-label="${label}" name="${name}"><option value="">Keine Position</option>${items.map(v=>`<option value="${esc(v.entry)}">${esc(v.label)}</option>`).join('')}</select></label>`;
+  return `<p>Wählen Sie ausschließlich Positionen derselben Forderung. Anfangs- und Restschuld werden übernommen; die bisherigen Vermögenspositionen werden durch die verknüpften Schuldenspiegel ersetzt. Wenn nur eine Position ausgewählt wird, gilt deren Betrag sowohl als Anfangsforderung als auch als offene Restschuld. Die Originale bleiben im Übernahmeprotokoll erhalten.</p><form method="post">${hidden('csrf',csrf)}${hidden('revision',sources.revision)}${hidden('mutationId',randomUUID())}${select('begin','Anfangsposition',sources.begin)}${select('end','Abschlussposition',sources.end)}<label>Gläubiger<input aria-label="Gläubiger" name="creditor" required maxlength="2000"></label><label>Übernahmedatum<input aria-label="Übernahmedatum" name="day" type="date" required></label><label>Begründung<textarea aria-label="Begründung" name="reason" required maxlength="2000"></textarea></label><button>Geprüfte Forderung übernehmen</button></form>`;
+}

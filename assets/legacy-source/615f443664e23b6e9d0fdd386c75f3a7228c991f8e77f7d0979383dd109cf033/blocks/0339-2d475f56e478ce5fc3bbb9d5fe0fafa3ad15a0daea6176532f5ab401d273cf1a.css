@@ -1,0 +1,32 @@
+
+.of-view{display:flex;flex-direction:column;gap:12px}
+.of-intro{font-size:12px;color:#41576a;background:#f1f7fb;border:1px solid #d7e3ec;border-radius:8px;padding:9px 11px;line-height:1.45}
+.of-card{border:1px solid #d7dee6;border-radius:10px;padding:12px 13px;background:#fff}
+.of-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.of-name{flex:1;font-weight:700;font-size:14px;padding:6px 9px;border:1px solid #cdd7e0;border-radius:7px}
+.of-count{font-size:11px;color:#678;white-space:nowrap}
+.of-lab{font-size:11px;color:#678;display:block;margin:4px 0 3px}
+.of-pats{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:6px 9px;border:1px solid #cdd7e0;border-radius:7px;resize:vertical;box-sizing:border-box;min-height:34px;overflow:hidden}
+/* Feinheiten 2026-07-17: Toolbar (Filter/Auf-Zu/Portal/Sammel-Löschen), Klapp-Kopf, Portal-Zeile */
+.of-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.of-toolbar input[type=search]{flex:1;min-width:220px;height:36px;border:1px solid #cdd7e0;border-radius:7px;padding:0 10px;box-sizing:border-box}
+.of-toolbar .btn{height:36px;padding-top:0;padding-bottom:0}
+.of-caret{border:0;background:none;cursor:pointer;font-size:15px;color:#33536b;padding:2px 4px;line-height:1}
+.of-check{width:16px;height:16px;flex:0 0 auto}
+.of-name-ro{font-weight:700;color:#24384a;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.of-card.of-zu{padding-top:8px;padding-bottom:8px}
+.of-card.of-zu .of-head{margin-bottom:0}
+.of-portalgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.of-portalgrid input{width:100%;height:34px;border:1px solid #cdd7e0;border-radius:7px;padding:0 9px;box-sizing:border-box}
+@media(max-width:760px){.of-portalgrid{grid-template-columns:1fr}}
+.of-fields{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.of-field{display:flex;align-items:center;gap:5px;background:#eef3f8;border:1px solid #dbe6ef;border-radius:6px;padding:3px 4px 3px 8px}
+.of-field code{font-size:11px;color:#294b63}
+.of-x{border:none;background:#e6bcbc;color:#7a1f1f;border-radius:5px;width:18px;height:18px;line-height:1;cursor:pointer;font-size:13px}
+.of-x:hover{background:#dd9a9a}
+.of-sub{font-size:11px;color:#678;margin-top:2px}
+.of-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px}
+.of-meta{font-size:10px;color:#8a9aa6}
+.of-empty{font-size:11px;color:#8a9aa6;font-style:italic}
+.of-empty-big{text-align:center;color:#5b6b78;font-size:14px;padding:26px 12px;line-height:1.5}
+.of-empty-big span{font-size:12px;color:#8a9aa6}

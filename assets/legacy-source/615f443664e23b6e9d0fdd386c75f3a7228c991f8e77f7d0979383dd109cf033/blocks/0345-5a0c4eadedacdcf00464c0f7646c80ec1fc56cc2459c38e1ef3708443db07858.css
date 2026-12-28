@@ -1,0 +1,9 @@
+
+.fincombo-panel{position:fixed;z-index:120;display:none;overflow-y:auto;background:#fff;border:1px solid var(--line,#c9d6df);border-radius:9px;box-shadow:0 12px 34px rgba(20,40,60,.20);font-size:13px;-webkit-overflow-scrolling:touch}
+.fincombo-group{position:relative}
+.fincombo-head{position:sticky;top:0;z-index:1;background:#f2f6fa;color:#5c6f7e;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:7px 11px 4px;border-bottom:1px solid var(--line,#e2e8ee)}
+.fincombo-opt{padding:8px 11px;line-height:1.35;color:#1b2a38;cursor:pointer;border-bottom:1px solid #eef2f6}
+.fincombo-opt:last-child{border-bottom:none}
+.fincombo-opt.active{background:#e4f0fb}
+.fincombo-opt mark{background:transparent;color:#2f6fb0;font-weight:600}
+.fincombo-empty{padding:12px;color:#8496a3;line-height:1.4}

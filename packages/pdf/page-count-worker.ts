@@ -1,0 +1,3 @@
+import {PDFDocument} from 'pdf-lib';
+// Isolated read-only child: bounded stdin, no filesystem or network permission.
+const chunks:Buffer[]=[];let size=0;process.stdin.on('data',(chunk:Buffer)=>{size+=chunk.length;if(size>25000000)process.exit(2);chunks.push(chunk);});process.stdin.on('end',async()=>{try{const bytes=Buffer.concat(chunks);if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error();const pdf=await PDFDocument.load(bytes,{updateMetadata:false,throwOnInvalidObject:true});const pages=pdf.getPageCount();if(!Number.isSafeInteger(pages)||pages<1||pages>100000)throw Error();process.stdout.write(JSON.stringify({pages}));}catch{process.exitCode=1;}});

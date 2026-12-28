@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {fork} from 'node:child_process';
+import {once} from 'node:events';
+import {fixture,caseId} from '../tools/test-lab/fixture.ts';
+import {jobQueue} from '@betreuungsbuero/persistence/jobs';
+import {postgresNotes} from '@betreuungsbuero/persistence/postgres-note';
+import {randomUUID} from 'node:crypto';
+test('AP11 F12: killed worker after real loopback request is unknown; restart and another provider cannot resend it',{timeout:30000},async t=>{
+  const db=await fixture();t.after(()=>db.close());let calls=0,key='';
+  const server=createServer((req,res)=>{if(req.method==='POST'){calls++;key=String(req.headers['idempotency-key']);req.resume();}res.end(JSON.stringify({state:'succeeded',result:'synthetic-provider:1'}));});
+  server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close();});const address=server.address();assert.ok(address&&typeof address!=='string');
+  let q=jobQueue(db.jobPool);const id=await q.enqueue('provider','mail','stable-send-key',{});
+  const child=fork(new URL('./harness/provider-crash.ts',import.meta.url),[],{execArgv:['--import','tsx'],stdio:['ignore','ignore','pipe','ipc']});
+  const exit=once(child,'exit'),message=once(child,'message');t.after(()=>{if(child.exitCode===null)child.kill('SIGKILL');});
+  child.send({database:db.jobOptions,endpoint:`http://127.0.0.1:${address.port}`});await message;child.kill('SIGKILL');await exit;
+  await db.restart();q=jobQueue(db.jobPool);await db.pool.query("UPDATE poc_jobs SET lease_until=clock_timestamp()-interval '1 second'");
+  assert.equal(await q.claim(3000),null);assert.equal((await q.status(id))?.state,'unknown');assert.equal(calls,1);assert.equal(key,'stable-send-key');
+  await q.enqueue('provider','mail','later-mail-intent',{});
+  const other=await q.enqueue('provider','calendar','read-calendar',{});assert.equal((await q.claim(3000))?.id,other);
+  await postgresNotes(db.writerPool).change('editor',{schemaVersion:1,caseId,mutationId:randomUUID(),expectedRevision:1,note:'Provider outage did not block saving'});
+  const status=await(await fetch(`http://127.0.0.1:${address.port}`)).json();assert.equal(await q.reconcile(id,status.result),true);assert.equal(calls,1);
+});

@@ -1,0 +1,4 @@
+
+/* Version 1.57.15 – einheitliche Export-/Versanddialoge */
+#modal .modal-actions{justify-content:flex-end!important}
+#modalBody .v15714-hidden-duplicate-action{display:none!important}

@@ -1,0 +1,70 @@
+
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-shell,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content{color:#e7eef4}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-nav button,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-nav-footer button{color:#c8d8e3}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-nav button:hover{background:#223747}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-nav button.active{background:#dff0fb;border-color:#63a9d8;color:#1d5b84}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-nav-group,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-head-sub{color:#9db1c1}
+html[data-theme="dark"] #modal:has(.admin-shell) :is(.adm-seg,.adm-colact){background:#1b2934;border-color:#3a5264}
+html[data-theme="dark"] #modal:has(.admin-shell) :is(.adm-seg button,.adm-colact button){color:#d9e7f1}
+html[data-theme="dark"] #modal:has(.admin-shell) :is(.adm-seg button:hover,.adm-colact button:hover){background:#223747}
+
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  .card,.paper,.section-body,.review-block,.review-card,.ms-card,.form-card,.panel,.box,
+  .accordion,.details-panel,.prompt-category,.prompt-section,.prompt-group,.prompt-row,
+  .settings-card,.settings-section,.admin-card,.admin-section,.admin-box,.data-card,
+  .user-card,.user-row,.signature-card,.mcp-card,.local-mode-card,.data-admin-view,
+  .da-section,.prompt-note,.hint,.notice,.info-box,.callout,details
+){background:#1b2934!important;color:#e7eef4!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .data-admin-view > div:not(.admin-content-head){background:#1b2934!important;color:#e7eef4!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  .section-header,.panel-header,.accordion-header,.prompt-header,.prompt-category>summary,
+  .prompt-section>summary,details>summary,.data-table th,table th
+){background:#223747!important;color:#dcecf7!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(table,thead,tbody,tfoot,td,.data-table td){background:#1b2934!important;color:#e7eef4!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.hint,.notice,.info-box,.callout,.prompt-note){background:#203545!important;color:#c7d9e7!important;border-color:#3c617b!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(label,p,small,.muted,.help,.subtle,.admin-head-sub){color:#a9bdcb}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.btn.light,.btn.secondary,button.secondary){background:#223747!important;color:#e7eef4!important;border-color:#496479!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:#fff"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background: #fff"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:white"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background: white"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:#fbfcfd"]{background:#1b2934!important;color:#e7eef4!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:#e6f3e9"]{background:#183d31!important;color:#def4e6!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#7d8b97"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #7d8b97"]{color:#a9bdcb!important}
+
+/* Datenschutz-Reiter im Dunkelmodus (25.08.2026). Die generischen Regeln oben faerben Karten
+   und Tabellen; die eigenen ds-Flaechen, die Fristfarben und die beiden Warnbanner brauchen
+   eigene Werte, sonst stuenden dunkle Schriften auf dunklem Grund. */
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-karte,.ds-tom,.ds-fristfeld,.ds-leer,.ds-wegzeile){background:#1b2934!important;color:#e7eef4!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-erklaerung,.ds-vorschlag){background:#203545!important;color:#c7d9e7!important;border-color:#3c617b!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-kopf{background:transparent!important;color:#e7eef4!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-kopf:hover,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-karte.offen>.ds-kopf{background:#223747!important;border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-titel,.ds-tomkopf strong){color:#e7eef4!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-mini,.ds-nebentext,.ds-frage,.ds-pfeil,.ds-gruppe>h4,.ds-wegzeile){color:#a9bdcb!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-mini.herkunft{color:#8fd0a8!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-mini.offen{color:#f0c98a!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-feld>label{color:#dcecf7!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-feld input,.ds-feld select,.ds-feld textarea){background:#101c25!important;color:#e7eef4!important;border-color:#516b7d!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-feld.achtung textarea{border-color:#c8902f!important;background:#241d10!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-marke,.ds-tomstatus,.ds-zahl){background:#263e4e!important;color:#b8def3!important;border-color:#537084!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-marke.achtung{background:#3b321d!important;color:#f4df9c!important;border-color:#927a3d!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-zahl.rot{background:#452626!important;color:#f3b7b2!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.ds-alarm,.ds-rot){background:#3a2020!important;color:#f3b7b2!important;border-color:#8a4a45!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-rot{background:transparent!important;border:0!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-warnbanner{background:#3b321d!important;color:#f4df9c!important;border-color:#927a3d!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-frist.ok{background:#183d31!important;color:#9fe0bb!important;border-color:#2f6b4d!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-frist.warn{background:#3b321d!important;color:#f4df9c!important;border-color:#927a3d!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-frist.spaet{background:#452626!important;color:#f3b7b2!important;border-color:#8a4a45!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-frist.neutral{background:#263e4e!important;color:#b8def3!important;border-color:#537084!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-karte.warnend{border-color:#927a3d!important;box-shadow:inset 3px 0 #c8902f!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-kartenfuss{border-color:#3a5264!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-ausgabe{background:#203545!important;border-color:#3c617b!important}
+/* Seit die Vorlegen-Gruppe in der Kopfleiste rahmenlos ist, darf ihr die Admin-Panel-Dunkelregel
+   keine Flaeche mehr geben - sonst klebte ein dunkler Kasten ohne Innenabstand um die Knoepfe. */
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-kopfleiste .ds-ausgabe{background:none!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .ds-ausgabetitel{color:#a9bdcb!important}

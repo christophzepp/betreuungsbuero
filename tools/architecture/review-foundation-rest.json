@@ -1,0 +1,56 @@
+{
+  "units": [
+    {
+      "id": 370,
+      "purpose": "AP09/AP18/AP19/AP28: Getrennte Objektspeicher, gemeinsame Referenzprüfung und historische Verknüpfungen",
+      "files": ["ops/backup/document-references.ts", "ops/backup/document-links.ts"]
+    },
+    {
+      "id": 371,
+      "purpose": "AP09/AP18/AP19/AP28: Lesende Betreibervorschau und Gegenproben mit isoliertem PostgreSQL",
+      "files": ["ops/backup/document-preview.ts", "tests/ap09-document-preview.test.ts"]
+    },
+    {
+      "id": 276,
+      "purpose": "AP00: syntaxgestützter Altzugriff, Zielverträge und vollständige Anforderungs-Prüfzuordnung",
+      "files": [
+        "tools/architecture/legacy-access.ts",
+        "tools/architecture/inventory.ts",
+        "tools/architecture/inventory-map.json",
+        "tests/architecture/inventory.test.ts"
+      ]
+    },
+    {
+      "id": 277,
+      "purpose": "AP02/AP09/AP28: authentifizierter Dateikatalog, PostgreSQL-Werkzeuge und referenzierte Dokument-/PDF-Integrität",
+      "files": [
+        "ops/backup/files.ts",
+        "ops/backup/postgres.ts",
+        "ops/backup/references.ts"
+      ]
+    },
+    {
+      "id": 278,
+      "purpose": "AP02/AP09/AP28: gemeinsame Sicherung, leeres Restoreziel, Quarantäne und Gegenprüfungen",
+      "files": [
+        "ops/backup/snapshot.ts",
+        "ops/restore/restore.ts",
+        "ops/restore/gate.ts",
+        "ops/backup-main.ts",
+        "tests/ap02-09-backup.test.ts"
+      ]
+    },
+    {
+      "id": 279,
+      "purpose": "AP01/AP04: plattformunabhängiger npm-Aufruf und isolierte Linux-Prüfumgebung",
+      "files": [
+        "tools/build/npm.ts",
+        "ops/ci/Dockerfile",
+        "tools/build/snapshot.ts",
+        "tools/architecture/review-foundation-rest.json",
+        "ops/ci/postgres-linux.sh",
+        "ops/ci/postgres-windows.ps1"
+      ]
+    }
+  ]
+}

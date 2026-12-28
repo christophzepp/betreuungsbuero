@@ -1,0 +1,7 @@
+# Mitteilung über den Tod auf der Originalseite
+
+Unter **PDF-Ausgaben** den zusätzlichen Vordruck **Mitteilung über den Tod – Originalpositionen** auswählen. Vierzehn ausdrücklich eingegebene Angaben umfassen die elf erhaltenen historischen Feldzuordnungen sowie die bisher fehlenden Absenderzeilen für Postleitzahl/Ort, Mobiltelefon und E-Mail. Personenangaben, Todestag, Anschriften und Gerichtsdaten werden nicht abgeleitet. Die feste Vorlage bleibt genau eine Seite; es entsteht keine Anlage.
+
+Der ursprüngliche Vordruck mit angehängten Angaben bleibt separat verfügbar. Die zusätzliche Direktfassung verwendet ausschließlich die durch Prüfsummen festgelegte Originaldatei und die historischen JSON-Koordinaten. Fehlende Werte bleiben leer. Nicht zugeordnete Angaben, ungültige Daten, nicht darstellbare Schriftzeichen oder zu lange Texte brechen die Erstellung ab. Werte werden nicht still gekürzt. Die gesonderte Namenswiedergabe beziehungsweise ein ausdrücklich gewähltes Unterschriftsbild steht oberhalb der ursprünglichen Unterschriftszeile.
+
+Der Vordruck enthält feste Aussagen über beigefügte Unterlagen. Die Ausgabe selbst prüft keine Anlagen und versendet nichts; der erhaltene Formulartext und seine Angaben sind vor Verwendung wie andere Vordrucke zu prüfen. Die technische Positionierung ersetzt keine unabhängige fachliche oder rechtliche Abnahme. Ungeklärte Vordruckrechte bleiben Teil der gesonderten Rechteklärung.

@@ -1,0 +1,7 @@
+
+.finance-status-bar{margin:0 0 10px;padding:7px 12px;border-radius:8px;font-size:12.5px;background:#eef4fb;border:1px solid #d3e2f2;color:#245b8c;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.finance-status-bar .fin-busy{display:inline-flex;align-items:center;gap:7px}
+.finance-status-bar .fin-busy::before{content:'';width:12px;height:12px;border:2px solid #b9d3ec;border-top-color:#245b8c;border-radius:50%;display:inline-block;animation:finspin .8s linear infinite;flex:0 0 auto}
+@keyframes finspin{to{transform:rotate(360deg)}}
+.finance-detail-view.fin-locked .finance-detail-table-wrap,.finance-detail-view.fin-locked .button-row,.finance-detail-view.fin-locked .finance-filter-row,.finance-detail-view.fin-locked .finance-upload-zone{opacity:.55;pointer-events:none}
+.finance-edit-input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:12.5px;font-family:inherit}

@@ -1,0 +1,12 @@
+
+.mw-lockbanner{position:fixed;top:0;left:0;right:0;z-index:2147483000;display:none;align-items:center;gap:12px;background:linear-gradient(90deg,#8a2b25,#a8352d);color:#fff;padding:9px 16px;font-size:13px;line-height:1.4;box-shadow:0 2px 12px rgba(0,0,0,.28);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+.mw-lockbanner .mw-ico{font-size:17px;flex:0 0 auto}
+.mw-lockbanner .mw-txt{flex:1;min-width:0}
+.mw-lockbanner .mw-take{flex:0 0 auto;background:#fff;color:#8a2b25;border:none;border-radius:8px;padding:6px 13px;font-weight:700;cursor:pointer;font-size:12.5px}
+.mw-lockbanner .mw-take:hover{background:#ffe9e7}
+.mw-reload{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2147483000;display:none;align-items:center;gap:10px;background:#1f4e78;color:#fff;padding:9px 15px;border-radius:11px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:13px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+.mw-reload button{background:#fff;color:#1f4e78;border:none;border-radius:7px;padding:5px 11px;font-weight:700;cursor:pointer}
+.mw-reload .mw-x{background:transparent;color:#cfe0ee;font-size:17px;line-height:1;padding:0 2px}
+@keyframes mwPulse{50%{opacity:.35}}
+.mw-presence{position:fixed;left:14px;bottom:14px;z-index:2147482000;display:none;align-items:center;gap:8px;background:#eaf2f8;border:1px solid #bdd0df;color:#1f4e78;border-radius:999px;padding:6px 13px;font-size:12px;font-weight:600;box-shadow:0 6px 18px rgba(15,42,63,.18);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+.mw-presence .dot{width:8px;height:8px;border-radius:999px;background:#237a3b;animation:mwPulse 1.6s ease-in-out infinite;flex:0 0 auto}

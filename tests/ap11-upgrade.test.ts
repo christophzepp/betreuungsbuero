@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {fixture,caseId,originalData} from '../tools/test-lab/fixture.ts';
+import {migrationTarget} from '../tools/test-lab/migration-fixture.ts';
+import {jobQueue} from '@betreuungsbuero/persistence/jobs';
+import {reportJobs} from '@betreuungsbuero/persistence/report-jobs';
+test('AP11: additive upgrade preserves pending legacy modular jobs and fences PDF completion against the parent lease',{timeout:30000},async t=>{
+  const db=await fixture(),target=await migrationTarget(db.pool,db.adminOptions);t.after(async()=>{await target.close();await db.close();});
+  const sql=async(name:string)=>target.pool.query(await readFile(new URL('../packages/persistence/'+name,import.meta.url),'utf8'));
+  await sql('schema.sql');await sql('mutation-outbox.sql');await target.pool.query('INSERT INTO poc_cases(id,title,data) VALUES($1,$2,$3)',[caseId,'Synthetic upgrade',originalData]);
+  const mutation=randomUUID(),report=randomUUID();await target.pool.query('INSERT INTO poc_receipts(actor,mutation_id,case_id,fingerprint,receipt,operation) VALUES($1,$2,$3,$4,$5,$6)',['editor',mutation,caseId,'a'.repeat(64),{status:'committed',caseId,mutationId:mutation},'test']);
+  await target.pool.query('INSERT INTO poc_outbox(actor,mutation_id,event_type,payload) VALUES($1,$2,$3,$4)',['editor',mutation,'health.note.changed',{caseId,revision:2}]);
+  await target.pool.query('INSERT INTO poc_report_exports(id,case_id,fingerprint,snapshot,recipe) VALUES($1,$2,$3,$4,$5)',[report,caseId,'b'.repeat(64),{},'test-recipe']);
+  await sql('jobs.sql');await sql('events.sql');assert.equal((await target.pool.query('SELECT count(*)::int n FROM poc_jobs')).rows[0].n,2);assert.equal((await target.pool.query('SELECT count(*)::int n FROM poc_events')).rows[0].n,1);
+  const q=jobQueue(target.pool),parent=await q.claim(3000);assert.equal(parent?.kind,'pdf');const reports=reportJobs(target.pool,3000,report,parent!),child=await reports.claim();assert.ok(child);
+  await target.pool.query("UPDATE poc_jobs SET lease_until=clock_timestamp()-interval '1 second' WHERE id=$1",[parent!.id]);
+  assert.equal(await reports.finish(report,child.token,{sha256:'must-not-publish'}),false);assert.equal((await target.pool.query('SELECT status FROM poc_report_exports WHERE id=$1',[report])).rows[0].status,'pending');
+  const next=await q.claim(3000);assert.ok(next);assert.equal(await q.finish(parent!,'stale-result'),false);
+});

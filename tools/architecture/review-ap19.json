@@ -1,0 +1,105 @@
+{
+  "units": [
+    {
+      "id": 221,
+      "purpose": "AP19: Verträge und Datei-API",
+      "files": [
+        "packages/contracts/files.ts",
+        "packages/contracts/file-api.ts"
+      ]
+    },
+    {
+      "id": 222,
+      "purpose": "AP19: Revisionsgesicherter Katalog, Ordner und Datenbankgrenzen",
+      "files": [
+        "packages/persistence/files.sql",
+        "packages/persistence/file-validate.sql",
+        "packages/persistence/files.ts"
+      ]
+    },
+    {
+      "id": 223,
+      "purpose": "AP19: Versionierte Bytes, Streaming und Laufzeitverdrahtung",
+      "files": [
+        "packages/application/files.ts",
+        "packages/application/file-ports.ts",
+        "packages/persistence/file-uploads.sql",
+        "packages/persistence/file-spool.ts",
+        "ops/files-runtime.ts"
+      ]
+    },
+    {
+      "id": 224,
+      "purpose": "AP19: Native Datei-, Vorschau- und Formularadapter",
+      "files": [
+        "apps/web/routes/file-api.ts",
+        "apps/web/routes/file-upload.ts",
+        "apps/web/routes/file-content.ts",
+        "apps/web/routes/files.ts",
+        "apps/web/file-html.ts",
+        "apps/web/file-panels.ts",
+        "apps/web/routes/file-style.ts",
+        "apps/web/file-target.ts"
+      ]
+    },
+    {
+      "id": 225,
+      "purpose": "AP19: Isolierter Editor, lokale OCR und verschlüsselte Entwurfsrettung",
+      "files": [
+        "packages/application/file-html.ts",
+        "apps/web/file-recovery.ts",
+        "apps/web/file-tools.ts",
+        "apps/web/file-analysis.ts",
+        "apps/web/file-analysis-panel.ts",
+        "apps/editor/index.html",
+        "apps/editor/main.js"
+      ]
+    },
+    {
+      "id": 226,
+      "purpose": "AP19: Verifizierte Altdatenprojektion und atomarer Import",
+      "files": [
+        "packages/persistence/file-import-project.ts",
+        "packages/persistence/file-import.ts",
+        "packages/persistence/file-import.sql",
+        "packages/persistence/file-import-cli.ts"
+      ]
+    },
+    {
+      "id": 227,
+      "purpose": "AP19: Ausdrückliche Archiv- und Chatübernahme",
+      "files": [
+        "packages/persistence/file-report.sql",
+        "packages/application/file-chat.ts",
+        "packages/persistence/file-debt-analysis.ts"
+      ]
+    },
+    {
+      "id": 228,
+      "purpose": "AP19: Datei-, Rechte-, Wiederholungs- und Migrationsregression",
+      "files": [
+        "tests/ap19-files.test.ts",
+        "tests/ap19-boundaries.test.ts",
+        "tests/ap19-migration.test.ts"
+      ]
+    },
+    {
+      "id": 229,
+      "purpose": "AP19: Browserabnahme und Prüfeinheiten",
+      "files": [
+        "tests/ap19-files.browser.ts",
+        "tests/ap19-analysis.browser.ts",
+        "tools/architecture/review-ap19.json"
+      ]
+    },
+    {
+      "id": 230,
+      "purpose": "AP19: Gestreamter Ordnerexport und Originalnachweise",
+      "files": [
+        "packages/application/file-zip.ts",
+        "packages/persistence/file-folders.sql",
+        "tests/ap19-collections.test.ts"
+      ]
+    }
+  ]
+}

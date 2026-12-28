@@ -1,0 +1,44 @@
+
+.aipl{font-size:13.5px;color:#24384a}
+.aipl-intro{background:#f2f7fb;border:1px solid #dde8f1;border-radius:9px;padding:9px 12px;margin:0 0 12px;font-size:12.5px;color:#42576a;line-height:1.5}
+.aipl-grp{border:1px solid #e0e7ee;border-radius:10px;margin:0 0 9px;overflow:hidden;background:#fff}
+.aipl-ghead{width:100%;text-align:left;border:none;background:#f6f9fc;padding:11px 14px;font-size:13.5px;font-weight:600;color:#24384a;cursor:pointer;display:flex;align-items:center;gap:8px}
+.aipl-ghead:hover{background:#eef4f9}
+.aipl-ghead small{font-weight:400;color:#93a4b3;margin-left:auto;font-size:11.5px}
+.aipl-chev{font-size:11px;color:#8aa0b2;width:12px;flex:none}
+.aipl-gbody{padding:8px 12px 12px}
+.aipl-item{border:1px solid #e6edf3;border-radius:8px;margin:6px 0;background:#fff}
+.aipl-ihead{width:100%;text-align:left;border:none;background:transparent;padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.aipl-ihead:hover{background:#f6f9fc}
+.aipl-iname{font-weight:500;font-size:13px;color:#24384a;flex:none}
+.aipl-imeta{color:#93a4b3;font-size:11.5px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+.aipl-badge{display:inline-block;background:#e8f0d8;color:#5a7a1e;border:1px solid #cfe0ac;border-radius:20px;font-size:10px;padding:1px 7px;font-weight:600;vertical-align:middle}
+.aipl-ibody{padding:4px 12px 12px;border-top:1px solid #eef3f7}
+.aipl-metarow{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:#5a6b7a;margin:8px 0}
+/* Erklaerzeile unter dem Prompt-Feld: was die Software nach dem editierbaren Teil anhaengt bzw.
+   welche Platzhalter im Text ersetzt werden (Nutzerfrage „sind die Prompts abgeschnitten?"). */
+.aipl-note{margin:6px 0 0;padding:7px 9px;border-left:3px solid #cfdae4;background:#f6f9fc;border-radius:0 5px 5px 0;font-size:11.5px;line-height:1.45;color:#5a6b7a}
+.aipl-note b{color:#41576a}
+.cc2-dark .aipl-note{background:#16202a;border-left-color:#31424f;color:#8ea1b0}
+.cc2-dark .aipl-note b{color:#c3d2de}
+.aipl-metarow b{color:#42576a;font-weight:600}
+.aipl-ta{width:100%;min-height:200px;max-height:440px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;padding:10px 12px;border:1px solid #d3dde6;border-radius:8px;resize:vertical;color:#24384a;background:#fcfdfe;box-sizing:border-box}
+.aipl-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.aipl-btn{font-size:12.5px;padding:7px 13px;border:1px solid #cdd8e2;background:#fff;color:#37506a;border-radius:8px;cursor:pointer}
+.aipl-btn:hover{background:#eef4f9}
+.aipl-btn.primary{background:var(--blue,#2b6cb0);border-color:var(--blue,#2b6cb0);color:#fff}
+.aipl-btn.danger{color:#b5482f;border-color:#e6c4bb}
+.aipl-btn.danger:hover{background:#fbeee9}
+.aiplq-intro{font-size:12px;color:#6a7c8a;margin:2px 2px 10px;line-height:1.5}
+.aiplq-block{border:1px solid #e6edf3;border-radius:8px;padding:9px 11px;margin:7px 0;background:#fff}
+.aiplq-title{font-weight:600;font-size:12.5px;color:#24384a;margin-bottom:6px}
+.aiplq-list{display:flex;flex-direction:column;gap:3px}
+.aiplq-row{display:flex;align-items:center;gap:5px;padding:3px 4px;border-radius:6px}
+.aiplq-row:hover{background:#f6f9fc}
+.aiplq-txt{flex:1;min-width:0;font-size:12.5px;color:#37506a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aiplq-lock{width:24px;text-align:center;opacity:.7;font-size:11px}
+.aipl-mini{width:24px;height:24px;border:1px solid #cdd8e2;background:#fff;border-radius:6px;cursor:pointer;color:#647889;font-size:12px;line-height:1;flex:none;padding:0}
+.aipl-mini:hover{background:#eef4f9}.aipl-mini:disabled{opacity:.35;cursor:default}
+.aipl-mini.danger{color:#b5482f}
+.aiplq-add{display:flex;gap:6px;margin-top:8px}
+.aiplq-add input{flex:1;font-size:12.5px;padding:6px 9px;border:1px solid #d3dde6;border-radius:7px;font-family:inherit}

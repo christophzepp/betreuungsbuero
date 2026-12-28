@@ -1,0 +1,5 @@
+
+/* V1.57.25 – stabile Anlagenänderungen */
+#modalBody[data-v15721-export="1"]>[data-role="attachments"]{
+  overflow-anchor:none;
+}

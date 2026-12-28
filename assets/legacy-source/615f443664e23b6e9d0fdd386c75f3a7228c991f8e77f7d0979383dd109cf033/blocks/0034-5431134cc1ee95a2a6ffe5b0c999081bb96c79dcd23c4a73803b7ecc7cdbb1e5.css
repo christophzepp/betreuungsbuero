@@ -1,0 +1,50 @@
+
+/* Nutzer meldete: uneinheitliches Zeilen-Spacing zwischen den Sidebar-Untermenue-Eintraegen
+   (z.B. Sicherung-Untermenue) und rechte Indikatoren/Sync-Marks, die nicht in einer gemeinsamen
+   Flucht stehen. Root Cause: ".ai-direct-body button" (Basis-Stylesheet, Zeile ~322) setzt
+   "text-align:center!important" OHNE display:flex - das bereits bestehende
+   ".sidebar-bottom button .sync-mark{margin-left:auto}" (Zeile ~6389) funktioniert aber NUR
+   innerhalb eines Flex-Containers; ohne flex rutscht die Sync-Mark einfach direkt hinter das
+   (zentrierte, unterschiedlich lange) Label - je nach Label-Laenge landet die Mark an einer
+   anderen horizontalen Position, statt einheitlich rechtsbuendig. Zusaetzlich standen zwei
+   konkurrierende !important-Margin-Regeln nebeneinander (margin:4px 0 vs. margin-top/bottom:2px),
+   die je nach Selektor-Reihenfolge unterschiedlich gewannen.
+   Fix: EIN konsolidierter, hoeher spezifischer Regelsatz (".sidebar-bottom .ai-direct-body>button",
+   Klasse+Klasse+Element = hoehere Spezifitaet als die aelteren (0,1,1)-Regeln, gewinnt unabhaengig
+   von der Reihenfolge im Stylesheet) - macht diese Buttons zu Flex-Zeilen (Label links, Sync-Mark
+   dank des bereits bestehenden auto-margin jetzt zuverlaessig rechtsbuendig) mit einheitlichem
+   3px-Vertikalabstand. Bewusst der DIREKTE-Kind-Kombinator ">" statt eines allgemeinen
+   Nachfahren-Selektors, damit die zwei kleinen nebeneinander stehenden Links-Buttons in
+   ".ai-provider-links" (zwei Ebenen tiefer, sollen weiterhin zentriert bleiben) unangetastet
+   bleiben. Gilt fuer alle Verschachtelungsebenen (Sicherung, KI-Direktverbindung, sowie die neuen
+   Gruppen Fallverwaltung/Verbindungen, deren Kinder jetzt ebenfalls .ai-direct-body>button sind). */
+.sidebar-bottom .ai-direct-body>button{
+  display:flex!important;
+  align-items:center!important;
+  text-align:left!important;
+  gap:8px;
+  margin:3px 0!important;
+}
+/* Gleicher 3px-Vertikalabstand auch fuer die TOP-LEVEL-Zeilen (einfache Buttons UND die
+   Zusammenfassungszeilen der Dropdowns/Gruppen) - vorher 2px durch die aeltere v163-Regel,
+   minimale aber sichtbare Inkonsistenz zu den jetzt 3px-Verschachtelten. */
+.sidebar-bottom>button,.sidebar-bottom>.ai-direct-menu>summary{
+  margin-top:3px!important;
+  margin-bottom:3px!important;
+}
+/* Die Basis-Regel ".ai-direct-menu{margin-top:7px}" (Zeile ~312) gilt fuer das <details>-Element
+   selbst, nicht nur dessen <summary> - traf bisher NICHT von der vorherigen Regel oben, die nur
+   ">summary" adressiert. Dadurch hatten Fallverwaltung/Kalender/Aufgaben/Einstellungen (alle
+   direkte <details class="ai-direct-menu">-Kinder von .sidebar-bottom) weiterhin einen 7px-Abstand
+   nach oben, waehrend Sicherung dafuer laengst eine eigene 3px-Override hat (".backup-status-menu",
+   Zeile ~315) - sichtbar uneinheitliches Spacing zwischen einfachen Buttons/Sicherung (3px) und den
+   uebrigen Gruppen (7px). Fix: gleiche 3px-Override direkt scope-gleich fuer ALLE top-level
+   .ai-direct-menu-Kinder, damit jede Zeile in .sidebar-bottom denselben Vertikalabstand hat. */
+.sidebar-bottom>.ai-direct-menu,
+/* ... und ebenso die Untermenues INNERHALB einer Gruppe (KI-Direktverbindung u. a. liegen im
+   [data-group-body], sind also keine direkten .sidebar-bottom-Kinder und behielten deshalb
+   die Basis margin-top:7px - unter dem Vorgaenger-Button gab das 10px statt 6px). */
+.sidebar-bottom [data-group-body]>.ai-direct-menu{
+  margin-top:3px!important;
+  margin-bottom:3px!important;
+}

@@ -1,0 +1,22 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AP-03 Geräteprüfung</title>
+<style>body{font:17px/1.5 system-ui;max-width:800px;margin:auto;padding:20px}button,input{font:inherit;margin:8px 0;max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block}</style>
+<h1>AP-03 Geräteprüfung</h1><p>Nur künstliche Prüfdaten. Diese Messung allein bestätigt keine dauerhafte Datensicherheit und keine vollständige Geräteabnahme.</p>
+<label>Gerät und Betriebssystem (ohne Seriennummer)<input id="device" placeholder="z. B. iPhone, iOS-Version"></label>
+<button id="run">Browserfähigkeiten prüfen</button><button id="save" disabled>Prüfbericht herunterladen</button><pre id="result">Noch nicht geprüft.</pre>
+<p>Danach den <a href="/">Formularversuch</a>, die <a href="/aussendienst/#dokumentation">verschlüsselte Dokumentation</a> und den <a href="/faelle/11111111-1111-4111-8111-111111111111/editorversuch">Alt-Editor</a> nach dem Prüfplan bedienen.</p>
+<script>
+let report;
+document.getElementById('run').onclick=async()=>{
+  document.getElementById('run').disabled=true;
+  const result={schemaVersion:1,at:new Date().toISOString(),device:document.getElementById('device').value,userAgent:navigator.userAgent,
+    protocol:location.protocol,secureContext:isSecureContext,serviceWorker:'serviceWorker'in navigator,webCrypto:!!globalThis.crypto?.subtle,
+    filePicker:'showOpenFilePicker'in globalThis,storageRoundtrip:false,persisted:null,storageEstimate:null,errors:[],manualAcceptance:'not-performed'};
+  const name='ap03-capability-'+Date.now();let db,api;
+  try{api=globalThis.indexedDB;if(!api)throw new DOMException('Storage unavailable','NotSupportedError');await new Promise((resolve,reject)=>{const r=api.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('test');r.onerror=()=>reject(r.error);r.onsuccess=()=>{db=r.result;const tx=db.transaction('test','readwrite');tx.objectStore('test').put('synthetic','key');tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error)}});
+    result.storageRoundtrip=await new Promise((resolve,reject)=>{const tx=db.transaction('test','readonly'),r=tx.objectStore('test').get('key');tx.oncomplete=()=>resolve(r.result==='synthetic');tx.onabort=()=>reject(tx.error)});
+  }catch(e){result.errors.push(e.name)}finally{db?.close();try{api?.deleteDatabase(name)}catch(e){result.errors.push(e.name)}}
+  try{result.persisted=await navigator.storage?.persisted()??null;result.storageEstimate=await navigator.storage?.estimate()??null}catch(e){result.errors.push(e.name)}
+  document.getElementById('run').disabled=false;report=result;document.getElementById('result').textContent=JSON.stringify(result,null,2);document.getElementById('save').disabled=false;
+};
+document.getElementById('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ap03-geraetepruefung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+</script></html>

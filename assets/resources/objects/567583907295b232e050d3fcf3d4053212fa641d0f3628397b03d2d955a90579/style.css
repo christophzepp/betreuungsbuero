@@ -1,0 +1,12 @@
+
+.free-attachment-export-panel{margin-top:14px;padding:12px;border:1px solid #cbd8e0;border-radius:10px;background:#f7fafc}
+.free-attachment-export-panel h4{margin:0 0 5px;color:#244f6d;font-size:13px}
+.free-attachment-export-panel p{margin:0 0 9px;color:#667783;font-size:11px;line-height:1.4}
+.free-attachment-export-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.free-attachment-export-option{display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid #d4dfe6;border-radius:8px;background:#fff;cursor:pointer}
+.free-attachment-export-option:has(input:checked){border-color:#2a648b;background:#eef6fa;box-shadow:0 0 0 1px #2a648b20}
+.free-attachment-export-option input{margin-top:2px;accent-color:#2a648b}
+.free-attachment-export-option strong{display:block;color:#294d66;font-size:12px}
+.free-attachment-export-option small{display:block;color:#70808b;font-size:10px;line-height:1.35;margin-top:2px}
+.free-attachment-export-summary{margin-top:8px;font-size:10px;color:#5c6f7c}
+@media(max-width:700px){.free-attachment-export-options{grid-template-columns:1fr}}

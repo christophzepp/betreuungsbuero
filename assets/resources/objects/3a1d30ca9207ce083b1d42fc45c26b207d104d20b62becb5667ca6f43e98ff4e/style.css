@@ -1,0 +1,190 @@
+
+  .v255-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .v255-wide{grid-column:1/-1}.v255-card{border:1px solid #cfdae3;border-radius:12px;background:#fff;padding:14px;box-shadow:0 2px 9px rgba(24,53,78,.05)}
+  .v255-card h3{margin:0 0 11px;color:#1f527d;font-size:15px}.v255-card h4{margin:13px 0 7px;color:#244a69;font-size:13px}
+  .v255-field{display:flex;flex-direction:column;gap:5px;min-width:0}.v255-field label,.v255-label{font-size:12px;font-weight:700;color:#435867}
+  .v255-field input,.v255-field select,.v255-field textarea{width:100%;box-sizing:border-box;border:1px solid #c7d4de;border-radius:8px;background:#fff;color:#172b3c;font:inherit;font-size:13px;padding:8px 10px}
+  .v255-field input,.v255-field select{height:36px}.v255-field textarea{min-height:72px;resize:vertical;line-height:1.4}
+  .housing-shell-v255 .v255-field textarea{height:82px;min-height:72px;max-height:220px}
+  .v255-checks{display:flex;flex-wrap:wrap;gap:8px 13px;padding:9px 10px;border:1px solid #d5e0e8;border-radius:8px;background:#f8fbfd}
+  .v255-checks label{display:flex;align-items:center;gap:5px;font-size:12px;color:#314b60}.v255-checks input{width:auto;height:auto}
+  .v255-note{font-size:11.5px;line-height:1.4;color:#607483}.v255-toolbar{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:12px}
+  .v255-overlay{position:fixed;inset:0;z-index:2147482500;background:rgba(12,28,42,.58);display:flex;align-items:center;justify-content:center;padding:20px}
+  .v255-dialog{width:min(1080px,96vw);max-height:92vh;background:#f5f8fa;border-radius:15px;box-shadow:0 26px 80px rgba(0,0,0,.38);display:flex;flex-direction:column;overflow:hidden}
+  .v255-dialog-head,.v255-dialog-foot{display:flex;align-items:center;gap:10px;padding:13px 17px;background:#fff;border-bottom:1px solid #dbe4ea}.v255-dialog-head h2{margin:0;color:#1f4e78;font-size:18px}.v255-dialog-head button{margin-left:auto}
+  .v255-dialog-body{padding:14px 17px;overflow:auto;min-height:0}.v255-dialog-foot{border-top:1px solid #dbe4ea;border-bottom:0;justify-content:flex-end}
+  .v255-status{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#e7f1f8;color:#24567d;font-size:11px;font-weight:700}
+  #modal:has(.housing-shell-v255) .modal-box{width:min(1760px,calc(100vw - 32px));height:min(1010px,calc(100vh - 32px));max-width:none;max-height:none;padding:0;overflow:hidden;border-radius:8px;display:flex;flex-direction:column}
+  #modal:has(.housing-shell-v255){z-index:50000}
+  /* Das FinCombo-Panel wird am <body> angehaengt. Im Vollbild-Wohnen lag es deshalb mit seinem
+     Basis-z-index 120 hinter dem Modal und war trotz korrekt verdrahteter data-combo-Felder
+     unsichtbar. Nur waehrend dieses Dialogs ueber die Modalebene heben; Login-/Sperroverlays
+     bleiben mit ihren hoeheren Ebenen weiterhin davor. */
+  #modal:has(.housing-shell-v255) ~ .fincombo-panel{z-index:50010}
+  #modal:has(.housing-shell-v255) #modalTitle,#modal:has(.housing-shell-v255)>.modal-box>.modal-actions{display:none}
+  #modal:has(.housing-shell-v255) #modalBody{min-height:0;flex:1;overflow:hidden}
+  .housing-shell-v255{position:relative;height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#173d5a;background:#fff}
+  .housing-header-v255,.housing-footer-v255{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;background:#fff;border-bottom:1px solid #c7d9e7}
+  .housing-footer-v255{justify-content:flex-end;padding:12px 22px;border-top:1px solid #c7d9e7;border-bottom:0}
+  .housing-brand-v255{display:flex;align-items:center;gap:12px;min-width:0}.housing-brand-v255 h2{margin:0;color:#164a76;font-size:24px;line-height:1.2}
+  .housing-brand-icon-v255{flex:0 0 42px;width:42px;height:42px;border:1px solid #bcd3e2;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#17527f;background:#eaf4fa}
+  .housing-brand-icon-v255 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .housing-main-v255{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 22px;background:#f5f8fa}
+  .housing-view-v255{max-width:1500px;margin:0 auto}.housing-view-v255 .v255-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .housing-address-grid-v255{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  .housing-address-grid-v255>.v255-card{min-width:0}
+  .v255-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.v255-card-head h3{margin:0}.v255-card-head .btn{flex:0 0 auto}
+  .v255-card-actions-v255{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.housing-same-v255{padding:7px 10px}
+  :is(.housing-registered-address-card-v255,.housing-current-address-card-v255) .v255-card-head{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .housing-registered-address-card-v255 .v255-card-actions-v255{display:grid;grid-template-columns:minmax(0,1fr);width:100%}.housing-registered-address-card-v255 .v255-card-actions-v255 .btn{width:100%;white-space:nowrap}
+  .housing-current-address-card-v255 .v255-card-actions-v255{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.housing-current-address-card-v255 .v255-card-actions-v255 .btn{white-space:nowrap}
+  .housing-entry-head-v257{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}.housing-entry-head-v257 h3{margin:0}.housing-entry-head-actions-v257{display:flex;align-items:center;gap:8px}.housing-entry-count-v257{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e7f1f8;color:#24567d;font-size:11px;font-weight:800}
+  .housing-entry-list-v257{display:flex;flex-direction:column;gap:8px}.housing-entry-empty-v257{padding:16px 12px;border:1px dashed #c7d4de;border-radius:9px;background:#f8fbfd;color:#607483;font-size:12px;text-align:center}.housing-entry-row-v257{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid #d5e0e8;border-radius:9px;background:#f8fbfd}.housing-entry-content-v257{min-width:0}.housing-entry-summary-v257{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.housing-entry-badge-v257{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#dcebf5;color:#24567d;font-size:11px;font-weight:800}.housing-entry-details-v257{margin-top:5px;color:#425b6d;font-size:12px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.housing-entry-meta-v257{margin-top:4px;color:#718391;font-size:10.5px}.housing-entry-actions-v257{display:flex;align-items:center;gap:6px}.housing-entry-actions-v257 .btn{padding:7px 9px;font-size:11px}.housing-entry-actions-v257 .btn.danger{background:#fff0ef;color:#9f302b;border:1px solid #e4aaa6}
+  .housing-entry-overlay-v257{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,28,42,.58)}.housing-entry-dialog-v257{width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border-radius:13px;background:#f5f8fa;box-shadow:0 22px 70px rgba(0,0,0,.35)}.housing-entry-dialog-head-v257,.housing-entry-dialog-foot-v257{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 17px;background:#fff;border-bottom:1px solid #d5e0e8}.housing-entry-dialog-head-v257 h3{margin:0;color:#1f527d;font-size:17px}.housing-entry-dialog-body-v257{min-height:0;overflow:auto;padding:16px 17px}.housing-entry-dialog-foot-v257{justify-content:flex-end;border-top:1px solid #d5e0e8;border-bottom:0}.housing-entry-supports-v257{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #d5e0e8;border-radius:9px;background:#fff}.housing-entry-supports-v257 label{display:flex;align-items:center;gap:7px;font-size:12px;color:#314b60}.housing-entry-supports-v257 input{width:auto;height:auto}
+  /* ===== Wohnen v260 (Nutzerwunsch 22.08.2026) =====================================
+     Werkzeugzeile mit Fallwechsler, Kennzahlenband, linke Seitenspalte und ein
+     Arbeitsbereich mit Reitern. Der Verlauf ist EINE Zeitleiste mit Filter-Chips
+     statt vier untereinander gestapelter Einzellisten. Optik nach dem Muster der
+     Menues "Wuensche, Ziele & Entscheidungsplanung" und "Banken & Zahlungsverkehr". */
+  .housing-shell-v255{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  .housing-header-v255 .housing-brand-v255 p.housing-sub-v260{margin:3px 0 0;color:#60798d;font-size:12.5px;line-height:1.4;max-width:660px}
+  .housing-head-actions-v260{display:flex;align-items:center;gap:8px;flex:none}
+  .housing-add-select-v260{border:1px solid #17527f;border-radius:7px;background:#17527f;color:#fff;font:inherit;font-size:12.5px;font-weight:700;height:34px;padding:5px 9px;box-sizing:border-box;cursor:pointer}
+  .housing-tools-v260{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 22px;background:#f8fbfd;border-bottom:1px solid #d3e1eb}
+  .housing-tool-label-v260{font-size:11px;font-weight:800;color:#49677d;text-transform:uppercase;letter-spacing:.04em}
+  .housing-tools-v260 select,.housing-tools-v260 input{border:1px solid #b9cede;border-radius:6px;background:#fff;color:#183e59;font:inherit;font-size:12.5px;height:33px;padding:5px 9px;box-sizing:border-box}
+  .housing-case-select-v260{min-width:230px;max-width:340px;font-weight:700;color:#174f7d;border-color:#8fb6d3!important}
+  .housing-search-v260{flex:1;min-width:190px}
+  .housing-count-v260{border:1px solid #bed2e1;background:#eef5f9;color:#164b73;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+  .housing-kpis-v260{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:12px 22px 0;background:#f5f8fa}
+  .housing-kpi-v260{border:1px solid #c7d9e7;border-radius:9px;background:#f4f8fb;padding:9px 11px;min-width:0}
+  .housing-kpi-value-v260{font-size:18px;font-weight:800;color:#174f7d;line-height:1.2;overflow-wrap:anywhere}
+  .housing-kpi-value-v260.ok{color:#34734b}.housing-kpi-value-v260.warn{color:#80600e}.housing-kpi-value-v260.bad{color:#a04438}
+  .housing-kpi-label-v260{font-size:10.5px;color:#60798d;margin-top:2px}
+  .housing-kpi-sub-v260{font-size:10px;color:#8598a7;margin-top:3px;min-height:12px}
+  .housing-layout-v260{display:grid;grid-template-columns:330px minmax(0,1fr);gap:13px;align-items:stretch}
+  .housing-side-v260{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+  .housing-panel-v260{border:1px solid #c7d9e7;border-radius:8px;background:#fff;overflow:hidden;flex:none}
+  .housing-panel-head-v260{min-height:36px;padding:7px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f4f8fb;border-bottom:1px solid #d7e4ed;font-size:12.5px;font-weight:800;color:#204a6b}
+  .housing-panel-head-v260 .btn{padding:4px 9px;font-size:11.5px;min-height:0}
+  .housing-panel-body-v260{padding:10px}
+  .housing-addr-v260{font-size:12.5px;line-height:1.5;color:#294a62;overflow-wrap:anywhere}
+  .housing-addr-title-v260{display:block;font-size:10px;color:#728797;text-transform:uppercase;font-weight:800;letter-spacing:.03em;margin-bottom:2px}
+  .housing-addr-v260+.housing-addr-v260{margin-top:10px;padding-top:10px;border-top:1px solid #e6eef3}
+  .housing-addr-flag-v260{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:10.5px;font-weight:800;color:#34734b;background:#eaf6ec;border-radius:999px;padding:2px 9px}
+  .housing-cost-row-v260{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;padding:4px 0;color:#3a5a72}
+  .housing-cost-row-v260+.housing-cost-row-v260{border-top:1px dashed #e3ecf2}
+  .housing-cost-row-v260 b{font-weight:800;color:#204a6b;white-space:nowrap}
+  .housing-cost-total-v260{margin-top:8px;padding-top:8px;border-top:2px solid #d7e4ed;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .housing-cost-total-v260 span{font-size:11px;font-weight:800;color:#49677d;text-transform:uppercase}
+  .housing-cost-total-v260 b{font-size:17px;font-weight:800;color:#174f7d;white-space:nowrap}
+  .housing-bar-v260{height:9px;border-radius:999px;background:#e6eef3;overflow:hidden;display:flex;margin-top:9px}
+  .housing-bar-v260 i{display:block;height:100%}
+  .housing-bar-key-v260{display:flex;gap:11px;flex-wrap:wrap;margin-top:6px;font-size:10px;color:#60798d}
+  .housing-bar-key-v260 span{display:inline-flex;align-items:center;gap:4px}
+  .housing-bar-dot-v260{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
+  .housing-work-v260{display:grid;grid-template-rows:auto auto minmax(0,1fr);border:1px solid #c7d9e7;border-radius:8px;overflow:hidden;background:#fff;min-width:0;min-height:0}
+  .housing-tabs-v260{display:flex;gap:3px;overflow-x:auto;padding:8px 12px 0;background:#f5f9fb;border-bottom:1px solid #d3e1eb}
+  .housing-tab-v260{white-space:nowrap;border:0;border-bottom:3px solid transparent;background:transparent;color:#557186;padding:8px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .housing-tab-v260[aria-selected="true"]{color:#174f7d;border-bottom-color:#1c638f}
+  .housing-tab-n-v260{display:inline-block;margin-left:6px;background:#e3eef6;color:#2b6187;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800}
+  .housing-tab-v260[aria-selected="true"] .housing-tab-n-v260{background:#1c638f;color:#fff}
+  .housing-subbar-v260{padding:9px 12px;background:#f8fbfd;border-bottom:1px solid #d3e1eb;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .housing-subbar-v260[hidden]{display:none}
+  .housing-subbar-spacer-v260{flex:1;min-width:8px}
+  .housing-subbar-note-v260{font-size:11.5px;color:#60798d}
+  .housing-chip-v260{border:1px solid #c7d9e6;background:#fff;color:#2b6187;border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .housing-chip-v260:hover{background:#eef6fa}
+  .housing-chip-v260[aria-pressed="true"]{background:#17527f;border-color:#17527f;color:#fff}
+  .housing-chip-n-v260{font-size:10px;opacity:.85}
+  .housing-pane-v260{min-height:0;padding:12px 14px}
+  .housing-pane-v260[hidden]{display:none}
+  .housing-tl-v260{position:relative;padding-left:22px}
+  .housing-tl-v260:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:#d8e5ee}
+  .housing-tl-year-v260{margin:2px 0 9px -22px;padding-left:22px;font-size:11px;font-weight:800;color:#7b8f9e;letter-spacing:.05em}
+  .housing-ev-v260{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 11px;border:1px solid #cadce8;border-radius:8px;background:#fff;margin-bottom:9px}
+  .housing-ev-v260:hover{border-color:#73a7c8;background:#f7fbfd}
+  .housing-ev-v260:before{content:"";position:absolute;left:-19px;top:19px;width:9px;height:9px;border-radius:50%;background:#4c88ad;border:2px solid #fff;box-shadow:0 0 0 1px #cadce8}
+  .housing-ev-v260.laufend-v260:before{background:#3a8c70}
+  .housing-ev-icon-v260{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#eaf4fa;color:#19618d}
+  .housing-ev-icon-v260 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .housing-ev-icon-v260.security{background:#eef7ef;color:#3d7a54}
+  .housing-ev-icon-v260.accessibility{background:#eaf2fb;color:#3b5f96}
+  .housing-ev-icon-v260.problems{background:#fff0ed;color:#a65045}
+  .housing-ev-icon-v260.support{background:#f4eefb;color:#72519b}
+  .housing-ev-body-v260{min-width:0}
+  .housing-ev-body-v260 h4{margin:0;font-size:13px;line-height:1.25;color:#173f5d}
+  .housing-ev-text-v260{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:#5d7589;white-space:pre-wrap;overflow-wrap:anywhere}
+  .housing-ev-when-v260{font-size:10.5px;color:#6a8090;white-space:nowrap;text-align:right;line-height:1.5}
+  .housing-ev-when-v260 b{display:block;color:#2b5673;font-size:11px}
+  .housing-tags-v260{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .housing-tag-v260{border-radius:999px;background:#e8f2f8;color:#225c82;padding:2px 8px;font-size:9.5px;font-weight:800;white-space:nowrap}
+  .housing-tag-v260.ok{background:#eaf6ec;color:#34734b}
+  .housing-tag-v260.warn{background:#fff3d5;color:#80600e}
+  .housing-tag-v260.bad{background:#ffebe8;color:#a04438}
+  .housing-tag-v260.violet{background:#f1eafa;color:#6b4b92}
+  .housing-tag-v260.grey{background:#eef1f4;color:#66757f}
+  .housing-ev-actions-v260{grid-column:1/-1;display:none;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed #e0e9ef;flex-wrap:wrap}
+  .housing-ev-v260:hover .housing-ev-actions-v260,.housing-ev-v260:focus-within .housing-ev-actions-v260{display:flex}
+  @media(hover:none){.housing-ev-actions-v260{display:flex}}
+  .housing-ev-actions-v260 .btn{padding:5px 9px;font-size:11px;min-height:0}
+  .housing-empty-v260{padding:26px 14px;border:1px dashed #c7d4de;border-radius:9px;background:#f8fbfd;color:#607483;font-size:12.5px;text-align:center}
+  @media(min-width:1001px){
+    .housing-main-v255{overflow:hidden}
+    .housing-view-v255{height:100%;min-height:0;display:flex;flex-direction:column}
+    .housing-layout-v260{flex:1;min-height:0}
+    .housing-side-v260{overflow:auto;padding-right:2px}
+    .housing-pane-v260{overflow:auto}
+  }
+  @media(max-width:1180px){.housing-kpis-v260{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:1000px){.housing-layout-v260{grid-template-columns:1fr}}
+  @media(max-width:760px){
+    .housing-tools-v260,.housing-kpis-v260{padding-left:8px;padding-right:8px}
+    .housing-kpis-v260{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .housing-case-select-v260,.housing-search-v260{min-width:0;width:100%;max-width:none}
+    .housing-head-actions-v260{width:100%}.housing-add-select-v260{width:100%}
+    .housing-header-v255{align-items:flex-start;flex-direction:column;gap:9px}
+    .housing-ev-v260{grid-template-columns:32px minmax(0,1fr)}
+    .housing-ev-when-v260{grid-column:1/-1;text-align:left;margin-top:6px;white-space:normal}
+    .housing-ev-when-v260 b{display:inline;margin-right:6px}
+    /* Nutzerwunsch 30.08.2026 (Telefon): Bearbeiten/Löschen stehen dauerhaft an jeder Karte.
+       Bisher erschienen sie nur beim Zeigen bzw. Antippen (@media(hover:none) greift nicht,
+       wenn am Schreibtisch mit Telefon-Kennung geprüft wird) - damit waren die einzigen
+       beiden Aktionen der Zeitleiste auf dem Telefon praktisch unsichtbar. */
+    .housing-ev-actions-v260{display:flex;margin-top:9px;padding-top:9px}
+    .housing-ev-actions-v260 .btn{flex:1;justify-content:center;min-height:40px;font-size:12px;padding:8px 10px}
+  }
+  html[data-theme="dark"] .housing-tools-v260{background:var(--cfdm-head,#182733)!important;border-color:var(--cfdm-line,#385064)!important}
+  html[data-theme="dark"] .housing-kpis-v260{background:var(--cfdm-bg,#101820)!important}
+  html[data-theme="dark"] .housing-tool-label-v260,html[data-theme="dark"] .housing-subbar-note-v260,html[data-theme="dark"] .housing-kpi-label-v260,html[data-theme="dark"] .housing-kpi-sub-v260,html[data-theme="dark"] .housing-bar-key-v260,html[data-theme="dark"] .housing-tl-year-v260,html[data-theme="dark"] .housing-ev-when-v260{color:#a9bdcb!important}
+  html[data-theme="dark"] :is(.housing-kpi-v260,.housing-panel-v260,.housing-work-v260,.housing-ev-v260,.housing-empty-v260){background:var(--cfdm-panel,#192834)!important;border-color:var(--cfdm-line,#385064)!important;color:var(--cfdm-text,#edf5fa)!important}
+  html[data-theme="dark"] :is(.housing-panel-head-v260,.housing-tabs-v260,.housing-subbar-v260){background:var(--cfdm-head,#182733)!important;border-color:var(--cfdm-line,#385064)!important;color:var(--cfdm-text,#edf5fa)!important}
+  html[data-theme="dark"] :is(.housing-kpi-value-v260,.housing-panel-head-v260,.housing-ev-body-v260 h4,.housing-cost-total-v260 b,.housing-cost-row-v260 b,.housing-addr-v260){color:#cfe4f4!important}
+  html[data-theme="dark"] .housing-kpi-value-v260.ok{color:#8fd6a4!important}html[data-theme="dark"] .housing-kpi-value-v260.warn{color:#e9bd72!important}html[data-theme="dark"] .housing-kpi-value-v260.bad{color:#ff9d94!important}
+  html[data-theme="dark"] :is(.housing-ev-text-v260,.housing-addr-title-v260,.housing-cost-row-v260){color:#b9cbd8!important}
+  html[data-theme="dark"] .housing-tab-v260{color:#9db0be!important}
+  html[data-theme="dark"] .housing-tab-v260[aria-selected="true"]{color:#8fbce4!important;border-bottom-color:#4d9bd0!important}
+  html[data-theme="dark"] .housing-chip-v260{background:#13212b!important;border-color:var(--cfdm-line,#385064)!important;color:#a9cce9!important}
+  html[data-theme="dark"] .housing-chip-v260[aria-pressed="true"]{background:#3d82b5!important;border-color:#3d82b5!important;color:#fff!important}
+  html[data-theme="dark"] .housing-tag-v260{background:#223a4f!important;color:#a9cce9!important}
+  html[data-theme="dark"] .housing-tag-v260.ok{background:#1d3a27!important;color:#8fd6a4!important}
+  html[data-theme="dark"] .housing-tag-v260.warn{background:#3c2f13!important;color:#e9bd72!important}
+  html[data-theme="dark"] .housing-tag-v260.bad{background:#46201d!important;color:#ff9d94!important}
+  html[data-theme="dark"] .housing-tag-v260.violet{background:#322b4b!important;color:#cabfe9!important}
+  html[data-theme="dark"] .housing-tag-v260.grey{background:#243442!important;color:#9db0be!important}
+  html[data-theme="dark"] .housing-addr-flag-v260{background:#1d3a27!important;color:#8fd6a4!important}
+  html[data-theme="dark"] .housing-bar-v260{background:#243442!important}
+  html[data-theme="dark"] :is(.housing-tools-v260 select,.housing-tools-v260 input){background:#101c25!important;color:var(--cfdm-text,#edf5fa)!important;border-color:#516b7d!important}
+  html[data-theme="dark"] .housing-tl-v260:before{background:#35495a!important}
+  html[data-theme="dark"] .housing-ev-v260:before{border-color:var(--cfdm-panel,#192834)!important}
+  html[data-theme="dark"] .housing-shell-v255{background:var(--cfdm-bg,#101820)!important;color:var(--cfdm-text,#edf5fa)!important}
+  html[data-theme="dark"] :is(.housing-header-v255,.housing-footer-v255){background:var(--cfdm-head,#182733)!important;border-color:var(--cfdm-line,#385064)!important}
+  html[data-theme="dark"] .housing-main-v255{background:var(--cfdm-bg,#101820)!important}
+  html[data-theme="dark"] .housing-view-v255 :is(.v255-card,.v255-checks){background:var(--cfdm-panel,#192834)!important;color:var(--cfdm-text,#edf5fa)!important;border-color:var(--cfdm-line,#385064)!important}
+  html[data-theme="dark"] .housing-view-v255 :is(input,select,textarea){background:#101c25!important;color:var(--cfdm-text,#edf5fa)!important;border-color:#516b7d!important}
+  html[data-theme="dark"] :is(.housing-entry-row-v257,.housing-entry-empty-v257,.housing-entry-supports-v257){background:#13212b!important;color:var(--cfdm-text,#edf5fa)!important;border-color:var(--cfdm-line,#385064)!important}html[data-theme="dark"] .housing-entry-details-v257{color:#d3e1e9!important}html[data-theme="dark"] :is(.housing-entry-dialog-v257,.housing-entry-dialog-body-v257){background:var(--cfdm-bg,#101820)!important}html[data-theme="dark"] :is(.housing-entry-dialog-head-v257,.housing-entry-dialog-foot-v257){background:var(--cfdm-head,#182733)!important;border-color:var(--cfdm-line,#385064)!important}
+  .source-housing{background:#487a59}.source-planningProfile{background:#556d9c}.source-social{background:#7a5b8d}.source-contactProfile{background:#8b5a45}.source-documentation{background:#65717b}.source-benefit{background:#3e7771}
+  @media(max-width:1000px){.housing-address-grid-v255{grid-template-columns:1fr}.housing-view-v255 .v255-grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.v255-card-head{align-items:stretch;flex-direction:column}.v255-card-actions-v255,.housing-current-address-card-v255 .v255-card-actions-v255{display:grid;grid-template-columns:1fr}.v255-card-head .btn{width:100%}.housing-entry-head-v257{align-items:stretch;flex-direction:column}.housing-entry-head-actions-v257{display:grid;grid-template-columns:auto minmax(0,1fr)}.housing-entry-row-v257{grid-template-columns:1fr}.housing-entry-actions-v257{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.housing-entry-actions-v257 .btn{min-height:44px}.housing-entry-supports-v257{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.v255-grid,.housing-view-v255 .v255-grid-3{grid-template-columns:1fr}.v255-wide{grid-column:auto}.v255-overlay{padding:0}.v255-dialog{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.v255-dialog-body{padding:11px}#modal:has(.housing-shell-v255){padding:0!important}#modal:has(.housing-shell-v255) .modal-box{width:100vw;height:100vh;border-radius:0}.housing-header-v255{padding:12px}.housing-brand-v255 h2{font-size:19px}.housing-main-v255{padding:8px}.housing-footer-v255{padding:8px 10px}.housing-view-v255{padding-bottom:20px}}
+  

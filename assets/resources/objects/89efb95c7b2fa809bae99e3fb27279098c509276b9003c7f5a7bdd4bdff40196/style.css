@@ -1,0 +1,14 @@
+
+/* V1.57.26 – Exportdialog ohne sichtbare Layoutsprünge */
+#modal.v15726-export-opening .modal-box{visibility:hidden!important}
+#modal.v15726-export-updating .modal-box{
+  overflow-y:scroll!important;
+  scrollbar-gutter:stable both-edges!important;
+  overflow-anchor:none!important;
+  contain:layout paint;
+}
+#modal:has(#modalBody[data-v15721-export="1"]) .modal-box{
+  overflow-y:scroll!important;
+  scrollbar-gutter:stable both-edges!important;
+  overflow-anchor:none!important;
+}

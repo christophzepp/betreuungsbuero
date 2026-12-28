@@ -1,0 +1,389 @@
+
+/* Phase 7 (Kalender + Aufgabenverwaltung, Plan Abschnitt AB): schlanke Monatsraster-/Agenda-Optik,
+   bewusst im gleichen zurueckhaltenden Stil wie die uebrigen .ai-direct-body-Dropdown-Inhalte
+   gehalten (keine grossen Buttons, siehe Nutzerwunsch "saubere, professionelle Layouts"). */
+.calmini-header{font-size:12.5px;font-weight:700;color:var(--muted);margin:6px 0 4px;text-transform:capitalize}
+.calmini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px}
+.calmini-weekdays{margin-bottom:4px}
+.calmini-weekday{font-size:10px;color:var(--muted);text-align:center;font-weight:700}
+.calmini-cell{font-size:11.5px;text-align:center;padding:4px 0;border-radius:5px;color:var(--ink);position:relative}
+.calmini-empty{visibility:hidden}
+.calmini-today{background:var(--blue);color:#fff;font-weight:700}
+/* Tage mit Terminen: kleiner Punkt unter der Zahl (klassisches Kalender-Muster, deutlich besser
+   erkennbar als die fruehere duenne Unterstreichung). */
+/* Punkt bewusst in den Zwischenraum ZWISCHEN die beiden Zahlenreihen gesetzt (bottom negativ,
+   sitzt im 2px-Grid-Gap + oberen Padding-Bereich der Folgezeile) - Nutzerwunsch: mittig zwischen
+   den Zahlen statt direkt an der Zahl klebend. overflow der Zelle ist sichtbar. */
+.calmini-has-events:not(.calmini-today)::after{content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--blue)}
+.calmini-has-frist:not(.calmini-today)::after{background:#c0392b!important}
+.calmini-today-label{font-size:12px;font-weight:700;margin-bottom:4px}
+.calmini-agenda{margin:4px 0 8px}
+.calmini-agenda-row{font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.calmini-agenda-row:last-child{border-bottom:none}
+.calmini-agenda-empty{font-size:12px;color:var(--muted);padding:8px 10px;text-align:left}
+/* Die .calmini-*-Klassen werden ausschliesslich fuer das Sidebar-Mini-Kalenderwidget genutzt
+   (calendarMonthGridHTML) - `.sidebar{background:#163952;color:#fff}` ist aber ein dunkler
+   Hintergrund, waehrend .calmini-cell/.calmini-weekday/.calmini-header var(--ink)/var(--muted)
+   nutzen (fuer HELLE Hintergruende gedacht, siehe :root) - dunkler Text auf dunklem Grund war
+   praktisch unlesbar (Nutzerfeedback). Scoped Override mit hellen, zum Sidebar-Farbschema
+   passenden Farben (gleiche Palette wie ".ai-direct-body label{color:#bdd3e2}"). */
+.sidebar .calmini-header{color:#bdd3e2}
+.sidebar .calmini-cell{color:#eaf3fb}
+.sidebar .calmini-cell.calmini-weekday{color:#8fa8bd}
+/* Heute-Hervorhebung bleibt die gute solide Blaufuellung der Basisregel (.calmini-today). Tage mit
+   Terminen bekommen im dunklen Sidebar-Kontext einen HELLEN, gut sichtbaren Punkt. */
+.sidebar .calmini-has-events:not(.calmini-today)::after{background:#8fc4ff}
+.sidebar .calmini-has-frist:not(.calmini-today)::after{background:#ff6a5c!important}
+.calmini-agenda-row.calmini-agenda-clickable{cursor:pointer;transition:background .12s ease;border-radius:5px;padding-left:6px;padding-right:6px;margin:0 -6px}
+/* Termin-/Aufgabenformular: einheitliche Feldhoehe fuer Inputs UND Selects (native Selects rendern
+   sonst trotz identischem Padding etwas niedriger als Text-Inputs - gleicher Grund wie bei
+   .mileage-form/.admin-shell). Textarea (Notiz) bewusst ausgenommen (waechst mit). */
+.cal-form-grid .review-field input:not([type=checkbox]),.cal-form-grid .review-field select{height:38px;box-sizing:border-box}
+.cal-form-grid .review-field.cal-recur-details input{height:38px}
+/* Ganztaegig kompakt: eigene schmale Zeile statt eines fast leeren halben Feldes (Nutzerwunsch
+   "platzsparender"). Checkbox + Label auf einer Linie, geringe Hoehe. */
+.cal-allday-field{margin-bottom:7px}
+.cal-allday-field .cal-allday-label{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;color:var(--ink);background:#f2f6fa;border:1px solid #d5e0e8;border-radius:6px;padding:8px 10px;cursor:pointer}
+.cal-allday-field .cal-allday-label input[type=checkbox]{width:16px;height:16px;margin:0;flex:0 0 auto}
+.calmini-agenda-row.calmini-agenda-clickable:hover{background:rgba(255,255,255,.08)}
+.case-ref-chip{display:inline-flex;align-items:center;max-width:220px;padding:1px 7px;border-radius:999px;background:#eaf2f8;color:#1f4e78;font-size:11px;font-weight:700;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:baseline}
+.case-ref-line{display:flex;align-items:center;gap:5px;min-width:0;color:#2c5a8c;font-size:11.5px;line-height:1.35}
+.case-ref-line span{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.case-ref-line strong{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calmini-case{display:block;margin-top:2px;color:#8fa8bd;font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todomini-list-wrap .todomini-row.has-case-context{align-items:flex-start}
+.todomini-main{flex:1;min-width:0;display:flex;flex-direction:column}.fr-mini-row{cursor:pointer}.fr-mini-sub{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:3px}.fr-mini-sub .case-ref-line{margin:0}
+.todomini-mainline{display:flex;align-items:center;gap:8px;min-width:0}
+.todomini-mainline .todomini-title{flex:1}
+.sidebar .case-ref-chip{background:rgba(143,196,255,.18);color:#cfe6fa}
+.sidebar .case-ref-line{color:#cfe6fa}
+.sidebar .case-ref-line span,.sidebar .calmini-case{color:#8fa8bd}
+/* Aufgaben-Mini-Widget "Pro" (Nutzerfeedback: "insgesamt ist das Aufklappmenü nicht gut gestaltet")
+   - echtes umrandetes Listenfeld statt loser Zeilen, Prioritaets-Badge je Zeile, klarere Typografie
+   (fetter Titel, kleineres/gedaempftes Faelligkeitsdatum), dezenter Hover. Analog zum bereits
+   ueberarbeiteten Kalender-Monatsraster (Plan Abschnitt AG). */
+.todomini-summary{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.todomini-badge{font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--chip-bg,#eef2f5);color:var(--muted)}
+.todomini-badge-overdue{background:#fdeceb;color:#a4342b}
+.todomini-list-wrap{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+/* ".ai-direct-body label{display:block;...}" (Zeile ~321, Spezifitaet 0,1,1) schlug bisher die
+   einfache Klassenregel ".todomini-row{display:flex}" (0,1,0) - die Zeile blieb dadurch faktisch
+   ein Block-Element, Prioritaet/Datum standen einfach lose hinter dem Titel statt rechtsbuendig.
+   Fix: ".todomini-list-wrap .todomini-row" hat zwei Klassen (0,2,0) und gewinnt zuverlaessig. */
+.todomini-list-wrap .todomini-row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:7px 9px;border-bottom:1px solid var(--line);transition:background .12s ease}
+.todomini-row:last-child{border-bottom:none}
+.todomini-row:hover{background:var(--blue-soft)}
+.todomini-row input[type="checkbox"]{flex:0 0 auto;margin:0}
+.todomini-title{flex:1;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todomini-prio{flex:0 0 auto;font-size:9px;font-weight:700;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.todomini-prio-high{background:#fdeceb;color:#a4342b}
+.todomini-prio-normal{background:var(--chip-bg,#eef2f5);color:var(--muted)}
+.todomini-prio-low{background:#eaf2f8;color:#2c5a8c}
+.todomini-due{flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.todomini-overdue .todomini-due{color:#a4342b;font-weight:700}
+/* Nutzerfeedback: die Unterstreichung eines Links sollte erst beim Text beginnen, nicht bereits am
+   Icon (Nadel/Laptop) bzw. der Luecke dazwischen - siehe mapsLinkHTML()/onlineLinkHTML(). */
+.cal-icon-link{text-decoration:none}
+.cal-icon-link-icon{text-decoration:none;margin-right:3px}
+.cal-icon-link-text{text-decoration:underline}
+/* .todomini-* rendert an zwei Stellen: hier im dunklen Sidebar-Mini-Widget UND (unveraendert hell)
+   in der vollen Aufgabenliste im #modal - Basisfarben oben bleiben daher fuer HELLE Hintergruende
+   ausgelegt, hier ein scoped Override mit derselben Palette wie beim Kalender-Mini-Widget-Fix. */
+.sidebar .todomini-badge{background:rgba(255,255,255,.12);color:#dbe8f0}
+.sidebar .todomini-badge-overdue{background:rgba(196,90,80,.28);color:#f6c3ba}
+.sidebar .todomini-list-wrap{border-color:rgba(255,255,255,.16)}
+.sidebar .todomini-row{border-color:rgba(255,255,255,.14)}
+.sidebar .todomini-row:hover{background:rgba(255,255,255,.07)}
+/* .todomini-row ist ein <label>-Element - ".ai-direct-body label{color:#bdd3e2}" (Zeile ~321,
+   fuer die kleinen Formular-Labels im Sicherung-/KI-Direktverbindung-Dropdown gedacht) faerbte den
+   Aufgaben-Titel dadurch unbeabsichtigt gedaempft ein, waehrend die Kalender-Eintraege daneben
+   (kein <label>, daher nicht betroffen) reinweiss blieben - sichtbarer Farbbruch zwischen den
+   beiden Mini-Widgets (Nutzerfeedback: "gleiche weiss wie fuer die Kalendereintraege"). */
+.sidebar .todomini-title{color:#fff}
+.sidebar .todomini-due{color:#8fa8bd}
+.sidebar .todomini-overdue .todomini-due{color:#f6c3ba}
+.sidebar .todomini-prio-high{background:rgba(196,90,80,.28);color:#f6c3ba}
+.sidebar .todomini-prio-normal{background:rgba(255,255,255,.12);color:#dbe8f0}
+.sidebar .todomini-prio-low{background:rgba(111,168,216,.25);color:#cfe6fa}
+/* "Vollstaendigen Kalender/Vollstaendige Aufgabenliste oeffnen"-Buttons nutzten bisher ".btn light"
+   (helles Blau-auf-Hellblau, fuer LICHTE Flaechen gedacht - siehe :root) - im dunklen Sidebar-Widget
+   ein Stilbruch zu den uebrigen Menüzeilen (Archiv/Falladministration/...), die alle dem dunklen,
+   transluzenten ".sidebar-bottom button"-Look folgen (Nutzerfeedback: "an den Stil der restlichen
+   Buttons der Menüleiste anpassen"). Eigene Klasse statt ".btn light" selbst umzufaerben, da diese
+   Klasse app-weit auch auf hellen Flaechen verwendet wird. */
+.calmini-open-btn{width:100%;border:1px solid #ffffff2f;border-radius:7px;background:#ffffff0e;color:#fff;padding:9px;font-weight:400;font-size:12.5px;cursor:pointer;transition:background .12s ease}
+.calmini-open-btn:hover{background:#ffffff1c}
+/* Nutzerwunsch: einstellbar, ob die Mini-Widgets nur den aktuell geoeffneten Fall oder alle Termine/
+   Aufgaben zeigen - kompakter Segmented-Control-Look im dunklen Sidebar-Kontext. */
+.mini-scope-toggle{display:flex;gap:4px;margin-bottom:8px;border:1px solid #ffffff2f;border-radius:7px;padding:2px}
+.mini-scope-btn{flex:1;border:none;border-radius:5px;background:transparent;color:#bdd3e2;padding:5px 6px;font-size:11px;cursor:pointer;transition:background .12s ease,color .12s ease}
+.mini-scope-btn:hover{background:#ffffff14}
+.mini-scope-btn.active{background:#ffffff26;color:#fff;font-weight:600}
+/* Terminliste unter der Monatsansicht "Pro" (Nutzerfeedback: "passt noch nicht, gestalte
+   uebersichtlicher und professioneller") - echte Karten mit klar abgesetzter Uhrzeit statt loser
+   Zeilen, analog zum bereits ueberarbeiteten Kalender-Monatsraster (Plan Abschnitt AG). Rendert im
+   HELLEN #modalBody (nicht der dunklen Sidebar) - Basisfarben gelten direkt, kein Scoped-Override
+   noetig wie bei den Mini-Widgets. */
+.calagenda-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.calagenda-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:background .12s ease}
+.calagenda-card:hover{background:var(--blue-soft)}
+.calagenda-time{flex:0 0 auto;min-width:46px;font-size:11.5px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;padding-top:1px;text-align:right}
+.calagenda-body{flex:1;min-width:0}
+.calagenda-title{font-weight:600;color:var(--ink);display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calagenda-meta{margin-top:3px;display:flex;flex-wrap:wrap;gap:12px;font-size:11px}
+.calagenda-case{margin-bottom:3px}
+.todo-full-case{padding-left:23px;margin-top:-1px}
+.caltime-case-prefix{font-weight:800}
+.calagenda-actions{flex:0 0 auto;align-self:center}
+/* Nutzerfeedback: Termindetails oeffneten bisher in einem separaten Bereich OBERHALB der Liste -
+   jetzt ein echtes Akkordeon direkt an der Karte (siehe __calendarToggleAgendaDetail). Leeres
+   .calagenda-detail (eingeklappt) zaehlt dank :empty{display:none} nicht als Flex-Kind von
+   .calagenda-list, sonst wuerde dessen "gap" ungewollt doppelte Abstaende erzeugen. */
+.calagenda-chevron{flex:0 0 auto;align-self:center;color:var(--muted);font-size:11px}
+.calagenda-card.expanded{border-color:var(--blue);background:var(--blue-soft)}
+.calagenda-detail:empty{display:none}
+.calagenda-detail-body{border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:10px 12px}
+/* Nutzerfeedback: der Anlagenbereich (Kalender-/Aufgaben-Formular) wirkte "lieblos" - echter
+   Karten-Rahmen mit Dateisymbol/Trennlinien statt loser Textzeilen, gestrichelter Upload-Button
+   statt eines generischen .btn.light. */
+.attach-box{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.attach-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px;transition:background .12s ease}
+.attach-row:last-child{border-bottom:none}
+.attach-row:hover{background:var(--blue-soft)}
+.attach-icon{flex:0 0 auto;opacity:.65;font-size:13px}
+.attach-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);text-decoration:none}
+.attach-name:hover{text-decoration:underline}
+.attach-size{flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.attach-remove{flex:0 0 auto;border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 5px;border-radius:4px}
+.attach-remove:hover{background:#fdeceb;color:#a4342b}
+.attach-empty{padding:10px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:8px}
+.attach-upload-btn{display:block;margin-top:8px;padding:7px 12px;border:1px dashed #8fa8bd;border-radius:7px;color:var(--blue);font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;transition:background .12s ease}
+.attach-upload-btn:hover{background:var(--blue-soft)}
+/* Nutzerwunsch: Kalendereintraegen soll eine eigene Farbe zugewiesen werden koennen - Palette aus
+   runden Farbkreisen, aktive Auswahl per Ring hervorgehoben (kein Radiobutton-Look, kompakter). */
+.cal-color-picker{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}
+.cal-color-swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.cal-color-swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ink)}
+.todo-full-list{margin-top:8px}
+/* Nutzerfeedback: Reihenfolge Titel (fett) -> Beschreibung (normal) -> Beginn/Faellig/Prioritaet -
+   dafuer echte gestapelte Zeilen statt einer einzigen umbrechenden Flex-Reihe, in der die
+   Beschreibung zufaellig irgendwo zwischen den Metadaten landen konnte. */
+.todo-full-row{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.todo-full-row label{display:flex;align-items:center;gap:7px}
+.todo-full-desc{font-size:12.5px;font-weight:400;color:var(--ink);padding-left:23px;white-space:pre-wrap}
+/* Nutzerfeedback (zweite Runde): Bearbeiten/Loeschen standen linksbuendig auf einer eigenen Zeile,
+   dabei blieb rechts viel ungenutzte Breite - Metadaten und Aktionen teilen sich jetzt EINE Zeile,
+   Metadaten links, Aktionen rechts (space-between), nutzt die volle Zeilenbreite. */
+.todo-full-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-left:23px;margin-top:2px}
+.todo-full-meta{display:flex;flex-wrap:wrap;gap:12px}
+.todo-full-actions,.todo-move-actions,.todo-item-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.todo-full-done{opacity:.55;text-decoration:line-through}
+/* Manuelle Sortierung: Ziehgriff, Move-Pfeile und Drop-Markierung (Nutzerwunsch). */
+.todo-draggable{cursor:grab}
+.todo-drag-handle{color:var(--muted);font-size:15px;line-height:1;cursor:grab;user-select:none;flex:0 0 auto}
+.todo-move-btn{padding:4px 9px;min-width:32px}
+.todo-drop-before{box-shadow:inset 0 3px 0 -1px var(--blue)}
+.todo-drop-after{box-shadow:inset 0 -3px 0 -1px var(--blue)}
+/* Wochen-/Tagesansicht mit Zeitraster + Drag-and-Drop (Nutzerwunsch nach dem ersten Kalender-
+   Ausbau) - Kopf-/Ganztägig-/Raster-Zeilen sind bewusst als drei getrennte Flex-Reihen mit
+   identischer Gutter-Breite (44px) aufgebaut, damit die Tagesspalten aller drei Reihen exakt
+   untereinander stehen, ohne eine komplette CSS-Grid-Konstruktion mit Zeilen-Spannen zu brauchen.
+   Nutzerfeedback (zweite Runde): die drei Reihen standen sichtbar nicht mehr exakt untereinander,
+   weil nur die unterste (.caltime-scroll) einen echten vertikalen Scrollbalken bekommt, sobald das
+   24-Stunden-Raster (1152px) die sichtbare Hoehe (440px) uebersteigt - dieser Balken frisst Breite
+   nur dort, wodurch die Tagesspalten im Raster schmaler wurden als die Tagesspalten im Kopf/der
+   Ganztaegig-Zeile daneben. Behoben ueber __calendarApplyTimeGridScrollbarGutter() (JS, misst die
+   tatsaechliche Balkenbreite und reserviert sie per padding-right auch in Kopf-/Ganztaegig-Zeile) -
+   rein CSS-basiert nicht zuverlaessig loesbar, da die Balkenbreite je nach Betriebssystem/Browser
+   unterschiedlich (und auf macOS oft 0px, ueberlagert) ist. Ausserdem: die bisher doppelte Linie
+   (Ganztaegig-Zeile hatte eine eigene border-bottom UND die Rasterbox darunter eine eigene
+   border-top) durch einen einzigen, gemeinsamen Rahmen um .caltime-wrap ersetzt. */
+.caltime-wrap{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+/* Kopf, Ganztags-Zeile und Stundenraster teilen sich dasselbe Spaltenraster (inline gesetzt, weil
+   die Wochenansicht auf fuenf Tage verkuerzt sein kann). Die Ganztags-Zeile ist ein echtes Grid:
+   ein Mehrtagestermin ist EIN Element ueber mehrere Spalten und behaelt dadurch seine Zeile - vorher
+   stapelte jede Tagesspalte fuer sich und ein Balken rutschte hoch, sobald der Nachbar endete. */
+.caltime-header-row,.caltime-allday-row,.caltime-body{display:grid}
+.caltime-wrap{--caltime-hour:48px;--caltime-from:0}
+.caltime-header-row{border-bottom:1px solid var(--line);background:#f7f9fb}
+.caltime-gutter-spacer{min-width:0;overflow:hidden}
+.caltime-daycol-header{min-width:0;text-align:center;font-size:11.5px;font-weight:700;padding:4px 2px;border-left:1px solid var(--line);color:var(--ink)}
+.caltime-daycol-header.caltime-today{background:var(--blue-soft);color:var(--blue)}
+/* Nutzerfeedback (zweite Runde): die Ganztaegig-Zeile wirkte "schlecht gelayoutet" - zu knapp
+   bemessene Hoehe (22px), Chips ohne Innenabstand klebten am Zeilenrand, das Gutter-Label
+   "Ganztaegig" war bei 44px Breite auf einer Zeile kaum lesbar/abgeschnitten. Mehr Zeilenhoehe,
+   spuerbarer Innenabstand fuer die Chips, Label darf jetzt zweizeilig umbrechen und ist zentriert. */
+.caltime-allday-row{min-height:34px;border-bottom:1px solid var(--line);padding:3px 0}
+/* Die Tagesspalte ist nur noch Untergrund und Drop-Ziel; die Termine liegen als eigene
+   Rasterelemente darueber (und werden beim Ziehen durchlaessig, siehe html.cal-dragging). */
+.caltime-allday-col{grid-row:1/-1;min-width:0;border-left:1px solid var(--line);z-index:0}
+/* Feste Hoehe, nicht aus dem Inhalt abgeleitet: ein Fortsetzungsbalken OHNE Titel (Ansichts-
+   Schalter "Titel in Fortsetzungen wiederholen" aus) hat keinen Inhalt und fiele sonst auf
+   Rahmenhoehe zusammen - er sah dann wie ein duenner Strich aus. */
+.caltime-allday-chip{align-self:center;z-index:2;box-sizing:border-box;height:19px;margin:0 3px;min-width:0;background:var(--blue-soft);color:var(--blue);font-size:11px;line-height:15px;border-radius:4px;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab}
+html.cal-dragging .caltime-allday-chip{pointer-events:none}
+.caltime-scroll{max-height:440px;overflow-y:auto}
+.caltime-gutter{min-width:0}
+.caltime-hour-label{font-size:10px;color:var(--muted);padding-right:4px;box-sizing:border-box;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:flex-end}
+.caltime-daycol{min-width:0;position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent var(--caltime-hour,48px))}
+.caltime-event{position:absolute;left:2px;right:2px;background:var(--blue);color:#fff;border-radius:5px;font-size:10.5px;padding:2px 16px 2px 4px;overflow:hidden;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.2);line-height:1.3}
+.caltime-event-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caltime-event-del{position:absolute;top:1px;right:2px;background:none;border:none;color:#fff;opacity:.75;cursor:pointer;font-size:13px;line-height:1;padding:2px}
+.caltime-event-del:hover{opacity:1}
+/* Nutzerfeedback: beim Ziehen eines Termins fehlte jede sichtbare Rueckmeldung, wo er landen wird -
+   Spalte/Zelle wird beim Drueberziehen hervorgehoben, im Stundenraster zusaetzlich ein "Geist"-
+   Rahmen an der tatsaechlichen Ziel-Uhrzeit (gleiche 15-Minuten-Rundung wie der Drop-Handler selbst,
+   siehe __calDragOverColumn/__calDropOnColumn) mit Uhrzeit-Beschriftung. */
+.caltime-daycol.caltime-dragover{background-color:#1f4e7814}
+.caltime-drop-ghost{position:absolute;left:2px;right:2px;border:2px dashed var(--blue);border-radius:5px;background:#1f4e7822;color:var(--blue);font-size:10px;font-weight:700;text-align:center;padding-top:2px;pointer-events:none;box-sizing:border-box}
+.calgrid-day.cal-dragover,.caltime-allday-col.cal-dragover{background-color:#1f4e7814}
+
+/* Kalender-Werkzeugleiste + Monatsraster "Pro" (Nutzerfeedback: die urspruengliche Umsetzung mit
+   den generischen, großen .btn-Elementen wirkte "grob"/formularartig statt wie ein Kalenderprogramm
+   - eigene, kompaktere Bausteine statt der Standard-Buttons der App). */
+.cal-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+html:not(.solo-boot) #modal:has(.cal-toolbar-main)>.modal-box{width:min(1080px,96vw);height:min(860px,92vh);max-height:92vh}
+.cal-toolbar-main{align-items:center}
+.cal-toolbar-main .cal-toolbar-left{flex:0 1 auto}
+#modalTitle:has(.cal-title-search){display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#modalTitle .cal-title-search{flex:0 1 360px;margin-left:auto;font-weight:400;text-transform:none}
+.cal-toolbar-secondary{margin-bottom:12px;justify-content:flex-start}
+.cal-toolbar-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cal-nav-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.cal-nav-btn:hover{background:var(--blue-soft);border-color:var(--blue)}
+.cal-today-btn{font-size:11.5px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.cal-today-btn:hover{background:var(--blue-soft);border-color:var(--blue)}
+.cal-title{font-size:15px;font-weight:700;color:var(--ink);text-transform:capitalize;margin-left:4px}
+.cal-view-switch{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.cal-view-switch button{border:none;background:#fff;padding:6px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);border-left:1px solid var(--line)}
+.cal-view-switch button:first-child{border-left:none}
+.cal-view-switch button:hover{background:var(--blue-soft)}
+.cal-view-switch button.active{background:var(--blue);color:#fff}
+.cal-filter-select{font-size:12.5px;height:34px;padding:0 8px;box-sizing:border-box;border-radius:6px;border:1px solid var(--line);color:var(--ink);background:#fff;max-width:220px}
+.cal-search-btn.active{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.cal-search-input{height:34px;width:230px;max-width:42vw;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:12.5px;color:var(--ink);box-sizing:border-box}
+.cal-search-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(31,78,120,.12)}
+.cal-search-wrap{height:34px;display:flex;align-items:center;gap:7px;flex:1 1 260px;max-width:380px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--muted);box-sizing:border-box;padding:0 9px}
+.cal-search-wrap:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px rgba(31,78,120,.12)}
+.cal-search-wrap svg{flex:0 0 auto}
+.cal-search-wrap .cal-search-input{border:none;box-shadow:none;height:32px;width:100%;max-width:none;padding:0;font-size:12.5px}
+.cal-search-wrap .cal-search-input:focus{box-shadow:none;border:none}
+.cal-filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}
+.cal-keyword-input{width:180px;max-width:210px}
+.cal-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cal-action-btn{font-size:12px;height:34px;padding:0 10px;box-sizing:border-box;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--blue);font-weight:600;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.cal-action-btn:hover{background:var(--blue-soft)}
+.cal-action-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cal-action-btn.sync-grey{background:#66737f;color:#fff;border-color:#66737f}
+.cal-action-btn.sync-grey:hover{background:#5a6672}
+.cal-action-btn.primary:hover{background:var(--blue2)}
+.cal-ics-menu{position:relative}
+.cal-ics-menu summary{list-style:none}
+.cal-ics-menu summary::-webkit-details-marker{display:none}
+.cal-ics-menu summary:after{content:'▾';font-size:10px;margin-left:6px;color:currentColor}
+.cal-ics-menu[open] summary{background:var(--blue-soft);border-color:var(--blue)}
+.cal-ics-menu-pop{position:absolute;top:39px;left:0;z-index:20;display:flex;flex-direction:column;gap:5px;min-width:142px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 10px 24px rgba(31,78,120,.18)}
+.cal-ics-menu-pop .cal-action-btn{width:100%;justify-content:flex-start}
+.cal-sub-heading{font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.02em}
+.cal-agenda-controls{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 10px}
+.cal-agenda-main{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cal-agenda-scope{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:700}
+.cal-range-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-range-field{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.cal-range-input{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 7px;font-size:12px;color:var(--ink);box-sizing:border-box;background:#fff}
+.cal-range-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(31,78,120,.12)}
+.cal-range-picker-wrap{position:relative}
+.cal-range-pop{position:absolute;left:0;top:35px;z-index:30;width:252px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 12px 28px rgba(31,78,120,.18);padding:9px}
+.cal-range-mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.cal-range-mini-head strong{font-size:12.5px;color:var(--ink);text-transform:capitalize}
+.cal-range-mode{display:flex;gap:5px;margin-bottom:7px}
+.cal-range-mode button{flex:1;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px;cursor:pointer}
+.cal-range-mode button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.cal-range-weekdays,.cal-range-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-range-weekdays span{text-align:center;color:var(--muted);font-size:10px;font-weight:800;padding:2px 0}
+.cal-range-day{height:28px;border:none;border-radius:6px;background:#fff;color:var(--ink);font-size:11.5px;cursor:pointer}
+.cal-range-day:hover{background:var(--blue-soft)}
+.cal-range-day.outside{color:#a9b6c0}
+.cal-range-day.in-range{background:#dfeef8}
+.cal-range-day.start,.cal-range-day.end{background:var(--blue);color:#fff;font-weight:800}
+.cal-range-day.today{box-shadow:inset 0 0 0 1px var(--blue)}
+.cal-range-pop-footer{display:flex;justify-content:space-between;gap:6px;margin-top:8px}
+.cal-agenda-date{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;margin:12px 0 5px}
+.calagenda-list-all{display:flex;flex-direction:column;gap:3px}
+/* Kompakte Zeilen (Ansichts-Einstellung der Listenansicht): weniger Hoehe je Eintrag, damit mehr
+   ohne Scrollen sichtbar ist. Der Titel bleibt in voller Groesse - gespart wird an der Polsterung. */
+.calagenda-list-all.calagenda-compact{gap:1px}
+.calagenda-compact .calagenda-card{padding-top:3px;padding-bottom:3px}
+.calagenda-compact .cal-agenda-date{margin:7px 0 2px}
+.calagenda-compact .calagenda-meta{display:none}
+
+/* Monatsraster: JEDE WOCHENZEILE IST EIN CSS-GRID. Ein Mehrtagestermin ist darin EIN Element ueber
+   mehrere Spalten (grid-column: von / bis) statt ein Balkenstueck je Tageszelle. Damit behaelt er
+   ueber die ganze Woche dieselbe Zeile - der frueher gemeldete Zeilensprung (Termin 2 begann in
+   Zeile 2 und wechselte am Folgetag in Zeile 1, sobald Termin 1 endete) kann konstruktiv nicht mehr
+   auftreten, weil die Zeile nicht mehr die Position im Stapel EINER Zelle ist.
+   Die Tageszelle bleibt eine vollwertige Zelle (Klick-, Drag- und Drop-Ziel, Heute-Kreis, Auswahl-
+   Rahmen) - sie liegt ueber grid-row:1/-1 nur UNTER den Terminen, statt sie zu enthalten.
+   --calgrid-kw ist die Breite der Kalenderwochen-Spalte; auf 0 gesetzt (Ansichts-Schalter
+   "Kalenderwochen anzeigen") verschwindet sie, ohne dass sich die Spaltennummern der Tage aendern. */
+.calgrid-wrap{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--paper);--calgrid-kw:32px}
+.calgrid-wrap.calgrid-no-kw{--calgrid-kw:0px}
+.calgrid-weekday-row{display:grid;grid-template-columns:var(--calgrid-kw) repeat(7,minmax(0,1fr));background:var(--blue-soft)}
+.calgrid-kw-spacer{font-size:9px;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.calgrid-weekday{text-align:center;font-size:10.5px;font-weight:700;color:var(--blue);padding:6px 0;text-transform:uppercase;letter-spacing:.03em;overflow:hidden}
+.calgrid-week-row{display:grid;grid-template-columns:var(--calgrid-kw) repeat(7,minmax(0,1fr));min-height:82px;border-top:1px solid var(--line)}
+.calgrid-kw{grid-column:1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);background:#fafbfc;cursor:pointer;border-right:1px solid var(--line);overflow:hidden;z-index:1}
+.calgrid-kw:hover{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.calgrid-day{grid-row:1/-1;min-width:0;box-sizing:border-box;padding:4px;border-right:1px solid var(--line);cursor:pointer;position:relative;overflow:hidden;z-index:0}
+.calgrid-day.calgrid-day-last{border-right:none}
+.calgrid-day:hover{background:#f7f9fb}
+.calgrid-day.calgrid-outside{color:#c3ccd3}
+.calgrid-day.calgrid-outside .calgrid-daynum{color:#c3ccd3}
+.calgrid-day.calgrid-selected{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.calgrid-daynum{font-size:11.5px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%}
+.calgrid-day.calgrid-today .calgrid-daynum{background:var(--blue);color:#fff;font-weight:700}
+/* Termine liegen als eigene Rasterelemente UEBER den Tageszellen. Waehrend eines Drag-Vorgangs
+   werden sie durchlaessig, sonst faenge sie das dragover/drop der Zelle darunter ab. */
+.calgrid-chip{align-self:center;z-index:3;margin:0 3px;min-width:0;background:var(--blue-soft);color:var(--blue);font-size:9.5px;line-height:11px;border-radius:3px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab}
+.calgrid-more{align-self:center;z-index:3;font-size:9px;line-height:12px;color:var(--muted);padding-left:5px;white-space:nowrap;overflow:hidden;cursor:pointer}
+.calgrid-more:hover{color:var(--blue);text-decoration:underline}
+.calgrid-lane-no{display:inline-block;margin-right:3px;font-size:8px;font-weight:800;opacity:.6;vertical-align:1px}
+.cal-view-row:hover{background:var(--blue-soft)}
+html.cal-dragging :is(.calgrid-bar,.calgrid-chip,.calgrid-more){pointer-events:none}
+/* Mehrtages-Ganztagsbalken: Die im System-Farbwähler gespeicherte Farbe bleibt die Quelle, wird
+   aber als ruhige Fläche mit klarer Kontur dargestellt. Der Balken ist deckend (mischt gegen
+   --paper, nicht gegen transparent), damit die Trennlinien der ueberspannten Tageszellen nicht
+   durchscheinen. Runde Kappen nur am echten Anfang/Ende; ein Wochenabschnitt, der weiterlaeuft,
+   bleibt flach und traegt ein kleines ‹ bzw. › als Fortsetzungszeichen. */
+.calgrid-bar{
+  --cal-bar-color:var(--blue);box-sizing:border-box;position:relative;align-self:center;height:13px;z-index:3;
+  background:var(--blue-soft);color:var(--cal-bar-color);
+  background:color-mix(in srgb,var(--cal-bar-color) 18%,var(--paper));
+  border:1px solid color-mix(in srgb,var(--cal-bar-color) 72%,#284257);
+  color:color-mix(in srgb,var(--cal-bar-color) 58%,#173247);font-size:9.5px;font-weight:700;
+  line-height:11px;padding:0 6px;border-radius:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;cursor:pointer
+}
+.calgrid-bar.md-first{border-top-left-radius:5px;border-bottom-left-radius:5px;margin-left:1px}
+.calgrid-bar:not(.md-first){border-left:0;padding-left:13px}
+.calgrid-bar:not(.md-first)::before{content:'‹';position:absolute;left:4px;top:0;line-height:11px;opacity:.7}
+.calgrid-bar.md-last{border-top-right-radius:5px;border-bottom-right-radius:5px;margin-right:1px}
+.calgrid-bar:not(.md-last){border-right:0;padding-right:13px}
+.calgrid-bar:not(.md-last)::after{content:'›';position:absolute;right:4px;top:0;line-height:11px;opacity:.7}
+/* Mehrtagesbalken der Ganztags-Zeile: seit dem Grid-Umbau EIN Element ueber mehrere Tagesspalten.
+   Deckend (mischt gegen --paper), damit die Spaltentrenner nicht durchscheinen; flache Kante plus
+   ‹ / › dort, wo der Termin ueber den sichtbaren Ausschnitt hinauslaeuft. */
+.caltime-allday-chip.md-bar{
+  --cal-bar-color:var(--blue);box-sizing:border-box;position:relative;margin:0 1px;
+  background:var(--blue-soft);color:var(--cal-bar-color);
+  background:color-mix(in srgb,var(--cal-bar-color) 18%,var(--paper));
+  border:1px solid color-mix(in srgb,var(--cal-bar-color) 72%,#284257);
+  color:color-mix(in srgb,var(--cal-bar-color) 58%,#173247);font-weight:700;
+  border-radius:0;text-align:center
+}
+.caltime-allday-chip.md-bar.md-first{border-top-left-radius:5px;border-bottom-left-radius:5px}
+.caltime-allday-chip.md-bar:not(.md-first){border-left:0;margin-left:0;padding-left:15px}
+.caltime-allday-chip.md-bar:not(.md-first)::before{content:'‹';position:absolute;left:5px;top:0;line-height:15px;opacity:.7}
+.caltime-allday-chip.md-bar.md-last{border-top-right-radius:5px;border-bottom-right-radius:5px}
+.caltime-allday-chip.md-bar:not(.md-last){border-right:0;margin-right:0;padding-right:15px}
+.caltime-allday-chip.md-bar:not(.md-last)::after{content:'›';position:absolute;right:5px;top:0;line-height:15px;opacity:.7}

@@ -1,0 +1,47 @@
+{
+  "units": [
+    {
+      "id": 112,
+      "purpose": "AP13: Versionierte Entwürfe, fallgebundene Quittung und gemeinsame Übertragung",
+      "files": [
+        "packages/offline/draft-state.ts",
+        "packages/offline/draft-transport.ts",
+        "packages/offline/model.ts"
+      ]
+    },
+    {
+      "id": 113,
+      "purpose": "AP13: Verschlüsselte Wiederherstellung, dauerhafte Transaktion und Zustandsdienst",
+      "files": [
+        "packages/offline/draft-store.ts",
+        "packages/offline/draft-recovery.ts",
+        "packages/offline/draft-controller.ts"
+      ]
+    },
+    {
+      "id": 114,
+      "purpose": "AP13: Gemeinsame Formularanbindung und Rettungsbedienung",
+      "files": [
+        "apps/web/drafts/fields.ts",
+        "apps/web/drafts/recovery.tsx",
+        "apps/web/drafts/tools.tsx"
+      ]
+    },
+    {
+      "id": 115,
+      "purpose": "AP13: Prüfungen verspäteter Antwort, Quittung, Identität und Speicherfehler",
+      "files": [
+        "tests/ap13-drafts.test.ts",
+        "tests/ap13-session.test.ts"
+      ]
+    },
+    {
+      "id": 116,
+      "purpose": "AP13: Browserabnahme für Speichervertrag, Konflikt, Wiederherstellung und Neustart",
+      "files": [
+        "tests/ap13.browser.ts",
+        "tools/architecture/review-ap13.json"
+      ]
+    }
+  ]
+}

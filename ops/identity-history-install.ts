@@ -1,0 +1,6 @@
+import {readFile} from 'node:fs/promises';import type {PoolClient} from 'pg';
+export async function identityHistoryInstall(db:PoolClient,role:string){
+ if(!/^[a-z_][a-z0-9_]{0,62}$/.test(role))throw Error('IDENTITY_ROLE_INVALID');if(!(await db.query("SELECT pg_has_role(current_user,relowner,'MEMBER') owner FROM pg_class WHERE oid='public.poc_identity_history'::regclass")).rows[0].owner)throw Error('IDENTITY_HISTORY_OWNER_REQUIRED');
+ const a=(await db.query("SELECT to_regprocedure('public.poc_identity_field_history(text,text,integer)') IS NOT NULL a,to_regprocedure('public.poc_settings_field_history(text,text,integer)') IS NOT NULL b")).rows[0];if(a.a!==a.b)throw Error('IDENTITY_HISTORY_PARTIAL_INSTALL');const needed=!a.a;if(needed){await db.query((await readFile(new URL('../packages/persistence/settings.sql',import.meta.url),'utf8')).replaceAll('CREATE FUNCTION ','CREATE OR REPLACE FUNCTION '));await db.query(await readFile(new URL('../packages/persistence/identity-history.sql',import.meta.url),'utf8'));}
+ await db.query(`GRANT EXECUTE ON FUNCTION public.poc_identity_field_history(text,text,integer),public.poc_settings_field_history(text,text,integer) TO "${role}"`);return needed;
+}

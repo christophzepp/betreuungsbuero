@@ -1,0 +1,14 @@
+# Grafische Markierungen verschlüsselt retten
+
+Die Rettung ist eine freiwillige lokale Kopie eines einzelnen grafischen Entwurfs. Sie ersetzt weder Serverbestätigung noch Bürosicherung. Die Kopie bleibt an Serveradresse, Installation, Benutzer, Dateibereich, Datei und unveränderliche Dateiversion gebunden. Originaldokumente werden nicht darin dupliziert.
+
+1. In der Dateivorschau „Verschlüsselte Rettung dieser Markierung“ öffnen. Eine Passphrase mit mindestens zwölf Zeichen festlegen und das Gerät ausdrücklich freigeben. „Markierungsrettung aktivieren“ prüft zusätzlich die aktuelle Büro-/Geräterichtlinie. Die Passphrase wird anschließend aus dem Eingabefeld entfernt und nicht gespeichert.
+2. Erst „auf diesem Gerät bestätigt“ bestätigt einen abgeschlossenen lokalen Schreibvorgang mit Rücklesung. Nicht gewährte dauerhafte Browserspeicherung wird angezeigt. Markierungen, unvollständige Felder, Freihandpunkte und ausgewählte Unterschriftsbilder werden verschlüsselt; Serveradresse und Zugangsbindung sind Metadaten des Umschlags.
+3. Eine verschlüsselte Rettungsdatei getrennt herunterladen und die Passphrase sicher aufbewahren. Ohne diese ist keine Entschlüsselung möglich. Browserdaten können durch Bereinigung oder Geräteverlust verschwinden.
+4. Nach einem Neustart dieselbe Dateiversion mit demselben Zugang öffnen und „Gesicherte Markierung entsperren“. Falsche Passphrase, anderer Benutzer, anderes Büro oder andere Version verdrängen keine vorhandene Kopie. Eine Rettungsdatei kann nur bei leerem lokalen Platz importiert werden; sichtbare eigene Änderungen werden nicht durch Entsperren ersetzt.
+5. Nach Antwortverlust bleiben Auftrag, Revision, Anmerkungskennung und eingefrorener Inhalt gleich. Eine Wiederholung verwendet denselben Auftrag. Falls die lokale Sicherung nicht bestätigt ist, wird eine neue Übertragung angehalten; sichtbare Eingaben und verschlüsselter Rettungsexport bleiben verfügbar. Ein anderer Tab kann die lokale Kopie nicht still überschreiben.
+6. Ältere Versionen über die Versionsliste öffnen. Deren Vorschau bleibt schreibgeschützt; die alte lokale Kopie lässt sich trotzdem entschlüsseln und erneut verschlüsselt exportieren. Sie wird nicht auf den neuen Dokumentkopf umgebogen. Bereits bestehende Arbeit bleibt auch nach Entzug der Freigabe zur Rettung zugänglich.
+
+Vor der erneuten Übernahme Seite, Datei und Serverstand vergleichen. Ein Rettungsexport führt keine Serveränderung aus. Ohne JavaScript stehen weiterhin die nativen serverseitigen Anmerkungsformulare bereit; die lokale grafische Rettung benötigt WebCrypto und IndexedDB.
+
+Technische Nachweise: Browserprozess-Neustart, verlorene Antwort mit identischem Auftrag, alter schreibgeschützter Versionsstand, falsche Passphrase, falscher Zugang/Version, Speicherausfall, konkurrierende Tabs und Unterschriftsbild-Rettung. Dies ersetzt keine unabhängige Prüfung auf realen iOS-Geräten.

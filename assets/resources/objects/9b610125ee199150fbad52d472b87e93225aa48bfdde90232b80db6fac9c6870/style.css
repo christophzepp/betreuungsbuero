@@ -1,0 +1,645 @@
+
+.set-nav-nuronline{font-size:11px;line-height:1.6;color:var(--muted);margin:2px 10px 10px;overflow-wrap:anywhere}
+[data-ein-datei-einstieg]{width:100%}
+/* Einheitliches Einstellungsmenü (online): Größe wie das E-Mail-Fenster, Systematik des
+   Admin-Panels. Alle Farben über die App-Tokens, dadurch dunkelmodus-fähig ohne Sonderregeln. */
+/* Mehrere Module verkleinern die Modal-Box, sobald ihr Inhalt erkannt wird - gedacht für
+   ihren EIGENEN Dialog, z. B.
+     #modal:has(.data-admin-view):not(:has(.admin-shell)) .modal-box{max-width:1080px}
+     #modal:has(.bu-table) .modal-box{max-width:1420px}
+   Eingebettet gehört die Box aber dem Einstellungsmenü, und diese Regeln haben die höhere
+   Spezifität. Deshalb hier ausdrücklich festgehalten (Nutzerfund 27.08.2026). */
+#modal .modal-box:has(.set-app){width:min(1560px,97vw)!important;max-width:none!important;height:min(950px,95vh)!important;max-height:95vh!important}
+#modal #modalBody:has(.set-app){flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.set-app{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);font-size:13.5px}
+.set-app,.set-app *{box-sizing:border-box}
+.set-nav{overflow:auto;border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:1px;background:var(--bg)}
+.set-nav-gruppe{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 6px 4px}
+.set-nav-gruppe:first-child{margin-top:0}
+.set-nav-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:7px 9px;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer}
+.set-nav-btn:hover{background:var(--paper)}
+.set-nav-btn.aktiv{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.set-nav-btn:focus-visible{outline:2px solid var(--blue2);outline-offset:1px}
+/* Der Name nimmt den Platz, der Indikator sitzt rechts bündig - wie in der Seitenleiste.
+   Lange Namen (zweizeilig: „Kalender, Aufgaben & Kontakte") dürfen den Kreis nicht quetschen. */
+.set-nav-btn>.set-nav-text{flex:1 1 auto;min-width:0}
+.set-nav-btn>[data-ein-nav-ind]{flex:0 0 18px;margin-left:auto;font-size:10px}
+.set-nav-btn>.set-ext+[data-ein-nav-ind]{margin-left:4px}
+.set-ext{margin-left:auto;color:var(--muted);font-size:11px}
+.set-inhalt{overflow:auto;padding:16px 22px 26px;min-width:0}
+.set-kopf h3{margin:0 0 4px;color:var(--blue);font-size:18px}
+.set-kopf.set-kopf-aktiv{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.set-kopf-text{min-width:0}
+.set-kopf.set-kopf-aktiv>.btn{flex:none}
+.set-kopf p{margin:0 0 8px;color:var(--muted);font-size:12.5px;line-height:1.5;max-width:80ch}
+.set-warnung{background:var(--blue-soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--warn);font-size:12.5px}
+.set-zeile{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:18px;align-items:start;padding:13px 2px;border-bottom:1px solid var(--line)}
+.set-zeile:last-child{border-bottom:0}
+.set-links{min-width:0}
+/* 28.08.2026 ZURUECKGENOMMEN: Optionszeilen bekamen kurz die volle Breite, die Vorgabe-Box
+   rutschte darunter. Ergebnis war 647px Zeilenhoehe und eine ausladende Optik, die aus der
+   Design-Sprache des Menues ausbrach ("Ne, so geht es ja gar nicht!"). Die Zweispaltigkeit
+   gilt wieder fuer JEDE Zeile - die Kompaktheit muss aus dem Bedienelement selbst kommen,
+   nicht aus mehr Platz. */
+.set-name{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink)}
+.set-hilfe{font-size:12px;color:var(--muted);line-height:1.45;margin:3px 0 8px;max-width:70ch}
+.set-feld{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+/* GLEICHE HÖHE für alle Bedienelemente einer Zeile (Nutzerhinweis 28.08.2026). Vorher erfasste
+   die Regel nur `select` und `input[type="text"]` - das Uhrzeitfeld (typ:'zeit' rendert
+   `input[type="time"]`) fiel heraus und übernahm die Browser-Vorgabe: gemessen 24px gegenüber
+   31px beim Nachbarn in derselben Zeile.
+   Feste Höhe + border-box statt Padding-Rechnerei: Browser geben `select` und `input` von sich
+   aus unterschiedliche Eigenhöhen, gleiche Polsterung genügt also NICHT - nur eine gesetzte
+   Höhe ist in jeder Engine dieselbe. 34px ist das Maß, das die Anwendung auch sonst für
+   Formularfelder verwendet. */
+.set-feld select,.set-feld input:not([type="checkbox"]):not([type="radio"]){font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:0 9px;height:34px;box-sizing:border-box;max-width:100%}
+.set-feld select,.set-feld input[type="text"]{min-width:200px}
+.set-zeile.gesperrt .set-feld select,.set-zeile.gesperrt .set-feld input{background:var(--bg);color:var(--muted);cursor:not-allowed}
+/* Standard-Ausgangskonto (Mail-Einstellungen). Die Zeile sitzt als EINZIGE Katalogzeile mitten
+   in einer Reihe von Karten. Ohne Fläche klebten Titel und Hilfetext am Seitenrand, das
+   200px-Auswahlfeld stand verloren in einer 890px breiten Spalte, und die Vorgabe-Box schwebte
+   rechts daneben ohne Bezug (am Prüfstand gemessen). Der Wirt trägt jetzt dieselbe .card wie
+   seine Nachbarn - hier steht nur, was die ZEILE an die Karte anpasst.
+   :empty ist Pflicht und kein Schmuck: denselben Mail-Baustein zeichnet auch der Admin-Bereich
+   (renderMailTab über den Reiter) und der eigenständige Einstieg. Dort füllt niemand diesen
+   Wirt - ohne die Regel stünde da eine leere weiße Karte. */
+#einAusgangskontoWirt.card:empty{display:none}
+#einAusgangskontoWirt.card>.set-zeile{padding:0;border-bottom:0}
+/* In der Karte ist der Zeilenname eine Kartenüberschrift, keine Zeilenbeschriftung: gleiche
+   Größe und Farbe wie die <h3> der Nachbarkarten (15.8px / var(--blue)) statt 13.5px/--ink. */
+#einAusgangskontoWirt.card .set-name{font-size:15.8px;color:var(--blue);margin-bottom:2px}
+#einAusgangskontoWirt.card .set-hilfe{margin:0 0 12px}
+/* 320px statt der 200px-Untergrenze aller Katalogzeilen: in einer vollbreiten Karte wirkte das
+   schmale Feld verloren. Die Nachbarkarte führt ihre Auswahlfelder über die halbe Kartenbreite. */
+#einAusgangskontoWirt.card .set-feld select{min-width:320px}
+.set-effektiv{color:var(--ink)}
+.set-nurvorgabe{font-size:11.5px;color:var(--muted);line-height:1.45;margin:5px 0 0;max-width:60ch}
+/* ═══ Klapp-Zeile (typ 'wahlklapp') ══════════════════════════════════════════════════
+   Dritter Anlauf, nach einem Entwurfsvergleich. Erst gab es nur ein Auswahlfeld (die
+   Erklaerungen der uebrigen Moeglichkeiten fehlten), dann Optionskarten mit Radios (601px
+   Zeilenhoehe, Fremdkoerper in der Design-Sprache: „Ne, so geht es ja gar nicht!").
+   Jetzt: Bedienelement wie ueberall - ein 34px-Auswahlfeld in .set-feld -, darunter EINE
+   graue Erklaerzeile, und daneben ein stiller Auslöser, der alle Moeglichkeiten mit ihrer
+   Erklaerung zum Nachschlagen aufklappt.
+   KEINE neuen Farben: --ok und --warn sind oben im Blatt fuer hell UND dunkel definiert. */
+
+/* Erklaerzeile und Auslöser teilen sich eine Reihe - so kostet der Auslöser keine eigene
+   Zeilenhoehe. Aufgeklappt nimmt die Klappe die volle Breite (reines CSS). */
+.set-unterzeile{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:7px 0 0}
+/* NICHT flex:1 - sonst dehnt sich die Erklaerzeile ueber die ganze (bei 1500px Fenster
+   785px breite) Spalte und schiebt den Auslöser ans rechte Ende, weit weg vom Text, zu dem
+   er gehoert. Beide sitzen jetzt beieinander am linken Rand. */
+.set-unterzeile{justify-content:flex-start}
+.set-unterzeile>.set-beispiel{flex:0 1 auto;margin:0}
+.set-klappe{flex:0 1 auto;min-width:0}
+.set-klappe[open]{flex:1 1 100%;margin:6px 0 0}
+
+/* Der Auslöser: Optik einer Kleinzeile, Verhalten eines Knopfes. <summary> statt selbst
+   gebautem aria-expanded - Tastatur und Screenreader kommen so vom Browser. */
+.set-klappe-knopf{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;
+  border:1px solid var(--line);border-radius:99px;font-size:11.5px;line-height:1.6;
+  color:var(--muted);background:var(--paper);cursor:pointer;list-style:none;user-select:none}
+.set-klappe-knopf::-webkit-details-marker{display:none}
+.set-klappe-knopf::after{content:'▸';font-size:10px;line-height:1;transition:transform .15s ease}
+.set-klappe[open]>.set-klappe-knopf::after{transform:rotate(90deg)}
+.set-klappe-knopf:hover{color:var(--ink);border-color:var(--muted)}
+.set-klappe[open]>.set-klappe-knopf{color:var(--blue);border-color:var(--blue)}
+
+/* Die Nachschlage-Liste. Zweispaltig, sobald Platz da ist - dasselbe auto-fit-Muster wie
+   anderswo im Blatt, ohne Container-Query. Bei ~290px linker Spalte bleibt sie einspaltig. */
+.set-optliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px 18px;
+  margin:8px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.set-opt{padding-left:9px;border-left:2px solid transparent}
+.set-opt dt{margin:0;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink)}
+.set-opt dd{margin:2px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+/* Die geltende Wahl: Farbe allein traegt die Aussage nicht (Farbsehschwaeche, Kontrastmodus),
+   deshalb zusaetzlich die Kante und der fettere Name. */
+.set-opt.ist-gewaehlt{border-left-color:var(--blue)}
+.set-opt.ist-gewaehlt dt{color:var(--blue);font-weight:700}
+
+/* Zusatzschalter: schlanke Fassung ohne Kasten - der TEXT bleibt vollstaendig, er ist der
+   Grund, warum man den Schalter ueberhaupt versteht. */
+.set-zusatzschalter{display:flex;align-items:flex-start;gap:9px;margin:12px 0 0;padding:11px 13px;
+  border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:12px;
+  color:var(--muted);line-height:1.5;cursor:pointer;max-width:82ch}
+.set-zusatzschalter strong{color:var(--ink);font-size:12.5px}
+.set-zusatzschalter input{margin-top:2px;flex:0 0 auto}
+.set-zusatzschalter.schlank{margin:11px 0 0;padding:0;border:0;background:none;border-radius:0}
+
+/* Hinweise. Die sechs frueheren Regeln mit festen Hexwerten (und doppeltem Dunkelmodus-Satz)
+   sind entfallen: --ok und --warn gibt es im Blatt bereits fuer beide Modi. */
+.set-notiz{font-size:12px;line-height:1.5;margin:8px 0 0;max-width:82ch}
+.set-notiz.gut{color:var(--ok)}
+.set-notiz.warn{color:var(--warn)}
+.set-notiz.gut::before{content:'✓ ';font-weight:700}
+/* Die Warnung bekommt eine linke Kante - Gelb allein traegt auf hellem Grund zu wenig. */
+.set-warnklappe{padding:7px 11px;border-left:3px solid var(--warn);border-radius:0 8px 8px 0;
+  background:var(--bg)}
+.set-warnklappe>summary{cursor:pointer;list-style:none;font-weight:600}
+.set-warnklappe>summary::-webkit-details-marker{display:none}
+.set-warnklappe>summary::before{content:'⚠ ';font-weight:700}
+.set-warnklappe>summary::after{content:' – was heißt das?';font-weight:400;text-decoration:underline;
+  text-underline-offset:2px}
+.set-warnklappe[open]>summary::after{content:''}
+.set-warnklappe>p{margin:6px 0 0;font-weight:400;line-height:1.5}
+
+/* Das zweite Muster hinter dem Beispiel - leiser als der geltende Wert. */
+/* „sonst" und das Muster gehoeren zusammen - ohne dies brach die Zeile genau dazwischen um
+   und das zweite Muster stand allein auf der Folgezeile. */
+.set-alt{opacity:.75;white-space:nowrap}
+.set-alt code{white-space:normal}
+
+/* Zwingende Vorgabe: Die Klappe bleibt LESBAR (man darf nachschlagen, was gilt), der
+   Zusatzschalter wird sichtbar unbedienbar statt versteckt - ein verborgener Schalter
+   erklaert niemandem, warum sich nichts aendert. */
+.set-zeile.gesperrt .set-klappe-knopf{border-style:dashed}
+.set-zeile.gesperrt .set-zusatzschalter{opacity:.55;cursor:not-allowed}
+.set-zeile.gesperrt .set-zusatzschalter input{pointer-events:none}
+
+/* Fokus: ueberall derselbe Ring. */
+.set-links :is(summary,select,input,button):focus-visible{outline:2px solid var(--blue2);
+  outline-offset:2px;border-radius:6px}
+
+/* Finger statt Maus: die beiden Auslöser wachsen auf brauchbare Trefferflaechen. */
+@media(pointer:coarse){
+  .set-klappe-knopf{padding:7px 13px}
+  .set-warnklappe>summary{padding:3px 0}
+  .set-zusatzschalter input{width:18px;height:18px}
+}
+/* Windows-Kontrastmodus: die farbige Kante wuerde sonst verschwinden. */
+@media(forced-colors:active){
+  .set-klappe-knopf{border-color:CanvasText}
+  .set-opt.ist-gewaehlt{border-left-color:Highlight}
+  .set-warnklappe{border-left-color:Highlight;background:Canvas}
+}
+@media(prefers-reduced-motion:reduce){.set-klappe-knopf::after{transition:none}}
+.set-beispiel{font-size:11.5px;color:var(--muted);line-height:1.5;margin:7px 0 0;max-width:64ch}
+.set-beispiel code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+/* ═══ Vorlagen je Dokumentart ══════════════════════════════════════════════════════
+   Zugeklappt, weil 101 Zeilen die Seite sonst erschlagen. Der Baustein erscheint in DREI
+   Wirten (Einstellungsmenue, Admin-Panel, Lokal-Dialog) - deshalb hier Klassen mit
+   Farbvariablen statt der frueheren fest eingebauten Hellwerte, die den Dunkelmodus
+   ignorierten. */
+.fntpl-panel{border:1px solid var(--line);border-radius:9px;background:var(--paper);margin:12px 0 0;padding:0 15px}
+.fntpl-panel>summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:13.5px;color:var(--blue);list-style:none}
+.fntpl-panel>summary::-webkit-details-marker{display:none}
+.fntpl-panel>summary::before{content:'▸';display:inline-block;width:16px;color:var(--muted)}
+.fntpl-panel[open]>summary::before{content:'▾'}
+.fntpl-panel[open]{padding-bottom:16px}
+.fntpl-anzahl{color:var(--muted);font-weight:400}
+.fntpl-hint{margin:2px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5;max-width:80ch}
+/* Bausteinwoerter: nach Bedeutung gruppiert, als Chips im umbrechenden Raster. */
+.fntpl-bausteine{border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin:0 0 12px;background:var(--surface,var(--paper))}
+.fntpl-bausteine-kopf{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 9px}
+.fntpl-legende{display:grid;gap:9px}
+.fntpl-tokgruppe{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:4px 14px;align-items:baseline}
+.fntpl-toklabel{font-size:11.5px;color:var(--muted)}
+.fntpl-tokliste{display:flex;flex-wrap:wrap;gap:5px}
+.fntpl-tok{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:700;cursor:help;
+  background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--ink)}
+.fntpl-tok:hover,.fntpl-tok:focus{border-color:var(--blue);color:var(--blue);outline:none}
+.fntpl-regeln{margin:0 0 4px;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.55}
+.fntpl-regeln li{margin:2px 0}
+/* Eine Zeile je Dateityp: Beschriftung, Muster, Zuruecksetzen - darunter das Beispiel. */
+.fntpl-gruppe{font-weight:700;font-size:12px;color:var(--blue);margin:14px 0 4px}
+.fntpl-zeile{display:flex;flex-direction:column;gap:3px;padding:7px 0;border-bottom:1px solid var(--line)}
+.fntpl-zeile-kopf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fntpl-label{font-size:12.5px;min-width:250px;color:var(--ink)}
+.fntpl-ext{color:var(--muted)}
+.fntpl-zeile input{flex:1;min-width:240px;border:1px solid var(--line);border-radius:7px;padding:5px 9px;
+  font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--paper);color:var(--ink)}
+.fntpl-std{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:4px 10px;
+  font-size:11.5px;cursor:pointer;color:var(--muted);font-family:inherit}
+.fntpl-std:hover{color:var(--blue);border-color:var(--blue)}
+.fntpl-bsp{color:var(--muted);font-size:11.5px;font-family:ui-monospace,Menlo,Consolas,monospace;padding-left:2px}
+@media(max-width:760px){.fntpl-tokgruppe{grid-template-columns:1fr}.fntpl-label{min-width:0}}
+/* ═══ Vorgabe-Box: Stand immer sichtbar, Felder auf Verlangen (28.08.2026) ═══════════
+   Vorher war die Box IMMER 220px hoch und diktierte damit die Hoehe fast jeder Zeile im
+   ganzen Menue; am Pruefstand blieben links 114-151px tote Flaeche („Besser aber immer
+   noch nicht optimal gelayoutet!"). Die Felder braucht man selten, den Stand oft.
+   DIESER BLOCK STEHT BEWUSST VOR .set-marke/.set-m-* : Die Stufenfarben (.set-m-buero
+   usw.) haben dieselbe Spezifitaet wie .set-vchip. Stuende er danach, waeren alle Marken
+   farblos. Probe: sind die drei Stufen nicht mehr unterscheidbar, ist er verrutscht.
+   Keine neuen Farben - alles aus --line/--muted/--ink/--paper/--bg/--blue/--blue2. */
+
+/* Ruhezustand: Titel und Auslöser in einer Zeile, darunter der Stand. */
+.set-steuer.set-vbox{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:8px 10px}
+.set-vbox>.set-steuer-titel{order:1;flex:0 0 auto;margin-bottom:0}
+.set-vbox>.set-vklappe{order:2;flex:0 0 auto;margin-left:auto;min-width:0}
+.set-vbox>.set-vstand{order:3;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.set-vbox>.set-vz-leer{order:3;flex:1 1 100%;padding:0;font-size:11.5px;line-height:1.45}
+/* Aufgeklappt volle Breite und unter den Stand - dasselbe Muster wie .set-klappe[open]
+   in der linken Spalte, also dieselbe Design-Sprache. */
+.set-vbox>.set-vklappe[open]{order:4;flex:1 1 100%;margin-left:0;margin-top:2px}
+
+/* Der Auslöser: bewusst wortgleich zu .set-klappe-knopf aufgebaut. */
+.set-vausloeser{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;
+  border:1px solid var(--line);border-radius:99px;font-size:11.5px;line-height:1.6;
+  color:var(--muted);background:var(--paper);cursor:pointer;list-style:none;
+  user-select:none;white-space:nowrap}
+.set-vausloeser::-webkit-details-marker{display:none}
+.set-vausloeser::after{content:'▸';font-size:10px;line-height:1;transition:transform .15s ease}
+.set-vklappe[open]>.set-vausloeser::after{transform:rotate(90deg)}
+.set-vausloeser:hover{color:var(--ink);border-color:var(--muted)}
+.set-vklappe[open]>.set-vausloeser{color:var(--blue);border-color:var(--blue)}
+
+/* Eine Marke je gesetzter Vorgabe. Die Stufe steht als WORT darin - die Farbe wiederholt
+   sie nur. „zwingend"/„ueberschreibbar" bleibt ausgeschrieben: abgekuerzt waere es genau
+   die Angabe, wegen der man hinsieht. */
+.set-vchip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px 6px;
+  max-width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;
+  padding:2px 3px 2px 7px;font-size:11px;line-height:1.5;background:var(--bg);color:var(--muted)}
+.set-vchip-stufe{font-weight:700;letter-spacing:.02em;flex:0 0 auto}
+.set-vchip-ziel{font-weight:700;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.set-vchip-wert{opacity:.85;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.set-vchip-zwang{font-weight:700;white-space:nowrap;flex:0 0 auto}
+.set-vchip-offen{opacity:.8;white-space:nowrap;flex:0 0 auto}
+/* NUR Platzierung, KEINE Farbe: Das Loeschkreuz behaelt --bad aus .set-vz-weg - es ist das
+   einzige zerstoerende Bedienelement der Box und darf im Ruhezustand nicht neutral wirken. */
+.set-vchip>.set-vz-weg{margin-left:auto;flex:0 0 auto;font-size:13px;line-height:1;padding:0 3px}
+
+/* Das Formular, flachgelegt: Beschriftung NEBEN dem Feld statt darueber. Das spart die
+   beiden reinen Beschriftungsreihen. .set-vneu/.set-vreihe bleiben unangetastet - sie
+   tragen die Feldhoehen und werden von der Rollen-Seite mitbenutzt. */
+.set-vbox .set-vneu{margin-top:7px;padding-top:8px}
+.set-vreihe.set-vpaar{flex-wrap:nowrap;gap:8px;align-items:center}
+.set-vpaar>.set-vlabel{flex:0 0 auto;line-height:1.3}
+.set-vpaar>select,.set-vpaar>input{flex:1 1 auto;min-width:0}
+/* Sehr lange Wertbeschriftungen (z. B. „Externer Download und interner Dokumentenspeicher")
+   und alle Konten: das Wertfeld darf auf eine eigene Zeile - sonst wird es beschnitten. */
+.set-vreihe.set-vpaar.set-vlang{flex-wrap:wrap}
+.set-vlang>select,.set-vlang>input{flex:1 1 100%}
+/* Kompakter Knopf - auf die Box begrenzt, sonst schrumpfte „Rolle anlegen" auf der
+   Rollen-Seite mit, die .set-vneu ebenfalls benutzt. */
+.set-vbox .set-vfuss .btn{padding:6px 13px;font-size:12.5px;border-radius:7px}
+
+/* Serieneinrichtung. */
+/* Kleine Klappe fuer einen Nachsatz mitten im Fliesstext - bewusst noch leiser als der
+   Klappen-Chip: kein Rahmen, nur ein unterstrichener Halbsatz. */
+.set-nachsatz{display:inline}
+.set-nachsatz>summary{display:inline;cursor:pointer;list-style:none;text-decoration:underline;
+  text-underline-offset:2px;margin-left:5px}
+.set-nachsatz>summary::-webkit-details-marker{display:none}
+.set-nachsatz>summary:hover{color:var(--ink)}
+.set-nachsatz>p{margin:5px 0 0}
+.set-vserie{display:flex;align-items:flex-start;gap:6px;margin-top:6px;
+  font-size:11px;line-height:1.4;color:var(--muted);cursor:pointer}
+.set-vserie input{margin:1px 0 0;flex:0 0 auto}
+
+/* Fokus - den gab es in der rechten Spalte bisher GAR NICHT: .set-links :is(...) fasst
+   sie nicht, dort galt allein die Browser-Vorgabe. */
+.set-rechts :is(summary,select,input,button):focus-visible{outline:2px solid var(--blue2);
+  outline-offset:2px;border-radius:6px}
+
+@media(pointer:coarse){
+  .set-vausloeser{padding:7px 13px}
+  .set-vchip>.set-vz-weg{padding:4px 8px}
+  .set-vserie input,.set-vbox .set-zwingend input{width:18px;height:18px}
+}
+@media(forced-colors:active){
+  .set-vausloeser{border-color:CanvasText}
+  .set-vchip{border-color:CanvasText;background:Canvas}
+  .set-vklappe[open]>.set-vausloeser{border-color:Highlight}
+}
+@media(prefers-reduced-motion:reduce){.set-vausloeser::after{transition:none}}
+.set-marke{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3px 9px;white-space:nowrap;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.set-m-buero{background:#f7efdd;border-color:#e3cfa4;color:#8a5f1c}
+.set-m-rolle{background:#e3f0ec;border-color:#b6d6cd;color:#2f6d5f}
+.set-m-person{background:#ece9f7;border-color:#c8c0e6;color:#5c4a9e}
+html[data-theme="dark"] .set-m-buero{background:#33280f;border-color:#584a2c;color:#dcb26a}
+html[data-theme="dark"] .set-m-rolle{background:#13302a;border-color:#2f5a4f;color:#7fc9b4}
+html[data-theme="dark"] .set-m-person{background:#211c39;border-color:#443a70;color:#a99ae0}
+.set-steuer{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+/* .ein-ki-wahl (Umschalter Büro/Eigene) ist am 30.08.2026 ersatzlos entfallen - der
+   Büro-Schlüssel gewinnt jetzt je Anbieter. Stattdessen der Hinweis, der das Feld ersetzt: */
+.ai-buero-hinweis{background:#eef4fa;border:1px solid #d3e2f0;border-radius:8px;padding:9px 11px;
+  font-size:12px;line-height:1.45;color:#2f5570}
+.set-steuer-titel{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.set-vz{display:flex;align-items:center;gap:7px;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.set-vz-stufe{font-size:10px;font-weight:700;border-radius:5px;padding:1px 6px;border:1px solid var(--line)}
+.set-vz-ziel{color:var(--ink);font-weight:600}
+.set-vz-wert{color:var(--muted);margin-left:auto;text-align:right}
+.set-vz-weg{background:none;border:0;color:var(--bad);font-size:14px;cursor:pointer;padding:0 2px}
+.set-vz-leer{color:var(--muted);font-size:12px;padding:3px 0}
+.set-vneu{display:flex;flex-direction:column;gap:6px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.set-vreihe{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.set-vreihe>select,.set-vreihe>input[type="text"]{flex:1 1 120px;min-width:0}
+/* Ohne diese Zeile bliebe eine ausgeblendete Zeile sichtbar: die Klassenregel display:flex
+   schlaegt die UA-Regel [hidden]{display:none} (beim Umbau 27.08. aufgefallen). */
+.set-vreihe[hidden]{display:none}
+.set-vspalte{flex-direction:column;align-items:stretch;gap:4px}
+.set-vbreit{flex:1 1 100%;width:100%;min-width:0}
+.set-vwert>select,.set-vwert>input[type="text"]{flex:1 1 100%;width:100%;min-width:0}
+.set-vpers{width:100%;min-width:0;height:auto;padding:4px 6px;font:inherit;font-size:12.5px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px}
+.set-vpers option{padding:2px 4px;overflow:hidden;text-overflow:ellipsis}
+.set-vlabel{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.set-vhint{font-size:11px;color:var(--muted);line-height:1.4}
+.set-vfuss{justify-content:space-between;margin-top:1px}
+.set-vfuss .btn{flex:0 0 auto}
+.set-zwingend.fest{color:var(--muted)}
+.set-vnote{margin:7px 0 0;font-size:11.5px;line-height:1.45;color:var(--muted)}
+/* Dieselbe Angleichung im Vorgaben-Kasten rechts (dort 12,5px Schrift, deshalb 30px statt 34).
+   `[multiple]` bleibt ausgenommen - die Personenauswahl ist bewusst mehrzeilig (size=4). */
+.set-vneu select:not([multiple]),.set-vneu input:not([type="checkbox"]):not([type="radio"]){font:inherit;font-size:12.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:0 8px;height:30px;box-sizing:border-box}
+.set-vneu select[multiple]{font:inherit;font-size:12.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.set-zwingend{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink);white-space:nowrap}
+.set-hktab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;table-layout:fixed}
+.set-hktab td{word-break:break-word}
+.set-hktab th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:0 12px 6px 0;border-bottom:1px solid var(--line)}
+.set-hktab td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.set-hk-name{font-weight:600;color:var(--ink)}
+.set-hk-sprung{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.set-hk-sprung:hover{color:var(--blue);text-decoration:underline}
+.set-hk-gruppe td{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+  color:var(--blue);padding:16px 0 5px;border-bottom:1px solid var(--line-stark,var(--line))}
+.set-hktab tbody tr:first-child .set-hk-gruppe td,.set-hk-gruppe:first-child td{padding-top:6px}
+.set-hk-wert{color:var(--ink)}
+.set-hk-bem{color:var(--muted);font-size:12.5px}
+.set-m-frei{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.set-hk-zug{margin-top:18px}
+.set-hk-zug h4{margin:0 0 4px;color:var(--blue);font-size:14px}
+.set-link{background:none;border:0;color:var(--blue2);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px;padding:0}
+.set-bruecken{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.set-abschnitt{margin:18px 0 2px;color:var(--blue);font-size:14px}
+/* Rollen: lesbare Karten, Rechte-Aktionen bei Bedarf und ein beschriftetes Anlegeformular.
+   Die Mindestbreite darf nie größer als der Inhalt sein (schmale Fenster / Mobilansicht). */
+.set-rollen-seite{container:rollen / inline-size;min-width:0;color:var(--set-dm-text,var(--ink))}
+.set-rollen-seite *{box-sizing:border-box}
+.set-rollen-seite .set-kopf-text{flex:1 1 420px}
+.set-rollen-seite .set-kopf p{max-width:78ch}
+.set-rollen-seite :is(button,input,summary):focus-visible{outline:2px solid var(--set-dm-accent,var(--blue2));outline-offset:3px}
+.set-rollen-seite .btn{min-height:36px;padding:7px 12px;font-size:12.5px;line-height:1.4;white-space:normal;max-width:100%}
+.set-rollen-anlegen{margin:16px 0 22px;padding:16px;border:1px solid var(--set-dm-line,var(--line));border-radius:10px;background:var(--set-dm-panel,var(--bg))}
+.set-rollen-anlegen .set-abschnitt{margin:0 0 12px}
+.set-rolle-neu-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:12px;align-items:end}
+.set-rolle-feld{display:grid;gap:6px;min-width:0;margin:0;font-size:12px;font-weight:600;color:var(--set-dm-text,var(--ink))}
+.set-rolle-feld input{width:100%;min-width:0;height:38px;padding:8px 10px;border:1px solid var(--set-dm-line,var(--line));border-radius:7px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;font-weight:400}
+.set-rolle-neu-form>.btn{min-height:38px}
+.set-rollen-ueberschrift{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+.set-rollen-ueberschrift h4{margin:0;font-size:14px;color:var(--blue)}
+.set-rollen-ueberschrift>span{color:var(--set-dm-muted,var(--muted));font-size:12px}
+.set-rollen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin:0}
+.set-rollen:has(.set-rolle-rechte[open],.wird-bearbeitet){align-items:start}
+.set-rolle{min-width:0;border:1px solid var(--set-dm-line,var(--line));border-radius:10px;padding:16px;background:var(--set-dm-panel,var(--paper));display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.set-rolle .set-hilfe{margin:0;line-height:1.55;max-width:none}
+.set-rolle-beschreibung{flex:1}
+.set-rolle-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.set-rolle-kopf h5{flex:1 1 190px;min-width:0;margin:0;color:var(--blue);font-size:14px;line-height:1.45}
+.set-rolle-zahl{flex:none;font-size:11.5px;line-height:1.5;color:var(--set-dm-muted,var(--muted));white-space:nowrap}
+.set-rolle-rechte{margin:0;border:1px solid var(--set-dm-line,var(--line));border-radius:7px;background:var(--set-dm-panel-2,var(--bg))}
+.set-rolle-rechte>summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;list-style:none;cursor:pointer;padding:10px;font-size:12px;font-weight:600;border-radius:6px}
+.set-rolle-rechte>summary::-webkit-details-marker{display:none}
+.set-rolle-rechte>summary::before{content:'▸';color:var(--set-dm-muted,var(--muted))}
+.set-rolle-rechte[open]>summary::before{content:'▾'}
+.set-rolle-status{margin-left:auto;font-size:11.5px;font-weight:400;color:var(--set-dm-muted,var(--muted))}
+.set-rolle-status.bereit{color:var(--ok)}
+.set-rolle-rechte-inhalt{display:grid;gap:10px;padding:12px 10px;border-top:1px solid var(--set-dm-line,var(--line))}
+.set-rolle-rechte-aktionen{display:flex;gap:8px;flex-wrap:wrap}
+.set-rolle-fuss{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto}
+.set-rolle-fuss .set-rolle-loeschen{background:transparent;box-shadow:none;border-color:transparent;color:var(--muted);font-weight:400}
+.set-rolle-fuss .set-rolle-loeschen:hover{border-color:var(--line);color:var(--ink)}
+.set-rollen-hinweis{margin:12px 0 0;max-width:90ch}
+.set-rollen-leer{grid-column:1/-1;padding:24px;border:1px dashed var(--set-dm-line,var(--line));border-radius:10px;text-align:center}
+.set-rollen-leer .set-hilfe{margin:6px auto 0}
+.set-rollen-seite>.set-vorlagen-klappe{margin-top:24px;padding:0;border:1px solid var(--set-dm-line,var(--line));border-radius:10px;background:var(--set-dm-panel,var(--paper))}
+.set-rollen-seite>.set-vorlagen-klappe>.set-vausloeser{display:flex;gap:12px;justify-content:space-between;width:100%;padding:14px 16px;border:0;border-radius:9px;font-size:13px;font-weight:600;background:transparent;color:var(--blue)}
+.set-vorlagen-klappe>.set-vausloeser .set-rolle-zahl{margin-left:auto;font-weight:400}
+.set-rollen-seite>.set-vorlagen-klappe>.set-hilfe{margin:0;padding:0 16px 14px;max-width:90ch}
+.set-vorlagen-klappe>.set-rollen{padding:0 16px 16px;gap:12px}
+.set-rolle-vorlage .set-rolle-fuss{justify-content:flex-start}
+.set-rolle-edit{display:grid;gap:12px;padding-top:12px;border-top:1px solid var(--set-dm-line,var(--line))}
+.set-rolle-edit .set-rolle-fuss{justify-content:flex-start}
+.set-rolle.wird-bearbeitet>:is(.set-rolle-rechte,.set-rolle-fuss){display:none}
+@container rollen (max-width:720px){
+  .set-rolle-neu-form{grid-template-columns:minmax(0,1fr)}
+  .set-rolle-neu-form>.btn{justify-self:start}
+}
+@container rollen (max-width:400px){
+  .set-rollen-anlegen,.set-rolle{padding:12px}
+  .set-rolle-neu-form>.btn{justify-self:stretch}
+  .set-rolle-rechte-aktionen{flex-direction:column}
+  .set-rolle-rechte-aktionen>.btn{width:100%}
+  .set-vorlagen-klappe>.set-rollen{padding:0 10px 10px}
+  .set-rollen-seite>.set-vorlagen-klappe>.set-vausloeser{padding:12px 10px}
+}
+/* Abschirmung gegen den globalen Scroll-Vertrag: Die Regel
+   `#modal:has(.modal-scroll) > .modal-box > #modalBody :has(.modal-scroll)` setzt
+   display:flex + overflow:hidden auf JEDEN Vorfahren, der irgendwo eine .modal-scroll
+   enthält. Bringt ein eingebetteter Baustein eine mit (die Systemdiagnose tut das), kaperte
+   sie Raster und Überlauf dieses Dialogs: Navigation und Inhalt lagen untereinander in voller
+   Breite, der Inhaltsbereich fiel auf 42 px zusammen. Deshalb hier ausdrücklich festgehalten
+   (Nutzerfund 27.08.2026). */
+#modal #modalBody > .set-app{display:grid!important;overflow:hidden!important}
+#modal #modalBody > .set-app > .set-nav{display:flex!important;flex-direction:column!important;overflow:auto!important;min-height:0!important}
+#modal #modalBody > .set-app > .set-inhalt{display:block!important;overflow:auto!important;min-height:0!important}
+.set-nav-mobil{display:none}
+/* Auf schmalen Fenstern erhält der Inhalt die volle Breite. Die Auswahl nutzt dieselben
+   sichtbaren Bereiche und denselben Wechsel-/Speicherpfad wie die Desktop-Navigation. */
+@media(max-width:760px){
+  #modal #modalBody > .set-app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #modal #modalBody > .set-app > .set-nav{display:none!important}
+  .set-nav-mobil{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;padding:10px 12px;border-bottom:1px solid var(--set-dm-line,var(--line));background:var(--set-dm-nav,var(--bg));color:var(--set-dm-muted,var(--muted));font-size:11.5px;font-weight:600}
+  .set-nav-mobil select{width:100%;min-width:0;min-height:38px;padding:7px 9px;font:inherit;font-size:13px;border:1px solid var(--set-dm-line,var(--line));border-radius:7px;background:var(--set-dm-panel,var(--paper));color:var(--set-dm-text,var(--ink))}
+  .set-nav-mobil select:focus-visible{outline:2px solid var(--set-dm-accent,var(--blue2));outline-offset:2px}
+  .set-inhalt:has(.set-rollen-seite){padding:14px 12px 20px}
+}
+.set-nav-ic{width:15px;height:15px;flex:0 0 auto;opacity:.62}
+.set-nav-btn.aktiv .set-nav-ic{opacity:1}
+.set-hk-leiste{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:2px 0 4px}
+.set-filterleiste{display:flex;gap:7px;flex-wrap:wrap}
+.set-filt{font:inherit;font-size:12px;padding:5px 12px;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;cursor:pointer}
+.set-filt.an{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.set-filt[disabled]{opacity:.5;cursor:not-allowed}
+.set-personenblick{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.set-personenblick select{font:inherit;font-size:12.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+/* Eingebettete Fremd-Bausteine: die drei Feinheiten, die sonst nur unter .admin-shell
+   gelten (Knopf-Maße, Zeilen-Ausrichtung, Select-Höhe), hier gespiegelt. */
+.set-einbett{margin-top:8px;min-width:0}
+.set-einbett .btn{padding:7px 14px;font-size:12.5px}
+.set-einbett .button-row{align-items:center}
+.set-einbett .review-field select{height:32px}
+.set-abschnitt2{margin:24px 0 8px;color:var(--blue);font-size:14.5px;border-top:1px solid var(--line);padding-top:16px}
+/* EIN Menü statt vieler Einträge: online verbergen wir die alten Einzel-Einträge der
+   Einstellungen-Gruppe - ihre Inhalte stecken eingebettet im Dialog „Alle Einstellungen".
+   Lokal (ohne eo-vereint-Klasse) bleibt die Gruppe unverändert. */
+/* Online liegt der Einstieg im Nutzer-Menü - die eigene Gruppe in der Seitenleiste entfällt
+   ganz. Lokal (ohne eo-vereint) bleibt sie unverändert. */
+html.eo-vereint details[data-group-verbindungen]{display:none!important}
+/* ═══ Briefkopf-Editor (P2, 06.09.2026) – 1:1 nach mockups/briefkopf-editor-mockup-v1.html ═══
+   Farben ausschließlich über die App-Token (--blue/--blue2/--blue-soft/--ink/--muted/--line/
+   --paper/--bg/--ok/--warn); --bk-* sind lokale Ableitungen des Mockups (hell hier, dunkel im
+   Block einstellungen-dark-mode-v2). Die Seite (.bk-sheet) ist in beiden Modi Papier - weiß mit
+   dunkler Tinte wie das PDF; ihre Inline-Farben laufen über --zf/--zb, damit die
+   [style*="color:#…"]-Regeln des Dunkelmodus sie nicht anfassen. Alle Symbole tragen eine Größe.
+   Der Editor liegt im Wirt #einEinbettWirt unter .set-inhalt (padding 16px 22px 26px) und
+   zieht sich mit negativen Rändern an die Kanten, wie im Mockup. */
+.bk-editor{--bk-soft2:#f6f9fb;--bk-hover:#f3f7fa;--bk-btn:var(--blue);--bk-sheet-shadow:rgba(20,40,60,.25);
+  display:flex;flex-direction:column;min-height:0;margin:0 -22px -26px;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
+.bk-editor,.bk-editor *{box-sizing:border-box}
+.bk-editor svg{width:14px;height:14px;flex:0 0 auto}
+.bk-editor button,.bk-editor input,.bk-editor select{font-family:inherit}
+.bk-editor :focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+/* Werkzeugzeile */
+.bk-tools{display:flex;align-items:center;gap:10px;row-gap:8px;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--bk-soft2);flex-wrap:wrap}
+.bk-tools .bk-seg{flex:0 0 auto}
+.bk-rechts{display:flex;gap:8px;align-items:center;margin-left:auto;flex:0 0 auto;flex-wrap:wrap}
+.bk-lab{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.bk-tools .bk-check{white-space:nowrap;flex:0 0 auto}
+.bk-tools select{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;max-width:220px}
+.bk-status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:0 10px;height:32px;white-space:nowrap}
+.bk-status-pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;flex:0 0 auto}
+.bk-status-pill.geaendert i{background:var(--warn)}
+.bk-btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:0 12px;height:34px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bk-btn.primary{background:var(--bk-btn);border-color:var(--bk-btn);color:#fff}
+.bk-btn.quiet{font-weight:400}
+.bk-btn:disabled{opacity:.45;cursor:default}
+.bk-ib{width:28px;height:28px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.bk-ib:hover{background:var(--blue-soft);color:var(--blue)}
+.bk-ib svg{width:15px;height:15px}
+.bk-ib:disabled{opacity:.45;cursor:default}
+.bk-link{border:0;background:transparent;color:var(--blue);cursor:pointer;font-size:inherit;padding:0;text-decoration:underline;text-underline-offset:2px}
+.bk-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--paper)}
+.bk-seg button{border:0;background:transparent;color:var(--ink);padding:0 11px;height:32px;font-size:12.5px;cursor:pointer;border-right:1px solid var(--line);white-space:nowrap}
+.bk-seg button:last-child{border-right:0}
+.bk-seg button.on{background:var(--bk-btn);color:#fff}
+.bk-seg button:disabled{opacity:.5;cursor:default}
+.bk-check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--ink)}
+.bk-check input{width:16px;height:16px;accent-color:var(--bk-btn);margin:0;flex:0 0 auto}
+/* Dreispalt: Bausteine | Seite | Eigenschaften (Höhe setzt der Editor per Messung, hoehe()).
+   flex:0 0 auto - mit flex:1 (Basis 0 %) in einem Wirt ohne feste Höhe wuchs der Dreispalt auf
+   Inhaltshöhe und der Einstellungsinhalt rollte statt der drei Spalten (P4-Fund). */
+.bk-app{flex:0 0 auto;min-height:480px;display:grid;grid-template-columns:240px minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr)}
+.bk-rail{border-right:1px solid var(--line);overflow-y:auto;padding:12px 10px 16px;background:var(--paper);min-height:0}
+.bk-rail-h{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:6px 4px 6px;display:flex;justify-content:space-between;align-items:center}
+.bk-bs{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid transparent;border-radius:9px;background:transparent;padding:7px 8px;color:var(--ink);cursor:pointer;font-size:13px}
+.bk-bs:hover{background:var(--bk-hover)}
+.bk-bs.on{background:var(--blue-soft);border-color:var(--blue2);color:var(--blue)}
+.bk-bs.aus{opacity:.55}
+.bk-bs .grip{color:var(--line);font-size:14px;letter-spacing:-2px;flex:0 0 12px}
+.bk-bs .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-bs .nm small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.bk-eye{width:24px;height:24px;border:0;background:transparent;color:var(--muted);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto}
+.bk-eye svg{width:14px;height:14px}
+.bk-eye[aria-disabled="true"]{cursor:default;opacity:.6}
+.bk-bs.on .bk-eye{color:var(--blue)}
+.bk-fix{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
+.bk-rail-add{margin:10px 4px 0;display:flex;flex-direction:column;gap:4px}
+.bk-rail-add .bk-btn{height:30px;font-weight:400;font-size:12.5px;justify-content:flex-start}
+/* Bühne und Seite (DIN A4 in Proportion, 595 × 842) */
+.bk-stage{position:relative;overflow:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:22px 20px 30px;gap:12px;min-height:0}
+.bk-vorschau-kopf{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);width:100%;max-width:640px;justify-content:space-between;flex-wrap:wrap}
+.bk-sheet-wrap{flex:0 0 auto;max-width:100%}
+.bk-sheet{position:relative;background:#fff;color:#1f2933;box-shadow:0 18px 50px var(--bk-sheet-shadow);width:595px;height:842px;flex:0 0 auto;overflow:hidden;font-family:"DejaVu Sans","Bitstream Vera Sans",Verdana,Arial,sans-serif}
+.bk-zone{position:absolute;border:1px dashed transparent;border-radius:3px;cursor:pointer}
+.bk-zone:hover{border-color:var(--blue2);background:rgba(47,110,159,.05)}
+.bk-zone.on{border-color:var(--blue2);box-shadow:0 0 0 2px rgba(47,110,159,.25)}
+.bk-zone.aus{display:none}
+.bk-z-lab{position:absolute;left:0;top:-15px;font:10px Arial,Helvetica,sans-serif;color:#2f6e9f;background:#eaf2f8;border-radius:4px;padding:0 5px;white-space:nowrap;opacity:0;pointer-events:none}
+.bk-zone:hover .bk-z-lab,.bk-zone.on .bk-z-lab{opacity:1}
+.bk-zone.fixed{cursor:default}
+.bk-zone.fixed:hover{border-color:#c9d3dc;background:rgba(0,0,0,.02)}
+.bk-zl{white-space:pre-wrap;line-height:1.35;color:var(--zf,#1f2933)}
+.bk-zl i{font-style:italic}
+.bk-zl u{text-decoration:underline;text-underline-offset:1px}
+.bk-zl b{font-weight:700}
+.bk-abs{position:absolute}
+.bk-tok{background:rgba(47,110,159,.10);border-radius:3px;padding:0 2px}
+.bk-sheet .bk-grau{color:#59636b}
+.bk-sheet .bk-platz{color:#9aa6b0}
+.bk-flaeche{position:absolute;left:0;right:0;top:0;background:var(--zb)}
+.bk-flaeche.voll{inset:0}
+.bk-linie{position:absolute;left:0;right:0;border-top:var(--zh,1px) solid var(--zb)}
+.bk-keins{font:9px Arial,Helvetica,sans-serif;color:#9aa6b0;padding:4px 6px}
+.bk-abs-linie{position:absolute;left:0;right:0;bottom:0;border-top:.5px solid #1f2933}
+.bk-anschrift{font-size:10.5px;line-height:16px}
+.bk-fall{font-size:10.5px;font-weight:700;line-height:16px}
+.bk-betreff{font-size:11px;font-weight:700;margin-top:26px}
+.bk-sig-linie{height:40px;width:150px;border-bottom:.5px solid #c9d3dc;margin-top:8px}
+.bk-titel{font-size:17px;font-weight:700}
+.bk-fallkasten{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;border:.6px solid #c9d3dc;border-radius:4px;padding:6px 8px;margin-top:10px;font-size:7.5px;line-height:1.35}
+.bk-falz{position:absolute;left:0;width:8px;height:0;border-top:.6px solid #59636b}
+.bk-falz.l{left:0;width:14px}
+.bk-dummy{position:absolute;left:78px;right:78px;color:#1f2933;font-size:9.5px;line-height:1.55}
+.bk-dummy .bk-bl{height:7px;background:#e6ecf1;border-radius:2px;margin:0 0 6px}
+.bk-dummy .bk-bl.k{width:62%}
+.bk-dummy .bk-bl.m{width:84%}
+.bk-dummy .bk-bl.l{width:100%}
+.bk-lineal{position:absolute;font:9px Arial,Helvetica,sans-serif;color:#8a97a3;pointer-events:none}
+.bk-lineal.top{left:0;right:0;top:0;height:14px;border-bottom:1px solid #e3e9ee;background:#fafcfd}
+.bk-lineal.left{left:0;top:0;bottom:0;width:14px;border-right:1px solid #e3e9ee;background:#fafcfd}
+.bk-lineal span{position:absolute}
+.bk-lineal.top span{top:1px;transform:translateX(-50%)}
+.bk-lineal.left span{left:1px;transform:translateY(-50%) rotate(-90deg);transform-origin:center}
+.bk-din{position:absolute;left:0;right:0;border-top:1px dotted #c7d1d9;pointer-events:none}
+.bk-din small{position:absolute;right:4px;top:-13px;font:9px Arial,Helvetica,sans-serif;color:#9aa6b0}
+.bk-legende{display:flex;gap:14px;font-size:11.5px;color:var(--muted);flex-wrap:wrap;justify-content:center}
+.bk-legende span{display:inline-flex;align-items:center;gap:5px}
+.bk-legende i{width:14px;height:8px;border:1px dashed var(--blue2);display:inline-block;border-radius:2px}
+.bk-legende i.f{border-style:dotted;border-color:#9aa6b0}
+/* Eigenschaften rechts */
+.bk-props{border-left:1px solid var(--line);overflow-y:auto;background:var(--paper);display:flex;flex-direction:column;min-height:0}
+.bk-pp-kopf{padding:12px 14px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.bk-pp-kopf h4{margin:0;font-size:14px;flex:1;min-width:0;color:var(--ink)}
+.bk-pp-kopf h4 small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.bk-pp-body{padding:12px 14px 16px;display:flex;flex-direction:column;gap:14px}
+/* Nacharbeit 06.09.2026 P3: „Meine Anpassung“ ganz oben in der Nur-Lese-Ansicht, vom Bausteinkopf abgesetzt */
+.bk-pp-eigen-oben{border-bottom:1px solid var(--line)}
+.bk-pp-sec{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px;display:flex;justify-content:space-between;align-items:baseline}
+.bk-pp-sec .bk-link{text-transform:none;letter-spacing:0;font-size:12px}
+.bk-fld label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.bk-fld select,.bk-fld input[type=text]{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font:inherit;font-size:13px;background:var(--paper);color:var(--ink)}
+.bk-editor input[type=color]{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--paper);cursor:pointer;flex:0 0 auto}
+.bk-editor input[type=color]:disabled{cursor:default;opacity:.6}
+.bk-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-hexwert{display:flex;gap:6px;align-items:center}
+.bk-zeile{border:1px solid var(--line);border-radius:10px;padding:8px 9px 9px;display:flex;flex-direction:column;gap:6px;background:var(--bk-soft2)}
+.bk-zeile.aus{opacity:.6}
+.bk-zeile-kopf{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.bk-zeile-kopf b{color:var(--ink);font-weight:700;flex:1}
+.bk-zeile-kopf .bk-ib{width:24px;height:24px}
+.bk-fmt{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.bk-fmt .bk-ib{width:26px;height:26px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:12.5px;font-family:Arial,Helvetica,sans-serif;font-weight:400}
+.bk-fmt .bk-ib.b{font-weight:700}
+.bk-fmt .bk-ib.i{font-style:italic}
+.bk-fmt .bk-ib.u{text-decoration:underline}
+.bk-fmt .bk-ib.on{background:var(--bk-btn);border-color:var(--bk-btn);color:#fff}
+.bk-fmt .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.bk-farbe{display:inline-flex;gap:3px}
+.bk-farbe button{width:18px;height:18px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;background:var(--zb)}
+.bk-farbe button.on{box-shadow:0 0 0 2px var(--blue2)}
+.bk-farbe button:disabled{cursor:default;opacity:.7}
+.bk-editor input.bk-txt{width:100%;height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font:12.5px/1 "Courier New",monospace;background:var(--paper);color:var(--ink)}
+.bk-chips{display:flex;flex-wrap:wrap;gap:4px}
+.bk-chip{border:1px solid var(--line);background:var(--paper);color:var(--blue);border-radius:6px;padding:2px 6px;font-size:10.5px;font-family:"Courier New",monospace;cursor:pointer;letter-spacing:.02em}
+.bk-chip:hover{background:var(--blue-soft)}
+.bk-chip.mehr{color:var(--muted);font-family:inherit}
+.bk-chip:disabled{opacity:.5;cursor:default}
+.bk-pp-hilfe{font-size:11.5px;color:var(--muted);line-height:1.4}
+.bk-pp-hilfe code{font-family:"Courier New",monospace;font-size:11px;color:var(--ink)}
+.bk-pp-leer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px}
+.bk-pp-leer svg{width:34px;height:34px;color:var(--line);display:block;margin:0 auto 10px}
+.bk-pp-foot{margin-top:auto;padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.bk-pp-foot .spacer{flex:1}
+.bk-stufe{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bk-stufe .num{width:96px;height:30px;border:1px solid var(--line);border-radius:7px;display:inline-flex;align-items:center;justify-content:space-between;padding:0 4px;background:var(--paper)}
+.bk-stufe .num button{border:0;background:transparent;color:var(--ink);cursor:pointer;width:20px;height:22px;font-size:14px;padding:0}
+.bk-stufe .num button:disabled{opacity:.4;cursor:default}
+.bk-stufe .num span{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bk-vorgabe{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;background:var(--bk-soft2)}
+.bk-vorgabe .bk-check{font-size:12.5px}
+/* Meine Anpassung (P4): persönliche Abweichung je Person - Name, Titel, Funktionszeile. */
+.bk-eigen{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:8px;background:var(--bk-soft2)}
+.bk-eigen .bk-fld input[type=text]{height:32px}
+.bk-eigen-vorschau{background:#fff;color:#1f2933;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:34px;font-family:"DejaVu Sans","Bitstream Vera Sans",Verdana,Arial,sans-serif}
+.bk-eigen-knoepfe{display:flex;gap:6px;flex-wrap:wrap}
+.bk-eigen-knoepfe .bk-btn{height:30px;font-size:12.5px}
+.bk-pp-sec .set-reich{font-size:10.5px;padding:1px 7px;text-transform:none;letter-spacing:0;align-self:auto}
+/* Berichtsdruck: fester Seitenfuß (Linie y=36, eine Zeile 6,8 pt mit Seitenzahl) */
+.bk-bericht-fuss{position:absolute;left:0;right:0;top:0;border-top:.6px solid #c9d3dc;display:flex;justify-content:space-between;gap:8px;font-size:6.8px;line-height:1;padding-top:4px;color:#59636b;white-space:nowrap;overflow:hidden}
+.bk-bericht-fuss span{overflow:hidden;text-overflow:ellipsis}
+.bk-bericht-fuss b{font-weight:700;flex:0 0 auto}
+/* Nur-Lese-Ansicht: Bedienung bleibt sichtbar, aber erkennbar stillgelegt. */
+.bk-ro .bk-props .bk-chips,.bk-ro .bk-props .bk-fmt{opacity:.75}
+@media(max-width:1180px){.bk-app{grid-template-columns:200px minmax(0,1fr) 300px}}

@@ -1,0 +1,13 @@
+
+#modal:has(.phase4-history-toolbar) .modal-box{width:min(980px,96vw)!important}
+.phase4-history-toolbar{display:grid!important;grid-template-columns:180px 180px minmax(260px,1fr)!important;gap:10px!important;align-items:end!important;padding:11px!important}
+.phase4-history-toolbar>div{min-width:0!important;display:flex!important;flex-direction:column!important}
+.phase4-history-toolbar label{height:auto!important;line-height:1.2!important;margin:0 0 5px!important}
+.phase4-history-toolbar select,.phase4-history-toolbar input{width:100%!important;min-width:0!important;height:40px!important;padding:7px 9px!important;border:1px solid #b9c7d1!important;border-radius:7px!important}
+.sidebar-bottom button.sync-status-red{background:#7b2424!important;border-color:#c36b6b!important;color:#fff!important}
+.sidebar-bottom button.sync-status-red:hover{background:#8e2b2b!important}
+.sidebar-bottom button.sync-status-green{background:#27653a!important;border-color:#71aa80!important;color:#fff!important}
+.sidebar-bottom button.sync-status-green:hover{background:#307746!important}
+.sidebar-bottom button.sync-status-neutral{background:#ffffff0e!important;color:#fff!important}
+.sidebar-bottom button .sync-mark{margin-left:auto;font-weight:900}
+@media(max-width:760px){.phase4-history-toolbar{grid-template-columns:1fr!important}}

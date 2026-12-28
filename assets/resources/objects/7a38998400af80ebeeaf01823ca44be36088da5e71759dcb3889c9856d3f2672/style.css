@@ -1,0 +1,32 @@
+
+/* Version 0.58 – größeres Logo im Dokumentkopf, ohne Druckausgabe */
+.office-box .box.office-brand-card{
+  grid-template-columns:160px minmax(0,1fr) !important;
+  min-width:420px !important;
+  gap:14px !important;
+}
+.office-brand-logo{
+  align-self:center;
+}
+.office-brand-logo img{
+  height:112px !important;
+  object-fit:contain !important;
+}
+@media(max-width:1100px){
+  .office-box .box.office-brand-card{
+    grid-template-columns:135px minmax(0,1fr) !important;
+    min-width:360px !important;
+  }
+  .office-brand-logo img{
+    height:96px !important;
+  }
+}
+@media print{
+  .office-brand-logo{
+    display:none !important;
+  }
+  .office-box .box.office-brand-card{
+    display:block !important;
+    min-width:0 !important;
+  }
+}

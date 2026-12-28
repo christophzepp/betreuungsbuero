@@ -1,0 +1,30 @@
+
+html[data-ad-runtime] [data-case-list-menu],
+html[data-ad-runtime] [data-case-archive-menu],
+html[data-ad-runtime] [data-calconn-menu],
+html[data-ad-runtime] [data-online-forms-menu],
+/* Fund 30.08.2026 (Nutzer-Screenshot): Der Rechte-Anwender der Menues (applyMenuPermissionUI)
+   laeuft NACH dem Aufraeumer und setzt style.display zurueck - im Datei-Betrieb darf jeder
+   alles, also deckte er die per Inline-Stil versteckten Eintraege wieder auf. Die Markierung
+   data-ad-weg traegt deshalb jetzt selbst die Ausblendung - unumstoesslich per CSS. */
+html[data-ad-runtime] [data-ad-weg],
+html[data-ad-runtime] [data-backup-status-menu],
+html[data-ad-runtime] .backup-status-menu,
+html[data-ad-runtime] .mx-nav-solo,
+html[data-ad-runtime] .mx-nav-mini[title="In neuem Fenster öffnen"],
+html[data-ad-runtime] [data-mailx-menu] .mx-nav-mini[title^="Synchronisation"]{display:none!important}
+html[data-ad-runtime] [data-phase5-addressbook].addressbook-ready{border-color:rgba(255,255,255,.18)!important;box-shadow:none!important;background:rgba(255,255,255,.05)!important}
+.ad-data-admin-view .da-section{padding:18px 20px}
+.ad-data-admin-view .da-head{margin-bottom:14px}
+.ad-data-admin-view .da-row{margin:13px 0 16px}
+.ad-data-admin-view .da-table-wrap{margin-top:16px}
+.ad-data-admin-view .bu-table-wrap{max-height:390px}
+.ad-data-admin-view .btn{min-width:160px}
+.ad-case-admin-actions{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.ad-case-admin-actions button{border:1px solid #c4d6e1;border-radius:7px;background:#eef7fd;color:var(--blue);font-weight:700;padding:5px 10px}
+.ad-case-admin-actions button[disabled]{opacity:.65;background:#f3f5f7;color:#6d7a86}
+.ad-case-form{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:12px;margin:8px 0 12px}
+.ad-case-form label{display:flex;flex-direction:column;gap:5px;font-weight:700;color:#29465c}
+.ad-case-form input{font:inherit;border:1px solid #c9d8e3;border-radius:7px;padding:8px 10px;background:#fff}
+.ad-case-form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+@media(max-width:760px){.ad-case-form{grid-template-columns:1fr}.ad-case-admin-actions{justify-content:flex-start;flex-wrap:wrap}}

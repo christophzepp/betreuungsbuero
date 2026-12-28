@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import {packManifest} from '../tools/build/browser-manifest.ts';
+test('AP18 lossless synchronous route representation retains Unicode, boundary codes and every property',()=>{for(const value of [{},{routes:{'ä/😊':{id:'ä/😊',hasClientLoader:false,children:[],module:'/assets/Ä.js'}}},Array.from({length:1400},(_,i)=>({id:'route-'+i,module:'module-'+i,path:'path/'+i,hasClientAction:false,flags:[true,null,0]}))]){const ctx={window:{__reactRouterManifest:undefined},atob,TextDecoder,Uint8Array};runInNewContext(packManifest(value),ctx);assert.equal(JSON.stringify(ctx.window.__reactRouterManifest),JSON.stringify(value));}});
+
+test('AP18 fixed-Huffman manifest representation covers dense route flags and stored blocks without build-tool helpers',()=>{let seed=1;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return String.fromCharCode(32+seed%95);};for(const value of [{routes:Object.fromEntries(Array.from({length:80},(_,i)=>['route/'+i,{id:'route/'+i,module:'/assets/route-'+i+'.js',hasAction:false,hasLoader:true,hasClientAction:false,hasClientLoader:false,hasErrorBoundary:false,parentId:'root',path:'route/'+i}]))},{noise:Array.from({length:40000},random).join(''),repeat:'x'.repeat(100000),unicode:'ü😊'.repeat(10000)}]){const ctx={window:{__reactRouterManifest:undefined},atob,TextDecoder,Uint8Array};runInNewContext(packManifest(value),ctx);assert.equal(JSON.stringify(ctx.window.__reactRouterManifest),JSON.stringify(value));}});

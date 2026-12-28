@@ -1,0 +1,41 @@
+
+/* V1.57.7 – kompakte, überlappungsfreie Zuordnungsansicht */
+.acc-match-card{
+  grid-template-columns:minmax(220px,.85fr) minmax(0,1.65fr) minmax(165px,.55fr)!important;
+  align-items:start!important;
+  gap:12px!important;
+}
+.acc-match-invoice,.acc-match-select,.acc-match-score{min-width:0!important}
+.acc-match-invoice strong{overflow-wrap:anywhere;line-height:1.25}
+.acc-match-invoice span{display:block;color:#667985;margin-top:4px;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.acc-match-select>label{display:block;font-size:9px;font-weight:700;color:#526979}
+.acc-match-select select{display:block;width:100%;min-width:0;margin-top:4px}
+.acc-match-score{
+  display:block!important;
+  align-self:stretch!important;
+  min-height:0!important;
+  margin:0!important;
+  border-radius:8px!important;
+  padding:8px 9px!important;
+  text-align:left!important;
+  line-height:1.25!important;
+  overflow:hidden!important;
+  overflow-wrap:anywhere!important;
+  background:#eef4f7!important;
+  color:#31566e!important;
+}
+.acc-match-score strong{display:block;font-size:10px;line-height:1.25}
+.acc-match-score small{display:block;margin-top:4px;font-size:9px;font-weight:600;line-height:1.3;color:#526979;overflow-wrap:anywhere}
+.acc-match-card>.acc-match-score::after{content:none!important}
+.acc-match-score.acc-score-good{background:#eaf6ed!important;color:#28623a!important}
+.acc-match-score.acc-score-mid{background:#fff6df!important;color:#765400!important}
+.acc-match-score.acc-score-low,.acc-match-score.acc-score-none{background:#f5f7f8!important;color:#5e6b74!important}
+.acc-installments>strong{display:block;color:#31566e;font-size:9px;margin-bottom:4px}
+.acc-installments label span{overflow-wrap:anywhere}
+@media(max-width:1180px){
+  .acc-match-card{grid-template-columns:minmax(190px,.8fr) minmax(0,1.4fr) 155px!important}
+}
+@media(max-width:900px){
+  .acc-match-card{grid-template-columns:1fr!important}
+  .acc-match-score{align-self:auto!important}
+}

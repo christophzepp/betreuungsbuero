@@ -1,0 +1,12 @@
+
+/* Version 0.94 – visuelles Versandfeedback und Betreuungsverlauf-Export */
+.phase4-confirm-actions button.confirmed,
+.phase4-history-actions button.confirmed{
+  background:#e7f4ea!important;border-color:#8fc39d!important;color:#23653a!important;
+  box-shadow:inset 0 0 0 1px rgba(35,101,58,.06)
+}
+.phase4-confirm-actions button.confirmed::before,
+.phase4-history-actions button.confirmed::before{content:'✓ ';font-weight:900}
+.phase4-excel-note{margin-top:10px;padding:9px 10px;border:1px solid #b8d5bf;border-radius:8px;background:#f0f8f2;color:#315f3d;font-size:10.5px;line-height:1.45}
+.phase4-excel-note.warn{border-color:#dcc58d;background:#fff8e8;color:#72551d}
+.phase4-history-toolbar .excel-action{margin-left:auto;align-self:flex-end}

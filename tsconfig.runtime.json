@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "apps/server/**/*.ts",
+    "apps/worker/**/*.ts",
+    "packages/**/*",
+    "ops/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build"
+  ],
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist/runtime",
+    "rootDir": ".",
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true
+  }
+}

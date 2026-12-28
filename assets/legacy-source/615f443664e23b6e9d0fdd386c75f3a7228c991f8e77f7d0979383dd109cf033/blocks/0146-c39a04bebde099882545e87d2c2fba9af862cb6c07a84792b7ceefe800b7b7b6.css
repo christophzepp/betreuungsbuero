@@ -1,0 +1,12 @@
+
+#modalBody[data-v15721-export="1"]{display:flex;flex-direction:column;gap:12px}
+#modalBody[data-v15721-export="1"]>.v15721-section{margin:0!important}
+#modalBody[data-v15721-export="1"] .v15721-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px;padding-top:12px;border-top:1px solid #d7e1e8}
+#modalBody[data-v15721-export="1"] .v15721-footer .btn{min-height:40px}
+#modalBody[data-v15721-export="1"] .v15721-addressbook.is-disabled{opacity:.48;pointer-events:none;filter:grayscale(.2)}
+#modalBody[data-v15721-export="1"] .v15721-package.is-disabled{opacity:.48}
+#modalBody[data-v15721-export="1"] .v15721-package.is-disabled input,
+#modalBody[data-v15721-export="1"] .v15721-package.is-disabled select,
+#modalBody[data-v15721-export="1"] .v15721-package.is-disabled textarea,
+#modalBody[data-v15721-export="1"] .v15721-package.is-disabled button{pointer-events:none}
+@media(max-width:760px){#modalBody[data-v15721-export="1"] .v15721-footer{flex-direction:column;align-items:stretch}#modalBody[data-v15721-export="1"] .v15721-footer .btn{width:100%}}

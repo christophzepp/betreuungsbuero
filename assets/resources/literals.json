@@ -1,0 +1,71 @@
+[
+  {
+    "id": "literal:344:1523209:0",
+    "kind": "embedded",
+    "label": "Eingebettete ZIP-Ressource",
+    "mime": "application/zip",
+    "sha256": "bf49dd31a60f42164a6b8788e09c729c1039d7956244ea22dff19ae858b5151a",
+    "bytes": 87897,
+    "file": "objects/bf49dd31a60f42164a6b8788e09c729c1039d7956244ea22dff19ae858b5151a/embedded.zip",
+    "url": "/resources/bf49dd31a60f42164a6b8788e09c729c1039d7956244ea22dff19ae858b5151a/embedded.zip",
+    "source": {
+      "path": "assets/legacy-source/615f443664e23b6e9d0fdd386c75f3a7228c991f8e77f7d0979383dd109cf033/blocks/0344-cb1f128c0ba3fc54b543e23b28d89b533229dc2d05a982fc4c9f4b75aacee2b6.js",
+      "sha256": "cb1f128c0ba3fc54b543e23b28d89b533229dc2d05a982fc4c9f4b75aacee2b6",
+      "encoding": "javascript-literal-base64",
+      "start": 1523209,
+      "end": 1640407,
+      "valueOffset": 0,
+      "valueLength": 117196
+    },
+    "license": {
+      "status": "unresolved",
+      "evidence": "licenses/VORDRUCKE.md"
+    }
+  },
+  {
+    "id": "literal:344:801891:0",
+    "kind": "embedded",
+    "label": "Eingebettete ZIP-Ressource",
+    "mime": "application/zip",
+    "sha256": "538d39931817a351bdb0987f6a3ea65092a0af5e2e32f8aa4113e1f3b0d897ef",
+    "bytes": 540942,
+    "file": "objects/538d39931817a351bdb0987f6a3ea65092a0af5e2e32f8aa4113e1f3b0d897ef/embedded.zip",
+    "url": "/resources/538d39931817a351bdb0987f6a3ea65092a0af5e2e32f8aa4113e1f3b0d897ef/embedded.zip",
+    "source": {
+      "path": "assets/legacy-source/615f443664e23b6e9d0fdd386c75f3a7228c991f8e77f7d0979383dd109cf033/blocks/0344-cb1f128c0ba3fc54b543e23b28d89b533229dc2d05a982fc4c9f4b75aacee2b6.js",
+      "sha256": "cb1f128c0ba3fc54b543e23b28d89b533229dc2d05a982fc4c9f4b75aacee2b6",
+      "encoding": "javascript-literal-base64",
+      "start": 801891,
+      "end": 1523149,
+      "valueOffset": 0,
+      "valueLength": 721256
+    },
+    "license": {
+      "status": "unresolved",
+      "evidence": "licenses/VORDRUCKE.md"
+    }
+  },
+  {
+    "id": "literal:344:370:0",
+    "kind": "embedded",
+    "label": "Eingebettete ZIP-Ressource",
+    "mime": "application/zip",
+    "sha256": "cc0483a2b395f318db34b48ff3be00b3fa5a6a3d76e6aee055fefa6db2ddf5ed",
+    "bytes": 601098,
+    "file": "objects/cc0483a2b395f318db34b48ff3be00b3fa5a6a3d76e6aee055fefa6db2ddf5ed/embedded.zip",
+    "url": "/resources/cc0483a2b395f318db34b48ff3be00b3fa5a6a3d76e6aee055fefa6db2ddf5ed/embedded.zip",
+    "source": {
+      "path": "assets/legacy-source/615f443664e23b6e9d0fdd386c75f3a7228c991f8e77f7d0979383dd109cf033/blocks/0344-cb1f128c0ba3fc54b543e23b28d89b533229dc2d05a982fc4c9f4b75aacee2b6.js",
+      "sha256": "cb1f128c0ba3fc54b543e23b28d89b533229dc2d05a982fc4c9f4b75aacee2b6",
+      "encoding": "javascript-literal-base64",
+      "start": 370,
+      "end": 801836,
+      "valueOffset": 0,
+      "valueLength": 801464
+    },
+    "license": {
+      "status": "unresolved",
+      "evidence": "licenses/VORDRUCKE.md"
+    }
+  }
+]

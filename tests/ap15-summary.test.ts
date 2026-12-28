@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture,caseId,otherCaseId} from '../tools/test-lab/fixture.ts';
+import {care} from '@betreuungsbuero/application/care';
+import {postgresCare} from '@betreuungsbuero/persistence/postgres-care';
+import {summaryQuery} from '@betreuungsbuero/contracts/care-summary';
+const status=(n:number)=>(e:unknown)=>(e as {status:number}).status===n;
+test('AP15 summary: native overview is scoped, period-aware, bounded and read-only',{timeout:90000},async t=>{
+ const db=await fixture();t.after(()=>db.close());const service=care(postgresCare(db.writerPool));
+ const original={healthInfo:{notes:'Gesundheitsnotiz',medications:[{name:'Medikament',dose:'1',legacyPrivate:'HIDDEN'}],appointments:[{doctor:'Vor Zeitraum',from:'2026-08-30'},{doctor:'Innerhalb',from:'2026-09-15'},{doctor:'Ungeklärt',from:'Sommer 2026'}]},person:{firstName:'UNRELATED'},accommodation:{housingSecurityEntries:[{entryDate:'2026-09-01',endDate:'2026-09-30',status:'Grenzen eingeschlossen'},{entryDate:'2026-01-01',status:'Offenes Intervall'},{entryDate:'2026-08-01',endDate:'2026-08-31',status:'Alt'}],supportForms:['Familie'],supportDetails:'Alte Einzelangabe'},goalDecisionPlanning:{functionalProfile:{assessments:[{domain:'communication',resources:'Sichtbar',active:true},{domain:'mobility',resources:'INACTIVE',active:false},{domain:'orientation',resources:'EXCLUDED',includeInReports:false}]}}};
+ await db.pool.query('UPDATE poc_cases SET data=$1 WHERE id=$2',[original,caseId]);
+ const q=(area:string)=>summaryQuery(new URLSearchParams({area,from:'2026-09-01',to:'2026-09-30'}));
+ const health=await service.summary('reader',caseId,q('gesundheit'));const serialized=JSON.stringify(health);assert.doesNotMatch(serialized,/HIDDEN|UNRELATED/);assert.match(serialized,/Medikament/);
+ const events=health.sections.find(s=>s.id==='appointments')!.entries;assert.equal(events.length,2);assert.equal(events[0].dateUncertain,false);assert.equal(events[1].dateUncertain,true);assert.match(events[0].entry,/@1$/);
+ const housing=await service.summary('reader',caseId,q('wohnen'));assert.equal(housing.sections.find(s=>s.id==='housing-security')!.entries.length,2);assert.match(JSON.stringify(housing),/Alte Einzelangabe/);
+ const abilities=await service.summary('reader',caseId,q('faehigkeiten'));assert.match(JSON.stringify(abilities),/Sichtbar/);assert.doesNotMatch(JSON.stringify(abilities),/INACTIVE|EXCLUDED/);
+ await assert.rejects(service.summary('reader',otherCaseId,q('wohnen')),status(404));await assert.rejects(service.summary(null,caseId,q('wohnen')),status(401));
+ assert.deepEqual((await db.pool.query('SELECT data FROM poc_cases WHERE id=$1',[caseId])).rows[0].data,original);
+ for(const query of ['area=unknown','from=2026-02-30','from=2026-10-01&to=2026-09-01','area=wohnen&area=gesundheit'])assert.throws(()=>summaryQuery(new URLSearchParams(query)),status(422));
+ await db.pool.query("UPDATE poc_cases SET data=jsonb_set(data,'{healthInfo,medications}',(SELECT jsonb_agg(jsonb_build_object('name','Test')) FROM generate_series(1,501))) WHERE id=$1",[caseId]);await assert.rejects(service.summary('reader',caseId,q('gesundheit')),status(422));
+ await db.pool.query("UPDATE poc_cases SET data=jsonb_set(data,'{healthInfo,medications}','[false]') WHERE id=$1",[caseId]);await assert.rejects(service.summary('reader',caseId,q('gesundheit')),status(503));
+});

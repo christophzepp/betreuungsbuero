@@ -1,0 +1,19 @@
+
+.unified-export-section{border:1px solid #c9d7e1;border-radius:10px;background:#f8fbfd;padding:12px;margin-top:12px}
+.unified-export-section>h4{margin:0 0 9px;color:#244f6e;font-size:14px}
+.unified-recipient-choice{display:flex;gap:8px;flex-wrap:wrap}
+.unified-recipient-choice label{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #c4d3dd;border-radius:8px;background:#fff;font-weight:700;color:#294f68;cursor:pointer}
+.unified-recipient-choice label.active{background:#e8f3fa;border-color:#2b6c9b;box-shadow:0 0 0 1px #2b6c9b inset}
+.unified-recipient-choice input{margin:0}
+.unified-addressbook.disabled{opacity:.48;pointer-events:none;filter:grayscale(.25)}
+.unified-package.disabled{opacity:.48}
+.unified-package.disabled input,.unified-package.disabled textarea,.unified-package.disabled select,.unified-package.disabled button{pointer-events:none}
+.unified-attachments .source-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:9px}
+.unified-attachments .source-row:last-of-type{margin-bottom:0}
+.unified-attachments .file-display{min-height:40px;border:1px solid #bfd0dc;border-radius:8px;background:#fff;padding:9px 11px;display:flex;align-items:center;color:#536b7a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unified-attachments select{height:40px;min-width:0;width:100%}
+.unified-attachments .btn,.unified-attachments label.btn{height:40px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap}
+.unified-export-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.unified-export-footer .right{display:flex;gap:8px;align-items:center;margin-left:auto}
+.unified-export-footer .btn{min-height:40px}
+@media(max-width:760px){.unified-attachments .source-row{grid-template-columns:1fr}.unified-attachments .btn,.unified-attachments label.btn{width:100%}.unified-export-footer{align-items:stretch}.unified-export-footer,.unified-export-footer .right{flex-direction:column}.unified-export-footer .right{margin-left:0}.unified-export-footer .btn{width:100%}}

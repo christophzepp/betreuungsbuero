@@ -1,0 +1,19 @@
+
+.exa-zeile{margin:8px 0 0;padding:7px 9px;border:1px solid #d7e2e9;border-radius:8px;background:#f7fafb;font-size:11.5px;line-height:1.5;color:#41535e}
+.exa-zeile strong{color:#24455c}
+.exa-chip{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;font-size:10.5px;letter-spacing:.02em;border:1px solid transparent;vertical-align:1px}
+.exa-chip.unveraendert{background:#e4f4e8;color:#1c6b35;border-color:#bfe3ca}
+.exa-chip.veraendert{background:#fdf0d8;color:#8a5a06;border-color:#f0d9a8}
+.exa-chip.fehlt{background:#fbe3e3;color:#96271f;border-color:#f0c2c0}
+.exa-chip.pruefe{background:#eaeef1;color:#5b6c78;border-color:#d6dee4}
+.exa-chip.ohne{background:#eef1f4;color:#63727c;border-color:#dbe2e8}
+.exa-btn{border:1px solid #b9c9d4;background:#fff;color:#1f4e78;border-radius:7px;padding:5px 9px;font-weight:700;font-size:11px;cursor:pointer;margin-right:6px}
+.exa-btn:disabled{opacity:.45;cursor:not-allowed}
+.exa-pfad{color:#728591;font-size:10.5px}
+.exa-tab{width:100%;border-collapse:collapse;font-size:12px}
+.exa-tab th,.exa-tab td{border-bottom:1px solid #e2e9ee;padding:6px 8px;text-align:left;vertical-align:top}
+.exa-tab th{color:#24455c;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.exa-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.exa-warn{border:1px solid #f0d9a8;background:#fdf7ea;border-radius:9px;padding:10px 12px;margin:10px 0;font-size:12.5px;color:#7a5307}
+.exa-info{border:1px solid #d6dee4;background:#f2f6f8;border-radius:9px;padding:8px 11px;margin:6px 0;font-size:11.5px;color:#4a5c68}
+.exa-fehl{border:1px solid #f0c2c0;background:#fdf2f1;border-radius:9px;padding:8px 11px;margin:6px 0;font-size:11.5px;color:#8d2b23}

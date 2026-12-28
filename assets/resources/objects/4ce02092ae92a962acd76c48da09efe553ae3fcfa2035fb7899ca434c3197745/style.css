@@ -1,0 +1,49 @@
+
+.inline-mail-ed{border:1px solid #cdd9e4;border-radius:10px;background:#f8fbfd;padding:14px 16px;margin:14px 0}
+.inline-mail-ed .ime-head{font-size:16px;font-weight:800;color:#1f4e78;margin:0 0 10px}
+.inline-mail-ed .ime-loading{font-size:12px;color:#6b8194;margin-bottom:8px}
+.inline-mail-ed .ime-field{margin-bottom:9px}
+.inline-mail-ed .ime-field>label{display:block;font-size:12px;font-weight:600;color:#43617a;margin-bottom:3px}
+.inline-mail-ed .ime-field>input{width:100%;box-sizing:border-box;border:1px solid #c1d0dd;border-radius:7px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
+.inline-mail-ed .ime-inp{display:flex;gap:6px;align-items:stretch}
+.inline-mail-ed .ime-inp>input{flex:1;box-sizing:border-box;border:1px solid #c1d0dd;border-radius:7px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
+.inline-mail-ed .ime-pick{flex:0 0 auto;width:38px;border:1px solid #c1d0dd;border-radius:7px;background:#eef4f9;color:#3a6186;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.inline-mail-ed .ime-pick:hover{background:#e0ecf5;border-color:#9db9d0}
+.inline-mail-ed .ime-rich{border:1px solid #c1d0dd;border-radius:7px;overflow:hidden;background:#fff}
+.inline-mail-ed .ime-toolbar{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:5px 6px;background:#eef3f7;border-bottom:1px solid #d5e0ea}
+/* 13.08.2026: einheitliche 28px-Hoehe fuer alle Werkzeugknoepfe und das Schrift-Dropdown,
+   SVG-Icons zentriert im Icon-Stil der Software. */
+.inline-mail-ed .ime-tb{min-width:28px;height:28px;border:1px solid transparent;border-radius:6px;background:transparent;color:#2b4a63;cursor:pointer;font-size:13px;line-height:1;padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+.inline-mail-ed .ime-tb svg{width:15px;height:15px;display:block}
+.inline-mail-ed .ime-font-select{height:28px;max-width:122px;border:1px solid #c1d0dd;border-radius:6px;background:#fff;color:#2b4a63;font-size:12px;font-weight:600;padding:0 6px}
+.inline-mail-ed .ime-tb:hover{background:#dbe6f0;border-color:#bcd0e0}
+.inline-mail-ed .ime-tb-sep{width:1px;height:18px;background:#c8d6e2;margin:0 3px}
+.inline-mail-ed .ime-content{min-height:150px;max-height:340px;overflow-y:auto;padding:10px 12px;font-size:14px;line-height:1.45;font-family:Arial,Helvetica,sans-serif;color:#243744;outline:none}
+.inline-mail-ed .ime-content:empty:before{content:attr(data-ph);color:#9fb0bd}
+.inline-mail-ed .ime-content p{margin:0 0 8px}
+.inline-mail-ed .ime-att-row{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}
+.inline-mail-ed .ime-att-nm{flex:1}
+.inline-mail-ed .ime-att-badge{display:inline-block;background:#dcedff;color:#1f4e78;border-radius:4px;font-size:10px;font-weight:700;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.inline-mail-ed .ime-att-sz{color:#8a97a1;font-size:11px}
+.inline-mail-ed .ime-att-empty{font-size:12px;color:#8a97a1;padding:3px 0}
+.inline-mail-ed .ime-error{background:#fbeaea;border:1px solid #e6b7b7;color:#8a2020;border-radius:7px;padding:8px 10px;font-size:13px;margin:8px 0}
+.inline-mail-ed .ime-actions{display:flex;align-items:center;gap:12px;margin-top:12px}
+.inline-mail-ed .ime-hint{font-size:11px;color:#8a97a1}
+.inline-mail-ed .ime-subtitle{font-size:11.5px;color:#8a97a1;margin:-8px 0 12px}
+.inline-mail-ed .ime-success{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:#e7f4ea;border:1px solid #8fc39d;border-radius:8px;padding:14px 16px;color:#23653a}
+.inline-mail-ed .ime-success strong{font-size:15px}
+.im-pick-ov{position:fixed;inset:0;background:rgba(20,40,60,.42);z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px}
+.im-pick-box{background:#fff;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.3);width:min(520px,94vw);max-height:80vh;display:flex;flex-direction:column;overflow:hidden}
+.im-pick-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e2e9f0;font-weight:800;color:#1f4e78}
+.im-pick-head input{flex:1;border:1px solid #c1d0dd;border-radius:7px;padding:7px 10px;font:inherit;font-size:14px}
+.im-pick-x{border:none;background:#eef2f6;border-radius:6px;width:28px;height:28px;font-size:17px;line-height:1;cursor:pointer;color:#5a6b78}
+.im-pick-list{overflow-y:auto;padding:6px}
+.im-pick-row{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;padding:8px 10px;cursor:pointer}
+.im-pick-row:hover{background:#f0f6fb;border-color:#d3e2ee}
+.im-pick-nm{display:block;font-weight:600;color:#22374a;font-size:14px}
+.im-pick-em{display:block;color:#3a6186;font-size:12.5px}
+.im-pick-meta{display:block;color:#8a97a1;font-size:11.5px}
+.im-pick-empty{padding:18px;text-align:center;color:#8a97a1;font-size:13px}
+.im-pick-title{flex:0 0 auto}.im-pick-head b{color:#1f4e78}
+.im-pick-row.noemail{opacity:.5;cursor:default}
+.im-pick-row.noemail:hover{background:transparent;border-color:transparent}

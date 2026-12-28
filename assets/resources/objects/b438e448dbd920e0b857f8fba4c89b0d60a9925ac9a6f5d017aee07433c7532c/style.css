@@ -1,0 +1,247 @@
+
+.online-presence-chip{display:inline-block;border-radius:999px;padding:2px 8px;background:var(--blue-soft);color:var(--blue);font-size:11px;font-weight:700;margin-left:4px}
+.online-realtime-flash{animation:onlineRealtimeFlash 1.6s ease-out}
+@keyframes onlineRealtimeFlash{0%{background:#fff2b8}100%{background:transparent}}
+/* ======================================================================
+   NUTZERCHAT (Nutzerwunsch 2026-08-12): Chat-Dock unten rechts.
+   Design-Referenz: mockups/nutzerchat-mockup-v1.html (Entwurf 2, Liste
+   links), Optik angelehnt an die cc2/dc2-KI-Chats. Alle Klassen/IDs mit
+   Praefix uchat-, damit nichts mit Bestandsregeln kollidiert.
+   ====================================================================== */
+.uchat-dock{position:fixed;right:22px;bottom:22px;z-index:99990;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--ink)}
+.uchat-dock svg{display:block}
+.uchat-avatar{border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.uchat-status-dot{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;border:2px solid #fff;background:#a9b6c0}
+.uchat-status-dot.online{background:#2f8a4c}
+.uchat-status-dot.away{background:#d99a06}
+.uchat-status-dot.busy{background:#c0392b}
+.uchat-status-dot.off{background:#a9b6c0}
+.uchat-microlabel{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#93a4b3;font-weight:700}
+.uchat-iconbtn{width:32px;height:32px;border-radius:10px;border:none;background:transparent;color:#647889;display:inline-flex;align-items:center;justify-content:center;padding:0;position:relative;cursor:pointer;text-decoration:none}
+.uchat-iconbtn:hover{background:#eaf1f7;color:#24384a}
+.uchat-iconbtn svg{width:17px;height:17px}
+.uchat-badge{background:var(--bad);color:#fff;border-radius:999px;min-width:17px;height:17px;padding:0 5px;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+/* Runder, frei verschiebbarer Knopf statt Text-Pille (Nutzerwunsch 12.08., 'Kreis + verschiebbar'):
+   halbiert die verdeckte Flaeche; Ziehen verschiebt (Position je Geraet gemerkt), Klick oeffnet. */
+.uchat-pill{position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:none;border-radius:50%;background:linear-gradient(135deg,var(--blue),#173a59);color:#fff;box-shadow:0 10px 28px rgba(23,58,89,.35);cursor:grab;touch-action:none}
+.uchat-pill:hover{background:linear-gradient(135deg,#22557f,#1d466b)}
+.uchat-pill.dragging{cursor:grabbing;box-shadow:0 16px 40px rgba(23,58,89,.5)}
+.uchat-pill svg{width:22px;height:22px}
+.uchat-pill .uchat-badge{position:absolute;top:-4px;right:-4px;border:2px solid var(--bg);height:19px;min-width:19px}
+.uchat-pill-dot{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#2f8a4c}
+.uchat-pill-dot.away{background:#d99a06}.uchat-pill-dot.busy{background:#c0392b}.uchat-pill-dot.off{background:#a9b6c0}
+.uchat-panel{width:min(940px,calc(100vw - 44px));height:min(640px,calc(100vh - 60px));background:#fff;border:1px solid #d3dde6;border-radius:16px;box-shadow:0 18px 60px rgba(23,58,89,.30);display:flex;flex-direction:column;overflow:hidden}
+.uchat-panel[hidden],.uchat-pill[hidden],.uchat-toast[hidden],.uchat-pop[hidden]{display:none}
+.uchat-head{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #e4ebf1;background:#f7fafc;flex:none;position:relative}
+.uchat-head-ic{width:30px;height:30px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center}
+.uchat-head-ic svg{width:17px;height:17px}
+.uchat-head strong{font-size:14px;color:#24384a}
+.uchat-head .uchat-badge{margin-left:2px}
+.uchat-head-actions{margin-left:auto;display:flex;gap:2px}
+.uchat-body{flex:1;display:grid;grid-template-columns:272px minmax(0,1fr);min-height:0}
+/* --- Linke Spalte: Verlauf & Kontakte --- */
+.uchat-side{border-right:1px solid #e4ebf1;background:#fbfdff;display:flex;flex-direction:column;min-height:0}
+.uchat-side-top{padding:10px 10px 8px;flex:none;display:flex;flex-direction:column;gap:8px}
+.uchat-side-search{position:relative}
+.uchat-side-search input{width:100%;border:1px solid #d3dde6;border-radius:9px;background:#fff;height:30px;font:inherit;font-size:12px;padding:0 9px 0 29px;outline:none;color:#24384a}
+.uchat-side-search input:focus{border-color:var(--blue);box-shadow:0 0 0 2px #e9f2fb}
+.uchat-side-search svg{position:absolute;left:9px;top:8px;width:14px;height:14px;color:#93a4b3}
+.uchat-side-tabs{display:flex;background:#eef2f6;border-radius:9px;padding:3px;gap:3px}
+.uchat-side-tabs button{flex:1;border:none;background:transparent;border-radius:7px;font-size:11.5px;font-weight:700;color:#647889;padding:5px 0;cursor:pointer}
+.uchat-side-tabs button.active{background:#fff;color:var(--blue);box-shadow:0 1px 4px #23384d1a}
+.uchat-side-list{flex:1;overflow-y:auto;min-height:0;padding:2px 8px 8px;display:flex;flex-direction:column;gap:3px}
+.uchat-side-group{padding:9px 4px 4px}
+.uchat-conv-item{display:flex;align-items:center;gap:9px;border:1px solid transparent;border-radius:9px;background:transparent;padding:7px 8px;cursor:pointer;text-align:left;width:100%;font:inherit}
+.uchat-conv-item:hover{background:#f2f6fa}
+.uchat-conv-item.active{background:#e9f2fb;border-color:#c6ddf1}
+.uchat-conv-ava{position:relative;flex:none}
+.uchat-conv-main{flex:1;min-width:0}
+.uchat-conv-t{display:flex;align-items:baseline;gap:6px}
+.uchat-conv-t b{font-size:12.5px;color:#24384a;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.uchat-conv-t time{font-size:10px;color:#93a4b3;flex:none}
+.uchat-conv-sub{display:block;font-size:11px;color:#8a97a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.uchat-conv-sub .uchat-ki-mark{color:var(--ai);font-weight:700}
+.uchat-conv-item .uchat-badge{flex:none}
+.uchat-group-ava{width:30px;height:30px;position:relative;flex:none}
+.uchat-group-ava .uchat-avatar{position:absolute}
+.uchat-group-ava .uchat-avatar:first-child{top:0;left:0}
+.uchat-group-ava .uchat-avatar:last-child{bottom:0;right:0;box-shadow:0 0 0 2px #fbfdff}
+.uchat-conv-item.active .uchat-group-ava .uchat-avatar:last-child{box-shadow:0 0 0 2px #e9f2fb}
+.uchat-contact-item{display:flex;align-items:center;gap:9px;border-radius:9px;padding:6px 8px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font:inherit}
+.uchat-contact-item:hover{background:#f2f6fa}
+.uchat-contact-item b{font-size:12.5px;color:#24384a;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchat-contact-item small{font-size:10.5px;color:#93a4b3;display:block;margin-top:1px}
+.uchat-contact-item .uchat-c-hint{margin-left:auto;font-size:10px;color:#a9b6c0;flex:none}
+.uchat-side-me{border-top:1px solid #e4ebf1;padding:9px 10px;display:flex;align-items:center;gap:9px;flex:none;position:relative}
+.uchat-side-me b{font-size:12px;color:#24384a;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchat-me-status-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #d3dde6;background:#fff;border-radius:20px;font-size:11px;font-weight:600;color:#546b7d;padding:3px 9px;margin-top:2px;cursor:pointer;font-family:inherit}
+.uchat-me-status-btn:hover{border-color:var(--blue2)}
+.uchat-me-dotico{width:8px;height:8px;border-radius:50%;background:#2f8a4c;flex:none}
+.uchat-chev{font-size:8px;color:#93a4b3}
+.uchat-dotmi{width:9px;height:9px;border-radius:50%;flex:none;margin:0 8px 0 4px}
+#uchat-pop-status{bottom:46px;left:10px;min-width:210px}
+#uchat-pop-neu{top:42px;right:8px;min-width:238px}
+/* --- Rechter Bereich: aktive Unterhaltung --- */
+.uchat-main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.uchat-convo-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #edf2f6;flex:none;min-height:55px}
+.uchat-convo-ava{position:relative;flex:none}
+.uchat-c-name{font-size:13.5px;font-weight:700;color:#24384a;line-height:1.2}
+.uchat-c-sub{font-size:11.5px;color:#8a97a1;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchat-c-sub .uchat-st-online{color:#2f8a4c;font-weight:700}
+.uchat-c-sub .uchat-st-away{color:#d99a06;font-weight:700}
+.uchat-c-sub .uchat-st-busy{color:#c0392b;font-weight:700}
+.uchat-c-sub .uchat-st-off{color:#93a4b3;font-weight:700}
+.uchat-log{flex:1;overflow-y:auto;min-height:0;padding:14px 16px 6px;display:flex;flex-direction:column;gap:2px}
+.uchat-day-sep{align-self:center;font-size:11px;color:#93a4b3;background:#f2f6f9;border:1px solid #e4ebf1;border-radius:999px;padding:3px 12px;margin:4px 0 12px;flex:none}
+.uchat-older{align-self:center;font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);border:none;border-radius:999px;padding:4px 14px;margin:2px 0 10px;cursor:pointer;flex:none;font-family:inherit}
+.uchat-older:hover{background:#dcebf7}
+.uchat-empty{margin:auto;text-align:center;color:#8a97a1;font-size:13px;padding:20px;line-height:1.6}
+.uchat-msg-row{display:flex;gap:8px;max-width:86%;margin-bottom:12px;flex:none}
+.uchat-msg-row.own{align-self:flex-end;flex-direction:row-reverse;max-width:78%}
+.uchat-msg-row>.uchat-avatar{margin-top:16px}
+.uchat-msg-meta{font-size:10.5px;color:#93a4b3;margin:0 2px 3px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.uchat-msg-meta b{color:#5b6b7a;font-weight:700}
+.uchat-bubble{padding:9px 12px;border-radius:12px;line-height:1.45;font-size:13px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
+.uchat-msg-row.peer .uchat-bubble{background:#eaf1f5;color:#25475f;border-bottom-left-radius:4px}
+.uchat-msg-row.own .uchat-bubble{background:#dfece5;color:#294f3c;border-bottom-right-radius:4px}
+.uchat-msg-foot{font-size:10.5px;color:#93a4b3;margin:3px 4px 0;text-align:right}
+.uchat-msg-foot .uchat-read{color:var(--blue2);font-weight:700;letter-spacing:-.08em}
+.uchat-msg-foot .uchat-sent{letter-spacing:-.08em}
+.uchat-mention{border-radius:5px;padding:0 4px;font-weight:700}
+.uchat-mention.user{color:#22557f;background:#e2eefb}
+.uchat-mention.ki{color:var(--ai);background:#f1e8f9}
+.uchat-objs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.uchat-obj-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#22557f;background:#ffffffd9;border:1px solid #c9d8e4;border-radius:20px;padding:3px 11px 3px 7px;cursor:pointer;max-width:250px;font-family:inherit}
+.uchat-obj-chip .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchat-obj-chip:hover{border-color:var(--blue2)}
+.uchat-obj-chip.static{cursor:default}
+.uchat-obj-chip.static:hover{border-color:#c9d8e4}
+.uchat-obj-chip svg{width:13px;height:13px;flex:none}
+.uchat-file-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d5e0e9;border-radius:10px;padding:8px 10px;margin-top:8px;min-width:230px;max-width:100%}
+.uchat-f-ic{width:32px;height:32px;border-radius:8px;background:#e9f2fb;color:#22557f;display:flex;align-items:center;justify-content:center;flex:none}
+.uchat-f-ic svg{width:16px;height:16px}
+.uchat-f-name{font-size:12.5px;font-weight:700;color:#24384a;line-height:1.25;overflow-wrap:anywhere}
+.uchat-f-meta{font-size:11px;color:#8a97a1;margin-top:1px}
+.uchat-msg-row.ki .uchat-bubble{background:#f8f4fc;border:1px solid #e6d9f2;color:#44365c;border-bottom-left-radius:4px}
+.uchat-ki-label{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:800;color:var(--ai);margin-bottom:5px}
+.uchat-ki-label .uchat-ki-vis{font-weight:600;letter-spacing:0;text-transform:none;color:#9b8ab0}
+.uchat-sysline{align-self:center;font-size:11.5px;color:#8a6d3b;background:#fdf6e7;border:1px solid #eadfc3;border-radius:10px;padding:5px 12px;margin:6px 0;flex:none;max-width:90%;text-align:center}
+.uchat-typing-row{display:flex;gap:8px;align-items:center;margin:2px 0 10px;flex:none}
+.uchat-typing-bubble{background:#eaf1f5;border-radius:12px;border-bottom-left-radius:4px;padding:9px 13px;display:flex;gap:4px;align-items:center}
+.uchat-typing-bubble i{width:6px;height:6px;border-radius:50%;background:#8fa6b8;animation:uchatTp 1.2s infinite}
+.uchat-typing-bubble i:nth-child(2){animation-delay:.15s}
+.uchat-typing-bubble i:nth-child(3){animation-delay:.3s}
+@keyframes uchatTp{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.uchat-typing-name{font-size:10.5px;color:#93a4b3}
+/* --- Composer (Optik wie cc2-inputrow) --- */
+.uchat-composer{border-top:1px solid #edf2f6;padding:9px 12px 11px;flex:none;position:relative}
+.uchat-comp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 7px}
+.uchat-comp-chips:empty{display:none}
+.uchat-comp-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#33475a;background:#eef3f6;border:1px solid #d1dce4;border-radius:999px;padding:4px 8px 4px 10px;max-width:280px}
+.uchat-comp-chip svg{width:12px;height:12px;color:#647889;flex:none}
+.uchat-comp-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uchat-comp-chip button{border:none;background:none;color:#7a8a97;font-size:13px;line-height:1;padding:0 1px;cursor:pointer}
+.uchat-comp-chip button:hover{color:var(--bad)}
+.uchat-inputrow{display:flex;align-items:flex-end;gap:6px;background:#f6f9fc;border:1px solid #d3dde6;border-radius:14px;padding:6px 6px 6px 14px}
+.uchat-inputrow:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #e9f2fb}
+.uchat-inputrow textarea{flex:1;border:none;background:transparent;resize:none;font-family:inherit;font-size:13.5px;line-height:1.45;padding:7px 0;height:38px;max-height:130px;min-height:24px;outline:none;color:#24384a;min-width:0}
+.uchat-inputrow textarea::placeholder{color:#93a4b3}
+.uchat-cbtn{width:34px;height:34px;border-radius:10px;border:none;background:transparent;color:#647889;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;cursor:pointer;font-family:inherit}
+.uchat-cbtn:hover{background:#fff;color:#24384a}
+.uchat-cbtn svg{width:18px;height:18px}
+.uchat-cbtn.txt{font-size:15.5px;font-weight:700;width:30px}
+.uchat-cbtn.ki-btn{color:var(--ai);font-size:15px}
+.uchat-cbtn.ki-btn:hover{background:#f4ecfa;color:#5e3580}
+.uchat-cbtn.send{background:var(--blue);color:#fff}
+.uchat-cbtn.send:hover{background:#22557f}
+.uchat-comp-hint{font-size:10.5px;color:#93a4b3;margin:6px 4px 0}
+.uchat-comp-hint b{color:var(--ai);font-weight:700}
+/* --- Popover --- */
+.uchat-pop{position:absolute;z-index:40;background:#fff;border:1px solid #d3dde6;border-radius:12px;box-shadow:0 8px 30px rgba(30,50,70,.14);padding:7px;min-width:252px}
+.uchat-pop-label{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#93a4b3;font-weight:700;padding:5px 8px 3px}
+.uchat-pop-mi{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:none;background:transparent;font-size:12.5px;color:#24384a;padding:7px 8px;border-radius:8px;cursor:pointer;font-family:inherit}
+.uchat-pop-mi:hover{background:#f4f7fa}
+.uchat-pop-mi .uchat-pm-wrap{position:relative;flex:none}
+.uchat-pop-mi small{display:block;color:#93a4b3;font-size:10.5px;margin-top:1px}
+.uchat-pop-mi .uchat-pm-ic{width:24px;height:24px;border-radius:7px;background:#eef3f6;color:#546b7d;display:flex;align-items:center;justify-content:center;flex:none}
+.uchat-pop-mi .uchat-pm-ic svg{width:13px;height:13px}
+.uchat-pop-mi.ki-mi .uchat-pm-ic{background:#f1e8f9;color:var(--ai)}
+.uchat-pop hr{border:none;border-top:1px solid #edf2f6;margin:5px 6px}
+.uchat-pop-search{margin:2px 4px 6px;position:relative}
+.uchat-pop-search input{width:100%;border:1px solid #d3dde6;border-radius:8px;background:#fbfdff;height:29px;font:inherit;font-size:12px;padding:0 8px 0 28px;outline:none;color:#24384a}
+.uchat-pop-search input:focus{border-color:var(--blue2)}
+.uchat-pop-search svg{position:absolute;left:8px;top:7px;width:14px;height:14px;color:#93a4b3}
+.uchat-pop-empty{font-size:11.5px;color:#93a4b3;padding:5px 8px 7px}
+.uchat-pop-scroll{max-height:240px;overflow-y:auto}
+#uchat-pop-mention{bottom:calc(100% - 2px);left:12px;max-height:300px;overflow-y:auto}
+#uchat-pop-objekt{bottom:calc(100% - 2px);left:52px;min-width:280px}
+.uchat-gform{padding:4px 6px 6px;display:flex;flex-direction:column;gap:7px}
+.uchat-gform input[type="text"]{border:1px solid #d3dde6;border-radius:8px;background:#fbfdff;height:29px;font:inherit;font-size:12px;padding:0 8px;outline:none;color:#24384a}
+.uchat-gform input[type="text"]:focus{border-color:var(--blue2)}
+.uchat-gcheck{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#24384a;padding:4px 6px;border-radius:7px;cursor:pointer}
+.uchat-gcheck:hover{background:#f4f7fa}
+.uchat-btn{border:none;background:var(--blue);color:#fff;border-radius:8px;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;font-family:inherit}
+.uchat-btn:hover{background:#22557f}
+/* --- Toast --- */
+.uchat-toast{position:fixed;right:22px;bottom:84px;z-index:99992;width:326px;background:#fff;border:1px solid #d3dde6;border-left:4px solid var(--blue2);border-radius:12px;box-shadow:0 8px 30px rgba(30,50,70,.22);padding:10px 12px;display:flex;gap:10px;align-items:flex-start;animation:uchatToastIn .3s ease;font-family:Arial,Helvetica,sans-serif;cursor:pointer}
+@keyframes uchatToastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.uchat-toast .uchat-conv-ava{position:relative;flex:none}
+.uchat-toast-t{font-size:12.5px;font-weight:700;color:#24384a}
+.uchat-toast-x{font-size:11.5px;color:#5b6b7a;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.uchat-toast-open{border:none;background:var(--blue-soft);color:var(--blue);border-radius:7px;font-size:11px;font-weight:700;padding:5px 10px;margin-top:7px;cursor:pointer;font-family:inherit}
+.uchat-toast-open:hover{background:#dcebf7}
+.uchat-toast-close{border:none;background:none;color:#a9b6c0;font-size:14px;padding:0;margin-left:auto;flex:none;cursor:pointer}
+.uchat-toast-close:hover{color:var(--bad)}
+/* Ungelesen-Badge: gruen = alles gelesen (Nutzerwunsch 12.08.), rot nur bei offenen Nachrichten. */
+.uchat-badge.zero{background:#2f8a4c}
+/* Die App-Toasts (.toast-stack, Basis bottom:20/z 70) weichen dem Chat-Knopf DYNAMISCH aus:
+   Seit der Knopf frei verschiebbar ist (12.08.), setzt updateToastAvoidance() die Variable
+   --uchat-toast-bottom nur dann hoch, wenn der Knopf die Toast-Ecke unten rechts wirklich
+   belegt - sonst Standard 20px. z-index hebt Systemmeldungen ueber das offene Panel.
+   Lokal-/Recovery-Modus ohne Chat bleibt unveraendert. */
+body.uchat-active .toast-stack{bottom:var(--uchat-toast-bottom,20px);z-index:99995}
+#uchat-pop-attach{bottom:calc(100% - 2px);left:92px;min-width:300px}
+/* --- Schmale Panels: linke Spalte ausblenden (Mockup-Loesung) --- */
+@media(max-width:900px){.uchat-body{grid-template-columns:1fr}.uchat-side{display:none}}
+.uchat-back-v262{display:none;width:34px;height:34px;flex:none;border:none;background:transparent;color:#3d5568;border-radius:9px;align-items:center;justify-content:center;padding:0;margin-left:-3px;cursor:pointer}
+.uchat-back-v262:hover{background:#eaf1f7}
+.uchat-back-v262 svg{width:20px;height:20px}
+html[data-theme="dark"] .uchat-back-v262{color:#9fb1c1}
+html[data-theme="dark"] .uchat-back-v262:hover{background:#1d2833}
+/* --- Dark-Mode (an cc2-dark/dc2-dark angelehnt) --- */
+html[data-theme="dark"] .uchat-panel{background:#141b22;border-color:#2a3742;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+html[data-theme="dark"] .uchat-head{background:#1b242d;border-color:#2a3742}
+html[data-theme="dark"] .uchat-head strong{color:#e6eef5}
+html[data-theme="dark"] .uchat-side{background:#10161c;border-color:#2a3742}
+html[data-theme="dark"] .uchat-side-search input,html[data-theme="dark"] .uchat-pop-search input,html[data-theme="dark"] .uchat-gform input[type="text"]{background:#141d26;border-color:#31424f;color:#e6eef5}
+html[data-theme="dark"] .uchat-side-tabs{background:#1b242d}
+html[data-theme="dark"] .uchat-side-tabs button{color:#9fb1c1}
+html[data-theme="dark"] .uchat-side-tabs button.active{background:#26313c;color:#cfe3f5;box-shadow:none}
+html[data-theme="dark"] .uchat-conv-item:hover,html[data-theme="dark"] .uchat-contact-item:hover,html[data-theme="dark"] .uchat-pop-mi:hover,html[data-theme="dark"] .uchat-gcheck:hover{background:#1d2833}
+html[data-theme="dark"] .uchat-conv-item.active{background:#16273a;border-color:#2b4a66}
+html[data-theme="dark"] .uchat-conv-t b,html[data-theme="dark"] .uchat-contact-item b,html[data-theme="dark"] .uchat-c-name,html[data-theme="dark"] .uchat-side-me b,html[data-theme="dark"] .uchat-pop-mi,html[data-theme="dark"] .uchat-toast-t,html[data-theme="dark"] .uchat-gcheck{color:#e6eef5}
+html[data-theme="dark"] .uchat-convo-head,html[data-theme="dark"] .uchat-composer,html[data-theme="dark"] .uchat-side-me{border-color:#2a3742}
+html[data-theme="dark"] .uchat-day-sep{background:#1b242d;border-color:#2a3742;color:#8fa3b5}
+html[data-theme="dark"] .uchat-msg-row.peer .uchat-bubble{background:#1d2b38;color:#cfe0ee}
+html[data-theme="dark"] .uchat-msg-row.own .uchat-bubble{background:#1d3227;color:#cfe7d8}
+html[data-theme="dark"] .uchat-msg-row.ki .uchat-bubble{background:#241b2e;border-color:#3a2b4a;color:#dcd0ea}
+html[data-theme="dark"] .uchat-inputrow{background:#141d26;border-color:#31424f}
+html[data-theme="dark"] .uchat-inputrow:focus-within{border-color:#57a0e2;box-shadow:0 0 0 3px #16273a}
+html[data-theme="dark"] .uchat-inputrow textarea{color:#e6eef5}
+html[data-theme="dark"] .uchat-inputrow textarea::placeholder{color:#647889}
+html[data-theme="dark"] .uchat-cbtn:hover,html[data-theme="dark"] .uchat-iconbtn:hover{background:#1d2833;color:#cfe3f5}
+html[data-theme="dark"] .uchat-cbtn.send{background:var(--blue);color:#0f1820}
+html[data-theme="dark"] .uchat-pop,html[data-theme="dark"] .uchat-toast{background:#141b22;border-color:#2a3742;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+html[data-theme="dark"] .uchat-file-card,html[data-theme="dark"] .uchat-obj-chip{background:#1b242d;border-color:#31424f;color:#9ec4e4}
+html[data-theme="dark"] .uchat-f-ic{background:#16273a;color:#9ec4e4}
+html[data-theme="dark"] .uchat-f-name{color:#e6eef5}
+html[data-theme="dark"] .uchat-comp-chip{background:#1b242d;border-color:#31424f;color:#c6d5e2}
+html[data-theme="dark"] .uchat-me-status-btn{background:#141d26;border-color:#31424f;color:#c6d5e2}
+html[data-theme="dark"] .uchat-mention.user{background:#16273a;color:#9ec4e4}
+html[data-theme="dark"] .uchat-mention.ki{background:#2a1f38;color:#c9a6e8}
+html[data-theme="dark"] .uchat-status-dot{border-color:#141b22}
+html[data-theme="dark"] .uchat-typing-bubble{background:#1d2b38}
+html[data-theme="dark"] .uchat-sysline{background:#2a2417;border-color:#4a3f27;color:#d9b96a}
+html[data-theme="dark"] .uchat-toast-open{background:#16273a;color:#9ec4e4}
+html[data-theme="dark"] .uchat-pop-mi .uchat-pm-ic{background:#1b242d;color:#9fb1c1}
+html[data-theme="dark"] .uchat-pop hr{border-top-color:#2a3742}

@@ -1,0 +1,18 @@
+{
+  "name": "@betreuungsbuero/http-context",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./context": "./context.ts",
+    ".": "./context.ts",
+    "./patch": "./patch.ts",
+    "./care-presentation": "./care-presentation.ts"
+  },
+  "dependencies": {
+    "@betreuungsbuero/application": "0.8.0-dev.1",
+    "@betreuungsbuero/contracts": "0.8.0-dev.1",
+    "react-router": "8.5.5"
+  }
+}

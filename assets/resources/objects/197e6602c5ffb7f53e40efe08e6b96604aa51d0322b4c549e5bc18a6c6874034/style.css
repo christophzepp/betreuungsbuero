@@ -1,0 +1,4 @@
+
+.stammdaten-suggest-box{position:absolute;z-index:50;background:#fff;border:1px solid #b9cedc;border-radius:7px;box-shadow:0 6px 18px #23384d26;max-height:220px;overflow-y:auto;min-width:160px}
+.stammdaten-suggest-item{padding:7px 9px;font-size:11px;color:#243b4a;cursor:pointer;white-space:nowrap}
+.stammdaten-suggest-item:hover{background:#eef6fb}

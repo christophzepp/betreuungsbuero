@@ -1,0 +1,6 @@
+import {data,type LoaderFunctionArgs,type ActionFunctionArgs} from 'react-router';
+import {appContext,financeContext,publicFailure} from '@betreuungsbuero/http-context';
+import {financeInvalid} from '@betreuungsbuero/contracts/finance';
+import {financeJson} from '../finance-http.ts';
+export async function loader({request,params,context}:LoaderFunctionArgs){const ctx=appContext(context);try{const q=new URL(request.url).searchParams;if([...q.keys()].some(k=>k!=='after'||q.getAll(k).length!==1))throw financeInvalid();return data(await financeContext(ctx).transactions(ctx.actor,params.caseId!,params.entry!,q.get('after')??''));}catch(error){const f=publicFailure(error,ctx);return data(f.body,f.status);}}
+export async function action({request,params,context}:ActionFunctionArgs){const ctx=appContext(context);try{const {body,expectedRevision,mutationId}=await financeJson(request,ctx);if(Object.keys(body).some(k=>k!=='window'))throw financeInvalid();return data(await financeContext(ctx).sync(ctx.actor,{caseId:params.caseId!,entry:params.entry!,expectedRevision,mutationId,...(body.window?{window:body.window as {from:string;through:string}}:{})}));}catch(error){const f=publicFailure(error,ctx);return data(f.body,f.status);}}

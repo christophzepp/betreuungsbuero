@@ -1,0 +1,79 @@
+
+/* E-Mail ist eine Bedienoberfläche: Dunkelmodus für Postfach, Konten und Editor-Chrome. */
+html[data-theme="dark"] .mx-app{background:#15232d;color:#e7f0f5;border-color:#405563;color-scheme:dark}
+html[data-theme="dark"] .mx-rail{background:#182832;border-color:#405563}
+html[data-theme="dark"] .mx-list{background:#172630;border-color:#405563}
+html[data-theme="dark"] .mx-read{background:#16242e;color:#e7f0f5}
+html[data-theme="dark"] .mx-rail-head,html[data-theme="dark"] .mx-list-head,html[data-theme="dark"] .mx-read-head,html[data-theme="dark"] .mx-actions,html[data-theme="dark"] .mx-atts,html[data-theme="dark"] .mx-comp-tools,html[data-theme="dark"] .mx-comp-foot{border-color:#405563}
+html[data-theme="dark"] .mx-actions,html[data-theme="dark"] .mx-atts,html[data-theme="dark"] .mx-comp-tools,html[data-theme="dark"] .mx-comp-foot{background:#1a2a35}
+html[data-theme="dark"] .mx-acc-head,html[data-theme="dark"] .mx-folder,html[data-theme="dark"] .mx-msg .from,html[data-theme="dark"] .mx-msg .subj,html[data-theme="dark"] .mx-read-meta .who,html[data-theme="dark"] .mx-read-meta .who b,html[data-theme="dark"] .mx-read-head h3,html[data-theme="dark"] .mx-field input.plain,html[data-theme="dark"] .mx-casepick,html[data-theme="dark"] .mx-att{color:#dce8ef}
+html[data-theme="dark"] .mx-list-title h3,html[data-theme="dark"] .mx-card-head h3{color:#8fcaeb}
+html[data-theme="dark"] .mx-folder .ic,html[data-theme="dark"] .mx-acchev,html[data-theme="dark"] .mx-fchev,html[data-theme="dark"] .mx-msg .clip,html[data-theme="dark"] .mx-star,html[data-theme="dark"] .mx-count,html[data-theme="dark"] .mx-msg .date,html[data-theme="dark"] .mx-read-meta .when,html[data-theme="dark"] .mx-address-label,html[data-theme="dark"] .mx-field>label,html[data-theme="dark"] .mx-hint{color:#a9bbc6}
+html[data-theme="dark"] .mx-folder:hover,html[data-theme="dark"] .mx-msg:hover{background:#203542}
+html[data-theme="dark"] .mx-folder.act,html[data-theme="dark"] .mx-msg.act{background:#25485c;color:#e9f6fd}
+html[data-theme="dark"] .mx-msg.unseen .from,html[data-theme="dark"] .mx-msg.unseen .subj{color:#eef8ff}
+html[data-theme="dark"] .mx-msg,html[data-theme="dark"] .mx-field{border-color:#314653}
+html[data-theme="dark"] .mx-search{background:#101c25;border-color:#496373}
+html[data-theme="dark"] .mx-search input,html[data-theme="dark"] .mx-field .chips input,html[data-theme="dark"] .mx-field input.plain{background:transparent!important;color:#e7f0f5!important}
+html[data-theme="dark"] .mx-search input::placeholder,html[data-theme="dark"] .mx-field .chips input::placeholder,html[data-theme="dark"] .mx-field input.plain::placeholder{color:#8ea3b0}
+html[data-theme="dark"] .mx-btn,html[data-theme="dark"] .mx-font-select,html[data-theme="dark"] .mx-sig-font-select,html[data-theme="dark"] .mx-casebar select,html[data-theme="dark"] .mx-grid2 input:not([type=checkbox]):not([type=radio]),html[data-theme="dark"] .mx-grid2 select{background:#111d26!important;color:#e7f0f5!important;border-color:#496373!important}
+html[data-theme="dark"] .mx-btn{color:#dce9f0;border-color:#496373}
+html[data-theme="dark"] .mx-btn:hover{background:#243b4a;color:#eff9ff;border-color:#78b5d7}
+html[data-theme="dark"] .mx-ib{color:#aec1cc}
+html[data-theme="dark"] .mx-ib:hover{background:#263c4b;border-color:#4c6878;color:#e9f6fd}
+html[data-theme="dark"] .mx-ib.act{background:#284d62;border-color:#609cc0;color:#a9ddf8}
+html[data-theme="dark"] .mx-actions .sep{background:#405563}
+html[data-theme="dark"] .mx-att{background:#1d303d;border-color:#4a6475}
+html[data-theme="dark"] .mx-att:hover{background:#243d4d;border-color:#79b7df;color:#effaff}
+html[data-theme="dark"] .mx-read-body,html[data-theme="dark"] .mx-read-body-content,html[data-theme="dark"] .mx-read-body .mx-textmail{background:#15232d;color:#e5eff5}
+html[data-theme="dark"] .mx-read-body .mx-textmail{border-top:1px solid #314653}
+html[data-theme="dark"] .mx-imgbar{background:#332d1e;border-color:#76653a;color:#f1d78b}
+html[data-theme="dark"] .mx-compose{background:#172630;border-color:#4b6879;box-shadow:0 20px 55px rgba(0,0,0,.54)}
+html[data-theme="dark"] .mx-comp-fields{background:#172630;border-color:#405563}
+html[data-theme="dark"] .mx-chip{background:#274657;border-color:#4e7f99;color:#d8effb}
+html[data-theme="dark"] .mx-chip button{color:#b4d3e3}
+html[data-theme="dark"] .mx-comp-body,html[data-theme="dark"] .mx-sigedit{background:#172630;color:#e7f0f5}
+html[data-theme="dark"] .mx-comp-body:empty:before,html[data-theme="dark"] .mx-sigedit:empty:before{color:#8ea3b0}
+html[data-theme="dark"] .mx-casepick{background:#1b2d38;border-color:#587386}
+html[data-theme="dark"] .mx-casepick:hover{background:#233d4c;border-color:#79b7df}
+html[data-theme="dark"] .mx-casepick.is-buero .mx-casepick-t{color:#a9bbc6}
+html[data-theme="dark"] .mx-casebar{background:#1c3328;border-color:#3f6651;color:#c4e8cf}
+html[data-theme="dark"] .mx-casebar.done{background:#1d3041;border-color:#3f6281;color:#c9e5f8}
+html[data-theme="dark"] .mx-casebar b,html[data-theme="dark"] .mx-casebar.done b{color:#e7f4fb}
+html[data-theme="dark"] .mx-pick,html[data-theme="dark"] .mx-card{background:#182832;color:#e7f0f5;border-color:#486473;box-shadow:0 22px 60px rgba(0,0,0,.58)}
+html[data-theme="dark"] .mx-overlay{background:rgba(4,10,15,.72)}
+html[data-theme="dark"] .mx-card-head,html[data-theme="dark"] .mx-card-foot{border-color:#405563;background:#1a2a35}
+/* Die Toenung der Verweis-Bausteine ist die einzige Farbe ohne Token - sie braucht je Thema
+   eine Angabe. Ohne sie stand die Flaeche im Dunkelmodus auf #f2f8fd, also fast weiss mitten in
+   der dunklen Karte. Akzentkante und Schrift kippen ueber die Tokens von selbst mit. */
+html[data-theme="dark"] :is(.mx-verweis,.set-wegweiser){background:#1b2f3d;border-color:#3c5b71;
+  border-left-color:var(--blue2)}
+html[data-theme="dark"] .mx-verweis .mx-btn{background:#223747}
+html[data-theme="dark"] .mx-card-body{background:#182832}
+html[data-theme="dark"] .mx-accrow{background:#1e303b;border-color:#456171}
+html[data-theme="dark"] .mx-accrow .info b{color:#e6f0f5}
+html[data-theme="dark"] .mx-tag{background:#294657;color:#b8ddf0}
+html[data-theme="dark"] .mx-seg{border-color:#4a6574}
+html[data-theme="dark"] .mx-seg button{background:#1b2d38;color:#c9dbe5}
+html[data-theme="dark"] .mx-pick .grp{background:#1d303c;color:#9fc2d5}
+html[data-theme="dark"] .mx-pick .row:hover{background:#243c4b}
+html[data-theme="dark"] .mx-pick .row b{color:#e7f0f5}
+html[data-theme="dark"] .mx-pick input{background:#111d26!important;color:#e7f0f5!important;border-color:#496373!important}
+html[data-theme="dark"] .mx-app ::-webkit-scrollbar{width:11px;height:11px}
+html[data-theme="dark"] .mx-app ::-webkit-scrollbar-thumb{background:#4d697a;border:3px solid #182832;border-radius:999px}
+html[data-theme="dark"] .mx-app ::-webkit-scrollbar-track{background:#182832}
+html[data-theme="dark"] .mx-pick.mx-case-picker{background:#182832;border-color:#587386;box-shadow:0 15px 36px rgba(0,0,0,.58)}
+html[data-theme="dark"] .mx-case-picker-head{background:#1b2d38;border-color:#405563}
+html[data-theme="dark"] .mx-case-picker-head strong{color:#b9e1f5}
+html[data-theme="dark"] .mx-case-picker-head small{color:#9db2bf}
+html[data-theme="dark"] .mx-case-picker-search{background:#182832;border-color:#405563}
+html[data-theme="dark"] .mx-case-picker-search input{background:#101c25!important;color:#e7f0f5!important;border-color:#587386!important}
+html[data-theme="dark"] .mx-case-picker-search input::placeholder{color:#8ea3b0}
+html[data-theme="dark"] .mx-case-picker-section{color:#9fc8df}
+html[data-theme="dark"] .mx-case-picker .case-switcher-item{color:#e2edf3;border-color:#314653}
+html[data-theme="dark"] .mx-case-picker .case-switcher-item:hover{background:#243f4f}
+html[data-theme="dark"] .mx-case-picker .case-switcher-item.active{background:#315d75;color:#f0faff}
+html[data-theme="dark"] .mx-case-picker .case-switcher-check{color:#9fdbfa}
+html[data-theme="dark"] .mx-case-picker .case-switcher-kind{background:#294555;color:#b9d8e8}
+html[data-theme="dark"] .mx-case-picker .case-switcher-item.active .case-switcher-kind{background:#1e4359;color:#ccecff}
+html[data-theme="dark"] .mx-case-picker .case-switcher-empty{color:#a9bbc6}

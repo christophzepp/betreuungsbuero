@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {identityFixture} from './helpers/identity-fixture.ts';
+import {caseId,otherCaseId} from '../tools/test-lab/fixture.ts';
+import {cases} from '@betreuungsbuero/application/cases';
+import {care} from '@betreuungsbuero/application/care';
+import {postgresCases} from '@betreuungsbuero/persistence/postgres-cases';
+import {postgresCare} from '@betreuungsbuero/persistence/postgres-care';
+import {emptyPermissions} from '@betreuungsbuero/contracts/identity';
+test('AP01–23 chronology filters permissions before bounded stable pagination and rejects foreign cursors',async t=>{
+ const f=await identityFixture(t),s=cases(postgresCases(f.db.writerPool)),c=care(postgresCare(f.db.writerPool));await f.db.pool.query("INSERT INTO poc_access VALUES('100',$1,true)",[caseId]);await f.user('7',{onlineAllowed:true,permissions:{...emptyPermissions(),viewCases:true}});await f.db.pool.query("INSERT INTO poc_access VALUES('7',$1,false)",[caseId]);
+ for(let i=0;i<57;i++)await s.change('100',{caseId,mutationId:randomUUID(),expectedRevision:i+1,fields:{title:'Synthetic revision '+i,fileNumber:''},archived:false});
+ await c.change('100',{caseId,mutationId:randomUUID(),expectedRevision:58,section:'health',entry:'',action:'change',changes:{notes:'PRIVATE-HEALTH-DETAIL'}});
+ await f.db.pool.query("UPDATE poc_receipts SET receipt=jsonb_set(receipt,'{committedAt}','\"2026-10-04T10:00:00.000Z\"') WHERE case_id=$1",[caseId]);
+ const q={from:'2026-10-04',to:'2026-10-04',cursor:''},first=await s.chronicle('7',caseId,q);assert.equal(first.items.length,50);assert.ok(first.next);assert.ok(first.items.every(i=>i.kind==='Fallverwaltung'));const next=await s.chronicle('7',caseId,{...q,cursor:first.next!});assert.equal(next.items.length,7);assert.equal(new Set([...first.items,...next.items].map(i=>i.id)).size,57);assert.equal(next.next,null);
+ const adminFirst=await s.chronicle('100',caseId,q);assert.ok(adminFirst.next);const adminNext=await s.chronicle('100',caseId,{...q,cursor:adminFirst.next!});assert.equal(adminNext.next,null);assert.equal(adminFirst.items.length+adminNext.items.length,58);assert.equal([...adminFirst.items,...adminNext.items].filter(r=>r.kind==='Betreuungsbereich').length,1);
+ await assert.rejects(s.chronicle('100',caseId,{...q,cursor:first.next!}),(e:any)=>e.status===422);await assert.rejects(s.chronicle('7',otherCaseId,q),(e:any)=>e.status===404);assert.equal((await s.chronicle('7',caseId,{...q,from:'2026-10-05',to:''})).items.length,0);
+ await f.user('7',{onlineAllowed:false,permissions:{...emptyPermissions(),viewCases:true}});await assert.rejects(s.chronicle('7',caseId,q),(e:any)=>e.status===403);assert.equal((await s.list('7',{q:'',state:'all',year:'',cursor:'',limit:25})).total,0);await assert.rejects(s.read('7',caseId),(e:any)=>e.status===404);
+});

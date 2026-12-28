@@ -1,0 +1,11 @@
+{
+  "name": "@betreuungsbuero/editor",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@betreuungsbuero/legacy": "0.8.0-dev.1",
+    "dompurify": "3.5.2"
+  }
+}

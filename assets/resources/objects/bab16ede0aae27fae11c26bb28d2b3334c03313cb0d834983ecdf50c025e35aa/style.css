@@ -1,0 +1,48 @@
+
+html[data-theme="dark"] .ms-card > h4,
+html[data-theme="dark"] #msSigHost strong,
+html[data-theme="dark"] #msSigHost [style*="color:#214f77"] {
+  color: #91c9ed !important;
+}
+html[data-theme="dark"] .ms-note,
+html[data-theme="dark"] #msSigHost p[style],
+html[data-theme="dark"] #msSigHost [style*="color:#7d8b97"],
+html[data-theme="dark"] #msSigHost [style*="color:#41586b"] {
+  color: #b9c8d2 !important;
+}
+html[data-theme="dark"] #msSigHost .sig-admin-item {
+  background: #1b2a35 !important;
+  border-color: #3c5261 !important;
+  color: #edf4f8 !important;
+}
+html[data-theme="dark"] #msSigHost .sig-admin-item img {
+  background: #f7fafc !important;
+  border-color: #526776 !important;
+}
+html[data-theme="dark"] #msSigHost .sig-admin-badge {
+  background: #1d4a67 !important;
+  color: #a9d8f6 !important;
+}
+html[data-theme="dark"] #msSigHost .sig-admin-badge.priv {
+  background: #2a3945 !important;
+  color: #c6d3db !important;
+}
+html[data-theme="dark"] #msSigHost [style*="border-top:1px solid #e3e9ef"] {
+  border-top-color: #3c5261 !important;
+}
+html[data-theme="dark"] #msSigHost label {
+  color: #d9e5eb !important;
+}
+html[data-theme="dark"] #msSigHost input,
+html[data-theme="dark"] #msSigHost select,
+html[data-theme="dark"] #msSigHost .sig-pick {
+  background: #101c25 !important;
+  color: #edf4f8 !important;
+  border-color: #40586a !important;
+}
+html[data-theme="dark"] #msSigHost input::placeholder {
+  color: #8ea3b1 !important;
+}
+html[data-theme="dark"] #msSigHost .sig-pick-lab {
+  color: #aebfca !important;
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "source": "server/assets/ocr/tesseract.min.js",
+    "npmPackage": "tesseract.js@5.1.1",
+    "upstreamPath": "dist/tesseract.min.js",
+    "byteIdentical": true,
+    "sha256": "a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8"
+  },
+  {
+    "source": "server/assets/ocr/worker.min.js",
+    "npmPackage": "tesseract.js@5.1.1",
+    "upstreamPath": "dist/worker.min.js",
+    "byteIdentical": true,
+    "sha256": "aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc"
+  },
+  {
+    "source": "server/assets/ocr/core/tesseract-core.wasm.js",
+    "npmPackage": "tesseract.js-core@5.1.1",
+    "upstreamPath": "tesseract-core.wasm.js",
+    "byteIdentical": true,
+    "sha256": "2b8c8c92b8788807061fb4bb16c5acdf000c149e100255f879f78d2c58ca9969"
+  },
+  {
+    "source": "server/assets/ocr/core/tesseract-core-simd.wasm.js",
+    "npmPackage": "tesseract.js-core@5.1.1",
+    "upstreamPath": "tesseract-core-simd.wasm.js",
+    "byteIdentical": true,
+    "sha256": "63f232c4f7a97b04e52eb940202700b2c6239783a75d0ff0553274fac530cd5c"
+  },
+  {
+    "source": "server/assets/ocr/core/tesseract-core-lstm.wasm.js",
+    "npmPackage": "tesseract.js-core@5.1.1",
+    "upstreamPath": "tesseract-core-lstm.wasm.js",
+    "byteIdentical": true,
+    "sha256": "8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa"
+  },
+  {
+    "source": "server/assets/ocr/core/tesseract-core-simd-lstm.wasm.js",
+    "npmPackage": "tesseract.js-core@5.1.1",
+    "upstreamPath": "tesseract-core-simd-lstm.wasm.js",
+    "byteIdentical": true,
+    "sha256": "ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf"
+  }
+]

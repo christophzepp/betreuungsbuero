@@ -1,0 +1,23 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer,type Socket} from 'node:net';
+import {Readable} from 'node:stream';
+import {randomUUID,createHash} from 'node:crypto';
+import {communicationSmtp} from '@betreuungsbuero/persistence/communication-smtp';
+import type {CommunicationEntry} from '@betreuungsbuero/contracts/communication';
+test('AP18 SMTP uses stable message ID, streams MIME attachments, hides BCC headers and never reports delivery',async t=>{
+ const sockets=new Set<Socket>(),messages:string[]=[];let discard=false;
+ const server=createServer(socket=>{sockets.add(socket);socket.once('close',()=>sockets.delete(socket));socket.write('220 localhost synthetic SMTP\r\n');let buffer='',body='',data=false;socket.on('data',chunk=>{buffer+=chunk.toString();for(;;){const n=buffer.indexOf('\r\n');if(n<0)break;const line=buffer.slice(0,n);buffer=buffer.slice(n+2);if(data){if(line==='.') {messages.push(body);body='';data=false;if(discard)socket.destroy();else socket.write('250 2.0.0 queued synthetic-1\r\n');}else body+=line+'\r\n';continue;}if(line.startsWith('EHLO'))socket.write('250-localhost\r\n250 AUTH PLAIN\r\n');else if(line.startsWith('AUTH'))socket.write('235 authenticated\r\n');else if(line==='DATA'){data=true;socket.write('354 send data\r\n');}else if(line==='QUIT'){socket.end('221 bye\r\n');}else socket.write('250 ok\r\n');}});});await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(async()=>{for(const socket of sockets)socket.destroy();await new Promise<void>(resolve=>server.close(()=>resolve()));});
+ const accountId=randomUUID(),id=randomUUID(),config={type:'smtp' as const,accountId,connector:'smtp-test',host:'127.0.0.1',port:(server.address() as {port:number}).port,secure:false,user:'synthetic',password:'synthetic-only'};
+ assert.throws(()=>communicationSmtp([config]));const smtp=communicationSmtp([config],{allowLoopback:true,timeoutMs:1000});
+ const base={owner:'editor',deleted:false,state:'draft' as const,providerId:'',providerEvidence:'',sourceId:'',updatedAt:'2026-10-02T00:00:00.000Z',canWrite:true};
+ const account:CommunicationEntry={...base,id:accountId,value:{caseId:'',visibility:'private',title:'SMTP',kind:'account',data:{address:'sender@example.invalid',connector:'smtp-test',channel:'email'}}};
+ const entry:CommunicationEntry={...base,id,value:{caseId:'',visibility:'private',title:'Entwurf',kind:'draft',data:{to:['to@example.invalid'],cc:[],bcc:['hidden@example.invalid'],replyTo:'',subject:'Prüfung',text:'Text',html:'<b>Text</b>'}}};
+ const bytes=Buffer.from('SYNTHETIC FILE '.repeat(50000)),a={id:randomUUID(),parentId:id,name:'Anlage.txt',bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};let opened=0;
+ const result=await smtp.send(account,entry,[a],async()=>{opened++;return Readable.from((async function*(){for(let i=0;i<bytes.length;i+=1024)yield bytes.subarray(i,i+1024);})());});assert.equal(opened,1);assert.equal(result?.state,'accepted');assert.equal(result?.providerId,`<${id}@example.invalid>`);assert.match(messages[0],new RegExp(`Message-ID: <${id}@example.invalid>`,'i'));assert.doesNotMatch(messages[0],/^bcc:/im);assert.match(messages[0],/Content-Disposition: attachment; filename=Anlage.txt/i);assert.match(messages[0],/U1lOVEhFVElD/);assert.equal(await smtp.reconcile(account,entry),null);
+ discard=true;await assert.rejects(smtp.send(account,entry,[],async()=>Readable.from([])));assert.equal(messages.length,2);
+});
+test('AP18 SMTP absolute deadline terminates a provider that keeps the socket active without completing its greeting',async t=>{
+ const sockets=new Set<Socket>();const server=createServer(socket=>{sockets.add(socket);socket.once('close',()=>sockets.delete(socket));const timer=setInterval(()=>socket.write('220-still preparing\r\n'),20);socket.once('close',()=>clearInterval(timer));});await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));t.after(async()=>{for(const socket of sockets)socket.destroy();await new Promise<void>(r=>server.close(()=>r()));});
+ const id=randomUUID(),provider=communicationSmtp([{type:'smtp',accountId:id,connector:'slow',host:'127.0.0.1',port:(server.address() as {port:number}).port,secure:false,user:'synthetic',password:'synthetic'}],{allowLoopback:true,timeoutMs:250}),account={id,value:{kind:'account',data:{connector:'slow',channel:'email',address:'a@example.invalid'}}} as any,entry={id:randomUUID(),value:{data:{to:['b@example.invalid'],cc:[],bcc:[],subject:'Test',text:'Text',html:'',replyTo:''}}} as any,started=Date.now();await assert.rejects(provider.send(account,entry,[],async()=>Readable.from([])));assert.ok(Date.now()-started<2000);
+});

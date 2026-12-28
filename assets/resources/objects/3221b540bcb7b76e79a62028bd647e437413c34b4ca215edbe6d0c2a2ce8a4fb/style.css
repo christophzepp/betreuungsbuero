@@ -1,0 +1,128 @@
+
+/* „Fähigkeiten & Alltag“: Hell-/Dunkel-Palette (Nutzerwunsch 15.08.2026 — im Dark Mode
+   soll das Menü DUNKEL sein). Die Inline-Stile des Hubs referenzieren diese Variablen. */
+#functionalProfileHubOverlayV255{
+  --fph-dialog:#f5f8fa;--fph-flaeche:#ffffff;--fph-rand:#d8e2ea;
+  --fph-ink:#28323b;--fph-titel:#1f4e78;--fph-muted:#66737f;--fph-leer:#9aa8b4;--fph-label:#5d7183;--fph-hinweis:#8a97a3;
+  --fph-edit-bg:#f8fbfd;--fph-edit-rand:#9fb8cc;--fph-akzent:#1f4e78;
+  --fph-feld-bg:#ffffff;--fph-feld-ink:#22303a;--fph-feld-rand:#c9d6e2;--fph-schema:light;
+  --fph-ok:#237a3b;--fph-ok-bg:#e9f7ed;--fph-warn:#a36400;--fph-warn-bg:#fdf1dc;--fph-warn-ink:#8a5a00;
+  --fph-blau-bg:#eaf2f8;--fph-lila:#5b4b8a;--fph-lila-bg:#f0edf7;--fph-rot:#b3261e;--fph-rot-bg:#fdecea;
+  --fph-neutral-bg:#f2f4f6;--fph-neutral-ink:#66737f;
+  --fph-btnl-bg:#eaf2f8;--fph-btnl-ink:#1f4e78;--fph-btnl-rand:#bdd0df;
+  --fph-btn-bg:#1f4e78;--fph-btn2-bg:#66737f;
+}
+html[data-theme="dark"] #functionalProfileHubOverlayV255{
+  --fph-dialog:#15222d;--fph-flaeche:#1b2a37;--fph-rand:#35495a;
+  --fph-ink:#dbe6ee;--fph-titel:#8fbce4;--fph-muted:#93a7b6;--fph-leer:#6f8598;--fph-label:#9cb1c1;--fph-hinweis:#7f94a5;
+  --fph-edit-bg:#172836;--fph-edit-rand:#476685;--fph-akzent:#4d9bd0;
+  --fph-feld-bg:#101c25;--fph-feld-ink:#e7eef4;--fph-feld-rand:#4e6b7e;--fph-schema:dark;
+  --fph-ok:#8fd6a4;--fph-ok-bg:#1d3a27;--fph-warn:#e9bd72;--fph-warn-bg:#3c2f13;--fph-warn-ink:#e9bd72;
+  --fph-blau-bg:#223a4f;--fph-lila:#cabfe9;--fph-lila-bg:#322b4b;--fph-rot:#ff9d94;--fph-rot-bg:#46201d;
+  --fph-neutral-bg:#243442;--fph-neutral-ink:#9db0be;
+  --fph-btnl-bg:#223747;--fph-btnl-ink:#a9cce9;--fph-btnl-rand:#3f5b73;
+  --fph-btn-bg:#3d82b5;--fph-btn2-bg:#42525f;
+}
+#functionalProfileHubOverlayV255 .v255-dialog{background:var(--fph-dialog)!important;color:var(--fph-ink)}
+#functionalProfileHubOverlayV255 .v255-dialog-head{background:var(--fph-dialog)!important;border-color:var(--fph-rand)!important}
+#functionalProfileHubOverlayV255 .v255-dialog-head h2{color:var(--fph-titel)!important}
+/* Fähigkeiten & Alltag v260, Entwurf 2 (22.08.2026): Werkzeugzeile mit Fallwechsler,
+   Kennzahlenband mit Fortschrittsring, links die Bereichsliste, rechts der Lesebereich
+   mit vollem Text. Alle Farben laufen über die --fph-Variablen oben, damit Hell- und
+   Dunkelthema unverändert bedient werden. */
+#functionalProfileHubOverlayV255{padding:16px}
+#functionalProfileHubOverlayV255 .v255-dialog{width:min(1760px,calc(100vw - 32px));max-width:none;height:min(1010px,calc(100vh - 32px));max-height:none;border-radius:8px}
+#functionalProfileHubOverlayV255 .fph-head-icon-v260{flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:var(--fph-blau-bg);color:var(--fph-titel);display:flex;align-items:center;justify-content:center}
+#functionalProfileHubOverlayV255 .fph-head-icon-v260 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#functionalProfileHubOverlayV255 .fph-tools-v260{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 18px;background:var(--fph-dialog);border-bottom:1px solid var(--fph-rand)}
+#functionalProfileHubOverlayV255 .fph-tool-label-v260{font-size:11px;font-weight:800;color:var(--fph-label);text-transform:uppercase;letter-spacing:.04em}
+#functionalProfileHubOverlayV255 .fph-tools-v260 select,#functionalProfileHubOverlayV255 .fph-tools-v260 input{border:1px solid var(--fph-feld-rand);border-radius:6px;background:var(--fph-feld-bg);color:var(--fph-feld-ink);font:inherit;font-size:12.5px;height:33px;padding:5px 9px;box-sizing:border-box;color-scheme:var(--fph-schema)}
+#functionalProfileHubOverlayV255 .fph-case-v260{min-width:220px;max-width:330px;font-weight:700;color:var(--fph-titel)}
+#functionalProfileHubOverlayV255 .fph-search-v260{flex:1;min-width:180px}
+#functionalProfileHubOverlayV255 .fph-count-v260{border:1px solid var(--fph-btnl-rand);background:var(--fph-btnl-bg);color:var(--fph-btnl-ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+#functionalProfileHubOverlayV255 .fph-kpis-v260{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:11px 18px 0}
+#functionalProfileHubOverlayV255 .fph-kpi-v260{display:flex;align-items:center;gap:9px;border:1px solid var(--fph-rand);border-radius:11px;background:var(--fph-flaeche);padding:8px 11px;min-width:0}
+#functionalProfileHubOverlayV255 button.fph-kpi-v260{font:inherit;text-align:left;cursor:pointer}
+#functionalProfileHubOverlayV255 button.fph-kpi-v260:hover{background:var(--fph-edit-bg)}
+#functionalProfileHubOverlayV255 .fph-kpi-value-v260{font-size:18px;font-weight:800;color:var(--fph-titel);line-height:1.15}
+#functionalProfileHubOverlayV255 .fph-kpi-value-v260.ok{color:var(--fph-ok)}
+#functionalProfileHubOverlayV255 .fph-kpi-value-v260.lila{color:var(--fph-lila)}
+#functionalProfileHubOverlayV255 .fph-kpi-value-v260.rot{color:var(--fph-rot)}
+#functionalProfileHubOverlayV255 .fph-kpi-label-v260{font-size:10.5px;color:var(--fph-muted);margin-top:2px}
+#functionalProfileHubOverlayV255 .fph-ring-v260{flex:none;width:40px;height:40px}
+#functionalProfileHubOverlayV255 .fph-ring-v260 svg{width:40px;height:40px;transform:rotate(-90deg)}
+#functionalProfileHubOverlayV255 .fph-ring-bahn-v260{fill:none;stroke:var(--fph-neutral-bg);stroke-width:4}
+#functionalProfileHubOverlayV255 .fph-ring-wert-v260{fill:none;stroke:var(--fph-akzent);stroke-width:4;stroke-linecap:round}
+#functionalProfileHubOverlayV255 .fph-subbar-v260{padding:9px 18px;background:var(--fph-dialog);border-bottom:1px solid var(--fph-rand);display:flex;gap:7px;flex-wrap:wrap;align-items:center;flex:none}
+#functionalProfileHubOverlayV255 .fph-chip-v260{border:1px solid var(--fph-rand);background:var(--fph-flaeche);color:var(--fph-titel);border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#functionalProfileHubOverlayV255 .fph-chip-v260:hover{background:var(--fph-edit-bg)}
+#functionalProfileHubOverlayV255 .fph-chip-v260[aria-pressed="true"]{background:var(--fph-btn-bg);border-color:var(--fph-btn-bg);color:#fff}
+#functionalProfileHubOverlayV255 .fph-chip-n-v260{font-size:10px;opacity:.85}
+#functionalProfileHubOverlayV255 .fph-spacer-v260{flex:1;min-width:8px}
+#functionalProfileHubOverlayV255 .fph-taste-v260{font-size:11px;color:var(--fph-leer)}
+#functionalProfileHubOverlayV255 .fph-back-v262{display:none;width:34px;height:34px;flex:none;align-items:center;justify-content:center;padding:0;margin-left:-2px;border:0;border-radius:9px;background:transparent;color:var(--fph-titel);cursor:pointer}
+#functionalProfileHubOverlayV255 .fph-back-v262:hover{background:var(--fph-edit-bg)}
+#functionalProfileHubOverlayV255 .fph-back-v262 svg{width:20px;height:20px}
+#functionalProfileHubOverlayV255 .fph-main-v260{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:342px minmax(0,1fr)}
+#functionalProfileHubOverlayV255 .fph-list-v260{min-height:0;overflow:auto;border-right:1px solid var(--fph-rand);background:var(--fph-dialog);padding:8px 8px 14px}
+#functionalProfileHubOverlayV255 .fph-group-v260{margin:8px 6px 4px;font-size:10.5px;font-weight:800;color:var(--fph-muted);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+#functionalProfileHubOverlayV255 .fph-group-v260 i{flex:1;height:1px;background:var(--fph-rand)}
+#functionalProfileHubOverlayV255 .fph-row-v260{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--fph-ink)}
+#functionalProfileHubOverlayV255 .fph-row-v260:hover{background:var(--fph-edit-bg)}
+#functionalProfileHubOverlayV255 .fph-row-v260.aktiv{background:var(--fph-flaeche);border-color:var(--fph-edit-rand);box-shadow:inset 3px 0 0 var(--fph-akzent)}
+#functionalProfileHubOverlayV255 .fph-rowstate-v260{flex:none;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#functionalProfileHubOverlayV255 .fph-rowstate-v260 svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#functionalProfileHubOverlayV255 .fph-rowstate-v260.done{background:var(--fph-ok-bg);color:var(--fph-ok)}
+#functionalProfileHubOverlayV255 .fph-rowstate-v260.due{background:var(--fph-rot-bg);color:var(--fph-rot)}
+#functionalProfileHubOverlayV255 .fph-rowstate-v260.open{background:var(--fph-neutral-bg);color:var(--fph-leer)}
+#functionalProfileHubOverlayV255 .fph-rowname-v260{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--fph-titel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#functionalProfileHubOverlayV255 .fph-rowtags-v260{flex:none;display:flex;gap:4px;align-items:center}
+#functionalProfileHubOverlayV255 .fph-mini-v260{border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;white-space:nowrap}
+#functionalProfileHubOverlayV255 .fph-mini-v260.rot{background:var(--fph-rot-bg);color:var(--fph-rot)}
+#functionalProfileHubOverlayV255 .fph-mini-v260.lila{background:var(--fph-lila-bg);color:var(--fph-lila)}
+#functionalProfileHubOverlayV255 .fph-mini-v260.grau{background:var(--fph-neutral-bg);color:var(--fph-neutral-ink)}
+#functionalProfileHubOverlayV255 .fph-listleer-v260{margin:14px 8px;padding:16px 10px;border:1px dashed var(--fph-rand);border-radius:8px;background:var(--fph-flaeche);color:var(--fph-muted);font-size:12px;text-align:center}
+#functionalProfileHubOverlayV255 .fph-dhead-v260{display:flex;align-items:flex-start;gap:11px;flex-wrap:wrap}
+#functionalProfileHubOverlayV255 .fph-dicon-v260{width:36px;height:36px;flex:none;border-radius:8px;background:var(--fph-blau-bg);color:var(--fph-titel);display:flex;align-items:center;justify-content:center}
+#functionalProfileHubOverlayV255 .fph-dicon-v260 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#functionalProfileHubOverlayV255 .fph-dtitle-v260{flex:1;min-width:180px}
+#functionalProfileHubOverlayV255 .fph-dtitle-v260 h3{margin:0;font-size:18px;color:var(--fph-titel);line-height:1.25}
+#functionalProfileHubOverlayV255 .fph-dsub-v260{margin-top:2px;font-size:11px;color:var(--fph-leer);font-weight:700}
+#functionalProfileHubOverlayV255 .fph-dnav-v260{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#functionalProfileHubOverlayV255 .fph-alert-v260{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:9px 12px;border:1px solid var(--fph-rot);border-radius:8px;background:var(--fph-rot-bg)}
+#functionalProfileHubOverlayV255 .fph-alert-v260 b{color:var(--fph-rot);font-size:12.5px}
+#functionalProfileHubOverlayV255 .fph-alert-v260 span{font-size:11.5px;color:var(--fph-ink)}
+#functionalProfileHubOverlayV255 .fph-alert-spacer-v260{flex:1;min-width:8px}
+#functionalProfileHubOverlayV255 .fph-blocks-v260{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:11px;margin-top:12px}
+#functionalProfileHubOverlayV255 .fph-blk-v260{border:1px solid var(--fph-rand);border-radius:9px;background:var(--fph-flaeche);padding:11px 13px 12px;border-left:4px solid var(--fph-leer);min-width:0}
+#functionalProfileHubOverlayV255 .fph-blk-v260.res{border-left-color:var(--fph-ok)}
+#functionalProfileHubOverlayV255 .fph-blk-v260.imp{border-left-color:var(--fph-warn)}
+#functionalProfileHubOverlayV255 .fph-blk-v260.neu{border-left-color:var(--fph-akzent)}
+#functionalProfileHubOverlayV255 .fph-blk-v260 h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--fph-label)}
+#functionalProfileHubOverlayV255 .fph-blk-v260.res h4{color:var(--fph-ok)}
+#functionalProfileHubOverlayV255 .fph-blk-v260.imp h4{color:var(--fph-warn-ink)}
+#functionalProfileHubOverlayV255 .fph-blk-v260.neu h4{color:var(--fph-titel)}
+#functionalProfileHubOverlayV255 .fph-blk-v260 p{margin:0;font-size:13px;line-height:1.55;color:var(--fph-ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#functionalProfileHubOverlayV255 .fph-meta-v260{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:12px}
+#functionalProfileHubOverlayV255 .fph-metabox-v260{border:1px solid var(--fph-rand);border-radius:8px;background:var(--fph-dialog);padding:8px 11px;min-width:0}
+#functionalProfileHubOverlayV255 .fph-metabox-v260 b{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--fph-leer);margin-bottom:3px}
+#functionalProfileHubOverlayV255 .fph-metabox-v260 span{font-size:12px;color:var(--fph-ink);line-height:1.4;overflow-wrap:anywhere}
+#functionalProfileHubOverlayV255 .fph-needs-v260{margin-top:12px;border:1px solid var(--fph-rand);border-radius:9px;background:var(--fph-flaeche);padding:10px 13px}
+#functionalProfileHubOverlayV255 .fph-needs-v260 h4{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--fph-lila)}
+#functionalProfileHubOverlayV255 .fph-need-v260{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--fph-lila-bg);background:var(--fph-lila-bg);color:var(--fph-lila);border-radius:999px;padding:4px 11px;font:inherit;font-size:12px;font-weight:700;margin:0 6px 4px 0;cursor:pointer}
+#functionalProfileHubOverlayV255 .fph-need-v260 small{font-weight:400;opacity:.75}
+#functionalProfileHubOverlayV255 .fph-need-leer-v260{font-size:12px;color:var(--fph-leer);margin-right:6px}
+#functionalProfileHubOverlayV255 .fph-tags-v260{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+#functionalProfileHubOverlayV255 .fph-dfoot-v260{margin-top:14px;padding-top:10px;border-top:1px dashed var(--fph-rand);font-size:11px;color:var(--fph-hinweis)}
+#functionalProfileHubOverlayV255 .fph-leer-v260{padding:26px 14px;border:1px dashed var(--fph-rand);border-radius:9px;background:var(--fph-edit-bg);color:var(--fph-muted);font-size:12.5px;text-align:center;margin-top:12px}
+@media(max-width:1120px){
+  #functionalProfileHubOverlayV255 .fph-kpis-v260{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #functionalProfileHubOverlayV255 .fph-main-v260{grid-template-columns:1fr;grid-template-rows:minmax(0,240px) minmax(0,1fr)}
+  #functionalProfileHubOverlayV255 .fph-list-v260{border-right:0;border-bottom:1px solid var(--fph-rand)}
+}
+@media(max-width:760px){
+  #functionalProfileHubOverlayV255 .fph-kpis-v260{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:10px;padding-right:10px}
+  #functionalProfileHubOverlayV255 .fph-tools-v260,#functionalProfileHubOverlayV255 .fph-subbar-v260{padding-left:10px;padding-right:10px}
+  #functionalProfileHubOverlayV255 .fph-case-v260,#functionalProfileHubOverlayV255 .fph-search-v260{min-width:0;width:100%;max-width:none}
+  #functionalProfileHubOverlayV255 .fph-blocks-v260{grid-template-columns:minmax(0,1fr)}
+}

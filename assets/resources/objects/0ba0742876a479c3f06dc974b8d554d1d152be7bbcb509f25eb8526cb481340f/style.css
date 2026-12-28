@@ -1,0 +1,15 @@
+
+/* Version 1.55 – KI-Zusatzfeld des Freidokuments wie alle übrigen KI-Felder. */
+.free-document-editor .prompt-note textarea[data-promptnote]{
+  box-sizing:border-box;
+  width:100%;
+  height:auto;
+  min-height:48px!important;
+  max-height:none!important;
+  padding:7px 8px!important;
+  resize:vertical!important;
+  overflow-y:hidden!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+  background:#fff!important;
+}

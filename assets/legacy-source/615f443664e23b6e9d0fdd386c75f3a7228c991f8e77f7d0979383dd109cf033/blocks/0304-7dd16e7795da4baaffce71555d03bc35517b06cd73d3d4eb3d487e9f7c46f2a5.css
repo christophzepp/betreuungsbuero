@@ -1,0 +1,28 @@
+
+#modal:has(.invoice-view) .modal-box{width:min(1180px,98vw);max-width:1180px}
+.invoice-view .finance-form{margin-bottom:14px}
+.invoice-table-wrap{overflow-x:auto;border:1px solid #c9d6df;border-radius:8px;background:#fff}
+.invoice-table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+.invoice-table th,.invoice-table td{border:1px solid #aebbc5;padding:5px;text-align:left}
+.invoice-table th{background:#dceaf4;color:#27475e}
+.invoice-diff-neg{color:#b3261e;font-weight:600}
+/* ── Vergütungs-Pipeline (25.08.2026) ── */
+.inv-status{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.inv-gestellt{background:#eef2f5;color:#4a5b68;border:1px solid #d3dce3}
+.inv-bewilligt{background:#e7f0f8;color:#2a648b;border:1px solid #bcd6ea}
+.inv-teilbezahlt{background:#fdf4e3;color:#8a5b00;border:1px solid #ecd7a8}
+.inv-bezahlt{background:#e7f3ea;color:#1f7a44;border:1px solid #b9dcc3}
+.inv-ueberfaellig{background:#fdf1f0;color:#a23a3a;border:1px solid #efc4c1}
+.inv-storniert{background:#f2f2f2;color:#8a8a8a;border:1px solid #dcdcdc;text-decoration:line-through}
+.inv-entwurf{background:#f6f9fb;color:#66737f;border:1px dashed #cdd8e0}
+.invoice-pipeline{border:1px solid #cfdae1;border-radius:10px;background:#f8fbfd;padding:12px 14px;margin-bottom:12px}
+.inv-kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.inv-kachel{background:#fff;border:1px solid #dbe4e9;border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:1px}
+.inv-kachel strong{font-size:20px;color:var(--blue);line-height:1.1}
+.inv-kachel span{font-size:11.5px;color:#4a5b68;font-weight:600}
+.inv-kachel small{font-size:11px;color:#77848e}
+.inv-kachel.warn{border-color:#efc4c1;background:#fffaf9}
+.inv-kachel.warn strong{color:#a23a3a}
+.inv-abschnitt{margin:14px 0 4px;font-size:13px;color:#244f6d}
+tr.inv-zeile-dringend{background:#fffaf9}
+.invoice-diff-pos{color:#1a7a3c;font-weight:600}

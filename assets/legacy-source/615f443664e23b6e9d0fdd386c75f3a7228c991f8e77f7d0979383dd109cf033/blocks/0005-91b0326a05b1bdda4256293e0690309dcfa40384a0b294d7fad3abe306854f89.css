@@ -1,0 +1,21 @@
+
+/* Version 0.49 – kompaktere und einheitlich breite Dokumentensuche */
+.nav-search-wrap{
+  padding:0 !important;
+  margin:0 10px 4px !important;
+}
+.nav-search-box{
+  width:100%;
+}
+.nav-search-input{
+  width:100%;
+}
+.nav-search-results{
+  padding:0 10px 4px !important;
+}
+.nav-groups-root{
+  margin-top:0 !important;
+}
+.nav-search-help{
+  display:none !important;
+}

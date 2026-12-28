@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { setTimeout as pause } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { fixture, caseId } from '../tools/test-lab/fixture.ts';
+import { drainingPool } from '../tools/test-lab/draining-pool.ts';
+import { postgresNotes } from '@betreuungsbuero/persistence/postgres-note';
+test('AP08: worker dies after durable folder effect; another process safely repeats and acknowledges', { timeout: 30000 }, async t => {
+  const db = await fixture(); t.after(() => db.close());
+  const notes = postgresNotes(db.writerPool), c = { schemaVersion: 1 as const, caseId, mutationId: randomUUID(), expectedRevision: 1, note: 'Once' };
+  const receipt = await notes.change('editor', c); await mkdir(db.artifactDirectory);
+  async function start(hold: boolean) {
+    const child = fork(fileURLToPath(new URL('./harness/follow-up-process.ts', import.meta.url)), [], { execArgv: ['--import','tsx'], stdio: ['ignore','ignore','ignore','ipc'] });
+    t.after(async () => { if (child.exitCode === null && child.signalCode === null) { const exit = once(child, 'exit'); child.kill('SIGKILL'); await exit; } });
+    const message = once(child, 'message'), exit = once(child, 'exit');
+    child.send({ options: db.followUpOptions, root: db.artifactDirectory, hold });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 10000);
+    const [value] = await Promise.race([message, exit.then(() => { throw new Error('Worker exited before proof'); })]).finally(() => clearTimeout(timer));
+    return { child, value, exit };
+  }
+  const first = await start(true); assert.equal(first.value.phase, 'effect-durable');
+  first.child.kill('SIGKILL'); await first.exit;
+  assert.deepEqual(await readdir(db.artifactDirectory), [caseId]);
+  assert.equal((await notes.status('editor', caseId, c.mutationId)).followUp.status, 'running');
+  await pause(1050);
+  const second = await start(false); assert.equal(second.value.completed, true); assert.equal(second.value.id, first.value.id); await second.exit;
+  const status = await notes.status('editor', caseId, c.mutationId);
+  assert.equal(status.followUp.status, 'completed'); assert.equal(status.followUp.attempts, 2); assert.deepEqual(status.receipt, receipt);
+  assert.deepEqual(await readdir(db.artifactDirectory), [caseId]); assert.deepEqual(await notes.change('editor', c), receipt);
+});
+test('AP08: additive modular upgrade preserves old receipts and outbox identities for safe replay', { timeout: 30000 }, async t => {
+  const db = await fixture(); let old: ReturnType<typeof drainingPool> | undefined;
+  t.after(async () => { await old?.close(); await db.close(); });
+  await db.pool.query('CREATE DATABASE ap08_old');
+  old = drainingPool({ ...db.adminOptions, database: 'ap08_old' });
+  await old.pool.query(await readFile('packages/persistence/schema.sql','utf8'));
+  const id = randomUUID(), receipt = { mutationId: id, caseId, status: 'committed', revision: 2, committedAt: '2026-01-01T00:00:00Z' };
+  await old.pool.query(`INSERT INTO poc_cases(id,title,data,revision) VALUES($1,'Synthetic','{"healthInfo":{"notes":"kept"}}',2);
+    `, [caseId]);
+  await old.pool.query('INSERT INTO poc_receipts VALUES($1,$2,$3,$4,$5,$6)', ['editor',id,caseId,'a'.repeat(64),receipt,'health.note.v1']);
+  const payload = { caseId, revision: 2 };
+  await old.pool.query('INSERT INTO poc_outbox VALUES($1,$2,$3,$4)', ['editor',id,'health.note.changed',payload]);
+  await old.pool.query(await readFile('packages/persistence/mutation-outbox.sql','utf8'));
+  assert.deepEqual((await old.pool.query('SELECT receipt FROM poc_receipts')).rows[0].receipt, receipt);
+  const row = (await old.pool.query('SELECT * FROM poc_outbox')).rows[0]; assert.equal(row.mutation_id,id); assert.equal(row.actor,'editor');
+  assert.deepEqual(row.payload,payload); assert.equal(row.state,'pending'); assert.match(row.job_id,/^[0-9a-f-]{36}$/);
+  assert.equal((await old.pool.query('SELECT revision FROM poc_cases')).rows[0].revision,2);
+});

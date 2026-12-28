@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "method": "Registry archives verified against SHA-512 dist.integrity; archived members compared byte-for-byte; decompressed language data additionally compared with original Tesseract 4.0.0 at the pinned commit. Verification time is not the original acquisition time.",
+  "resources": [
+    {
+      "resourceId": "ocr:pdf.min.js",
+      "sha256": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946",
+      "bytes": 320004,
+      "retrievedAt": "2026-10-09T12:24:54.467190+00:00",
+      "originalAcquisitionDate": null,
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/build/pdf.min.js",
+      "license": {
+        "spdx": "Apache-2.0",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE"
+        ]
+      }
+    },
+    {
+      "resourceId": "ocr:pdf.worker.min.js",
+      "sha256": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b",
+      "bytes": 1087212,
+      "retrievedAt": "2026-10-09T12:24:54.467190+00:00",
+      "originalAcquisitionDate": null,
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/build/pdf.worker.min.js",
+      "license": {
+        "spdx": "Apache-2.0",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE"
+        ]
+      }
+    },
+    {
+      "resourceId": "ocr:lang/deu.traineddata.gz",
+      "sha256": "f5618a8b8d07f6c7a633ce243bf075bb90f4145bb15c9264734c7cc63aa33205",
+      "bytes": 7101284,
+      "retrievedAt": "2026-10-09T12:24:55.420883+00:00",
+      "originalAcquisitionDate": null,
+      "upstream": {
+        "package": "@tesseract.js-data/deu",
+        "version": "1.0.0",
+        "registry": "https://registry.npmjs.org/@tesseract.js-data/deu/1.0.0",
+        "tarball": "https://registry.npmjs.org/@tesseract.js-data/deu/-/deu-1.0.0.tgz",
+        "integrity": "sha512-3ter1p2gFAiCd5CMC+PodZ9YY2UDomkKj+ytlKeeZqOUmhLx1SDnYPf5zog0g5MBbxYveW+8omI3PUflqHfZ4Q==",
+        "gitHead": "b86746569320a6103cea84cc2b8d9ee74f0f45d3"
+      },
+      "member": "package/4.0.0/deu.traineddata.gz",
+      "license": {
+        "spdx": "Apache-2.0",
+        "notices": [
+          "licenses/tessdata-4.0.0-COPYING",
+          "licenses/pdfjs-3.11.174-LICENSE"
+        ],
+        "declarationUrl": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/590567f20dc044f6948a8e2c61afc714c360ad0e/COPYING"
+      },
+      "originalModel": {
+        "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/590567f20dc044f6948a8e2c61afc714c360ad0e/deu.traineddata",
+        "commit": "590567f20dc044f6948a8e2c61afc714c360ad0e",
+        "sha256": "896b3b4956503ab9daa10285db330881b2d74b70d889b79262cc534b9ec699a4",
+        "bytes": 15437534
+      }
+    },
+    {
+      "resourceId": "ocr:lang/eng.traineddata.gz",
+      "sha256": "ed350f3752f81ee8f38769edc14d92d997dababe23b565c59879372cc46a2468",
+      "bytes": 10923060,
+      "retrievedAt": "2026-10-09T12:24:56.599008+00:00",
+      "originalAcquisitionDate": null,
+      "upstream": {
+        "package": "@tesseract.js-data/eng",
+        "version": "1.0.0",
+        "registry": "https://registry.npmjs.org/@tesseract.js-data/eng/1.0.0",
+        "tarball": "https://registry.npmjs.org/@tesseract.js-data/eng/-/eng-1.0.0.tgz",
+        "integrity": "sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==",
+        "gitHead": "b86746569320a6103cea84cc2b8d9ee74f0f45d3"
+      },
+      "member": "package/4.0.0/eng.traineddata.gz",
+      "license": {
+        "spdx": "Apache-2.0",
+        "notices": [
+          "licenses/tessdata-4.0.0-COPYING",
+          "licenses/pdfjs-3.11.174-LICENSE"
+        ],
+        "declarationUrl": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/590567f20dc044f6948a8e2c61afc714c360ad0e/COPYING"
+      },
+      "originalModel": {
+        "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata/590567f20dc044f6948a8e2c61afc714c360ad0e/eng.traineddata",
+        "commit": "590567f20dc044f6948a8e2c61afc714c360ad0e",
+        "sha256": "daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047",
+        "bytes": 23466654
+      }
+    },
+    {
+      "resourceId": "pdf-font:FoxitDingbats.pfb",
+      "sha256": "845c752392b6c914fb989c75a08b7792b88f542d2499042ef2889f8c814a16ed",
+      "bytes": 29513,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitDingbats.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitFixed.pfb",
+      "sha256": "b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b",
+      "bytes": 17597,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitFixed.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitFixedBold.pfb",
+      "sha256": "f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603",
+      "bytes": 18055,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitFixedBold.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitFixedBoldItalic.pfb",
+      "sha256": "8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d",
+      "bytes": 19151,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitFixedBoldItalic.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitFixedItalic.pfb",
+      "sha256": "5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876",
+      "bytes": 18746,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitFixedItalic.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitSerif.pfb",
+      "sha256": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35",
+      "bytes": 19469,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitSerif.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitSerifBold.pfb",
+      "sha256": "0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80",
+      "bytes": 19395,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitSerifBold.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitSerifBoldItalic.pfb",
+      "sha256": "a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10",
+      "bytes": 20733,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitSerifBoldItalic.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitSerifItalic.pfb",
+      "sha256": "610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9",
+      "bytes": 21227,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitSerifItalic.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:FoxitSymbol.pfb",
+      "sha256": "47967d055530e7357088a08403115425643ec2cdfd6201ba8af0fbd7116c1539",
+      "bytes": 16729,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/FoxitSymbol.pfb",
+      "license": {
+        "spdx": "BSD-3-Clause",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_FOXIT"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:LiberationSans-Bold.ttf",
+      "sha256": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
+      "bytes": 137052,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/LiberationSans-Bold.ttf",
+      "license": {
+        "spdx": "OFL-1.1",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_LIBERATION"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:LiberationSans-BoldItalic.ttf",
+      "sha256": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d",
+      "bytes": 135124,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/LiberationSans-BoldItalic.ttf",
+      "license": {
+        "spdx": "OFL-1.1",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_LIBERATION"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:LiberationSans-Italic.ttf",
+      "sha256": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
+      "bytes": 162036,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/LiberationSans-Italic.ttf",
+      "license": {
+        "spdx": "OFL-1.1",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_LIBERATION"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    },
+    {
+      "resourceId": "pdf-font:LiberationSans-Regular.ttf",
+      "sha256": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
+      "bytes": 139512,
+      "retrievedAt": "2026-10-09T15:31:18.032436+00:00",
+      "originalAcquisitionDate": "2026-10-09T15:31:18.032436+00:00",
+      "upstream": {
+        "package": "pdfjs-dist",
+        "version": "3.11.174",
+        "registry": "https://registry.npmjs.org/pdfjs-dist/3.11.174",
+        "tarball": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-3.11.174.tgz",
+        "integrity": "sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==",
+        "gitHead": "f287f540ed3ed393e137c9ff7a2e98f6e73ea527"
+      },
+      "member": "package/standard_fonts/LiberationSans-Regular.ttf",
+      "license": {
+        "spdx": "OFL-1.1",
+        "notices": [
+          "licenses/pdfjs-3.11.174-LICENSE_LIBERATION"
+        ]
+      },
+      "purpose": "New local standard font data for the existing PDF.js renderer; not part of the original extracted application."
+    }
+  ]
+}

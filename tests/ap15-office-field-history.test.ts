@@ -1,0 +1,40 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {officeFixture} from './helpers/office-fixture.ts';import {officeRuntime} from '../ops/office-runtime.ts';import {postgresOffice} from '@betreuungsbuero/persistence/office';
+import {readLegacyWorkbook} from '@betreuungsbuero/pdf/legacy-workbook';import {officeWorkbook} from '@betreuungsbuero/pdf/office-workbook';
+import {officeWorkbookOutput} from '../packages/application/office-workbook.ts';import {officeHistoryValue} from '@betreuungsbuero/contracts/office-field-history';import {officeWorkbookFieldHistory} from '../packages/application/office-field-history.ts';
+import {caseId} from '../tools/test-lab/fixture.ts';
+import {officeKinds} from '@betreuungsbuero/contracts/office';
+const status=(n:number)=>(e:unknown)=>(e as {status:number}).status===n;
+function proof(bytes:Uint8Array,id:string){return JSON.parse(readLegacyWorkbook(bytes).sheets.find(s=>s.name==='Büronachweis')!.rows.slice(4).filter(r=>r[1].text===id&&r[2].text==='fieldHistory').map(r=>r[4].text).join(''));}
+test('AP15 selected office field history exports 505 complete saved values, preserves absence and exact amounts, and survives restart without writes',async t=>{
+ const {db,service,save}=await officeFixture(t),id=randomUUID();for(let n=0;n<505;n++)await save('budget',{title:'Fassung '+n,note:n===0?'=SUM(1,2) _x0041_ '+('Ü'.repeat(9000)):'Notiz '+n,amount:'900719925474099.12'},'editor',id);
+ await db.pool.query("UPDATE poc_office_history SET item=jsonb_set(item,'{value}',((item->'value')-'partner')||jsonb_build_object('privateUnknown',jsonb_build_object('secret','NOT_EXPORTED'))) WHERE id=$1 AND revision=2",[id]);
+ const before=(await db.pool.query('SELECT revision,(SELECT count(*) FROM poc_office_receipts) receipts,(SELECT count(*) FROM poc_office_history) history FROM poc_office_state')).rows;
+ const ordinary=await service.originalWorkbook('editor',['budget']);assert(!readLegacyWorkbook(ordinary).sheets.some(s=>s.name==='Bürofeldverlauf'));
+ const bytes=await service.originalWorkbook('editor',['budget'],true),rows=proof(bytes,id);assert.equal(rows.length,505);assert.equal(rows[0].value.title,'Fassung 504');assert.equal(rows.at(-1).value.title,'Fassung 0');assert.equal(rows.at(-1).value.amount,'900719925474099.12');assert.equal(rows.at(-1).total,'0.00');assert.equal(rows.at(-1).omittedUnknownFields,1);assert(!Object.hasOwn(rows.at(-1).value,'partner'));assert.doesNotMatch(JSON.stringify(readLegacyWorkbook(bytes)),/NOT_EXPORTED|privateUnknown/);assert.equal(rows.at(-1).value.note,'=SUM(1,2) _x0041_ '+('Ü'.repeat(9000)));
+ assert.deepEqual((await db.pool.query('SELECT revision,(SELECT count(*) FROM poc_office_receipts) receipts,(SELECT count(*) FROM poc_office_history) history FROM poc_office_state')).rows,before);
+ await mkdir('test-results/office-field-history',{recursive:true});await writeFile('test-results/office-field-history/fields.xlsx',bytes);await writeFile('test-results/office-field-history/expected.json',JSON.stringify({id,history:rows}));await db.restart();const restarted=officeRuntime(db.writerPool);assert.deepEqual(await restarted.originalWorkbook('editor',['budget'],true),bytes);
+ const repo=postgresOffice(db.writerPool);await assert.rejects(officeWorkbookOutput(repo,'editor',['budget'],async m=>{const b=await officeWorkbook(m);await db.pool.query("UPDATE poc_office_history SET item=jsonb_set(item,'{value,note}',to_jsonb('Changed older value'::text)) WHERE id=$1 AND revision=2",[id]);return b;},true),status(412));
+ const next=await restarted.originalWorkbook('editor',['budget'],true);assert.equal(proof(next,id).at(-1).value.note,'Changed older value');
+});
+test('AP15 office field history rechecks earlier case and owner rights, refuses unreadable pages, and leaves the ordinary export available',async t=>{
+ const {db,service,save}=await officeFixture(t),id=await save('inbox',{caseId,caseLabel:'Fall',summary:'HISTORICAL_CASE_VALUE'});await save('inbox',{summary:'Current unlinked value'},'editor',id);
+ await db.pool.query("DELETE FROM poc_access WHERE actor='editor' AND case_id=$1",[caseId]);const repo=postgresOffice(db.writerPool);await assert.rejects(repo.fieldHistory!('editor',id),status(403));await assert.rejects(service.originalWorkbook('editor',['inbox'],true),status(403));assert.doesNotMatch(JSON.stringify(readLegacyWorkbook(await service.originalWorkbook('editor',['inbox']))),/HISTORICAL_CASE_VALUE/);
+ await db.pool.query("INSERT INTO poc_access(actor,case_id,can_write) VALUES('editor',$1,true)",[caseId]);assert.equal(proof(await service.originalWorkbook('editor',['inbox'],true),id).at(-1).value.summary,'HISTORICAL_CASE_VALUE');
+ await assert.rejects(officeWorkbookOutput(repo,'editor',['inbox'],async m=>{const b=await officeWorkbook(m);await db.pool.query("DELETE FROM poc_access WHERE actor='editor' AND case_id=$1",[caseId]);return b;},true),status(403));
+ const vehicle=await save('vehicle');await db.pool.query("UPDATE poc_office_grants SET manage=false WHERE actor='editor'");await db.pool.query("UPDATE poc_office_history SET item=jsonb_set(item,'{owner}',to_jsonb('driver'::text)) WHERE id=$1",[vehicle]);await assert.rejects(service.originalWorkbook('editor',['vehicle'],true),status(403));await service.originalWorkbook('editor',['vehicle']);
+ await assert.rejects(repo.fieldHistory!('editor',id,-1),status(422));await assert.rejects(repo.fieldHistory!('reader',id),status(404));
+});
+test('AP15 office history projection retains known nested fields without guessing absent data and bounds the optional snapshot stream',async()=>{
+ const result=officeHistoryValue({kind:'invoice',title:'Alte Rechnung',lines:[{description:'Position',unitPrice:'12.00',privateExtra:'secret'}],calculation:null,unknown:'secret'});assert.deepEqual(result,{value:{kind:'invoice',title:'Alte Rechnung',lines:[{description:'Position',unitPrice:'12.00'}],calculation:null},omittedUnknownFields:2});assert.throws(()=>officeHistoryValue({kind:'budget',amount:12.005}));
+ const entry={revision:2,actor:'editor',action:'save',at:'2026-10-10',owner:'editor',state:'draft',deleted:false,number:'',total:'0.00',value:{kind:'budget' as const,title:'X'},omittedUnknownFields:0};
+ const short={fieldHistory:async(_a:string,_id:string,before=0)=>before?[]:[entry]};assert.deepEqual(await officeWorkbookFieldHistory(short,'editor',randomUUID(),'budget',2,{events:1,bytes:0}),[entry]);
+ await assert.rejects(officeWorkbookFieldHistory({fieldHistory:async()=>[entry]},'editor',randomUUID(),'budget',2,{events:1,bytes:0}),status(412));await assert.rejects(officeWorkbookFieldHistory(short,'editor',randomUUID(),'budget',2,{events:1,bytes:4*1024*1024}),status(422));await assert.rejects(officeWorkbookFieldHistory(short,'editor',randomUUID(),'inbox',2,{events:1,bytes:0}),status(412));
+});
+test('AP15 office field history preserves both complete saved values for every supported office kind',async t=>{
+ const {db,service,save}=await officeFixture(t),vehicle=await save('vehicle'),rate=await save('rate',{amount:'0.30'}),expected=new Map<string,unknown[]>();
+ for(const kind of officeKinds){const id=kind==='vehicle'?vehicle:kind==='rate'?rate:await save(kind,kind==='trip'?{vehicleId:vehicle}:kind==='qualification'?{trainings:[{title:'Frühere Fortbildung',day:'2026-10-01',institution:'Testinstitut',hours:'2.00',note:'Inhalt'}]}:{});const first=(await service.detail('editor',id)).item.value;await save(kind,{...first,title:'Zweite Fassung '+kind},'editor',id);expected.set(id,[(await service.detail('editor',id)).item.value,first]);}
+ const bytes=await service.originalWorkbook('editor',officeKinds,true);for(const [id,values]of expected){const entries=proof(bytes,id);assert.deepEqual(entries.map((e:any)=>e.value),values);assert.ok(entries.every((e:any)=>e.omittedUnknownFields===0));}
+ assert.equal((await db.pool.query('SELECT count(DISTINCT kind)::integer n FROM poc_office_items')).rows[0].n,11);
+});

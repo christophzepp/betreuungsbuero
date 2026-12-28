@@ -1,0 +1,84 @@
+
+/* Phase 5: #startPage.start-layout hatte bisher nur min-height:100vh (kein overflow:hidden), anders
+   als #workspace (bereits korrekt height:100vh;overflow:hidden). Dadurch bekam #startNav sein
+   flex:1;overflow:auto nie eine begrenzte Höhe zum Dagegen-Schrumpfen - der ganze Body wuchs
+   stattdessen mit dem Inhalt mit, und die Seite (statt nur #startNav intern) wurde vertikal
+   scrollbar, sobald Sidebar-Inhalt + Hauptbereich zusammen mehr als eine Bildschirmhöhe brauchten.
+   Fix: dieselbe, bereits bewährte Architektur wie bei #workspace - Grid auf 100vh begrenzen,
+   Hauptbereich (.start-shell) bekommt eigenes overflow:auto, Sidebar bleibt intern strukturiert
+   (#startNav scrollt bei Bedarf, .sidebar-bottom bleibt darunter immer sichtbar). Nur für die
+   Grid-Ansicht (Fall geladen) - .no-case bleibt unverändert einspaltig/seitenscrollend. */
+@media(min-width:901px){
+  #startPage.start-layout:not(.no-case){height:100vh!important;overflow:hidden!important;}
+  #startPage.start-layout:not(.no-case)>.start-sidebar{height:100%!important;overflow:hidden!important;}
+  #startPage.start-layout:not(.no-case)>.start-shell{height:100%!important;overflow:auto!important;}
+}
+/* Kompaktere untere Sidebar-Zeilen (Archiv, Sicherung, Adressbuch, ...) - weniger Innenabstand
+   und kleinere Icons, damit insgesamt seltener ueberhaupt intern gescrollt werden muss. */
+.sidebar-bottom{padding:7px}
+/* Nutzerwunsch Runde 15: bislang hatte NUR #startNav/#nav (oberer Dokumentenbereich) ein eigenes
+   overflow:auto - .sidebar-bottom selbst war ungebunden (kein overflow gesetzt, damit implizit
+   overflow:visible). Werden mehrere <details>-Gruppen (Kalender/Aufgaben/Fallverwaltung/
+   Büroorganisation/Einstellungen/...) gleichzeitig aufgeklappt, kann .sidebar-bottom dadurch hoeher
+   werden als der ihr in der Flex-Spalte (.sidebar{display:flex;flex-direction:column}) verbleibende
+   Platz - der Ueberschuss wurde vom aeusseren overflow:hidden (.start-sidebar/.workspace) einfach
+   unsichtbar abgeschnitten, ohne jede Scroll-Moeglichkeit (Root Cause fuer "muss erst Menüs
+   einklappen, um z.B. das untere Menü wieder zu sehen"). Fix: .sidebar-bottom bekommt selbst
+   overflow-y:auto - das (zusammen mit min-height:0, noetig da Flex-Items sonst laut Spezifikation
+   automatisch NIE kleiner als ihr eigener Inhalt werden, siehe bereits bestehender Kommentar bei
+   #startNav) erlaubt dem Flex-Layout, .sidebar-bottom bei Platzmangel tatsaechlich zu verkleinern -
+   der abgeschnittene Teil ist dann ueber eine eigene, nur bei Bedarf erscheinende Scrollleiste
+   erreichbar, statt komplett unerreichbar zu sein. Rein dynamisch (kein fester max-height-Wert) -
+   bei genug Platz bleibt das Verhalten unveraendert (keine sichtbare Scrollleiste). */
+.sidebar-bottom{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#ffffff45 transparent}
+.sidebar-bottom::-webkit-scrollbar{width:9px}
+.sidebar-bottom::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:5px}
+.sidebar-bottom::-webkit-scrollbar-thumb:hover{background:#ffffff55}
+.sidebar-bottom button,.ai-direct-menu>summary{padding:6px 8px!important;margin-top:2px!important;margin-bottom:2px!important;min-height:0!important;gap:7px!important}
+.sidebar-bottom .nav-icon-svg{width:14px!important;height:14px!important}
+.ai-direct-body{padding:0 8px 7px!important}
+/* Der fuehrende "▸"-Pfeil vor Icon+Label bei Sicherung/KI-Direktverbindung/Nutzer-Menü wirkte
+   inkonsistent zu den uebrigen, nicht ausklappbaren Menuepunkten ohne Pfeil-Praefix. Ans Ende der
+   LABEL-Zeile verschoben (echtes <span class="disclosure-arrow"> direkt nach dem Text, nicht mehr
+   ein ::after-Pseudoelement) - ein Pseudoelement ist im DOM immer das letzte Kind und liesse sich
+   nicht vor die Status-Indikatoren/Aktions-Buttons setzen. Die alte ::before-Pfeil-Regel (Zeile
+   ~320) bleibt bestehen, wird hier aber wieder deaktiviert. Indikatoren/Aktions-Buttons bleiben
+   dank ihres bestehenden margin-left:auto weiterhin buendig rechts, unabhaengig von der
+   Pfeil-Position davor. */
+.ai-direct-menu summary::before{content:none!important}
+.disclosure-arrow{font-size:11px;transition:transform .15s;flex:0 0 auto;opacity:.85}
+details[open]>summary .disclosure-arrow{transform:rotate(90deg)}
+.summary-icon-btn,.backup-status-download{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1px solid #ffffff3a;background:#ffffff14;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.summary-icon-btn:hover,.backup-status-download:hover{background:#ffffff26}
+/* .ai-status-indicator ist fuer ein einzelnes Zeichen (•, ✓, !) ausgelegt (18px-Kreis, kein
+   font-size gesetzt -> erbt die normale 14px-Fließtextgröße). Fuer mehrstellige Inhalte
+   (Fallanzahl-Ziffern) wirkte das dadurch gequetscht/ueberdimensioniert. Kleinere Schrift plus
+   etwas mehr Breite fuer die Text-Variante, ohne die einzeiligen Punkt/Haken-Indikatoren
+   woanders zu beeinflussen. */
+.ai-status-indicator{font-size:11px}
+[data-case-admin-count],[data-group-fallverwaltung-count],[data-todo-overdue-count],[data-group-buero-status],[data-case-list-count],[data-approvals-count],[data-group-fallakte-count],[data-fristen-count],[data-inbox-count],[data-online-forms-count],[data-invoice-count],[data-mileage-count],[data-betreuungsuebersicht-count],[data-addressbook-count]{flex:0 0 auto;width:auto;min-width:18px;padding:0 5px;font-size:9.5px;letter-spacing:.02em}
+[data-addressbook-count].addressbook-count-compact{width:18px!important;min-width:18px!important;padding:0!important}
+[data-group-fallverwaltung-count]:empty{display:none}
+[data-group-fallakte-count]:empty,[data-fristen-count]:empty{display:none}
+/* Buendig-rechts-Ausrichtung: Aktions-Buttons (Download/Logout) VOR einem Indikator sollen die
+   ganze Gruppe [Button, Indikator] als Einheit an den rechten Rand schieben - dafuer darf NUR der
+   Button (das erste Element der Gruppe) margin-left:auto tragen, der Indikator danach bleibt bei
+   margin-left:0 und folgt einfach ueber den normalen "gap" der Zeile. Mit auto-Margin auf BEIDEN
+   Elementen wuerde sich der verfuegbare Platz auf zwei Luecken aufteilen statt die Gruppe geschlossen
+   an den Rand zu schieben (das war der eigentliche Bug: die separate Kompaktierungs-Regel weiter
+   oben (.sidebar-bottom button{margin...!important}) hat das margin-left:auto der Buttons mit
+   !important ueberschrieben, wodurch nur die Indikatoren selbst nach rechts rutschten und die
+   Buttons daneben zurueckblieben). */
+.summary-icon-btn,.backup-status-download{margin-left:auto!important}
+.summary-icon-btn+.ai-status-indicator,.backup-status-download+.ai-status-indicator{margin-left:0!important}
+/* Zweiter Aktions-Button (z. B. Multi-Window-Knopf VOR dem Logout): NICHT ebenfalls margin-left:auto,
+   sonst teilt sich der Platz auf ZWEI Luecken und der erste Button steht getrennt vom zweiten. Nur der
+   erste Button traegt das auto-Margin und schiebt die Gruppe [Button, Button, Indikator] geschlossen
+   nach rechts; die folgenden Buttons sitzen dicht daneben (Nutzerwunsch: „neben den Logout-Button"). */
+.summary-icon-btn+.summary-icon-btn{margin-left:0!important}
+/* Nutzer-Menü-Statuspunkt: statt eines Text-Pills ("On"/"Lok") jetzt ein einfacher, runder Punkt
+   wie die uebrigen Indikatoren, farblich nach Modus - Gruen fuer Online, Blau fuer Lokal (Titel-
+   Attribut traegt weiterhin den ausgeschriebenen Modusnamen fuer Barrierefreiheit/Tooltip). */
+.ai-status-indicator.mode-online{background:#e6f3e9;border-color:#69a477;color:#237a3b}
+.ai-status-indicator.mode-local{background:#e3edf7;border-color:#6b9bcc;color:#2c5a8c}
+.ai-status-indicator.mode-demo{background:#f3e8f7;border-color:#a678c0;color:#7a2c8c}

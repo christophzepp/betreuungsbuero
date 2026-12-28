@@ -1,0 +1,18 @@
+
+/* Version 1.58.02 – Auswahlfeld und Archivieren-Schaltfläche gleich hoch */
+#modal:has(#archiveViewBody) .archive-toolbar select,
+#modal:has(#archiveViewBody) .archive-toolbar .btn{
+  height:42px!important;
+  min-height:42px!important;
+  box-sizing:border-box!important;
+}
+#modal:has(#archiveViewBody) .archive-toolbar select{
+  padding:0 10px!important;
+  line-height:40px!important;
+}
+#modal:has(#archiveViewBody) .archive-toolbar .btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 14px!important;
+}

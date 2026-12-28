@@ -1,0 +1,41 @@
+
+/* Version 1.23 – kompaktere Kürzelspalte und schmalere Seitenleiste */
+@media (min-width:901px){
+  .workspace{grid-template-columns:296px minmax(0,1fr)!important}
+  .start-layout{grid-template-columns:296px minmax(0,1fr)!important}
+}
+/* Suchtreffer: Kürzel näher an den Dokumenttitel rücken. */
+.nav-search-hit>button[data-report]{
+  grid-template-columns:50px minmax(0,1fr) 40px!important;
+  column-gap:5px!important;
+  padding-left:7px!important;
+  padding-right:6px!important;
+}
+.nav-search-hit>button[data-report]>span:first-child{
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  font-size:14px!important;
+}
+.nav-search-hit>button[data-report]>.status-dot{
+  width:40px!important;min-width:40px!important;max-width:40px!important;
+}
+/* Normale Dokumentnavigation verwendet dasselbe kompakte Raster. */
+.nav-group-items .nav-doc-row>button[data-report]{
+  grid-template-columns:50px minmax(0,1fr) 40px!important;
+  column-gap:5px!important;
+  padding-left:7px!important;
+  padding-right:6px!important;
+}
+.nav-group-items .nav-doc-row>button[data-report]>span:first-child{
+  width:50px!important;min-width:50px!important;max-width:50px!important;
+  font-size:14px!important;
+}
+.nav-group-items .nav-doc-row>button[data-report]>.status-dot{
+  width:40px!important;min-width:40px!important;max-width:40px!important;
+}
+@media(max-width:900px){
+  .nav-search-hit>button[data-report],
+  .nav-group-items .nav-doc-row>button[data-report]{
+    grid-template-columns:48px minmax(0,1fr) 40px!important;
+    column-gap:5px!important;
+  }
+}

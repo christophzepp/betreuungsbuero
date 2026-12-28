@@ -1,0 +1,684 @@
+
+/* Dark-Mode-Nachzug: eigenständige Fallakten-, Finanz- und Übersichtsoberflächen.
+   Die Regeln sind ausschließlich unter data-theme=dark aktiv; Dokumentseiten/PDFs bleiben absichtlich weiß. */
+html[data-theme="dark"]{
+  --cfdm-bg:#17242e;
+  --cfdm-panel:#1d2d38;
+  --cfdm-panel-2:#13212b;
+  --cfdm-head:#263d4d;
+  --cfdm-line:#435c6d;
+  --cfdm-text:#edf4f8;
+  --cfdm-muted:#adc0cd;
+  --cfdm-blue:#66b9eb;
+}
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) :is(.modal-box,#modalBody),
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) .modal-box{
+  background:var(--cfdm-bg)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) :is(h1,h2,h3,h4,h5,strong,b,th){color:var(--cfdm-text)!important}
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) :is(p,label,small,.muted,.help,.subtle){color:var(--cfdm-muted)!important}
+
+/* Fallübersicht */
+html[data-theme="dark"] .cov-shell{background:var(--cfdm-bg)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] .cov-head,html[data-theme="dark"] .cov-footer{border-color:var(--cfdm-line)!important;background:var(--cfdm-bg)!important}
+html[data-theme="dark"] .cov-title h2,html[data-theme="dark"] .cov-action-title h3,html[data-theme="dark"] .cov-recorder-card h3{color:var(--cfdm-blue)!important}
+html[data-theme="dark"] :is(.cov-title p,.cov-loading,.cov-footer,.cov-list-tools,.cov-summary-band,.cov-summary-label,.cov-fact dt,.cov-assets-head,.cov-assets-head>span,.cov-recorder-card p,.cov-recorder-hint,.cov-action-title p,.cov-action-choice small,.cov-followup-origin,.cov-followup-source-selected,.cov-followup-source-option small,.cov-followup-source-option time,.cov-followup-source-empty,.cov-transcript-file,.cov-transcript-status,.cov-transcript-result-meta){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(.cov-card,.cov-filterbox,.cov-recorder-card,.cov-followup-origin,.cov-followup-source-selected,.cov-followup-source-results,.cov-followup-source-option,.cov-transcript-status){background:var(--cfdm-panel)!important;border-color:var(--cfdm-line)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.cov-card-head,.cov-action-foot){background:var(--cfdm-head)!important;border-color:var(--cfdm-line)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.cov-field input,.cov-field select,.cov-field textarea,.cov-transcript-result textarea,.cov-field .cov-followup-check){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(.cov-btn,.cov-chip:not(.active):not([aria-pressed="true"]),.cov-icon-btn,.cov-asset-open,.cov-action-close,.cov-action-choice){background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+html[data-theme="dark"] :is(.cov-btn:hover,.cov-chip:not(.active):not([aria-pressed="true"]):hover,.cov-icon-btn:hover,.cov-asset-open:hover,.cov-action-choice:hover){background:#2b4758!important}
+html[data-theme="dark"] :is(.cov-followup-source-option:hover,.cov-followup-source-option.active){background:#263f50!important}
+html[data-theme="dark"] .cov-followup-source-option.active{box-shadow:inset 3px 0 var(--cfdm-blue)!important}
+html[data-theme="dark"] :is(.cov-followup-source-selected strong,.cov-followup-source-option strong){color:var(--cfdm-text)!important}
+html[data-theme="dark"] .cov-required-pill{background:#51431f!important;color:#f4df9c!important}
+/* Filterchips: aktiv bleibt auch im Dunkelmodus eindeutig erkennbar. */
+html[data-theme="dark"] .cov-chip.active,
+html[data-theme="dark"] .cov-chip[aria-pressed="true"]{background:#397fa8!important;border-color:#77c6ee!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+html[data-theme="dark"] .cov-chip.active:hover,
+html[data-theme="dark"] .cov-chip[aria-pressed="true"]:hover{background:#4b94bd!important;border-color:#a2dbf7!important}
+html[data-theme="dark"] .cov-chip.warn:not(.active):not([aria-pressed="true"]){background:#3b321d!important;border-color:#927a3d!important;color:#f4df9c!important}
+html[data-theme="dark"] .cov-chip:focus-visible{outline:3px solid #9bd8fa!important;outline-offset:2px!important}
+html[data-theme="dark"] .cov-btn.primary{background:#3e8fc4!important;border-color:#4fa4db!important;color:#fff!important}
+html[data-theme="dark"] :is(.cov-follow-item,.cov-entry,.cov-asset,.cov-recorder-status,.cov-action-panel,.cov-transcript-picker,.cov-empty){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.cov-follow-item:hover,.cov-entry-head:hover,.cov-entry.is-open .cov-entry-head){background:#263d4d!important}
+html[data-theme="dark"] :is(.cov-follow-item strong,.cov-entry-title,.cov-fact dd,.cov-asset,.cov-asset strong,.cov-transcript-file strong){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.cov-entry-head,.cov-entry-body,.cov-entry.is-open .cov-entry-head){border-color:var(--cfdm-line)!important;background:var(--cfdm-panel-2)!important}
+html[data-theme="dark"] :is(.cov-kind-icon,.cov-case-pill,.cov-tag){background:#263e4e!important;border-color:#537084!important;color:#b8def3!important}
+html[data-theme="dark"] :is(.cov-list,.cov-facts,.cov-summary-band,.cov-fact){border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .cov-action-overlay{background:rgba(4,12,18,.68)!important}
+html[data-theme="dark"] .cov-action-panel{box-shadow:0 20px 55px rgba(0,0,0,.45)!important}
+
+/* Archivierte Formulare und Export-/Versandhistorie */
+html[data-theme="dark"] :is(.archive-toolbar,.phase4-history-toolbar,.phase4-confirm-box,.export-summary,.exa-zeile){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.archive-toolbar select,.archive-name-input-v148,.archive-notes-input-v148,.phase4-history-toolbar select,.phase4-history-toolbar input){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(.archive-empty,.archive-item,.archive-summary-v152,.archive-details-v152,.phase4-history-item,.phase4-history-summary){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .archive-item.favorite{background:#332c1d!important;border-color:#8e7432!important;box-shadow:none!important}
+html[data-theme="dark"] :is(.archive-title,.archive-summary-title-v152,.phase4-history-title,.phase4-confirm-box h4){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.archive-meta,.archive-note,.archive-meta-v148,.archive-suggestion-hint-v148,.archive-list-count-v152,.phase4-history-meta,.phase4-route-note){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(.archive-actions button,.archive-list-control-button-v152,.archive-toggle-v152,.phase4-history-actions button,.phase4-confirm-actions button){background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+html[data-theme="dark"] :is(.phase4-status.created,.phase4-status.prepared,.phase4-status.sent,.phase4-status.printed,.phase4-status.cancelled){filter:saturate(.78) brightness(.9)}
+
+/* Banken und Zahlungsverkehr */
+html[data-theme="dark"] .bk2 :is(.bk2-card,.bk2-panel,.bk2-scroll,.bk2-hint,.bk2-empty){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .bk2 :is(.bk2-card.off,.bk2-tab th,.bk2-panel-t){background:var(--cfdm-head)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .bk2 :is(table.bk2-tab,table.bk2-tab tbody,table.bk2-tab tr,table.bk2-tab td){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .bk2 :is(.bk2-card .nm,.bk2-panel-t,.bk2-section-toggle){color:var(--cfdm-text)!important}
+html[data-theme="dark"] .bk2 :is(.bk2-card .ib,.bk2-card .sub,.bk2-legend,.bk2-zweck,.bk2-src,.bk2-empty){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] .bk2 :is(.bk2-btn:not(.primary),.bk2-iconbtn){background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+html[data-theme="dark"] .bk2 :is(.bk2-case-assign,.bk2-form input,.bk2-form select){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] .bk2 svg text{fill:#d5e5ee!important}
+
+/* Vermögensaufstellung und Schuldenregulierung */
+html[data-theme="dark"] :is(.va-view,.sr-view){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.va-view .hk-table,.va-view .hk-table tbody,.va-view .hk-table tr,.va-view .hk-table td,.sr-table,.sr-table tbody,.sr-table tr,.sr-table td,.sr-editrow>td,.sr-paylist,.sr-paylist tr,.sr-paylist td){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.va-view .hk-table th,.sr-table th,.sr-paylist th,.asset-inventory-table th){background:var(--cfdm-head)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.va-view .hk-table input,.sr-table input,.sr-table select,.sr-editrow .sr-editor input,.sr-editrow .sr-editor textarea,.sr-paylist input,.srpf input:not([type="checkbox"]),.srpf select){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(.sr-totals,.sr-warnbox.info){background:#23394a!important;color:var(--cfdm-text)!important;border-color:#4c6b80!important}
+html[data-theme="dark"] :is(.sr-iconbtn,.sr-open-btn){background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+html[data-theme="dark"] .sr-warnbox.warn{background:#41351c!important;color:#f5df9a!important;border-color:#8f7430!important}
+html[data-theme="dark"] .sr-warnbox.err{background:#482927!important;color:#ffd2cf!important;border-color:#965650!important}
+
+/* Gesundheit und gerichtliche Genehmigungen */
+html[data-theme="dark"] :is(.hi-ai-upload,.ap-ai-upload,.ap-hint){background:#23394a!important;color:var(--cfdm-text)!important;border-color:#4c6b80!important}
+html[data-theme="dark"] :is(.hi-ai-hint,.ap-ai-hint,.hi-fld label,.ap-note-row label){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(.hi-view input,.hi-view select,.hi-view textarea,.ap-table input,.ap-table select,.ap-table textarea,.ap-ai-q){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(.hi-table,.hi-table tbody,.hi-table tr,.hi-table td,.ap-table,.ap-table tbody,.ap-table tr,.ap-table td,.ap-note-row td){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.hi-table th,.ap-table th){background:var(--cfdm-head)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.hi-view h4,.ap-usedoc){color:var(--cfdm-blue)!important}
+html[data-theme="dark"] .ap-usedoc{background:#223747!important;border-color:#4e6b7e!important}
+
+/* Wünsche, Ziele & Entscheidungsplanung */
+html[data-theme="dark"] .gdp-shell{--gdp-line:var(--cfdm-line)!important;--gdp-pale:var(--cfdm-head)!important;--gdp-text:var(--cfdm-text)!important;--gdp-muted:var(--cfdm-muted)!important;background:var(--cfdm-bg)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.gdp-panel,.gdp-workspace,.gdp-record,.gdp-review-item,.gdp-link,.gdp-field-box,.gdp-dialog,.gdp-dialog-head,.gdp-dialog-foot,.gdp-delete-option,.gdp-analysis-item,.gdp-focus-item,.gdp-module-links-panel,.gdp-module-link-choice){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.gdp-records,.gdp-toolbar,.gdp-tabs){background:var(--cfdm-panel-2)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.gdp-panel-head,.gdp-header,.gdp-footer,.gdp-detail-head){background:var(--cfdm-head)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.gdp-header h2,.gdp-detail-head h3,.gdp-record h3,.gdp-section-title,.gdp-field-box strong,.gdp-panel-title,.gdp-module-links-title){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.gdp-header p,.gdp-record p,.gdp-review-meta,.gdp-detail-sub,.gdp-detail-text,.gdp-field-box span,.gdp-footer-note,.gdp-module-links-help){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(.gdp-input,.gdp-select,.gdp-textarea,.gdp-case-select){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(.gdp-btn:not(.primary):not(.danger-solid),.gdp-icon-btn,.gdp-quick,.gdp-link){background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+html[data-theme="dark"] :is(.gdp-record:hover,.gdp-record.selected,.gdp-record-block.expanded .gdp-record,.gdp-focus-item:hover,.gdp-module-link-choice:hover){background:#2a4656!important;border-color:#6094b0!important}
+html[data-theme="dark"] :is(.gdp-card-icon,.gdp-tag){filter:saturate(.82) brightness(.9)}
+/* Die aufgeklappte Eintragsansicht und der Editor bleiben Teil der dunklen Arbeitsfläche. */
+html[data-theme="dark"] :is(.gdp-detail,.gdp-detail-inline){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.gdp-detail-inline .gdp-section,.gdp-detail .gdp-section){border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.gdp-detail-inline .gdp-detail-text,.gdp-detail .gdp-detail-text,.gdp-history){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.gdp-detail-inline .gdp-detail-sub,.gdp-detail .gdp-detail-sub,.gdp-history small){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] .gdp-progress{background:#314b5b!important}
+html[data-theme="dark"] .gdp-timeline{border-color:#63869b!important}
+html[data-theme="dark"] .gdp-history:before{border-color:var(--cfdm-panel-2)!important;background:#68b9e7!important}
+html[data-theme="dark"] .gdp-focus-choice{background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .gdp-focus-choice span{color:var(--cfdm-muted)!important}
+
+/* Ordnergenerator */
+html[data-theme="dark"] :is(.og-tree,.og-ai-suggestions){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(.og-row,.og-ai-suggestion-row){border-color:var(--cfdm-line)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.og-name-input){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(.og-caret,.og-move-btn){color:#aec5d3!important}
+html[data-theme="dark"] .og-row.og-selected{background:#403519!important}
+html[data-theme="dark"] .og-row.og-drag-over{background:#294a5d!important;outline-color:#72bde8!important}
+
+/* Ordnergenerator: etwas mehr Arbeitsfläche, ohne Zeilen, Schriften oder die bewährte Struktur zu strecken. */
+#modal:has(.og-footer)>.modal-box{width:min(930px,96vw)!important;max-width:96vw!important;max-height:94vh!important}
+#modal:has(.og-footer) .og-tree{max-height:min(480px,calc(94vh - 330px))!important}
+
+/* Fallorganisation: Kontaktmonitor, Fälle, Betreuung und geführte Fallprozesse. */
+html[data-theme="dark"] #modal:has(.km-table,.data-admin-view,.bu-table) .modal-box,
+html[data-theme="dark"] #modal:has(.calmini-agenda-empty) .modal-box{background:var(--cfdm-bg)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] #modal:has(.km-table,.data-admin-view,.bu-table,.calmini-agenda-empty) :is(h1,h2,h3,h4,h5,strong,b,th){color:var(--cfdm-text)!important}
+html[data-theme="dark"] #modal:has(.km-table,.data-admin-view,.bu-table,.calmini-agenda-empty) :is(p,label,small,.muted,.help,.subtle){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] #modal:has(.km-table) :is(.km-intro,.km-logform,.km-verlauf,.km-scroll){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] #modal:has(.data-admin-view) :is(.data-admin-view,.da-section,.da-table-wrap,.calmini-agenda-empty),
+html[data-theme="dark"] #modal:has(.bu-table) :is(.review-grid,.review-field,.bu-table-wrap),
+html[data-theme="dark"] #modal:has(.calmini-agenda-empty) :is(.calmini-agenda-empty,.modal-scroll,.status-line){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table,.km-table) :is(.bu-table,.bu-table tbody,.bu-table tr,.bu-table td,.km-table,.km-table tbody,.km-table tr,.km-table td,.km-logform,.km-verlauf){background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table,.km-table) :is(.bu-table th,.km-table th,.km-table thead th){background:var(--cfdm-head)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+/* Die aktive Fallzeile ist im Dunkelmodus sonst nicht zu erkennen: die td-Regel darueber setzt
+   jede Zelle mit !important auf die Panelfarbe und ueberschreibt damit auch die Markierung. */
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table) .bu-table tr.da-fall-aktiv>td:not(.da-akt){background:#1d3b2c!important}
+/* Die ::after-Trennlinie der klebenden Spalte muss im Dunkelmodus die dunkle Rahmenfarbe
+   tragen - #aebbc5 stuende sonst als helle Naht in der dunklen Tabelle. */
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table) .bu-table .da-akt::after{background:var(--cfdm-line)}
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table,.km-table) :is(input,select,textarea){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] #modal:has(.km-table) :is(.km-intro,.km-logform label,.km-sub,.km-verlauf-h,.km-vnote,.km-switch,.km-exp-lbl,.km-empty2){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] #modal:has(.km-table) :is(.km-vdate,.km-vart,.km-verlauf-link){color:#8dc9ec!important}
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table,.km-table,.calmini-agenda-empty) .status-line{background:#23394a!important;color:var(--cfdm-text)!important;border-color:#4c6b80!important}
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table,.km-table,.calmini-agenda-empty) .btn.light{background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+
+/* Fallbeginn und Fallabschluss: der Assistent bleibt dunkel, seine Dokumentseiten bleiben unverändert. */
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay){background:#101c25!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-body{background:var(--cfdm-bg)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-nav{background:var(--cfdm-panel)!important;border-color:var(--cfdm-line)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-nav :is(.n-step,.n-sub,.n-sub .ph,.ci-nav-title,.ci-nav-hint){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-nav .n-step.active{background:#316f97!important;color:#fff!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-nav :is(.n-step:not([disabled]),.n-sub):hover{background:#294556!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-card,.ci-mod,.ci-row,.ci-doc-exp,.ci-bank-row,.ci-sum-box,.ci-sum-row,.ci-pick,.ci-pickrow,.co-open-pt){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important;box-shadow:none!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-mod-h,.ci-recgrp-h){background:var(--cfdm-head)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-card h2,.ci-doc-exp-head,.ci-sum-h){color:var(--cfdm-blue)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-card p.desc,.ci-fld label,.ci-status,.ci-subhead,.ci-empty,.ci-mod-h .c,.ci-mod-b,.ci-filerow .fs,.ci-sum-box b,.ci-sum-row .s,.ci-recpick-row .s,.ci-recgrp-h .ct,.ci-recgrp-empty){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-fld input,.ci-fld textarea,.ci-fld select,.ci-doc input[type=text],.ci-doc select.ci-doc-folder,.ci-strrow input,.ci-chip,.ci-pickrow input){background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-drop,.ci-filelist,.ci-filerow,.ci-doc,.ci-row,.ci-recpick-row,.ci-recgrp-h,.ci-sum-row){border-color:var(--cfdm-line)!important}
+/* Helle Arbeitsflächen der geführten Abläufe: Upload, Dateiliste und Abschlussinformationen. */
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-drop,.ci-filelist,.ci-doc){background:var(--cfdm-panel)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-drop p,.ci-drop small,.ci-drop-sub,.ci-filelist .fs){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-drop-title{color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .co-check{color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-ai-route{
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-ai-title{color:var(--cfdm-blue)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-ai-copy{color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-ai-recommend{color:#79d49b!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-doc-phase{
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-doc-phase.done{
+  background:#213c31!important;
+  color:#c7f0d3!important;
+  border-color:#4f9670!important;
+}
+html[data-theme="dark"] #coOverlay [style*="background:#fdf8e7"],
+html[data-theme="dark"] #coOverlay [style*="background: #fdf8e7"]{background:#40351d!important;color:#f4df9c!important;border-color:#8f7430!important}
+html[data-theme="dark"] #coOverlay [style*="background:#f2f9f4"],
+html[data-theme="dark"] #coOverlay [style*="background: #f2f9f4"]{background:#213c31!important;color:#c7f0d3!important;border-color:#4f9670!important}
+html[data-theme="dark"] #coOverlay .ci-card p.co-archive-note-retention{background:#40351d!important;color:#f4df9c!important;border-color:#8f7430!important}
+html[data-theme="dark"] #coOverlay .ci-card p.co-archive-note-handover{background:#213c31!important;color:#c7f0d3!important;border-color:#4f9670!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-btn.ghost,.ci-topbar button,.ci-hbtn,.ci-route-btn,.ci-mini,.ci-addrow,.ci-bank-step){background:#223747!important;color:var(--cfdm-text)!important;border-color:#4e6b7e!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-btn.ghost:hover,.ci-topbar button:hover,.ci-hbtn:hover,.ci-route-btn:hover,.ci-mini:hover,.ci-addrow:hover,.ci-bank-step:hover,.ci-pickrow:hover,.ci-recpick-row:hover){background:#2b4758!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-route-btn.on{background:#2d6284!important;border-color:#77c6ee!important;color:#fff!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-conflict,.ci-warn){background:#40351d!important;color:#f4df9c!important;border-color:#8f7430!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) :is(.ci-bank-row.done,.ci-bank-step.done){background:#213c31!important;border-color:#4f9670!important;color:#c7f0d3!important}
+html[data-theme="dark"] :is(#ciOverlay,#coOverlay) .ci-filerow:hover{background:#263d4d!important}
+
+/* Büroorganisation: Finanzen, Fahrtkosten und Qualifikationen. */
+html[data-theme="dark"] #modal:has(.finance-detail-view,.mileage-view,.qm-wrap) :is(.modal-box,#modalBody){
+  background:var(--cfdm-bg)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.finance-detail-view,.mileage-view,.qm-wrap) :is(h1,h2,h3,h4,strong){
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.finance-detail-view,.mileage-view,.qm-wrap) :is(label,p,small,.qm-empty,.qm-filterrow,.qm-person .rl,.qm-dsub,.qm-item-meta,.mileage-signature-cell,.mileage-sig-missing){
+  color:var(--cfdm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.finance-detail-view,.mileage-view,.qm-wrap) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  background:#101c25!important;
+  color:var(--cfdm-text)!important;
+  border-color:#516b7d!important;
+}
+html[data-theme="dark"] #modal:has(.finance-detail-view,.mileage-view,.qm-wrap) :is(.btn.light,.btn.secondary,.qm-btn:not(.pri),.mileage-iconbtn){
+  background:#223747!important;
+  color:var(--cfdm-text)!important;
+  border-color:#4e6b7e!important;
+}
+html[data-theme="dark"] #modal:has(.finance-detail-view,.mileage-view,.qm-wrap) :is(.btn.light,.btn.secondary,.qm-btn:not(.pri),.mileage-iconbtn):hover{
+  background:#2b4758!important;
+  border-color:#6d91a7!important;
+}
+
+/* Finanz-Detailansicht: Uploadflächen und Datenlisten. */
+html[data-theme="dark"] .finance-detail-view{color:var(--cfdm-text)!important}
+html[data-theme="dark"] .finance-detail-tabs button.active{
+  background:#397fa8!important;
+  color:#fff!important;
+  border-color:#77c6ee!important;
+}
+html[data-theme="dark"] .finance-upload-zone{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:#587488!important;
+}
+html[data-theme="dark"] .finance-upload-zone p{color:var(--cfdm-muted)!important}
+html[data-theme="dark"] .finance-detail-table-wrap{
+  background:var(--cfdm-panel-2)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(.finance-detail-table,.finance-detail-table tbody,.finance-detail-table tr,.finance-detail-table td){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .finance-detail-table th{
+  background:var(--cfdm-head)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .finance-detail-table tr.finance-private-suspect td{background:#3f2928!important}
+html[data-theme="dark"] .finance-status-offen{background:#44391f!important;color:#f4df9c!important}
+html[data-theme="dark"] .finance-status-zugeordnet{background:#213c31!important;color:#c7f0d3!important}
+html[data-theme="dark"] .finance-status-ignoriert{background:#2b3b46!important;color:#c3d2dc!important}
+html[data-theme="dark"] .finance-status-bar{background:#23394a!important;color:#b9ddf2!important;border-color:#4c6b80!important}
+
+/* Fahrtkostennachweis: Fahrzeugbereich, Erfassungsformular und Jahrestabellen. */
+html[data-theme="dark"] .mileage-view{color:var(--cfdm-text)!important}
+html[data-theme="dark"] .mileage-view .finance-form{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .mileage-view .finance-form>summary{
+  background:var(--cfdm-head)!important;
+  color:var(--cfdm-blue)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(.mileage-table-wrap,.mileage-cal-picker,.mileage-signoff-card){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(.mileage-table,.mileage-table tbody,.mileage-table tr,.mileage-table td){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .mileage-table th{
+  background:var(--cfdm-head)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .mileage-table .mileage-summary-row td{background:#203442!important;color:#c7d8e2!important}
+html[data-theme="dark"] .mileage-cal-entry{color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] .mileage-cal-entry:hover{background:#294556!important}
+html[data-theme="dark"] .mileage-cal-entry .mileage-cal-date{color:#9bd8fa!important}
+html[data-theme="dark"] .mileage-status-entwurf{background:#2b3b46!important;color:#d2dde4!important}
+html[data-theme="dark"] .mileage-status-eingereicht{background:#44391f!important;color:#f4df9c!important}
+html[data-theme="dark"] .mileage-status-geprueft{background:#294a5d!important;color:#c8e8f8!important}
+html[data-theme="dark"] :is(.mileage-status-genehmigt,.mileage-status-ausgezahlt){background:#213c31!important;color:#c7f0d3!important}
+html[data-theme="dark"] .mileage-status-abgelehnt{background:#482927!important;color:#ffd2cf!important}
+html[data-theme="dark"] :is(.vehicle-row,.qm-list,.qm-sec>h4,.qm-savebar){border-color:var(--cfdm-line)!important}
+
+/* Qualifikationsmanager: Personenliste, Nachweise, Fortbildungen und Aufgaben-Chips. */
+html[data-theme="dark"] .qm-wrap{background:var(--cfdm-bg)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.qm-person .nm,.qm-item-title){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.qm-person:hover,.qm-person.sel){background:#294556!important;border-color:#6d91a7!important}
+html[data-theme="dark"] :is(.qm-item,.qm-file,.qm-chip,.qm-preset){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .qm-item-note{color:#c7d6df!important}
+html[data-theme="dark"] .qm-preset:hover{background:#294556!important;color:#a8dcfa!important;border-color:#6d91a7!important}
+html[data-theme="dark"] .qm-metric{background:#213c31!important;border-color:#4f9670!important}
+html[data-theme="dark"] .qm-metric :is(.n,.l){color:#c7f0d3!important}
+html[data-theme="dark"] .qm-badge.betreuer{background:#294a5d!important;color:#c8e8f8!important}
+html[data-theme="dark"] .qm-badge.count{background:#213c31!important;color:#c7f0d3!important}
+html[data-theme="dark"] .qm-badge.src{background:#2b3b46!important;color:#d2dde4!important}
+html[data-theme="dark"] .qm-savebar{
+  background:linear-gradient(rgba(23,36,46,0),var(--cfdm-bg) 34%)!important;
+}
+html[data-theme="dark"] .qm-dirty{color:#f0cc78!important}
+
+/* Büroorganisation: Ausgangsrechnungen, Posteingang und Online-Formulare. */
+html[data-theme="dark"] #modal:has(.invoice-view,.inbox-view,.of-view) :is(.modal-box,#modalBody){
+  background:var(--cfdm-bg)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.invoice-view,.inbox-view,.of-view) :is(h1,h2,h3,h4,h5,strong){
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.invoice-view,.inbox-view,.of-view) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  background:#101c25!important;
+  color:var(--cfdm-text)!important;
+  border-color:#516b7d!important;
+}
+html[data-theme="dark"] #modal:has(.invoice-view,.inbox-view,.of-view) :is(.btn.light,.btn.secondary){
+  background:#223747!important;
+  color:var(--cfdm-text)!important;
+  border-color:#4e6b7e!important;
+}
+html[data-theme="dark"] #modal:has(.invoice-view,.inbox-view,.of-view) :is(.btn.light,.btn.secondary):hover{
+  background:#2b4758!important;
+  border-color:#6d91a7!important;
+}
+
+/* Ausgangsrechnungen: Tabellenkörper und Erfassungsformular. */
+html[data-theme="dark"] .invoice-view{color:var(--cfdm-text)!important}
+html[data-theme="dark"] .invoice-view .finance-form{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .invoice-table-wrap{
+  background:var(--cfdm-panel-2)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(.invoice-table,.invoice-table tbody,.invoice-table tr,.invoice-table td){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .invoice-table th{
+  background:var(--cfdm-head)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .invoice-diff-neg{color:#ffaaa4!important}
+html[data-theme="dark"] .invoice-diff-pos{color:#86dfa2!important}
+/* Vergütungs-Pipeline im Dunkelmodus (Befund Review 25.08.: Panel und Kacheln blieben hell). */
+html[data-theme="dark"] .invoice-pipeline{background:#1d2733!important;border-color:#33465a!important}
+html[data-theme="dark"] .inv-kachel{background:#243040!important;border-color:#33465a!important}
+html[data-theme="dark"] .inv-kachel strong{color:#8fc4e8!important}
+html[data-theme="dark"] .inv-kachel span{color:#c6d3de!important}
+html[data-theme="dark"] .inv-kachel small{color:#9fb0bf!important}
+html[data-theme="dark"] .inv-kachel.warn{background:#332323!important;border-color:#6d4040!important}
+html[data-theme="dark"] .inv-kachel.warn strong{color:#ff9e96!important}
+html[data-theme="dark"] .inv-abschnitt{color:#9fc8e4!important}
+html[data-theme="dark"] tr.inv-zeile-dringend{background:#332323!important}
+html[data-theme="dark"] .inv-gestellt{background:#2b3644!important;color:#c6d3de!important;border-color:#3f5163!important}
+html[data-theme="dark"] .inv-bewilligt{background:#22384a!important;color:#9fc8e4!important;border-color:#3b6480!important}
+html[data-theme="dark"] .inv-teilbezahlt{background:#3a3122!important;color:#f0cf8a!important;border-color:#6d5a30!important}
+html[data-theme="dark"] .inv-bezahlt{background:#22382b!important;color:#8fd5a8!important;border-color:#3d6b4d!important}
+html[data-theme="dark"] .inv-ueberfaellig{background:#3a2523!important;color:#ff9e96!important;border-color:#7a4340!important}
+html[data-theme="dark"] .inv-storniert{background:#2a2a2a!important;color:#9a9a9a!important;border-color:#444!important}
+html[data-theme="dark"] .inv-entwurf{background:#232c36!important;color:#a8b6c2!important;border-color:#3f5163!important}
+
+/* Posteingang: Dokumentkarten und ihre Arbeits-/Vorschlagsbereiche. */
+html[data-theme="dark"] .inbox-view{color:var(--cfdm-text)!important}
+html[data-theme="dark"] .inbox-hint{color:var(--cfdm-muted)!important}
+html[data-theme="dark"] .inbox-doc-card{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .inbox-doc-head .inbox-name{color:#9bd8fa!important}
+html[data-theme="dark"] .inbox-doc-head .inbox-orig{color:var(--cfdm-muted)!important}
+html[data-theme="dark"] :is(.inbox-summary,.inbox-retention,.inbox-frist,.inbox-ziel,.inbox-sug-row .sug-stamm,.inbox-ai-drop){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal .inbox-ziel .iz-pfad{
+  background:#101c25!important;
+  color:#b9ddf2!important;
+  border-color:#516b7d!important;
+}
+html[data-theme="dark"] :is(.inbox-ret-lbl,.inbox-frist-lbl,.inbox-ziel .iz-chk,.inbox-ziel .iz-name b,.inbox-sug-group h5,.sug-stamm-flabel){
+  color:#b9ddf2!important;
+}
+html[data-theme="dark"] :is(.inbox-ret-reason,.inbox-ret-hint,.inbox-ziel .iz-name,.inbox-plan-head,.inbox-plan-glabel,.sug-stamm-reason,.sug-lblfield>span,.inbox-ai-drop-sep){
+  color:var(--cfdm-muted)!important;
+}
+html[data-theme="dark"] :is(.inbox-plan-btn,.inbox-sug-addrow button,.inbox-doc-collapse,.inbox-sug-row .sug-run,.inbox-sug-row .sug-del){
+  background:#223747!important;
+  color:var(--cfdm-text)!important;
+  border-color:#4e6b7e!important;
+}
+html[data-theme="dark"] :is(.inbox-plan-btn,.inbox-sug-addrow button,.inbox-doc-collapse,.inbox-sug-row .sug-run,.inbox-sug-row .sug-del):hover{
+  background:#2b4758!important;
+}
+html[data-theme="dark"] .inbox-frist-over{background:#482927!important;border-color:#965650!important}
+html[data-theme="dark"] .inbox-frist-soon{background:#40351d!important;border-color:#8f7430!important}
+html[data-theme="dark"] .inbox-ziel.iz-fertig{background:#213c31!important;border-color:#4f9670!important}
+html[data-theme="dark"] .inbox-status-neu{background:#2b3b46!important;color:#d2dde4!important}
+html[data-theme="dark"] .inbox-status-ocr{background:#44391f!important;color:#f4df9c!important}
+html[data-theme="dark"] .inbox-status-analysiert{background:#294a5d!important;color:#c8e8f8!important}
+html[data-theme="dark"] .inbox-status-verarbeitet{background:#213c31!important;color:#c7f0d3!important}
+
+/* Online-Formulare: Einleitung, kompakte Karten und aufgeklappte Felder. */
+html[data-theme="dark"] .of-view{color:var(--cfdm-text)!important}
+html[data-theme="dark"] .of-intro{
+  background:#23394a!important;
+  color:#c7d8e2!important;
+  border-color:#4c6b80!important;
+}
+html[data-theme="dark"] .of-card{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] :is(.of-name-ro,.of-name){color:var(--cfdm-text)!important}
+html[data-theme="dark"] :is(.of-count,.of-lab,.of-sub,.of-meta,.of-empty,.of-empty-big,.of-empty-big span){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] .of-caret{color:#9bd8fa!important}
+html[data-theme="dark"] .of-field{
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] .of-field code{color:#b9ddf2!important}
+
+/* Einstellungen: Export-/Versandkonten, KI-Direktverbindung und Systemdiagnose. */
+html[data-theme="dark"] #modal:has(.export-options-card,.ai-profile-grid,.phase6-grid) :is(.modal-box,#modalBody){
+  background:var(--cfdm-bg)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card,.ai-profile-grid,.phase6-grid) :is(h1,h2,h3,h4,strong){
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card,.ai-profile-grid,.phase6-grid,.aipl) #modalTitle{
+  color:var(--cfdm-blue)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card,.ai-profile-grid,.phase6-grid) :is(p,label,small,span){
+  border-color:var(--cfdm-line);
+}
+html[data-theme="dark"] #modal:has(.export-options-card,.ai-profile-grid,.phase6-grid) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  background:#101c25!important;
+  color:var(--cfdm-text)!important;
+  border-color:#516b7d!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card,.ai-profile-grid,.phase6-grid) :is(input,textarea)::placeholder{
+  color:#8299a8!important;
+}
+
+/* Export- und Versandkonten: Konfigurationskarten und Hinweise. */
+html[data-theme="dark"] #modal:has(.export-options-card) .export-options-card{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card) .export-options-card h3{color:var(--cfdm-blue)!important}
+html[data-theme="dark"] #modal:has(.export-options-card) .export-options-card :is(p,label,span){
+  color:var(--cfdm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card) .export-options-card label>span:first-child{
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card) .export-options-card label[style*="background:#f7fafc"]{
+  background:var(--cfdm-panel-2)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.export-options-card) #modalBody>p:first-child{color:var(--cfdm-muted)!important}
+html[data-theme="dark"] #modal:has(.export-options-card) #modalBody>div[style*="background:#fff6e8"]{
+  background:#40351d!important;
+  color:#f0cc78!important;
+  border-color:#8f7430!important;
+}
+
+/* KI-Direktverbindung: Profilkarten, Modulhinweise und Sicherheitsmeldung. */
+html[data-theme="dark"] #modal:has(.ai-profile-grid) .ai-profile-card{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+  border-top-color:var(--tier)!important;
+  box-shadow:0 3px 14px rgba(0,0,0,.24)!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) .ai-profile-card strong{color:var(--cfdm-text)!important}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) .ai-profile-card :is(small,label){color:var(--cfdm-muted)!important}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) :is(.ai-capability-note,.ai-security-warning){
+  background:#23394a!important;
+  color:#c7d8e2!important;
+  border-color:#4c6b80!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) .ai-security-warning{
+  background:#40351d!important;
+  color:#f0cc78!important;
+  border-color:#8f7430!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) select:disabled{
+  background:#1a2a35!important;
+  color:#91a5b2!important;
+  opacity:1!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) #modalBody .ai-config-grid>div>label{
+  color:var(--cfdm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) #modalBody .ai-config-grid>div>label:has(input[type="checkbox"]){
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) .ai-config-grid>.button-row,
+html[data-theme="dark"] #modal:has(.ai-profile-grid) #modalBody>.button-row{
+  background:var(--cfdm-bg)!important;
+  border-top-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) #modalBody .ai-config-grid .ai-optbox{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) #modalBody .ai-config-grid .ai-optbox>label{
+  background:transparent!important;
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.ai-profile-grid) #modalBody .ai-config-grid .ai-optbox>.ai-capability-note{
+  background:transparent!important;
+  color:var(--cfdm-muted)!important;
+  border:0!important;
+}
+
+/* Persönliche Promptbibliothek: Kategorien, Einträge und Prompt-Editoren. */
+html[data-theme="dark"] #modal:has(.aipl) :is(.modal-box,#modalBody,.aipl){
+  background:var(--cfdm-bg)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) .aipl-intro{
+  background:#23394a!important;
+  color:#c7d8e2!important;
+  border-color:#4c6b80!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-grp,.aipl-item,.aiplq-block){
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-ghead,.aipl-ihead){
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-ghead,.aipl-ihead):hover{
+  background:#294556!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-iname,.aiplq-title,.aipl-note b,.aipl-metarow b){
+  color:var(--cfdm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-ghead small,.aipl-chev,.aipl-imeta,.aipl-metarow,.aiplq-intro,.aiplq-txt){
+  color:var(--cfdm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-gbody,.aipl-ibody){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-ta,.aiplq-add input){
+  background:#101c25!important;
+  color:var(--cfdm-text)!important;
+  border-color:#516b7d!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) .aipl-note{
+  background:#23394a!important;
+  color:#c7d8e2!important;
+  border-left-color:#6d91a7!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) :is(.aipl-btn:not(.primary):not(.danger),.aipl-mini){
+  background:#223747!important;
+  color:var(--cfdm-text)!important;
+  border-color:#4e6b7e!important;
+}
+html[data-theme="dark"] #modal:has(.aipl) .aipl-btn.danger{
+  background:#482927!important;
+  color:#ffd2cf!important;
+  border-color:#965650!important;
+}
+
+/* Systemdiagnose: Statuskarten, Tabellen und Protokollbereiche. */
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-card{
+  background:var(--cfdm-panel)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-card strong{color:#9bd8fa!important}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-card span:not(.phase6-ok):not(.phase6-warn):not(.phase6-bad){
+  color:var(--cfdm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-section{
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-section h3{
+  background:var(--cfdm-head)!important;
+  color:#9bd8fa!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) :is(.phase6-table,.phase6-table tbody,.phase6-table tr,.phase6-table td){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-table th{
+  background:var(--cfdm-head)!important;
+  color:var(--cfdm-text)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) :is(.phase6-error,.phase6-error-head,.phase6-error-msg,.phase6-error-context){
+  background:var(--cfdm-panel-2)!important;
+  color:var(--cfdm-muted)!important;
+  border-color:var(--cfdm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-toolbar button:not(.primary):not(.danger){
+  background:#223747!important;
+  color:var(--cfdm-text)!important;
+  border-color:#4e6b7e!important;
+}
+html[data-theme="dark"] #modal:has(.phase6-grid) .phase6-toolbar button.danger{
+  background:#482927!important;
+  color:#ffd2cf!important;
+  border-color:#965650!important;
+}
+
+/* Fremde Inline-Weißflächen in diesen Modalen: nur Flächen, nie die PDF-/Dateivorschau. */
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) [style*="background:#fff"],
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) [style*="background: #fff"],
+html[data-theme="dark"] #modal:has(.archive-toolbar,.phase4-history-toolbar,.bk2,.va-view,.hi-view,.sr-view,.gdp-shell,.housing-shell-v255,.ap-view,.og-tree,.cov-shell,.bf-schale) [style*="background:#f"]{
+  background:var(--cfdm-panel-2)!important;color:var(--cfdm-text)!important;border-color:var(--cfdm-line)!important;
+}
+
+/* ===== V220 (25.08.2026): Die GANZE Bürofinanzen-Schale im Dunkelmodus =====
+   Befund: der Dialog blieb weiß, obwohl der Rest der Anwendung dunkel war. Es fehlten nicht
+   die Regeln, sondern zwei Variablen: die Schale zeichnet ihre Flächen mit var(--card,#fff)
+   und ihren Akzent mit var(--accent,#2f6ca8) - beide sind NIRGENDS definiert, es griff also
+   immer der helle Ersatzwert. --line und --muted setzt der Dunkelmodus dagegen sehr wohl;
+   deshalb waren Linien und Nebentext dunkel und die Flächen hell.
+   Bewusst für alle sieben Reiter, nicht nur für das Controlling: ein halb dunkler Dialog ist
+   schlechter als ein durchgehend heller. Die Zuweisung sitzt am Körper der Schale, damit sie
+   ausserhalb (Fall-Banking, Planung über ihren alten Weg) nichts verändert. */
+html[data-theme="dark"] #modalBody.bf-schale{
+  --card:var(--cfdm-panel);
+  --accent:var(--cfdm-blue);
+  color-scheme:dark;
+}
+/* Native Bedienfelder erben die Systemfarben, nicht die des Dialogs. Kästchen, Schalter und
+   Dateiwähler bleiben aussen vor - dort erzeugt eine eigene Fläche nur einen dunklen Klotz. */
+html[data-theme="dark"] #modalBody.bf-schale :is(select,textarea,input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"])){
+  background:#101c25!important;color:var(--cfdm-text)!important;border-color:#516b7d!important;
+}
+/* Grün und Rot der Kacheln waren für weisse Flächen gewählt - auf dunklen sind sie unlesbar. */
+html[data-theme="dark"] #modalBody.bf-schale .bf-ueber-kachel .w.pos{color:#5fce8c!important}
+html[data-theme="dark"] #modalBody.bf-schale .bf-ueber-kachel .w.neg{color:#ff9b92!important}
+html[data-theme="dark"] #modalBody.bf-schale :is(.bf-ueber-fehler,.bf-menue-warnung,.bf-ctl-fehlt.an){color:#ff9b92!important}
+/* Die Farben der SVG-Balken stehen im Zeichner fest und kennen den Dunkelmodus nicht. */
+html[data-theme="dark"] #modalBody.bf-schale .bf-diagramm svg text{fill:var(--cfdm-muted)!important}
+html[data-theme="dark"] #modalBody.bf-schale .bf-diagramm svg line{stroke:var(--cfdm-line)!important}
+html[data-theme="dark"] #modalBody.bf-schale .bf-menue-tafel{box-shadow:0 8px 24px rgba(0,0,0,.55)!important}
+/* Controlling: Tabellen, Warnkasten und Meldungen. */
+html[data-theme="dark"] #modalBody.bf-schale .bf-ctl-tab :is(th,td){border-color:var(--cfdm-line)!important}
+html[data-theme="dark"] #modalBody.bf-schale .bf-ctl-tab thead th{background:var(--cfdm-head)!important;color:var(--cfdm-text)!important}
+html[data-theme="dark"] #modalBody.bf-schale .bf-ctl-warnbox{background:#4a3a1e!important;border-color:#9c7638!important;color:#f6e2b6!important}
+html[data-theme="dark"] #modalBody.bf-schale .bf-ctl-meld{background:var(--cfdm-panel-2)!important;border-color:var(--cfdm-line)!important;color:var(--cfdm-text)!important}

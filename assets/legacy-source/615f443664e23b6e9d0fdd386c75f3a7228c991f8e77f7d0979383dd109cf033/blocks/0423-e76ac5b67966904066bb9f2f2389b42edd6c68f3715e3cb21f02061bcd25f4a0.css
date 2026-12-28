@@ -1,0 +1,5 @@
+
+/* Ersatztext für die stillgelegten Fall-Wähler: soll wie ein fester Wert wirken,
+   nicht wie ein Bedienelement. */
+.ad-fallfest{display:inline-block;padding:4px 10px;border-radius:6px;background:#eef2f6;
+  border:1px solid #dbe4ec;color:#24384a;font-size:13px;font-weight:600;line-height:1.3}

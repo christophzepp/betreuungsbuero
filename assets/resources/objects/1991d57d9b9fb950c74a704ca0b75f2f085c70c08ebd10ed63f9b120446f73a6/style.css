@@ -1,0 +1,8 @@
+
+.phase3-signature-options{display:grid;grid-template-columns:minmax(220px,1fr) minmax(300px,1.4fr) minmax(220px,1fr);gap:12px;align-items:end;margin-top:2px}
+.phase3-signature-options .phase3-field label{display:block;font-size:11px;font-weight:700;color:#425765;margin:0 0 4px}
+.phase3-signature-options .phase3-field select,.phase3-signature-options .phase3-field input[type="number"]{width:100%;height:40px;min-height:40px;box-sizing:border-box;border:1px solid #aebfca;border-radius:7px;padding:8px 10px;background:#fff}
+.phase3-signature-options .phase3-check-row{height:40px;min-height:40px;box-sizing:border-box;display:flex!important;align-items:center;gap:8px;margin:0!important;padding:0 10px;border:1px solid #aebfca;border-radius:7px;background:#fff;font-size:13px!important;font-weight:600!important;color:#243b4a!important}
+.phase3-signature-options .phase3-check-row input[type="checkbox"]{width:16px;height:16px;flex:0 0 auto;margin:0}
+@media(max-width:900px){.phase3-signature-options{grid-template-columns:1fr 1fr}.phase3-signature-options .phase3-check-row{grid-column:1/-1}}
+@media(max-width:620px){.phase3-signature-options{grid-template-columns:1fr}.phase3-signature-options .phase3-check-row{grid-column:auto}}

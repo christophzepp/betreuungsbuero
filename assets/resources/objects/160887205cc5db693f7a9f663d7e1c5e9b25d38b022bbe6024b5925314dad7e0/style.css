@@ -1,0 +1,16 @@
+
+html.solo-boot #startPage #startSidebar,html.solo-boot #startPage.no-case #startSidebar,html.solo-boot .start-sidebar,html.solo-boot #sbReopen,html.solo-boot #sbBackdrop{display:none!important}
+html.solo-boot .start-layout{grid-template-columns:minmax(0,1fr)!important}
+html.solo-boot #startPage{min-height:100vh}
+html.solo-boot .workspace .sidebar{display:none!important}
+html.solo-boot #modal{background:#eef2f5!important;padding:0!important}
+html.solo-boot #modal>.modal-box{width:100%!important;max-width:none!important;height:100vh!important;max-height:100vh!important;border-radius:0!important;box-shadow:none!important}
+html.solo-boot body{background:#eef2f5}
+html.solo-boot[data-solo-modal] #startPage,html.solo-boot[data-solo-modal] #workspace{display:none!important}
+html.solo-boot .start-shell .hero{display:none!important}
+html.solo-boot .start-shell{padding-top:10px!important}
+#soloLoader{position:fixed;inset:0;z-index:2147483001;background:#1f3247;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#dfe8f0;font:15px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;gap:16px;transition:opacity .35s}
+#soloLoader .sl-spin{width:38px;height:38px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:slspin .8s linear infinite}
+@keyframes slspin{to{transform:rotate(360deg)}}
+html:not(.solo-boot) #soloLoader{display:none}
+.mx-nav-solo{cursor:pointer}

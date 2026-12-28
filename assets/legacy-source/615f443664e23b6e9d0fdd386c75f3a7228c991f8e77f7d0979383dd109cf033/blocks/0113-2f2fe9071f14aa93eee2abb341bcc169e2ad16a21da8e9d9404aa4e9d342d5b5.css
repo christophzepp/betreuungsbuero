@@ -1,0 +1,9 @@
+
+/* Version 1.51 - KI-Zusammenfassung im Archiv und breitere Aktionsspalte */
+.archive-list-v148 .archive-item{grid-template-columns:38px minmax(0,1fr) 190px!important}
+.archive-actions-v148{width:190px!important}
+.archive-actions-v148 button[disabled]{opacity:.62;cursor:wait}
+@media(max-width:760px){
+  .archive-list-v148 .archive-item{grid-template-columns:34px minmax(0,1fr)!important}
+  .archive-actions-v148{grid-column:2;width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

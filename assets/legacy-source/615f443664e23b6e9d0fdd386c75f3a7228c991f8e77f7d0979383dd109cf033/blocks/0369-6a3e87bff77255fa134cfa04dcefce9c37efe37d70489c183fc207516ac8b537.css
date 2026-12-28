@@ -1,0 +1,13 @@
+
+#coOverlay{position:fixed;inset:0;z-index:70;background:#0d1b2a;display:none;flex-direction:column;color:#e8eef4;font-size:14px}
+#coOverlay.ci-open{display:flex}
+#coOverlay .ci-head{background:linear-gradient(90deg,#3a1f1f,#7a3b3b)}
+#coOverlay .ci-steps{background:#2a1414}
+#coOverlay .ci-step.active{background:#7a3b3b}
+#coOverlay .ci-step.active .n{color:#7a3b3b}
+.co-open-pt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e0e8ef;border-radius:8px;margin-bottom:6px;background:#fff;font-size:13px}
+.co-open-pt .badge{font-weight:800;font-size:11px;padding:2px 9px;border-radius:999px;color:#fff}
+.co-open-pt .badge.warn{background:#c0392b}
+.co-open-pt .badge.ok{background:#2f7a4f}
+.co-check{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px}
+.co-check input{width:17px;height:17px}

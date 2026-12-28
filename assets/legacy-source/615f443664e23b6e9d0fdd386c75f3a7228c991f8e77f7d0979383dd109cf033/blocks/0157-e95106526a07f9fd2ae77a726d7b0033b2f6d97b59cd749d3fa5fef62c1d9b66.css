@@ -1,0 +1,5 @@
+
+/* V1.57.27 – Safari: keine Scrollsprünge bei Anlagenänderungen */
+#modalBody[data-v15721-export="1"],
+#modalBody[data-v15721-export="1"] *{overflow-anchor:none!important}
+#modal:has(#modalBody[data-v15721-export="1"]) .modal-box{scroll-behavior:auto!important}

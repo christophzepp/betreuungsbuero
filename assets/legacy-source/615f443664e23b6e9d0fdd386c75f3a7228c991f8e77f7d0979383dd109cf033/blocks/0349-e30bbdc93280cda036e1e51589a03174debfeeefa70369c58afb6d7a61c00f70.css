@@ -1,0 +1,41 @@
+
+.va-view{font-size:13px}
+.va-view h4{margin:14px 0 6px;font-size:13px;color:#1f4e78;border-bottom:1px solid var(--line);padding-bottom:3px}
+.va-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.va-grid2>div{min-width:0}
+.va-view .hk-table{width:100%;table-layout:fixed}
+.va-view .hk-table th,.va-view .hk-table td{padding:4px 6px}
+.va-view .hk-table input{width:100%;box-sizing:border-box;min-width:0}
+.va-view .hk-table .hk-amt{min-width:0;text-align:right}
+.va-actions{display:flex;align-items:center;gap:5px;justify-content:flex-end;white-space:nowrap}
+.va-actions .btn.light{padding:2px 6px!important;font-size:10.5px!important;margin-left:0!important}
+@media(max-width:900px){.va-grid2{grid-template-columns:1fr!important}}
+.va-sec-sum,.lu-sec-sum{text-align:right;font-weight:600;padding:4px 2px;font-size:12px}
+.va-net,.lu-net{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-weight:600}
+.va-net .neg,.lu-net .neg{color:#c0392b}
+/* Dokument-Verknüpfungen der Finanz-Modals sitzen in der festen Fußleiste (.modal-actions),
+   auf gleicher Höhe wie „Schließen" (Nutzerwunsch) - margin-right:auto drückt sie nach links,
+   der Schließen-Button bleibt rechtsbündig. */
+.modal-actions .modal-footer-extras{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-right:auto}
+#modal:has(.modal-footer-extras) .modal-actions{flex-wrap:wrap;row-gap:8px}
+#modal:has(.va-view) .modal-box{max-width:1180px;width:96vw}
+#modal:has(.lu-view) .modal-box{max-width:1280px;width:96vw}
+#modal:has(.hk-view) .modal-box,
+#modal:has(.va-view) .modal-box,
+#modal:has(.lu-view) .modal-box,
+#modal:has(.sr-view) .modal-box{
+  width:min(1560px,97vw)!important;
+  max-width:none!important;
+  height:min(950px,95vh)!important;
+  max-height:95vh!important;
+}
+#modal:has(.hk-view) #modalBody,
+#modal:has(.va-view) #modalBody,
+#modal:has(.lu-view) #modalBody,
+#modal:has(.sr-view) #modalBody{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+}
+.lu-view .hk-table{min-width:1180px}
+.lu-view .modal-scroll>h4{margin-top:16px}

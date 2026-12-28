@@ -1,0 +1,21 @@
+
+.hk-view{font-size:13px}
+.hk-mobile-actions{display:none}
+.hk-hint{background:#fff8e1;border:1px solid #e8d18a;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12.5px}
+.hk-filterzeile{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px}.hk-filterzeile .hk-switcher{display:flex;align-items:center;gap:6px;margin:0;flex:0 1 460px;min-width:0}.hk-filterzeile .ab-return-note{white-space:nowrap;font-weight:400}.hk-jahressumme{margin-left:14px}.hk-table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.hk-table th{text-align:left;border-bottom:1px solid var(--line);padding:6px 6px;color:#43617a;white-space:nowrap}
+.hk-table td{border-bottom:1px solid #eef2f6;padding:4px 6px;vertical-align:middle}
+.hk-table input,.hk-table select{border:1px solid #c9d3dc;border-radius:6px;padding:0 6px;height:30px;font-size:12.5px;box-sizing:border-box;width:100%;font-family:inherit}
+.hk-table input[type=date]{width:100%}
+.hk-amt{text-align:right}
+.hk-serie-badge{display:inline-block;font-size:10.5px;color:#3d6b8a;background:#eaf2f8;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.ab-case-switcher.hk-switcher{max-width:100%;margin:0 0 10px}
+.hk-saldo{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.hk-saldo.neg{color:#c0392b}
+.hk-del{border:none;background:#e6bcbc;color:#7a1f1f;border-radius:5px;width:22px;height:22px;line-height:1;cursor:pointer}
+.hk-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.hk-balance{font-weight:800;font-size:15px}
+.hk-balance .lbl{font-weight:600;color:#43617a;font-size:12px;margin-right:6px}
+#modal:has(.hk-view) .modal-box{max-width:1240px;width:min(1240px,95vw)}
+/* Handkasse/Gesundheit nutzen das generische Drei-Zonen-Layout (.modal-scroll); die Fußzeilen
+   (.hk-foot/.hi-foot) sitzen dahinter und bleiben dadurch automatisch fix. */

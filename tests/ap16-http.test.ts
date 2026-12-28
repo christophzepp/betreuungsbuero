@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {fixture,caseId} from '../tools/test-lab/fixture.ts';
+import {startServer} from '@betreuungsbuero/server/server';
+import {healthNotes} from '@betreuungsbuero/application/health-note';
+import {postgresNotes} from '@betreuungsbuero/persistence/postgres-note';
+import {finance} from '@betreuungsbuero/application/finance';
+import {postgresFinance} from '@betreuungsbuero/persistence/postgres-finance';
+test('AP16 JSON clients share native assignment and debt import commands, strict bodies and receipts',{timeout:60000},async t=>{
+ const db=await fixture();t.after(()=>db.close());const iban='DE89370400440532013000';
+ await db.pool.query("INSERT INTO poc_bank_grants VALUES('editor',true,true)");await db.pool.query('UPDATE poc_cases SET data=data||$1 WHERE id=$2',[{banks:[{institution:'Testbank',iban}],assets:{debtsBegin:[{amount:'100.10'}],debtsEnd:[{amount:'80.00'}]}},caseId]);
+ let calls=0;const service=finance(postgresFinance(db.writerPool),{async listAccounts(){calls++;return [{providerAccountKey:'hibiscus:7',iban,bic:'',name:'Test',holder:'Künstlich',currency:'EUR',balance:'100.00',balanceDay:'2026-10-01'}];},async readTransactions(){throw Error('unused');}});
+ const app=await startServer(healthNotes(postgresNotes(db.writerPool)),0,undefined,undefined,undefined,{authenticate:r=>r.headers['x-test-role']?{actor:String(r.headers['x-test-role']),csrf:'synthetic-csrf'}:undefined},undefined,undefined,undefined,undefined,service);t.after(()=>app.close());
+ const url=(section:string)=>app.origin+`/api/v2/cases/${caseId}/finance/${section}`,headers={'x-test-role':'editor',origin:app.origin,'x-csrf-token':'synthetic-csrf','content-type':'application/json'};
+ const send=(section:string,body:unknown,revision:number,key=randomUUID(),extra:Record<string,string>={})=>fetch(url(section),{method:'POST',headers:{...headers,'if-match':`"${revision}"`,'idempotency-key':key,...extra},body:JSON.stringify(body)});
+ assert.equal((await send('assignments',{action:'preview'},1,randomUUID(),{'x-csrf-token':'wrong'})).status,403);assert.equal(calls,0);
+ const preview=await send('assignments',{action:'preview'},1);assert.equal(preview.status,200);assert.equal((await preview.json()).items[0].status,'matched');
+ const key=randomUUID(),body={action:'confirm',entry:'0',providerAccountKey:'hibiscus:7',reason:'Zuordnung geprüft'},response=await send('assignments',body,1,key);assert.equal(response.status,200);const receipt=await response.json(),before=calls;assert.deepEqual(await(await send('assignments',body,1,key)).json(),receipt);assert.equal(calls,before);
+ const sources=await fetch(url('debt-import'),{headers});assert.equal(sources.status,200);assert.equal((await sources.json()).revision,2);
+ const transfer={begin:'0',end:'0',creditor:'Geprüft',day:'2026-10-01',reason:'Identität geklärt'};assert.equal((await send('debt-import',{...transfer,caseId},2)).status,422);
+ assert.equal((await send('debt-import',transfer,2,randomUUID(),{'x-test-role':'reader'})).status,403);
+ const imported=await send('debt-import',transfer,2);assert.equal(imported.status,200);assert.equal((await imported.json()).operation,'finance.debt-import.v1');
+ const overview=await fetch(url('debt-overview')+'?status=offen',{headers});assert.equal(overview.status,200);assert.equal((await overview.json()).items[0].totals.rest,'80.00');
+ assert.equal((await fetch(url('debt-overview')+'?entry=0',{headers})).status,422);
+});

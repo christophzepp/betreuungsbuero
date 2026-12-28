@@ -1,0 +1,269 @@
+
+/* Abschließende Dark-Mode-Korrekturen für den Freidokument-Export.
+   Die eigentliche Dokumentseite bleibt als weißes Papier erhalten. */
+html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .modal-box,
+html[data-theme="dark"] #modal:has(#modalBody .export-dialog-modes) .modal-box,
+html[data-theme="dark"] #modal:has(#modalBody .phase3-box) .modal-box,
+html[data-theme="dark"] #modal:has(#modalBody .phase4-confirm-box) .modal-box,
+html[data-theme="dark"] #modal:has(#modalBody .free-attachment-export-panel) .modal-box,
+html[data-theme="dark"] #modal:has(#modalBody .inline-mail-ed) .modal-box{
+  background:#18242e!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] #modalBody[data-v15721-export="1"],
+html[data-theme="dark"] #modalBody:has(.export-dialog-modes),
+html[data-theme="dark"] #modalBody:has(.phase3-box),
+html[data-theme="dark"] #modalBody:has(.phase4-confirm-box),
+html[data-theme="dark"] #modalBody:has(.free-attachment-export-panel),
+html[data-theme="dark"] #modalBody:has(.inline-mail-ed){
+  background:#18242e!important;
+  color:#e8f0f5!important;
+}
+
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] > [data-role="recipient"],
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] > [data-role="addressbook"],
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] > [data-role="attachments"],
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] > [data-role="attachment-output"],
+html[data-theme="dark"] .export-dialog-modes,
+html[data-theme="dark"] .phase5-export-recipient,
+html[data-theme="dark"] .phase5-recipient-preview,
+html[data-theme="dark"] .phase5-smart-hint,
+html[data-theme="dark"] .bulk-export-panel,
+html[data-theme="dark"] .bulk-export-side,
+html[data-theme="dark"] .bulk-recipient-list,
+html[data-theme="dark"] .bulk-recipient-item,
+html[data-theme="dark"] .official-template-status,
+html[data-theme="dark"] .unified-recipient-choice,
+html[data-theme="dark"] .document-attachment-export-option{
+  background:#1d2c37!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] > [data-role="recipient"] label,
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] > [data-role="addressbook"] label,
+html[data-theme="dark"] .phase5-export-recipient label,
+html[data-theme="dark"] .bulk-export-panel label,
+html[data-theme="dark"] .document-attachment-export-option label{
+  color:#dce9f1!important;
+}
+
+html[data-theme="dark"] .phase5-export-recipient input,
+html[data-theme="dark"] .phase5-export-recipient select,
+html[data-theme="dark"] .bulk-export-panel input,
+html[data-theme="dark"] .bulk-export-panel select,
+html[data-theme="dark"] .bulk-export-panel textarea,
+html[data-theme="dark"] .unified-recipient-choice input,
+html[data-theme="dark"] .unified-recipient-choice select{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+  color-scheme:dark;
+}
+
+html[data-theme="dark"] .unified-recipient-choice label,
+html[data-theme="dark"] .bulk-strategy-option,
+html[data-theme="dark"] .bulk-export-mode,
+html[data-theme="dark"] .bulk-export-options{
+  background:#213440!important;
+  color:#dce9f1!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .unified-recipient-choice label:hover,
+html[data-theme="dark"] .unified-recipient-choice label.active,
+html[data-theme="dark"] .unified-recipient-choice label.selected,
+html[data-theme="dark"] .bulk-strategy-option:hover,
+html[data-theme="dark"] .bulk-strategy-option.active{
+  background:#29475a!important;
+  border-color:#66a8d2!important;
+}
+
+html[data-theme="dark"] .phase5-recipient-warning,
+html[data-theme="dark"] .bulk-export-note,
+html[data-theme="dark"] .export-warning,
+html[data-theme="dark"] .phase4-route-note{
+  background:#3a301e!important;
+  color:#f2d48f!important;
+  border-color:#806a38!important;
+}
+
+html[data-theme="dark"] .issues.ok,
+html[data-theme="dark"] .master-link-panel,
+html[data-theme="dark"] .master-link-summary{
+  background:#173528!important;
+  color:#bce6ca!important;
+  border-color:#3b7354!important;
+}
+
+html[data-theme="dark"] .issues.ok *,
+html[data-theme="dark"] .master-link-panel *,
+html[data-theme="dark"] .master-link-summary *{
+  color:inherit!important;
+}
+
+/* Der integrierte Mail-Editor gehört zur Bedienoberfläche und folgt dem Chat-/App-Dark-Mode. */
+html[data-theme="dark"] .inline-mail-ed .ime-rich,
+html[data-theme="dark"] .inline-mail-ed .ime-content,
+html[data-theme="dark"] .inline-mail-ed .ime-toolbar,
+html[data-theme="dark"] .inline-mail-ed .ime-actions,
+html[data-theme="dark"] .inline-mail-ed .ime-attachments,
+html[data-theme="dark"] .inline-mail-ed .ime-attachment,
+html[data-theme="dark"] .inline-mail-ed .ime-hint{
+  background:#101c25!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-content{
+  caret-color:#e8f0f5;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-toolbar button,
+html[data-theme="dark"] .inline-mail-ed .ime-font-select,
+html[data-theme="dark"] .inline-mail-ed .ime-field > input,
+html[data-theme="dark"] .inline-mail-ed .ime-inp > input{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+  color-scheme:dark;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-toolbar button:hover,
+html[data-theme="dark"] .inline-mail-ed .ime-actions button:hover{
+  background:#29475a!important;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-subtitle,
+html[data-theme="dark"] .inline-mail-ed .ime-meta,
+html[data-theme="dark"] .inline-mail-ed .ime-attachment-size{
+  color:#9eb1bd!important;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-success{
+  background:#173528!important;
+  color:#bce6ca!important;
+  border-color:#3b7354!important;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-error{
+  background:#412426!important;
+  color:#ffb8b8!important;
+  border-color:#87474c!important;
+}
+
+/* Empfänger-Picker des Mail-Editors. */
+html[data-theme="dark"] .im-pick-box,
+html[data-theme="dark"] .im-pick-head,
+html[data-theme="dark"] .im-pick-list,
+html[data-theme="dark"] .im-pick-row,
+html[data-theme="dark"] .im-pick-empty{
+  background:#18242e!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .im-pick-head input{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+  color-scheme:dark;
+}
+
+html[data-theme="dark"] .im-pick-row:hover{
+  background:#223d50!important;
+}
+
+html[data-theme="dark"] .im-pick-nm{
+  color:#e8f0f5!important;
+}
+
+html[data-theme="dark"] .im-pick-em,
+html[data-theme="dark"] .im-pick-meta{
+  color:#9eb1bd!important;
+}
+
+html[data-theme="dark"] .im-pick-x{
+  background:#213440!important;
+  color:#dce9f1!important;
+  border-color:#405563!important;
+}
+
+/* Interner Dokumentenspeicher: auch Suchfeld, Brotkrumen und Navigation abdunkeln. */
+html[data-theme="dark"] #dokExpAblDlg .ow-suche,
+html[data-theme="dark"] #dokExpAblDlg .ow-brot,
+html[data-theme="dark"] #dokExpAblDlg .ow-sep,
+html[data-theme="dark"] #dokExpAblDlg .ow-hoch{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-suche::placeholder{
+  color:#8296a3!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-ic{
+  color:#83b9db!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-leer,
+html[data-theme="dark"] #dokExpAblDlg .ow-ziel{
+  color:#a9bbc6!important;
+}
+
+/* Nur echte Dokumentflächen bleiben hell. */
+html[data-theme="dark"] .free-rich-editor,
+html[data-theme="dark"] .free-rich-content,
+html[data-theme="dark"] .export-letterhead{
+  background:#fff!important;
+  color:#243744!important;
+}
+
+/* Safari-Regeln aus älteren Versionen hatten den Exportdialog wieder weiß gesetzt. */
+@supports (-webkit-hyphens:none){
+  html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .modal-box,
+  html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .v15721-footer,
+  html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .doc-info-actions{
+    background:#18242e!important;
+    color:#e8f0f5!important;
+    border-color:#405563!important;
+  }
+}
+
+/* Freidokument: obere Hauptnavigation in den zentralen Dark-Mode integrieren. */
+html[data-theme="dark"] .topbar{
+  background:#13232e!important;
+  border-bottom-color:#405563!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.24)!important;
+}
+html[data-theme="dark"] .topbar button:not(.primary){
+  background:#20313d!important;
+  color:#dce9f1!important;
+  border-color:#4b6070!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] .topbar button:not(.primary):hover,
+html[data-theme="dark"] .topbar button:not(.primary):focus-visible{
+  background:#29485b!important;
+  color:#f5f9fc!important;
+  border-color:#6c8799!important;
+}
+html[data-theme="dark"] .topbar button.primary{
+  background:#3f8fc4!important;
+  color:#fff!important;
+  border-color:#5ba2d0!important;
+}
+html[data-theme="dark"] .topbar button.primary:hover,
+html[data-theme="dark"] .topbar button.primary:focus-visible{
+  background:#4b9bcf!important;
+  border-color:#79bff0!important;
+}
+html[data-theme="dark"] .topbar button:disabled{
+  background:#1a2933!important;
+  color:#71838f!important;
+  border-color:#344854!important;
+  opacity:.75;
+}

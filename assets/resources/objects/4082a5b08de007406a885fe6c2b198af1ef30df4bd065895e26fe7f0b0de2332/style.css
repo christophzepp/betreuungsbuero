@@ -1,0 +1,247 @@
+
+html[data-theme="dark"]{
+  --ui-dark-panel:#18242e;
+  --ui-dark-panel-2:#1d2c37;
+  --ui-dark-panel-3:#223542;
+  --ui-dark-input:#0f1b24;
+  --ui-dark-line:#405563;
+  --ui-dark-line-strong:#526979;
+  --ui-dark-text:#e8f0f5;
+  --ui-dark-muted:#9fb0bc;
+  --ui-dark-accent:#79b7df;
+}
+
+/* Export, Versand und Auswahl sind Bedienoberflächen, keine Papierseiten. */
+html[data-theme="dark"] .export-choice,
+html[data-theme="dark"] .export-summary,
+html[data-theme="dark"] .phase3-box,
+html[data-theme="dark"] .phase3-component,
+html[data-theme="dark"] .phase3-preview,
+html[data-theme="dark"] .phase4-confirm-box,
+html[data-theme="dark"] .bulk-recipient-block,
+html[data-theme="dark"] .v15775-history-preview,
+html[data-theme="dark"] .free-document-attachments,
+html[data-theme="dark"] .free-document-attachment-item,
+html[data-theme="dark"] .free-document-attachment-empty,
+html[data-theme="dark"] .free-attachment-export-panel,
+html[data-theme="dark"] .free-attachment-export-option,
+html[data-theme="dark"] .kg-package-box,
+html[data-theme="dark"] .kg-package-item,
+html[data-theme="dark"] .inline-mail-ed,
+html[data-theme="dark"] .im-pick-box,
+html[data-theme="dark"] .im-pick-list{
+  background:var(--ui-dark-panel-2)!important;
+  color:var(--ui-dark-text)!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .phase3-component,
+html[data-theme="dark"] .free-document-attachment-item,
+html[data-theme="dark"] .free-attachment-export-option,
+html[data-theme="dark"] .kg-package-item,
+html[data-theme="dark"] .im-pick-row{
+  background:var(--ui-dark-panel)!important;
+}
+
+html[data-theme="dark"] .export-choice:hover,
+html[data-theme="dark"] .free-attachment-export-option:hover,
+html[data-theme="dark"] .kg-package-item:hover,
+html[data-theme="dark"] .im-pick-row:hover{
+  background:var(--ui-dark-panel-3)!important;
+}
+
+html[data-theme="dark"] .export-choice.active,
+html[data-theme="dark"] .free-attachment-export-option:has(input:checked){
+  background:#223e52!important;
+  border-color:#6da7ce!important;
+}
+
+html[data-theme="dark"] .export-choice strong,
+html[data-theme="dark"] .phase3-box h3,
+html[data-theme="dark"] .phase3-box h4,
+html[data-theme="dark"] .phase3-box strong,
+html[data-theme="dark"] .phase4-confirm-box h3,
+html[data-theme="dark"] .phase4-confirm-box h4,
+html[data-theme="dark"] .phase4-confirm-box strong,
+html[data-theme="dark"] .v15775-history-preview h3,
+html[data-theme="dark"] .v15775-history-preview h4,
+html[data-theme="dark"] .v15776-detail-label,
+html[data-theme="dark"] .free-document-attachments h3,
+html[data-theme="dark"] .free-document-attachments h4,
+html[data-theme="dark"] .free-attachment-export-panel h3,
+html[data-theme="dark"] .free-attachment-export-panel h4,
+html[data-theme="dark"] .kg-package-box h3,
+html[data-theme="dark"] .kg-package-box h4,
+html[data-theme="dark"] .inline-mail-ed h3,
+html[data-theme="dark"] .inline-mail-ed h4,
+html[data-theme="dark"] .inline-mail-ed label,
+html[data-theme="dark"] .im-pick-box h3,
+html[data-theme="dark"] .im-pick-box h4{
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .export-choice small,
+html[data-theme="dark"] .phase3-note,
+html[data-theme="dark"] .phase3-preview-intro,
+html[data-theme="dark"] .v15775-history-preview-intro,
+html[data-theme="dark"] .v15776-detail-value,
+html[data-theme="dark"] .free-document-attachment-empty,
+html[data-theme="dark"] .free-attachment-export-summary,
+html[data-theme="dark"] .kg-package-box p,
+html[data-theme="dark"] .inline-mail-ed .ime-sub,
+html[data-theme="dark"] .im-pick-box p{
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .export-warning,
+html[data-theme="dark"] .phase3-warning,
+html[data-theme="dark"] .free-document-attachment-note,
+html[data-theme="dark"] .v15775-history-hint.warn{
+  background:#3a3020!important;
+  color:#f3d699!important;
+  border-color:#806b3f!important;
+}
+
+html[data-theme="dark"] .ime-success,
+html[data-theme="dark"] .issues.ok{
+  background:#1d382b!important;
+  color:#bce8c9!important;
+  border-color:#3f7454!important;
+}
+
+html[data-theme="dark"] .master-link-panel,
+html[data-theme="dark"] .issues{
+  background:var(--ui-dark-panel-2)!important;
+  color:var(--ui-dark-text)!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .master-link-panel summary,
+html[data-theme="dark"] .issues.ok h3,
+html[data-theme="dark"] .issues.ok strong{
+  color:#9bd6ad!important;
+}
+
+html[data-theme="dark"] .phase3-grid input,
+html[data-theme="dark"] .phase3-grid select,
+html[data-theme="dark"] .phase3-grid textarea,
+html[data-theme="dark"] .phase3-add-row input,
+html[data-theme="dark"] .phase3-add-row select,
+html[data-theme="dark"] .phase3-add-row textarea,
+html[data-theme="dark"] .v15775-history-field input,
+html[data-theme="dark"] .v15775-history-field select,
+html[data-theme="dark"] .v15775-history-field textarea,
+html[data-theme="dark"] .inline-mail-ed .ime-field > input,
+html[data-theme="dark"] .inline-mail-ed .ime-inp > input,
+html[data-theme="dark"] .im-pick-head input,
+html[data-theme="dark"] .im-pick-head select{
+  background:var(--ui-dark-input)!important;
+  color:var(--ui-dark-text)!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .phase3-component-actions button,
+html[data-theme="dark"] .v15776-preview-actions button,
+html[data-theme="dark"] .phase4-confirm-actions button,
+html[data-theme="dark"] .inline-mail-ed .ime-pick,
+html[data-theme="dark"] .im-pick-x{
+  background:var(--ui-dark-panel-3)!important;
+  color:#dce9f1!important;
+  border-color:var(--ui-dark-line-strong)!important;
+}
+
+html[data-theme="dark"] .phase3-component-actions button:hover,
+html[data-theme="dark"] .v15776-preview-actions button:hover,
+html[data-theme="dark"] .phase4-confirm-actions button:hover,
+html[data-theme="dark"] .inline-mail-ed .ime-pick:hover,
+html[data-theme="dark"] .im-pick-x:hover{
+  background:#2b4658!important;
+}
+
+/* Die Rich-Text-Fläche bildet eine auszugebende Papierseite ab und bleibt hell. */
+html[data-theme="dark"] .free-rich-editor,
+html[data-theme="dark"] .free-rich-content,
+html[data-theme="dark"] .export-letterhead,
+html[data-theme="dark"] .inline-mail-ed .ime-rich,
+html[data-theme="dark"] .inline-mail-ed .ime-content{
+  background:#fff!important;
+  color:#243744!important;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-toolbar{
+  background:#eef3f7!important;
+  color:#243744!important;
+  border-color:#c7d6e0!important;
+}
+
+html[data-theme="dark"] .inline-mail-ed .ime-font-select{
+  background:#fff!important;
+  color:#243744!important;
+  border-color:#c7d6e0!important;
+}
+
+/* Interner Dokumentenspeicher: Inline-Farben des Pickers im Dark-Mode übersteuern. */
+html[data-theme="dark"] #dokExpAblDlg > div{
+  background:var(--ui-dark-panel)!important;
+  color:var(--ui-dark-text)!important;
+  border:1px solid var(--ui-dark-line)!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.5)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg h3{
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg p,
+html[data-theme="dark"] #dokExpAblDlg .ow-ziel,
+html[data-theme="dark"] #dokExpAblDlg .ow-leer{
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg input,
+html[data-theme="dark"] #dokExpAblDlg select{
+  background:var(--ui-dark-input)!important;
+  color:var(--ui-dark-text)!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-liste{
+  background:#13202a!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-zeile{
+  background:#13202a!important;
+  color:var(--ui-dark-text)!important;
+  border-color:#344957!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-zeile:hover,
+html[data-theme="dark"] #dokExpAblDlg .ow-aktiv{
+  background:#223d50!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-krume{
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg .ow-rein,
+html[data-theme="dark"] #dokExpAblDlg button{
+  background:var(--ui-dark-panel-3)!important;
+  color:#dce9f1!important;
+  border-color:var(--ui-dark-line-strong)!important;
+}
+
+html[data-theme="dark"] #dokExpAblDlg button[style*="background:#1f4e79"],
+html[data-theme="dark"] #dokExpAblDlg button[style*="background: #1f4e79"]{
+  background:#3d82b5!important;
+  color:#fff!important;
+}
+
+/* Helle Trennlinien aus den Alt-Komponenten an das dunkle Farbschema angleichen. */
+html[data-theme="dark"] .modal-box hr,
+html[data-theme="dark"] .phase3-footer-actions,
+html[data-theme="dark"] .phase4-confirm-actions,
+html[data-theme="dark"] .inline-mail-ed + .phase4-confirm-box{
+  border-color:var(--ui-dark-line)!important;
+}

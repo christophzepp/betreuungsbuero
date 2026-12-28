@@ -1,0 +1,8 @@
+
+/* Version 1.22 – Seitenleiste moderat verschmälert, Arbeitsfläche aufgelockert */
+@media (min-width: 901px){
+  .workspace{grid-template-columns:310px minmax(0,1fr)}
+  .start-layout{grid-template-columns:310px minmax(0,1fr)}
+  .content{max-width:1280px;padding-left:12px;padding-right:12px}
+  .start-layout>.start-shell{max-width:1320px;padding-left:16px;padding-right:16px}
+}

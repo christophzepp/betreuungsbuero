@@ -1,0 +1,22 @@
+
+/* Fristen: Toolbar-Selects dürfen schrumpfen statt in schmalen Fenstern überzulaufen */
+.fr-toolbar{max-width:100%}
+.fr-toolbar>label{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.fr-toolbar>label>select{min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis}
+/* Falldokumentation: im Solo-Fenster den 55vh-Deckel aufheben, damit die Liste die Höhe nutzt */
+html.solo-boot .doku-list-v161{max-height:none!important}
+/* E-Mail: responsives Kollabieren – ab schmaler Breite nur Lesebereich, Ordner+Liste als Overlay */
+.mx-app{position:relative}
+.mx-app.mx-narrow{grid-template-columns:minmax(0,1fr)!important}
+.mx-app.mx-narrow>.mx-rail,.mx-app.mx-narrow>.mx-list{position:absolute;top:0;bottom:0;left:0;z-index:40;transition:transform .2s ease;will-change:transform}
+.mx-app.mx-narrow>.mx-rail{width:min(280px,84%);transform:translateX(-101%);box-shadow:2px 0 22px rgba(15,32,48,.22)}
+.mx-app.mx-narrow>.mx-list{width:min(400px,92%);transform:translateX(-101%);z-index:41;box-shadow:2px 0 22px rgba(15,32,48,.22)}
+.mx-app.mx-narrow.mx-show-rail>.mx-rail{transform:none}
+.mx-app.mx-narrow.mx-show-list>.mx-list{transform:none}
+.mx-narrow-bd{display:none}
+.mx-app.mx-narrow.mx-show-rail>.mx-narrow-bd,.mx-app.mx-narrow.mx-show-list>.mx-narrow-bd{display:block;position:absolute;inset:0;z-index:39;background:rgba(18,36,54,.26)}
+.mx-narrowbar{display:none}
+.mx-app.mx-narrow>.mx-narrowbar{display:inline-flex;gap:6px;position:absolute;top:9px;left:10px;z-index:42}
+.mx-nbtn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;box-shadow:0 2px 6px rgba(15,32,48,.14)}
+.mx-nbtn:hover{background:var(--blue-soft);border-color:var(--blue2)}
+.mx-app.mx-narrow>.mx-read .mx-read-head{padding-top:46px}html.solo-boot .cc2-main{min-height:0}html.solo-boot .cc2-log{min-height:0!important}html.solo-boot .cc2-composer{flex:0 0 auto}#modalBody *:has(.modal-scroll)>:not(.modal-scroll):not(:has(.modal-scroll)){flex:0 0 auto}.dash-headrow{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px}.dash-headrow>.dash-intro{margin:0;flex:1 1 auto;min-width:0}.dash-reload{flex:0 0 auto;width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--blue);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s}.dash-reload:hover{background:var(--blue-soft);border-color:var(--blue2)}.dash-reload:active{transform:scale(.94)}.dash-reload svg{width:18px;height:18px}.dash-reload.dash-reload-spin svg{animation:dashspin .8s linear infinite}@keyframes dashspin{to{transform:rotate(360deg)}}

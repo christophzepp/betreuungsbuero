@@ -1,0 +1,20 @@
+
+/* Version 1.57.47 – Bulk-Spalte exakt an die Höhe der Adressbuchspalte anpassen */
+#modalBody[data-v15721-export="1"] > [data-role="addressbook"] .bulk-export-options{
+  align-items:start!important;
+}
+#modalBody[data-v15721-export="1"] > [data-role="addressbook"] .bulk-export-side{
+  min-height:0!important;
+  height:auto;
+  align-self:start!important;
+  overflow:auto;
+}
+#modalBody[data-v15721-export="1"] > [data-role="addressbook"] .bulk-export-side .bulk-export-note{
+  flex:0 0 auto!important;
+}
+@media(max-width:760px){
+  #modalBody[data-v15721-export="1"] > [data-role="addressbook"] .bulk-export-side{
+    height:auto!important;
+    max-height:none!important;
+  }
+}

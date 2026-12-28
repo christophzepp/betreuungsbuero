@@ -1,0 +1,11 @@
+
+.document-attachments-panel,.free-document-attachments{display:none!important}
+.bulk-export-mode{display:none!important}
+.bulk-export-panel{margin-top:12px}
+.export-attachment-manager{margin:10px 0;padding:10px;border:1px solid #c8d6df;border-radius:9px;background:#f8fbfd}
+.export-attachment-manager h4{margin:0 0 7px;color:#214f77}
+.export-attachment-toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.export-attachment-toolbar select{min-width:260px;flex:1;height:36px;border:1px solid #b5c4ce;border-radius:7px;background:#fff;padding:6px 8px}
+.export-attachment-list{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.export-attachment-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:#eaf2f7;border:1px solid #c7d7e2;font-size:11px;color:#35566c}
+.export-attachment-empty{margin-top:7px;color:#6d7d87;font-size:11px}

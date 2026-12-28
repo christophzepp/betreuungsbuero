@@ -1,0 +1,15 @@
+{
+  "name": "@betreuungsbuero/worker",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./reports": "./reports.ts",
+    "./documents": "./documents.ts"
+  },
+  "dependencies": {
+    "@betreuungsbuero/application": "0.8.0-dev.1",
+    "@betreuungsbuero/contracts": "0.8.0-dev.1"
+  }
+}

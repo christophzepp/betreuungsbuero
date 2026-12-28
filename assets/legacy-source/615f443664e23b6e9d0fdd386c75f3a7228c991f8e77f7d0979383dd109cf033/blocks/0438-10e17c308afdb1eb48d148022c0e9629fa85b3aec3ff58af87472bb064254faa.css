@@ -1,0 +1,27 @@
+
+/* Einheitliche Sidebar-Indikatoren: ein- und zweistellige Werte bleiben kreisrund.
+   Erst ab drei Ziffern wird der Indikator automatisch zu einer breiteren Kapsel. */
+.sidebar .ai-status-indicator{
+  box-sizing:border-box!important;
+  width:18px!important;
+  min-width:18px!important;
+  max-width:18px!important;
+  height:18px!important;
+  min-height:18px!important;
+  padding:0!important;
+  flex:0 0 18px!important;
+  border-radius:50%!important;
+  font-size:9.5px!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.sidebar .ai-status-indicator.indicator-wide{
+  width:max-content!important;
+  min-width:25px!important;
+  max-width:none!important;
+  padding:0 4px!important;
+  flex:0 0 auto!important;
+  border-radius:999px!important;
+}

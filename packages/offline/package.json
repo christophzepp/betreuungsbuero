@@ -1,0 +1,36 @@
+{
+  "name": "@betreuungsbuero/offline",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./crypto": "./crypto.ts",
+    "./model": "./model.ts",
+    "./session": "./session.ts",
+    "./shell": "./shell.ts",
+    "./documentation": "./documentation.ts",
+    "./store": "./store.ts",
+    "./sync": "./sync.ts",
+    "./mutation-client": "./mutation-client.ts",
+    "./draft-state": "./draft-state.ts",
+    "./draft-store": "./draft-store.ts",
+    "./draft-transport": "./draft-transport.ts",
+    "./draft-controller": "./draft-controller.ts",
+    "./draft-recovery": "./draft-recovery.ts",
+    "./care-draft": "./care-draft.ts",
+    "./care-draft-transport": "./care-draft-transport.ts",
+    "./care-draft-relocation": "./care-draft-relocation.ts",
+    "./vault-crypto": "./vault-crypto.ts",
+    "./policy": "./policy.ts",
+    "./case-draft": "./case-draft.ts",
+    "./case-draft-transport": "./case-draft-transport.ts",
+    "./audio-vault": "./audio-vault.ts",
+    "./vault-recovery": "./vault-recovery.ts",
+    "./vault-model": "./vault-model.ts",
+    "./portable": "./portable.ts"
+  },
+  "dependencies": {
+    "@betreuungsbuero/contracts": "0.8.0-dev.1"
+  }
+}

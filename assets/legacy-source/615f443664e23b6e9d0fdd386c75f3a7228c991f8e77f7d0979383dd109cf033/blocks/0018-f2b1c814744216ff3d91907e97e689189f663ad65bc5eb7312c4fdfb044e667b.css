@@ -1,0 +1,17 @@
+
+/* Version 0.69 – Vorlagenregister und Prüfstatus amtlicher Original-PDFs */
+.official-template-status{margin-top:12px;border:1px solid #cbd8e0;border-radius:10px;background:#f8fafb;padding:11px 12px;font-size:11px;line-height:1.45}
+.official-template-status h4{margin:0 0 8px;color:#244f6d;font-size:13px}
+.official-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.official-status-item{border:1px solid #dce5ea;border-radius:8px;background:#fff;padding:7px 8px}
+.official-status-item strong{display:block;color:#264b63;font-size:13px}.official-status-item span{color:#6d7c87;font-size:10px}
+.official-status-line{margin-top:8px;padding:7px 9px;border-radius:7px;background:#eef5f8;color:#405967}
+.official-status-line.ok{background:#edf7ef;color:#2f6840;border:1px solid #b9d8c0}
+.official-status-line.warn{background:#fff8e9;color:#765c2b;border:1px solid #e5cb8f}
+.official-status-details{margin-top:8px}.official-status-details summary{cursor:pointer;color:#2a607f;font-weight:700}.official-status-details ul{margin:6px 0 0 18px;padding:0}
+/* Version 0.76 – Koordinatenexport Abzweigungsantrag KG 11e */
+/* Version 0.75 – einheitlicher Abstand vor den Aktionsbuttons in allen Exportdialogen */
+.export-summary + .button-row,
+.export-warning + .button-row,
+.official-template-status + .button-row{margin-top:16px}
+@media(max-width:760px){.official-status-grid{grid-template-columns:1fr 1fr}}

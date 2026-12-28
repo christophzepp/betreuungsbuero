@@ -59,3 +59,9 @@ deploy/*.zip
 
 # Entwürfe/Mockups nur für die Entwicklung, nie ins Repo (Nutzerentscheidung 04.09.2026)
 mockups/
+
+# Modular 0.8 workspace: generated builds and evidence remain separate
+/build/
+/dist/
+/.react-router/
+/test-results/

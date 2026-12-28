@@ -1,0 +1,212 @@
+
+/* Datenadministration: gemeinsame Optik fuer das Sidebar-Modal UND den Admin-Panel-Tab. */
+.data-admin-view{display:flex;flex-direction:column;gap:12px}
+.da-section{border:1px solid #dbe4ec;border-radius:10px;padding:14px 16px;background:#fff}
+.da-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.da-head>svg{width:18px;height:18px;flex:0 0 auto;color:var(--blue);margin-top:2px}
+.da-head-main{flex:1;min-width:0}
+.da-head>.da-chip{flex:0 0 auto;margin-top:1px}
+.da-title{font-weight:700;font-size:14.5px;color:var(--ink)}
+.da-sub{font-size:12px;color:var(--muted);margin-top:2px}
+/* Aktions-Zeilen mit vorangestelltem Kurz-Label (Fälle/Aktiv/Sicherung/Export/Import …) - einheitlich
+   fuer Falldaten, Büroorganisation und Zugangsdaten, damit alle Buttons an derselben Kante starten. */
+/* 28.08.2026 (Nutzerwunsch „Buttons sollten ordentlich gelayoutet und passend untereinander
+   sein"): Die Reihe war ein umbrechendes Flex mit dem Kurz-Label als erstem Kind. Beim Umbruch
+   begann die ZWEITE Zeile am linken Rand - also unter dem Label statt unter dem ersten Knopf
+   (im Export der Bueroorganisation deutlich zu sehen: „CSV-Satz" stand 92px weiter links als
+   „Excel" darueber). Jetzt ein Raster mit gleich breiten Spalten: die Knoepfe stehen sauber
+   untereinander, das Label sitzt absolut in der Rinne davor und zaehlt nicht als Rasterfeld.
+   Die Spalten sind auf 210px gedeckelt statt 1fr: mit 1fr zog ein einzelner Knopf ("JSON
+   herunterladen") ueber die ganze Karte auf 442px Breite - ausgerichtet, aber aufgeblaeht.
+   Gedeckelt bleiben die Knoepfe so breit wie vorher und stehen trotzdem in Spalten. */
+.da-row{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,210px));
+  gap:8px;align-items:stretch;margin:9px 0 0;justify-content:start}
+.da-row:has(>.da-row-label){padding-left:78px}
+/* stretch gilt den Knoepfen (gleich hoch, auch wenn eine Beschriftung zweizeilig bricht) -
+   der Fliesstext daneben soll dagegen oben ansetzen und ueber die ganze Reihe laufen. */
+.da-row>.da-note-inline{grid-column:1/-1;align-self:start}
+/* 28.08.2026: min-height war 0 - damit war ein gefuellter .btn (kein Rahmen) 26px hoch, ein
+   .btn.light daneben durch seinen 1px-Rahmen 28px. Innerhalb EINER Reihe fiel das nicht auf
+   (align-items:stretch gleicht sie an), wohl aber zwischen der Import- und der Export-Spalte
+   derselben Karte - dort standen 26px neben 28px. 28px als Untergrenze macht alle gleich hoch,
+   ohne zweizeilig brechende Beschriftungen zu stauchen (die duerfen weiter wachsen). */
+.data-admin-view .da-row .btn,.data-admin-view .da-row .folder-zip-menu>summary{padding:6px 11px!important;font-size:12px;font-weight:600;height:auto!important;min-height:28px!important}
+/* 28.08.2026, im adversarialen Durchgang gefunden und nachgemessen: Das Kurz-Label stand auf
+   white-space:nowrap in einer 70px breiten Rinne. „AKTIVER FALL" ist aber 81,6px breit - es lief
+   11,6px WEIT AUF den Knopf „Backup" (sichtbar, sobald ein Fall geöffnet ist); „SICHERUNG"
+   (67,7px) ließ nur 2,3px Luft und klebte am Knopf. Die Rinne einfach zu verbreitern kostet eine
+   Knopfspalte: bei einem 1000px-Fenster passen mit 70px Rinne genau drei 210er nebeneinander,
+   mit 92px nur noch zwei. Deshalb darf das Label jetzt umbrechen - es bekommt eine feste
+   Kastenbreite von 72px (6px Luft bis zum Knopf) und zwei Zeilen, wenn es zwei braucht.
+   72 und nicht 64: „SICHERUNG" ist EIN Wort von 67,7px, das nirgends umbricht - in einem
+   64px-Kasten waere es ueber den Rand gelaufen und haette wieder nur 2,3px Luft zum Knopf
+   gelassen. Mit 78px Rinne bleiben bei 1000px Fensterbreite immer noch drei Knopfspalten.
+   Die 28px hohe Kiste mit align-items:center haelt es auf Hoehe der ERSTEN Knopfreihe, auch wenn
+   die Reihe darunter noch einen Hinweis traegt (top:10px haette zwei Zeilen nach unten
+   herausstehen lassen). Zwei Zeilen a 1,15 x 10,5px = 24,2px passen in die 28px. */
+.da-row>.da-row-label{position:absolute;left:0;top:0;width:72px;height:28px;
+  display:flex;align-items:center;white-space:normal;line-height:1.15;font-size:10.5px;
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+/* Nutzerwunsch: die IMPORT- ("JSON-Datei auswählen") und EXPORT-Buttons ("JSON herunterladen") je
+   Sektion sollen gleich breit sein. Das erledigt jetzt das Raster der Reihe (gleich breite
+   Spalten) - eine feste Mindestbreite von 210px wuerde in der halbbreiten Karte dagegen
+   arbeiten und die Spalten sprengen. */
+.da-row .btn{margin:0;width:100%;min-width:0;text-align:center;justify-content:center}
+.da-table-wrap{margin-top:14px}
+.da-note-inline{font-size:12px;color:var(--muted)}
+/* Variante B (Nutzerentscheidung 28.08.2026 nach Mockup-Vergleich): Das AEUSSERE Raster
+   .da-grid ist entfallen. Es stellte je zwei Karten nebeneinander und streckte dabei die
+   kuerzere auf die Hoehe der laengeren - die Kalender-Karte stand so mit 402px leerem
+   Innenraum neben der tiefen Sicherheits-Karte (am Mockup gemessen: 406px leere Flaeche
+   insgesamt). Jetzt nimmt jede Karte die volle Breite und teilt sich INNEN in Import links
+   und Export rechts. Gemessen sank die leere Flaeche damit auf 5px; die Seite wird dafuer
+   rund 60px laenger. Alle Karten sind gleich gebaut - Import und Export stehen immer an
+   derselben Stelle. */
+/* 28.08.2026 nachgebessert: Mit festen zwei Spalten war jede Haelfte in einem etwa 1000px
+   breiten Fenster nur ~220px breit - dort passt genau EIN 210px-Knopf, und die vier Exporte der
+   Bueroorganisation standen untereinander statt zweierreihig. Jetzt entscheidet der Platz:
+   Zwei Spalten gibt es erst ab 500px je Spalte (70px Label-Rinne + zwei 210er + Abstand);
+   darunter stehen Import und Export untereinander - dann hat JEDE Reihe die volle Kartenbreite
+   und die Knoepfe stehen wieder zu zweit nebeneinander. Am Pruefstand bei 1000 und 1440px
+   nachgemessen. */
+.da-karte-zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(500px,1fr));gap:8px 20px;align-items:start}
+.da-karte-zwei>div{min-width:0}
+.da-karte-zwei>.da-row{margin:0}
+/* Die Spalten sind knapp halb so breit wie die Karte - das Kurz-Label darf schmaler sein,
+   damit die Knoepfe (min-width:210px) nicht schon bei zwei Stueck umbrechen. */
+.da-karte-zwei>.da-row>.da-row-label{flex:0 0 62px}
+/* Der Schluesselbereich sitzt in der rechten Spalte: keine Trennlinie nach OBEN mehr
+   (darueber steht nichts), dafuer eine nach links gegen die Restore-Spalte. */
+.da-karte-zwei>.da-recovery-panel{margin-top:0;padding-top:0;border-top:0;
+  border-left:1px solid #e3eaf0;padding-left:20px}
+@media(max-width:860px){.da-karte-zwei{grid-template-columns:1fr;gap:0}
+  .da-karte-zwei>.da-row{margin:9px 0 0}
+  .da-karte-zwei>.da-recovery-panel{border-left:0;padding-left:0;
+    border-top:1px solid #e3eaf0;padding-top:12px;margin-top:14px}}
+.da-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:default}
+.da-chip.ok{background:#e6f3e9;color:#1b7f3a;border:1px solid #bfe3c8}
+.da-chip.miss{background:#fdf3e7;color:#9a6b15;border:1px solid #f0ddc0}
+.da-chip.unknown{background:#eef2f6;color:#5b6b7a;border:1px solid #dbe4ec}
+/* Breiteres Modal nur fuer das eigenstaendige Datenadministration-Modal - NICHT wenn dieselbe
+   Ansicht im Admin-Panel eingebettet ist (dessen 1150px-Regel wuerde sonst von dieser spaeter im
+   Stylesheet stehenden Regel auf 1080px gedrueckt). */
+#modal:has(.data-admin-view):not(:has(.admin-shell)) .modal-box{max-width:1080px}
+.data-admin-view .bu-table-wrap{max-height:340px;overflow:auto}
+/* Aktionsspalte der Fallliste (Nutzerwunsch 28.08.2026 „Behebe die Bugs in der GUI!").
+   Zwei Fehler steckten darin.
+   (1) Die aktive Zeile trug „Schließen" als .btn.secondary, jede andere Zeile „Öffnen" als
+       .btn.light - am Pruefstand 87px gegen 70px. Dadurch standen Umbenennen/Archivieren/
+       Löschen der aktiven Zeile 17px weiter rechts als in allen Zeilen darueber und darunter,
+       und der gefuellte dunkle Knopf zog den Blick auf die falsche Stelle. Jetzt tragen alle
+       Zeilen dieselbe Knopfklasse UND ein Raster aus gleich breiten Spalten
+       (grid-auto-columns:1fr): weil eine Tabellenspalte in jeder Zeile gleich breit ist, stehen
+       die Knoepfe damit exakt untereinander - unabhaengig von der Laenge der Beschriftung.
+   (2) Die Tabelle ist rund 1113px breit; im Einstellungsmenue bleiben bei einem 1120px-Fenster
+       nur 728px fuer sie uebrig (gemessen). Die komplette Aktionsspalte lag also ausserhalb und
+       war ohne Querscrollen gar nicht erreichbar - erst ab etwa 1550px Fensterbreite war sie
+       zu sehen. Sie klebt jetzt am rechten Rand fest; nur die Datenspalten scrollen darunter
+       weg. Der Schatten zeigt an, dass links davon noch etwas liegt. */
+/* Beide Zutaten sind noetig, damit die vier Knoepfe gleich breit werden - am Pruefstand
+   nachgemessen:
+   - grid-auto-columns:1fr allein behaelt die Inhaltsbreite jeder Spur als Untergrenze. Die
+     Kopfzelle traegt width:1%, die Spalte wird also so schmal wie moeglich = Summe dieser
+     Untergrenzen. Es bleibt nichts zu verteilen, die Knoepfe blieben 70/88/79/61px breit.
+   - minmax(0,1fr) allein nimmt die Untergrenze weg - dann schrumpfte die ganze Spalte auf
+     58px und die Beschriftungen waren nicht mehr lesbar (18px je Knopf).
+   width:max-content laesst die Zelle nach der GROESSTEN statt der kleinsten Breite fragen;
+   die vier Spuren teilen sich diese gleichmaessig auf. Ergebnis: vier gleich breite Knoepfe,
+   die Spalte genau so breit wie noetig, und keine feste Pixelzahl, die bei geaenderten
+   Beschriftungen bricht. */
+.data-admin-view .bu-table .da-akt-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;width:max-content}
+.data-admin-view .bu-table .da-akt-row .btn{width:100%;margin:0;padding:4px 8px!important;
+  font-size:11px;font-weight:600;height:auto!important;min-height:0!important;
+  justify-content:center;text-align:center}
+/* Trennkante der klebenden Aktionsspalte, dritter Anlauf (29.08., Nutzerfund „doppelte Linie
+   im rechten Bereich"): Die Kante war ein inset-box-shadow und lag damit NEBEN dem von der
+   Tabelle gemalten collapsed-Rahmen - im ungescrollten Normalzustand ergab das zwei Linien
+   plus das weiche Schattenband dazwischen. Jetzt ist die Linie ein ::after AUF der
+   Rahmenposition (left:-1px): steht die Zelle an ihrem Platz, deckt sie den Rahmen exakt -
+   EINE Linie; schwebt die Spalte beim Querscrollen ueber dem Inhalt, wandert die Linie mit
+   und bleibt die sichtbare Kante. Zwei Lehren von frueher gelten weiter: ein AEUSSERER
+   box-shadow wird an Zellen mit border-collapse gar nicht gemalt (Farbprobe 28.08.), und der
+   Zellrahmen selbst bleibt beim Verschieben zurueck, weil ihn die TABELLE malt. */
+.data-admin-view .bu-table :is(th,td).da-akt{position:sticky;right:0;background:#fff}
+.data-admin-view .bu-table :is(th,td).da-akt::after{content:'';position:absolute;top:0;bottom:0;
+  left:-1px;width:1px;background:#aebbc5}
+.data-admin-view .bu-table th{z-index:2}
+.data-admin-view .bu-table td.da-akt{z-index:1}
+.data-admin-view .bu-table th.da-akt{top:0;background:#dceaf4;z-index:3}
+/* Die aktive Zeile war ein Inline-style am <tr>. Eine sticky-Zelle malt ihren EIGENEN
+   Hintergrund - der Zeilenhintergrund liegt darunter; darum faerbt die Klasse jetzt die ZELLEN.
+   :not(.da-akt) ist Nutzerwunsch vom 28.08. („Aktueller Fall ragt immer noch in die buttons
+   rein!"): Erst lief das Gruen unter allen vier Knoepfen durch - am Pruefstand gemessen, die
+   Zelle stand auf rgb(230,243,233). Zwischen und um die Knoepfe (5px Luecke, 5px Innenabstand)
+   schien es durch, und die Knopfreihe der aktiven Zeile sah anders aus als in jeder anderen
+   Zeile. Die Aktionsspalte ist eine festklebende Werkzeugspalte - sie bleibt in JEDER Zeile
+   neutral, die Markierung endet an ihrer Kante. Erkennbar bleibt der aktive Fall an der
+   gruenen Zeile davor, am „· aktiv" hinter dem Namen und an der Plakette in der Kartenkopfzeile. */
+.data-admin-view .bu-table tr.da-fall-aktiv>td:not(.da-akt){background:#e6f3e9}
+/* Aktionszelle mit Menue (29.08.2026): Die Hauptaktion behaelt eine feste Breite, damit
+   „Öffnen" und „Schließen" ueber alle Zeilen dieselbe Kante halten - genau der Fehler, der die
+   Spalte urspruenglich schief aussehen liess. Der Menueknopf ist quadratisch. */
+.data-admin-view .bu-table .da-akt-row.da-akt-kurz{grid-template-columns:92px 30px;grid-auto-columns:auto}
+.data-admin-view .bu-table .da-akt-mehr{padding:0!important;font-size:13px;line-height:1;letter-spacing:1px}
+/* Menue haengt am <body> (siehe __caseAktionsmenue) - der Scroll-Container der Tabelle wuerde
+   es sonst abschneiden. */
+.da-akt-menue{position:fixed;z-index:100002;background:#fff;border:1px solid #c7d4dc;border-radius:9px;
+  box-shadow:0 10px 28px rgba(23,42,58,.22);padding:5px;display:flex;flex-direction:column;gap:2px;min-width:168px}
+.da-akt-menue button{appearance:none;border:0;background:none;text-align:left;font:inherit;font-size:12.5px;
+  padding:7px 10px;border-radius:6px;cursor:pointer;color:var(--ink)}
+.da-akt-menue button:hover,.da-akt-menue button:focus-visible{background:#eef4fb;outline:none}
+.da-akt-menue button.gefahr{color:#a3312a}
+.da-akt-menue button.gefahr:hover,.da-akt-menue button.gefahr:focus-visible{background:#fbeceb}
+html[data-theme="dark"] .da-akt-menue{background:#1b2b36;border-color:#40515f;color:#e7f0f5}
+html[data-theme="dark"] .da-akt-menue button{color:#e7f0f5}
+html[data-theme="dark"] .da-akt-menue button:hover,html[data-theme="dark"] .da-akt-menue button:focus-visible{background:#24394a}
+html[data-theme="dark"] .da-akt-menue button.gefahr{color:#f0a49d}
+/* Suchzeile der Datenadministration (29.08.2026). Eigene Spaltenvorgabe: das da-row-Raster
+   (auto-fit, 190-210px) haette das Feld auf Knopfbreite gestutzt; hier Feld bis 320px + Hinweis.
+   tr[hidden] wird festgeschrieben, damit keine spaetere display-Regel an Tabellenzeilen das
+   Ausblenden der Suchtreffer still aushebelt. */
+.da-row.da-suchzeile{grid-template-columns:minmax(190px,320px) max-content;align-items:center}
+.data-admin-view input.da-suche{height:30px;box-sizing:border-box;padding:4px 10px;border:1px solid #c7d4dc;
+  border-radius:8px;font:inherit;font-size:12.5px;width:100%;background:#fff;color:var(--ink)}
+.da-suche-hinweis{font-size:11px;color:var(--muted)}
+.data-admin-view .bu-table tr[hidden]{display:none}
+html[data-theme="dark"] .data-admin-view input.da-suche{background:#16242e;border-color:#40515f;color:#e7f0f5}
+/* Personen-Zuordnung an Finanz-Posten (Etappe 3): kompakter Chip an der Posten-Zelle -
+   traegt je nach Klarnamen-Recht den Namen oder nur die Kennung (entscheidet der Server). */
+.finance-person-chip{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:9px;
+  background:#eaf2f8;color:#2f6e9f;font-size:10.5px;font-weight:600;vertical-align:1px;white-space:nowrap}
+html[data-theme="dark"] .finance-person-chip{background:#24394a;color:#9ec4de}
+/* Linke Seite ankleben: Auswahl und Name bleiben stehen, wenn die Datenspalten wegscrollen.
+   Ohne den Namen verliert man beim Querscrollen die Zuordnung der Zeile. Die 32px sind die
+   fest gesetzte Breite der Auswahlspalte - ohne sie stimmt der Versatz des Namens nicht. */
+.data-admin-view .bu-table :is(th,td).da-wahl{position:sticky;left:0;background:#fff;width:32px;min-width:32px}
+.data-admin-view .bu-table :is(th,td).da-name{position:sticky;left:32px;background:#fff}
+.data-admin-view .bu-table:not(:has(.da-wahl)) :is(th,td).da-name{left:0}
+.data-admin-view .bu-table th:is(.da-wahl,.da-name){background:#dceaf4;z-index:3}
+.data-admin-view .bu-table td:is(.da-wahl,.da-name){z-index:1}
+.data-admin-view .bu-table tr.da-fall-aktiv>td:is(.da-wahl,.da-name){background:#e6f3e9}
+/* Trennkante wie rechts: ein ::after AUF der Rahmenposition, das mit der klebenden Zelle
+   wandert (der collapsed-Rahmen bleibt beim Verschieben zurueck). */
+.data-admin-view .bu-table :is(th,td).da-name::after{content:'';position:absolute;top:0;bottom:0;
+  right:-1px;width:1px;background:#aebbc5}
+html[data-theme="dark"] #modal:has(.data-admin-view,.bu-table) .bu-table .da-name::after{background:var(--cfdm-line)}
+.da-recovery-panel{margin-top:14px;padding-top:12px;border-top:1px solid #e3eaf0}
+/* Der Knopfblock des Schluessels traegt kein Label - er beginnt am Rand und darf breiter
+   werden, weil „Zufaelligen Schluessel erzeugen & herunterladen" sonst dreizeilig bricht. */
+.da-recovery-panel>.da-row{grid-template-columns:repeat(auto-fit,minmax(230px,270px))}
+.da-recovery-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;color:var(--ink);font-size:13px}
+.da-recovery-fields{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}
+.da-recovery-fields label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.da-recovery-fields input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cbd6e0;border-radius:6px;background:var(--surface,#fff);color:var(--ink);font:inherit}
+.da-recovery-ack{display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.da-recovery-ack input{margin-top:2px;flex:0 0 auto}
+.da-secret-backdrop{position:fixed;inset:0;z-index:100000;background:rgba(20,32,44,.48);display:flex;align-items:center;justify-content:center;padding:20px}
+.da-secret-dialog{width:min(440px,calc(100vw - 40px));box-sizing:border-box;background:#fff;color:#1e2c38;border-radius:12px;box-shadow:0 22px 70px rgba(0,0,0,.28);padding:20px}
+.da-secret-dialog h3{margin:0 0 7px;font-size:18px}
+.da-secret-dialog p{margin:0 0 14px;color:#5c6b78;font-size:13px;line-height:1.45}
+.da-secret-dialog label{display:block;margin-bottom:5px;font-size:12px;font-weight:700}
+.da-secret-dialog input{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #bac8d4;border-radius:7px;font:inherit}
+.da-secret-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}

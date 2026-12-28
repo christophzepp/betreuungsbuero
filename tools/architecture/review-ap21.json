@@ -1,0 +1,104 @@
+{
+  "units": [
+    {
+      "id": 239,
+      "purpose": "AP21: Verträge, exakte Geldwerte und zeitgebundene Qualifikationsregeln",
+      "files": [
+        "packages/contracts/office.ts",
+        "packages/contracts/office-api.ts",
+        "packages/domain/office.ts"
+      ]
+    },
+    {
+      "id": 240,
+      "purpose": "AP21: Getrennte Bürorechte, Nummernkreise und Datenbankvalidierung",
+      "files": [
+        "packages/persistence/office.sql",
+        "packages/persistence/office-validate.sql"
+      ]
+    },
+    {
+      "id": 241,
+      "purpose": "AP21: Atomare Belege, Zahlungen, Storno und Fahrtfreigaben",
+      "files": [
+        "packages/persistence/office-save.sql",
+        "packages/persistence/office-change.sql"
+      ]
+    },
+    {
+      "id": 242,
+      "purpose": "AP21: Unveränderliche Nachweise, Anwendungsport und aktuelle Leserechte",
+      "files": [
+        "packages/persistence/office-evidence.sql",
+        "packages/application/office.ts",
+        "packages/persistence/office.ts"
+      ]
+    },
+    {
+      "id": 243,
+      "purpose": "AP21: Serverseitige Rechnungsausgabe und Laufzeitverdrahtung",
+      "files": [
+        "packages/pdf/office.ts",
+        "ops/office-runtime.ts",
+        "tools/test-lab/office-corpus.ts"
+      ]
+    },
+    {
+      "id": 244,
+      "purpose": "AP21: Gebundener SQLite-Import, additive Migration und Rückrollprüfung",
+      "files": [
+        "packages/persistence/office-import.ts",
+        "ops/migrate-office.ts",
+        "tests/ap21-import.test.ts"
+      ]
+    },
+    {
+      "id": 245,
+      "purpose": "AP21: Native Büroformulare, Bestätigungen und Eingabeerhalt",
+      "files": [
+        "apps/web/office-html.ts",
+        "apps/web/routes/office.ts"
+      ]
+    },
+    {
+      "id": 246,
+      "purpose": "AP21: HTTP-Verträge, sichere Exporte und begrenzte Nachweis-Uploads",
+      "files": [
+        "apps/web/routes/office-api.ts",
+        "apps/web/routes/office-content.ts",
+        "apps/web/routes/office-evidence.ts"
+      ]
+    },
+    {
+      "id": 247,
+      "purpose": "AP21: Parallelität, Historie, Rechte und Browserabnahme",
+      "files": [
+        "tests/helpers/office-fixture.ts",
+        "tests/ap21-office.test.ts",
+        "tests/ap21-office.browser.ts",
+        "tools/architecture/review-ap21.json"
+      ]
+    },
+    {
+      "id": 248,
+      "purpose": "AP21: Übernommene Vergütungsregeln, Monatsgrenzen und belegte neue Entwürfe",
+      "files": [
+        "packages/contracts/office-remuneration.ts",
+        "packages/domain/office-remuneration.ts",
+        "packages/persistence/office-remuneration.sql",
+        "apps/web/routes/office-remuneration.ts",
+        "tests/ap21-remuneration.test.ts"
+      ]
+    },
+    {
+      "id": 380,
+      "purpose": "AP21 Bürofinanzen mit geprüfter Mitarbeiterzuordnung, Namensfreigabe und getrenntem Änderungsverlauf",
+      "files": [
+        "apps/web/office-directory.ts",
+        "packages/persistence/office-directory.ts",
+        "tests/ap21-people.test.ts",
+        "tests/helpers/office-directory-browser.ts"
+      ]
+    }
+  ]
+}

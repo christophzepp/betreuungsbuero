@@ -1,0 +1,18 @@
+
+/* V1.57.22: alte, von früheren Reparaturschichten nachträglich erzeugte
+   Exportbereiche konsequent ausblenden. Die kanonischen Bereiche tragen
+   data-role und bleiben sichtbar. */
+#modalBody[data-v15721-export="1"] #exportAttachmentManager,
+#modalBody[data-v15721-export="1"] #unifiedExportAttachments,
+#modalBody[data-v15721-export="1"] #v15720Attachments,
+#modalBody[data-v15721-export="1"] #documentAttachmentExportPanel,
+#modalBody[data-v15721-export="1"] #v15720AttachmentOutput,
+#modalBody[data-v15721-export="1"] .export-attachment-manager:not([data-role="attachments"]),
+#modalBody[data-v15721-export="1"] .unified-export-footer,
+#modalBody[data-v15721-export="1"] .v15720-export-footer,
+#modalBody[data-v15721-export="1"] .button-row,
+#modalBody[data-v15721-export="1"] .phase3-footer-actions{display:none!important}
+#modalBody[data-v15721-export="1"]>[data-role="attachments"],
+#modalBody[data-v15721-export="1"]>[data-role="attachment-output"],
+#modalBody[data-v15721-export="1"]>.v15721-footer{display:block!important}
+#modalBody[data-v15721-export="1"]>.v15721-footer{display:flex!important}

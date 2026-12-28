@@ -1,0 +1,7 @@
+import type { LoaderFunctionArgs } from 'react-router';
+import { appContext,casesContext,publicFailure } from '@betreuungsbuero/http-context';
+export async function loader({params,context}:LoaderFunctionArgs) {
+  const ctx=appContext(context);
+  try{return Response.json(await casesContext(ctx).status(ctx.actor,params.caseId!,params.mutationId!));}
+  catch(error){const f=publicFailure(error,ctx);return Response.json(f.body,{status:f.status});}
+}

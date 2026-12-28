@@ -1,0 +1,4 @@
+{
+  "tpl_ha": {"label": "Hauptantrag Bürgergeld", "evidence": "Original OFFICIAL_TEMPLATE_REGISTRY, citizen_benefit_initial"},
+  "tpl_drv_r0100": {"label": "Antrag auf Versichertenrente R0100", "evidence": "Original OFFICIAL_TEMPLATE_REGISTRY, R0100"}
+}

@@ -1,0 +1,33 @@
+
+/* V1.57.12 – kompakte Sammelleiste und einheitliche Steuerungshöhen */
+.acc-invoice-bulk{
+  grid-template-columns:1fr !important;
+  align-items:stretch !important;
+  gap:9px !important;
+}
+.acc-invoice-bulk-info{
+  display:flex !important;
+  align-items:center !important;
+  gap:14px !important;
+  flex-wrap:wrap !important;
+  min-width:0;
+  line-height:1.25 !important;
+}
+.acc-invoice-bulk-info strong{white-space:nowrap}
+.acc-invoice-bulk-info span{white-space:nowrap;color:#566a78}
+.acc-invoice-bulk-actions{
+  justify-content:flex-start !important;
+  align-items:center !important;
+  width:100%;
+}
+.acc-match-auto-grid select,
+.acc-match-auto-grid button{
+  box-sizing:border-box !important;
+  height:38px !important;
+  min-height:38px !important;
+}
+.acc-match-auto-grid select{padding:0 9px !important}
+.acc-match-auto-grid button{padding:0 14px !important;display:flex;align-items:center;justify-content:center}
+@media(max-width:900px){
+  .acc-invoice-bulk-info span{white-space:normal}
+}

@@ -1,0 +1,23 @@
+
+/* Rechnungslegungs-Adressbuch an das Standard-Exportmenü angleichen */
+#modalBody .accstd-section:has(.accstd-address-layout){padding:12px}
+#modalBody .accstd-address-layout{display:grid!important;grid-template-columns:minmax(0,1fr) 230px!important;gap:10px!important;align-items:stretch!important}
+#modalBody .accstd-address-main{display:flex;flex-direction:column;min-width:0}
+#modalBody .accstd-address-main>.accstd-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#modalBody .accstd-bulk-side{position:static!important;display:flex;flex-direction:column;min-height:100%;padding:10px!important;background:#f5f8fa!important;border:1px solid #c7d5df!important;border-radius:8px!important}
+#modalBody .accstd-bulk-side select{height:38px!important}
+#modalBody .accstd-bulk-count{margin:8px 0!important;font-size:12px}
+#modalBody .accstd-bulk-note{margin-top:auto;font-size:10.5px!important;padding:8px!important}
+#modalBody .accstd-contact-list{min-height:210px;max-height:310px;overflow:auto;border:1px solid #d5e0e7;border-radius:7px;background:#fff}
+#modalBody .accstd-contact-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;margin-top:8px!important}
+#modalBody .accstd-contact-actions .btn{width:100%;min-height:34px;white-space:normal}
+#modalBody .accstd-recipient-modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#modalBody .accstd-recipient-modes label{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:850px){
+ #modalBody .accstd-address-layout{grid-template-columns:1fr!important}
+ #modalBody .accstd-bulk-side{min-height:auto}
+}
+@media(max-width:620px){
+ #modalBody .accstd-contact-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #modalBody .accstd-recipient-modes{grid-template-columns:1fr!important}
+}

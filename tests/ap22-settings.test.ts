@@ -1,0 +1,80 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {identityFixture} from './helpers/identity-fixture.ts';
+import {defaultPolicy,defaultTheme,blankOfficeProfile,effectiveTheme,settingsValue} from '@betreuungsbuero/contracts/settings';
+import {emptyPermissions} from '@betreuungsbuero/contracts/identity';
+import {logoValue} from '@betreuungsbuero/persistence/settings';
+import {secretCipher,identityCrypto} from '@betreuungsbuero/persistence/identity-crypto';
+import {installedSecretTester} from '../ops/identity-config.ts';
+import {identityRuntime} from '../ops/identity-runtime.ts';
+const status=(n:number)=>(e:any)=>e.status===n;
+test('AP22 simultaneous and durable retries of a secret test share one provider probe and recheck current rights', {timeout:30000}, async t=>{
+ const f=await identityFixture(t);
+ const role={onlineAllowed:true,permissions:{...emptyPermissions(),manageCredentials:true}};
+ await f.user('7',role);
+ const meta={id:'ap22-local',scope:'user',owner:'7',area:'ai',label:'Synthetischer Zugang'};
+ const command=async(action:string,value='')=>({meta,action,value,mutationId:randomUUID(),expectedRevision:await f.revision()});
+ const initial=randomUUID();
+ await f.services.secrets.change('7',await command('save',initial));
+ let calls=0;
+ const build=()=>identityRuntime(f.db.writerPool,f.master,{id:f.installation.installation_id,environment:'production'},async(_area,_id,value)=>{
+  calls++;
+  return value===initial?'valid':'rejected';
+ });
+ const a=await build(),b=await build();
+ const c=await command('test');
+ const results=await Promise.all(Array.from({length:6},(_,i)=>(i%2?a:b).secrets.change('7',c)));
+ for(const result of results)assert.deepEqual(result,results[0]);
+ assert.equal(calls,1);
+ assert.equal((await a.secrets.list('7'))[0].testState,'valid');
+ assert.equal(await f.revision(),c.expectedRevision+1);
+ await assert.rejects(a.secrets.change('7',{...c,meta:{...meta,label:'Andere Eingabe'}}),status(409));
+ await assert.rejects(b.secrets.change('7',{...c,mutationId:randomUUID()}),status(412));
+ await a.secrets.change('7',await command('save',randomUUID()));
+ assert.deepEqual(await a.secrets.change('7',c),results[0]);
+ assert.equal((await a.secrets.list('7'))[0].testState,'untested');
+ await a.secrets.change('7',await command('remove'));
+ await f.db.restart();
+ const restarted=await build();
+ assert.deepEqual(await restarted.secrets.change('7',c),results[0]);
+ await assert.rejects(restarted.secrets.change('7',await command('test')),status(404));
+ await restarted.identity.change('100',{id:'7',action:'user',mutationId:randomUUID(),expectedRevision:await f.revision(),
+  value:{username:'user7',displayName:'Person 7',active:true,onlineAllowed:true,administrator:false,
+   permissions:emptyPermissions(),profile:(await restarted.identity.user('7')).profile}});
+ await assert.rejects(restarted.secrets.change('7',c),status(403));
+ assert.equal(calls,1);
+ assert.equal((await f.db.pool.query("SELECT count(*)::int n FROM poc_identity_history WHERE action='secret-test'")).rows[0].n,1);
+});
+
+test('AP22 secret test cannot confirm a changed credential or revoked permission while the provider is responding', {timeout:30000}, async t=>{
+ const f=await identityFixture(t);
+ await f.user('7',{onlineAllowed:true,permissions:{...emptyPermissions(),manageCredentials:true}});
+ const meta={id:'ap22-rotation',scope:'user',owner:'7',area:'ai',label:'Test'};
+ const command=async(action:string,value='')=>({meta,action,value,mutationId:randomUUID(),expectedRevision:await f.revision()});
+ await f.services.secrets.change('7',await command('save',randomUUID()));
+ let calls=0;
+ const runtime=await identityRuntime(f.db.writerPool,f.master,{id:f.installation.installation_id,environment:'production'},async()=>{
+  calls++;
+  if(calls===1)await f.services.secrets.change('7',await command('save',randomUUID()));
+  else await f.user('7',{onlineAllowed:true});
+  return 'valid';
+ });
+ const old=await command('test');
+ await assert.rejects(runtime.secrets.change('7',old),status(412));
+ assert.equal((await runtime.secrets.list('7'))[0].testState,'untested');
+ await assert.rejects(runtime.secrets.change('7',old),status(412));
+ assert.equal(calls,1);
+ const next=await command('test');
+ await assert.rejects(runtime.secrets.change('7',next),status(403));
+ await assert.rejects(runtime.secrets.change('7',next),status(403));
+ assert.equal(calls,2);
+ assert.equal((await f.db.pool.query("SELECT count(*)::int n FROM poc_identity_history WHERE action='secret-test'")).rows[0].n,0);
+});
+test('AP22 profile, theme, time zone, strict export selection and revision conflicts preserve settings',async t=>{const {services,revision,user}=await identityFixture(t);await user('7',{onlineAllowed:true});const save=async(kind:string,value:unknown,actor='100',scope='office')=>services.settings.change(actor,{kind,scope,value,mutationId:randomUUID(),expectedRevision:await revision()});await save('profile',{...blankOfficeProfile(),companyName:'Büro ÄÖÜ <script>'});await assert.rejects(save('profile',blankOfficeProfile(),'7'),status(403));await save('theme',{...defaultTheme,preference:'dark'},'7','7');assert.equal((await services.settings.read('7')).theme.preference,'dark');assert.equal((await services.settings.read('100')).theme.preference,'system');await save('timeZone',{timeZone:'America/New_York'});await assert.rejects(save('timeZone',{timeZone:'Fake/Zone'}),status(422));assert.deepEqual((await services.settings.export('100',[])).values,{});await assert.rejects(services.settings.export('100',['officeProfile']),status(403));await save('policy',{...defaultPolicy,exportFields:['officeProfile','theme']});const exported=await services.settings.export('7',['officeProfile']);assert.deepEqual(exported.fields,['officeProfile']);assert.ok(!JSON.stringify(exported).includes('password'));assert.equal((exported.values.officeProfile as any).companyName,'Büro ÄÖÜ <script>');const c={kind:'timeZone',scope:'office',value:{timeZone:'Europe/Berlin'},mutationId:randomUUID(),expectedRevision:await revision()};const r=await services.settings.change('100',c);assert.deepEqual(await services.settings.change('100',c),r);await assert.rejects(services.settings.change('100',{...c,mutationId:randomUUID()}),status(412));});
+test('AP22 offline proof, device approval and changed policies never mutate existing case work',async t=>{const {db,services,revision,user}=await identityFixture(t);await user('7',{onlineAllowed:true,permissions:{...emptyPermissions(),useFieldService:true}});const before=(await db.pool.query('SELECT data,revision FROM poc_cases ORDER BY id')).rows;const save=async(value:unknown)=>services.settings.change('100',{scope:'office',kind:'policy',value,mutationId:randomUUID(),expectedRevision:await revision()});await assert.rejects(save({...defaultPolicy,offlineHours:24,offlineEvidence:'synthetic lab'}),status(422));await db.pool.query("UPDATE poc_installation SET technical_offline_hours=24,technical_offline_evidence='Synthetic bounded lab only'");await save({...defaultPolicy,offlineHours:24,offlineEvidence:'Synthetic lab; independent device test pending'});const registration={id:randomUUID(),name:'Synthetic iOS',type:'private'};const d=await services.identity.registerDevice('7',registration);assert.deepEqual(await services.identity.registerDevice('7',registration),d);assert.equal((await services.settings.offline('7',d.device)).allowed,false);await services.identity.change('100',{id:d.device.id,action:'device',mutationId:randomUUID(),expectedRevision:await revision(),value:{owner:'7',name:'Synthetic iOS',type:'private',approved:true,reason:'Synthetic test'}});const device=await services.identity.device('7',d.token);assert.equal((await services.settings.offline('7',device)).allowed,false);await save({...defaultPolicy,offlineHours:24,offlineEvidence:'synthetic',deviceRule:'approved-private'});assert.equal((await services.settings.offline('7',device)).hours,24);await save(defaultPolicy);assert.equal((await services.settings.offline('7',device)).allowed,false);assert.deepEqual((await db.pool.query('SELECT data,revision FROM poc_cases ORDER BY id')).rows,before);await assert.rejects(save({...defaultPolicy,operatingProfile:'enhanced'}),status(422));});
+test('AP22 fixed IANA time zone and midnight-crossing theme schedule are deterministic',()=>{const t={...defaultTheme,scheduleEnabled:true,lightFrom:'19:00',darkFrom:'07:00'};assert.equal(effectiveTheme(t,'Europe/Berlin',new Date('2026-10-04T18:00:00Z')),'light');assert.equal(effectiveTheme(t,'Europe/Berlin',new Date('2026-10-04T10:00:00Z')),'dark');assert.throws(()=>settingsValue('policy',{...defaultPolicy,retention:{...defaultPolicy.retention,audit:0}}));assert.throws(()=>settingsValue('policy',{...defaultPolicy,exportFields:['password']}));assert.throws(()=>settingsValue('theme',{...defaultTheme,lightFrom:'99:00'}));});
+test('AP22 raster logos reject executable content and bounded-dimension bypasses',()=>{const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=';assert.equal(logoValue('image/png',png).sha256.length,64);assert.throws(()=>logoValue('image/svg+xml',Buffer.from('<svg onload="alert(1)"></svg>').toString('base64')));const big=Buffer.from(png,'base64');big.writeUInt32BE(100000,16);assert.throws(()=>logoValue('image/png',big.toString('base64')));});
+test('AP22 secrets are installation-bound, redacted, idempotent, scoped and tested without plaintext leakage',async t=>{const {db,master,installation,services,revision,user}=await identityFixture(t);await user('7',{onlineAllowed:true,permissions:{...emptyPermissions(),useAi:true,manageCredentials:true}});const change=async(actor:string,id:string,scope:string,value:string,action='save')=>services.secrets.change(actor,{meta:{id,scope,owner:scope==='office'?'office':actor,area:'ai',label:'Synthetic key'},value,action,mutationId:randomUUID(),expectedRevision:await revision()});await change('100','ai-main','office','valid-key');const stored=await services.secrets.resolve('7','ai-main','ai');assert.equal(stored?.value,'valid-key');assert.equal(stored?.source,'office');assert.ok(!JSON.stringify(await services.secrets.list('100')).includes('valid-key'));assert.ok(!JSON.stringify((await db.pool.query('SELECT * FROM poc_identity_history')).rows).includes('valid-key'));await assert.rejects(change('7','ai-main','office','bad-key'),status(403));await change('7','ai-main','user','own-key');assert.equal((await services.secrets.resolve('7','ai-main','ai'))?.value,'own-key');await change('7','ai-main','user','','test');assert.equal((await services.secrets.list('7')).find(s=>s.scope==='user')!.testState,'rejected');await change('7','ai-main','user','','remove');assert.equal((await services.secrets.resolve('7','ai-main','ai'))?.source,'office');await change('100','ai-main','office','','test');assert.equal((await services.secrets.list('100'))[0].testState,'valid');const row=(await db.pool.query('SELECT * FROM poc_secret_values LIMIT 1')).rows[0],address=JSON.stringify(['office','office','ai-main','ai']);assert.throws(()=>secretCipher(master,randomUUID()).open(address,row.envelope),status(503));await db.pool.query("UPDATE poc_secret_values SET envelope=jsonb_set(envelope,'{tag}',to_jsonb(repeat('0',32)))");await assert.rejects(services.secrets.resolve('7','ai-main','ai'),status(503));assert.ok(installation.installation_id);});
+test('AP22 provider tests distinguish rejection and unavailable endpoints and cancel response bodies',async()=>{let seen:RequestInit|undefined,cancelled=0;const checker=installedSecretTester([{id:'api',area:'ai',url:'https://example.invalid/check'}],async(_url,init)=>{seen=init;return new Response(new ReadableStream({cancel(){cancelled++;}}),{status:401});});assert.equal(await checker('ai','missing','never-send'),'unavailable');assert.equal(await checker('ai','api','key'),'rejected');assert.equal(seen?.method,'GET');assert.equal(seen?.redirect,'error');assert.equal(cancelled,1);assert.equal(await checker('ai','api','key\r\nInjection'),'unavailable');});
+test('AP22 password changes verify old secrets, revoke sessions and replay the original receipt',async t=>{const {services,revision}=await identityFixture(t);const crypto=identityCrypto(Buffer.alloc(32,22));assert.equal(await crypto.verify('incorrect','invalid'),false);const {identityPassword}=await import('./helpers/identity-fixture.ts');const s=await services.identity.login({username:'admin22',password:identityPassword},'test');const c={target:'100',currentPassword:identityPassword,password:'Eine neue synthetische Passphrase!',mutationId:randomUUID(),expectedRevision:await revision()};await assert.rejects(services.identity.password('100',{...c,currentPassword:'wrong'}),status(401));const receipt=await services.identity.password('100',c);assert.equal(await services.identity.session(s.token),null);assert.deepEqual(await services.identity.password('100',c),receipt);assert.ok((await services.identity.login({username:'admin22',password:c.password},'test')).token);});

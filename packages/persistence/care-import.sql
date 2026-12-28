@@ -1,0 +1,6 @@
+-- AP15 identity bridge and immutable source evidence; no source IDs are replaced.
+CREATE TABLE public.poc_care_imports(identity text PRIMARY KEY CHECK(identity ~ '^[a-f0-9]{64}$'),source_identity text NOT NULL,mapping_identity text NOT NULL,plan jsonb NOT NULL,at timestamptz NOT NULL DEFAULT clock_timestamp());
+CREATE TABLE public.poc_legacy_cases(case_id uuid PRIMARY KEY REFERENCES public.poc_cases(id),legacy_id text COLLATE "C" NOT NULL UNIQUE,import_identity text NOT NULL REFERENCES public.poc_care_imports(identity),original jsonb NOT NULL);
+CREATE TABLE public.poc_legacy_documentation(case_id uuid NOT NULL REFERENCES public.poc_cases(id),entry_id uuid NOT NULL,legacy_id text COLLATE "C" NOT NULL,PRIMARY KEY(case_id,entry_id),UNIQUE(case_id,legacy_id),FOREIGN KEY(case_id,entry_id) REFERENCES public.poc_documentation(case_id,id));
+CREATE TABLE public.poc_care_source_rows(import_identity text NOT NULL REFERENCES public.poc_care_imports(identity),table_name text NOT NULL,ordinal integer NOT NULL,source_value jsonb NOT NULL,PRIMARY KEY(import_identity,table_name,ordinal));
+REVOKE ALL ON public.poc_care_imports,public.poc_legacy_cases,public.poc_legacy_documentation,public.poc_care_source_rows FROM PUBLIC;

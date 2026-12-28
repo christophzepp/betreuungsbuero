@@ -1,0 +1,98 @@
+{
+  "layers": {
+    "contracts": [],
+    "domain": [
+      "contracts"
+    ],
+    "application": [
+      "contracts",
+      "domain"
+    ],
+    "persistence": [
+      "contracts",
+      "domain",
+      "application"
+    ],
+    "pdf": [
+      "contracts",
+      "application"
+    ],
+    "http-context": [
+      "contracts",
+      "application"
+    ],
+    "ui": [
+      "contracts"
+    ],
+    "offline": [
+      "contracts"
+    ],
+    "legacy": [],
+    "web": [
+      "contracts",
+      "application",
+      "http-context",
+      "ui",
+      "resources",
+      "offline"
+    ],
+    "offline-app": [
+      "contracts",
+      "offline",
+      "ui"
+    ],
+    "editor": [
+      "legacy"
+    ],
+    "probe": [],
+    "portable": [
+      "offline",
+      "contracts"
+    ],
+    "server": [
+      "contracts",
+      "application",
+      "http-context",
+      "resources"
+    ],
+    "worker": [
+      "contracts",
+      "application"
+    ],
+    "resources": [],
+    "extension": [
+      "contracts"
+    ]
+  },
+  "browserOnly": [
+    "contracts",
+    "domain",
+    "ui",
+    "offline",
+    "offline-app",
+    "editor",
+    "legacy",
+    "probe",
+    "portable",
+    "extension"
+  ],
+  "dynamicImportExpressions": {
+    "apps/server/server.ts": [
+      "buildPath"
+    ]
+  },
+  "budgets": {
+    "client": 500000,
+    "offline": 300000,
+    "editor": 350000,
+    "file-tools": 80000,
+    "file-reader": 20000,
+    "extension": 250000,
+    "extension-package": 270000,
+    "sp-plugin": 160000,
+    "sp-plugin-package": 175000,
+    "portable": 120000,
+    "portable-pdf": 4194304
+  },
+  "reviewLineLimit": 500
+}

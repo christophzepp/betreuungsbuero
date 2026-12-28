@@ -1,0 +1,12 @@
+
+.recipient-settings-panel{grid-column:1/-1;border:1px solid #c8d6e0;background:#f7fafc;border-radius:10px;padding:12px;margin-top:2px}
+.recipient-settings-panel label{display:block;font-size:11px;font-weight:700;color:#42515c;margin-bottom:4px}
+.recipient-settings-panel select,.recipient-settings-panel input,.recipient-settings-panel textarea{width:100%;border:1px solid #aebcc7;border-radius:7px;padding:8px;background:#fff}
+.recipient-settings-panel textarea{min-height:78px;resize:vertical;line-height:1.4}
+.recipient-preview{margin-top:10px;border:1px solid #b9cad6;border-radius:8px;background:#fff;padding:11px 12px;min-height:84px;line-height:1.45;color:#273b4b;white-space:pre-line}
+.recipient-preview-title{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#6a7a86;font-weight:800;margin-bottom:6px}
+.recipient-manual-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-top:10px}
+.recipient-manual-grid .wide{grid-column:1/-1}
+.recipient-smart-note{margin-top:6px;font-size:10px;color:#60717e}
+.recipient-export-note{display:none;margin:8px 0 10px;padding:10px 11px;border:1px solid #d7c38a;background:#fff8e7;color:#6f5518;border-radius:8px;font-size:11px;line-height:1.4}
+@media(max-width:700px){.recipient-manual-grid{grid-template-columns:1fr}.recipient-manual-grid .wide{grid-column:auto}}

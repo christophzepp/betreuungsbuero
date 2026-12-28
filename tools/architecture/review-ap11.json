@@ -1,0 +1,68 @@
+{
+  "units": [
+    {
+      "id": 103,
+      "purpose": "AP11: Auftrags-, Ereignis- und Besitzverträge",
+      "files": [
+        "packages/contracts/jobs.ts",
+        "packages/application/jobs.ts",
+        "packages/application/events.ts"
+      ]
+    },
+    {
+      "id": 104,
+      "purpose": "AP11: Dauerhafte Scheduler, globale Begrenzung und Fencing",
+      "files": [
+        "packages/persistence/jobs.sql",
+        "packages/persistence/jobs.ts",
+        "packages/persistence/report-jobs.ts"
+      ]
+    },
+    {
+      "id": 105,
+      "purpose": "AP11: Commit-Ereignisse, Rechteprüfung und nachholbare Anzeige",
+      "files": [
+        "packages/persistence/events.sql",
+        "packages/persistence/events.ts",
+        "apps/web/routes/events.ts",
+        "packages/ui/live-case.tsx"
+      ]
+    },
+    {
+      "id": 106,
+      "purpose": "AP11: Separater Workerstart und begrenzte Kindprozesse",
+      "files": [
+        "apps/worker/process.ts",
+        "ops/worker-main.ts",
+        "ops/worker-runtime.ts",
+        "ops/import-job.ts",
+        "tools/test-lab/job-role.ts",
+        "tools/test-lab/worker-process.ts",
+        "packages/pdf/artifacts.ts"
+      ]
+    },
+    {
+      "id": 107,
+      "purpose": "AP11: Lease-Verlust, Providerabbruch, Last und Ereignisunterbrechung prüfen",
+      "files": [
+        "tests/ap11-jobs.test.ts",
+        "tests/ap11-provider.test.ts",
+        "tests/ap11-process.test.ts",
+        "tests/ap11-events.test.ts",
+        "tests/harness/provider-crash.ts",
+        "tests/harness/workload.mjs",
+        "tests/ap11.browser.ts",
+        "tests/ap11-upgrade.test.ts"
+      ]
+    },
+    {
+      "id": 108,
+      "purpose": "AP11: Reviewregister fortführen und kompilierte Worker-Auslieferung belegen",
+      "files": [
+        "tools/architecture/review-ap11.json",
+        "tools/build/worker-runtime.ts",
+        "tools/build/worker-enqueue.mjs"
+      ]
+    }
+  ]
+}

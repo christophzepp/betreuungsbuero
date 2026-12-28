@@ -1,0 +1,14 @@
+{
+  "name": "@betreuungsbuero/offline-app",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@betreuungsbuero/contracts": "0.8.0-dev.1",
+    "@betreuungsbuero/offline": "0.8.0-dev.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@betreuungsbuero/ui": "0.8.0-dev.1"
+  }
+}

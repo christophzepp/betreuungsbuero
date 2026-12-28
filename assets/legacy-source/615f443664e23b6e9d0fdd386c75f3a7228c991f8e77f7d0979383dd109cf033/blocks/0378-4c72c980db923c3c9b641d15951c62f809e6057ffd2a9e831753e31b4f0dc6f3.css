@@ -1,0 +1,19 @@
+
+/* Aufklapp-Button für die linke Menüleiste: nur sichtbar, wenn die Seitenleiste weggeklappt ist
+   (schmaler Viewport ≤900px, wo .sidebar/.start-sidebar per Media-Query display:none sind). Öffnet
+   die Leiste als Overlay über dem Inhalt; ein Backdrop bzw. erneuter Klick schließt sie wieder. */
+#sbReopen{position:fixed;top:10px;left:10px;z-index:1400;display:none;align-items:center;justify-content:center;width:40px;height:40px;border:none;border-radius:9px;background:#163952;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;padding:0}
+#sbReopen svg{width:22px;height:22px;display:block}
+#sbReopen:hover{background:#1f4e78}
+#sbBackdrop{position:fixed;inset:0;background:rgba(10,22,34,.42);z-index:1350;display:none}
+@media(max-width:900px){
+  body:not(.sb-open) #sbReopen{display:flex}
+  body.sb-open #sbBackdrop{display:block}
+  /* Seitenleiste als Overlay einblenden, wenn manuell aufgeklappt. Höhere Spezifität als die
+     bestehenden „display:none!important"-Regeln des Startseiten-Layouts (#startPage…#startSidebar). */
+  body.sb-open #workspace:not(.hidden) .sidebar,
+  body.sb-open #startPage.start-layout #startSidebar{
+    display:flex!important;position:fixed!important;top:0!important;left:0!important;height:100vh!important;
+    width:min(300px,88vw)!important;max-width:88vw!important;z-index:1360!important;overflow:auto!important;
+    box-shadow:6px 0 22px rgba(0,0,0,.35)!important}
+}

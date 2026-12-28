@@ -1,0 +1,16 @@
+
+/* Navigations- und Aktionsicons bleiben einheitlich reinweiss. Statusindikatoren sind bewusst
+   nicht Teil dieser Selektoren und behalten ihre neutralen, gruenen und roten Zustandsfarben. */
+#sidebar .nav-icon-svg,
+#startSidebar .nav-icon-svg,
+#sidebar .disclosure-arrow,
+#startSidebar .disclosure-arrow,
+#sidebar .mx-nav-mini,
+#startSidebar .mx-nav-mini,
+#sidebar .summary-icon-btn,
+#startSidebar .summary-icon-btn,
+#sidebar .backup-status-download,
+#startSidebar .backup-status-download{
+  color:#fff!important;
+  opacity:1!important;
+}

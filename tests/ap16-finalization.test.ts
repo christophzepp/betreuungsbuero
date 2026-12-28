@@ -1,0 +1,60 @@
+import {followUpWorker} from '@betreuungsbuero/application/follow-up';
+import {followUpJobs} from '@betreuungsbuero/persistence/follow-up';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {fixture,caseId,otherCaseId} from '../tools/test-lab/fixture.ts';
+import {finance} from '@betreuungsbuero/application/finance';
+import {postgresFinance} from '@betreuungsbuero/persistence/postgres-finance';
+import {financeTable} from '@betreuungsbuero/pdf/finance-table';
+const status=(n:number)=>(e:unknown)=>(e as {status:number}).status===n;
+const iban='DE89370400440532013000';
+test('AP16 filters retain original identities and separate selected totals from the complete balance',{timeout:60000},async t=>{
+ const db=await fixture();t.after(()=>db.close());const service=finance(postgresFinance(db.writerPool));
+ const handkasse=Array.from({length:60},(_,i)=>({id:'original-'+i,date:i%2?'2026-10-01':'2025-10-01',type:'einnahme',amount:'0.10',purpose:i%2?'Gewählt':'Andere',category:'Alltag'}));
+ await db.pool.query("UPDATE poc_cases SET data=data||$1 WHERE id=$2",[{handkasse},caseId]);
+ const query={q:'gewählt',year:'2026',category:'alltag'},first=await service.read('editor',caseId,'cash','','','0',query);
+ assert.equal(first.total,30);assert.equal(first.allCount,60);assert.equal(first.totals.balance,'6.00');assert.equal(first.selectionTotals?.balance,'3.00');assert.equal(first.items[0].entry,'1@1');assert.equal(first.items.at(-1)?.entry,'49@1');
+ const second=await service.read('editor',caseId,'cash','','',first.next!,query);assert.equal(second.items.length,5);assert.equal(second.items[0].entry,'51@1');
+ const record=await service.read('editor',caseId,'cash','',first.items[0].entry);assert.equal(record.record?.legacyId,'original-1');
+ await service.change('editor',{caseId,mutationId:randomUUID(),expectedRevision:1,section:'cash',entry:'1',parent:'',action:'change',changes:{amount:'0.20'},reason:'Belegkorrektur'});
+ await assert.rejects(service.read('editor',caseId,'cash','','',first.next!,query),status(412));
+ for(const query of [{year:'26'},{status:'whatever'},{receiptAfter:'bad'},{q:1},{secret:'bad'}])await assert.rejects(async()=>service.read('editor',caseId,'cash','','','0',query),status(422));
+});
+test('AP16 IBAN assignment is explicit, ambiguous accounts stay unassigned and retries do not call the provider',{timeout:60000},async t=>{
+ const db=await fixture();t.after(()=>db.close());await db.pool.query("INSERT INTO poc_bank_grants VALUES('editor',true,true)");
+ await db.pool.query('UPDATE poc_cases SET data=data||$1 WHERE id=$2',[{banks:[{id:'old-bank',institution:'Testbank',iban,unknown:false}]},caseId]);
+ const account={providerAccountKey:'hibiscus:7',iban,bic:'COBADEFFXXX',name:'Test',holder:'Künstlich',currency:'EUR',balance:'100.00',balanceDay:'2026-10-01'};
+ let calls=0,accounts=[account],revoke=false;const service=finance(postgresFinance(db.writerPool),{async listAccounts(){calls++;if(revoke)await db.pool.query("DELETE FROM poc_bank_grants WHERE actor='editor'");return accounts;},async readTransactions(){throw Error('not called');}});
+ await assert.rejects(service.assignments('reader',caseId,1),status(403));await assert.rejects(service.assignments('editor',caseId,2),status(412));assert.equal(calls,0);
+ assert.equal((await service.assignments('editor',caseId,1)).items[0].status,'matched');
+ await db.pool.query('UPDATE poc_cases SET data=data||$1 WHERE id=$2',[{banks:[{iban:iban.replace('DE89','de89 '),institution:'Private bank'}]},otherCaseId]);
+ const ambiguous=await service.assignments('editor',caseId,1);assert.equal(ambiguous.items[0].status,'ambiguous');assert.equal(ambiguous.items[0].balance,null);assert.doesNotMatch(JSON.stringify(ambiguous),/Private bank/);
+ await db.pool.query("UPDATE poc_cases SET data=data-'banks' WHERE id=$1",[otherCaseId]);
+ accounts=[account,{...account,providerAccountKey:'hibiscus:8'}];assert.equal((await service.assignments('editor',caseId,1)).items[0].status,'ambiguous');accounts=[account];
+ const command={caseId,mutationId:randomUUID(),expectedRevision:1,entry:'0',providerAccountKey:'hibiscus:7',reason:'IBAN geprüft'};
+ const a=await service.assign('editor',command),before=calls;assert.deepEqual(await service.assign('editor',command),a);assert.equal(calls,before);
+ const saved=(await db.pool.query('SELECT data FROM poc_cases WHERE id=$1',[caseId])).rows[0].data.banks[0];assert.equal(saved.id,'old-bank');assert.equal(saved.unknown,false);assert.equal(saved.providerKey,'hibiscus:7');assert.equal((await service.assignments('editor',caseId,2)).items[0].status,'bound');
+ revoke=true;await assert.rejects(service.assignments('editor',caseId,2),status(403));
+});
+test('AP16 debt takeover preserves originals, avoids duplicate mirrors, rolls back on failure and scopes the office overview',{timeout:60000},async t=>{
+ const db=await fixture();t.after(()=>db.close());const service=finance(postgresFinance(db.writerPool));
+ const source={begin:[],end:[],debtsBegin:[{id:'old-claim',amount:'100.10',details:'Gläubiger',extra:{keep:false}}],debtsEnd:[{id:'old-rest',amount:'80.00',details:'Gläubiger',extra:7}]};
+ await db.pool.query('UPDATE poc_cases SET data=data||$1 WHERE id=$2',[{assets:source,schuldenregulierung:[],livelihood:{expenses:[]}},caseId]);
+ await db.pool.query('UPDATE poc_cases SET data=data||$1 WHERE id=$2',[{schuldenregulierung:[{glaeubiger:'Private debt',hauptforderung:'900.00',status:'offen'}]},otherCaseId]);
+ const command={caseId,mutationId:randomUUID(),expectedRevision:1,begin:'0',end:'0',creditor:'Gläubiger',day:'2026-10-01',reason:'Dieselbe Forderung geprüft'};
+ await assert.rejects(service.debtSources('reader',caseId),status(403));assert.equal((await service.debtSources('editor',caseId)).begin.length,1);
+ await db.pool.query("CREATE FUNCTION ap16_fail_import() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'simulate'; END $$; CREATE TRIGGER ap16_fail_import BEFORE INSERT ON poc_audit FOR EACH ROW EXECUTE FUNCTION ap16_fail_import()");
+ await assert.rejects(service.importDebt('editor',command));assert.deepEqual((await db.pool.query('SELECT data FROM poc_cases WHERE id=$1',[caseId])).rows[0].data.assets,source);assert.equal((await db.pool.query('SELECT count(*) FROM poc_finance_debt_imports')).rows[0].count,'0');
+ await db.pool.query('DROP TRIGGER ap16_fail_import ON poc_audit');
+ const a=await service.importDebt('editor',command);assert.deepEqual(await service.importDebt('editor',command),a);
+ const data=(await db.pool.query('SELECT data FROM poc_cases WHERE id=$1',[caseId])).rows[0].data;assert.equal(data.schuldenregulierung.length,1);assert.equal(data.schuldenregulierung[0].basisGezahlt,'20.10');assert.equal(data.assets.debtsBegin.length,1);assert.equal(data.assets.debtsEnd.length,1);assert.equal(data.assets.debtsEnd[0].amount,'80.00');
+ const original=(await db.pool.query('SELECT original_begin,original_end FROM poc_finance_debt_imports')).rows[0];assert.deepEqual(original.original_begin,source.debtsBegin[0]);assert.deepEqual(original.original_end,source.debtsEnd[0]);
+ await assert.rejects(service.importDebt('editor',{...command,mutationId:randomUUID(),expectedRevision:2}),status(422));
+ const overview=await service.overview('reader');assert.equal(overview.items.length,1);assert.equal(overview.items[0].totals.rest,'80.00');assert.doesNotMatch(JSON.stringify(overview),/Private debt/);assert.equal((await service.overview('reader',{q:'PRIVATE'})).items.length,0);
+ assert.equal((await service.overview('editor',{status:'offen'})).items.length,2);await assert.rejects(async()=>service.overview(null),status(401));
+ const snap=await service.snapshot('editor',{caseId,mutationId:randomUUID(),expectedRevision:2,day:'2026-10-01',label:'Übernahme'});const report=await service.report('reader',caseId,snap.entry,'assets');
+ const handled:string[]=[];const worker=followUpWorker(followUpJobs(db.followUpPool),{async ensureCaseFolder(id){handled.push(id);}});while(await worker.once()){}
+ assert.equal((await db.pool.query("SELECT count(*) n FROM poc_outbox WHERE state<>'completed'")).rows[0].n,'0');assert.ok(handled.length>=2);
+ for(const format of ['xlsx','ods','csv'] as const){const bytes=await financeTable(report,format);assert.ok(bytes.length>100);assert.deepEqual(await financeTable(report,format),bytes);}
+});

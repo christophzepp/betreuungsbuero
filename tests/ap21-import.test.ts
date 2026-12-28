@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdtemp,writeFile,rm,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {PDFDocument} from 'pdf-lib';
+import {officeFixture,officeFixtureValue} from './helpers/office-fixture.ts';
+import {officeSource,validateOfficeImport,applyOfficeImport,type OfficeImportPlan} from '@betreuungsbuero/persistence/office-import';
+test('AP21 additive import binds reviewed mapping, payments and original bytes; dry-run rolls back and repeated import does not reallocate numbers',async t=>{
+ const {db,service,save,change}=await officeFixture(t);const dir=await mkdtemp(join(tmpdir(),'ap21-import-'));t.after(()=>rm(dir,{recursive:true,force:true}));const file=join(dir,'old.sqlite'),sqlite=new DatabaseSync(file);sqlite.exec('CREATE TABLE outgoing_invoices(id TEXT,re_datum TEXT,re_nummer TEXT,summe REAL,status TEXT,eingang_datum TEXT,eingangsbetrag REAL);');sqlite.prepare('INSERT INTO outgoing_invoices VALUES(?,?,?,?,?,?,?)').run('historical-1','03.10.2026','RE-2026-10001',125,'bezahlt','05.10.2026',125);sqlite.close();
+ const source=await officeSource(file),id=randomUUID(),row=source.rows[0],pdf=await PDFDocument.create();pdf.addPage();const bytes=await pdf.save(),sha=createHash('sha256').update(bytes).digest('hex');await writeFile(join(dir,'original.pdf'),bytes);
+ const plan:OfficeImportPlan={id:randomUUID(),sourceIdentity:source.identity,items:[{sourceKey:row.key,id,owner:'editor',value:officeFixtureValue('invoice'),state:'issued',number:'RE-2026-10001',total:'125.00',snapshot:{legacyRow:row.data,sourceIdentity:source.identity,sourceKey:row.key},deleted:false,reason:'Legacy date and owner mapping explicitly reviewed for synthetic test'}],assets:[{sourceKey:row.key,id:randomUUID(),itemId:id,path:'original.pdf',sha256:sha,bytes:bytes.length,filename:'original.pdf',mime:'application/pdf',publication:true}],payments:[{id:randomUUID(),invoiceId:id,day:'2026-10-05',amount:'125.00'}]};const preview=validateOfficeImport(source,plan);
+ assert.equal((await applyOfficeImport(db.pool,source,plan,preview.identity,dir,true)).status,'validated-rolled-back');assert.equal((await db.pool.query('SELECT count(*)::int n FROM poc_office_items')).rows[0].n,0);assert.equal((await applyOfficeImport(db.pool,source,plan,preview.identity,dir)).status,'imported');assert.equal((await applyOfficeImport(db.pool,source,plan,preview.identity,dir)).status,'already-imported');assert.deepEqual(Buffer.from((await service.pdf('editor',id)).bytes),Buffer.from(bytes));assert.equal((await service.detail('editor',id)).payments[0].amount,'125.00');assert.deepEqual((await service.detail('editor',id)).item.snapshot,plan.items[0].snapshot);
+ const current=await save('invoice');assert.equal((await change('issue',current)).number,'RE-2026-10002');await assert.rejects(change('save',id,{owner:'editor',value:officeFixtureValue('invoice')}),(e:any)=>e.status===409);
+ assert.throws(()=>validateOfficeImport(source,{...plan,payments:[]}));assert.throws(()=>validateOfficeImport(source,{...plan,items:[{...plan.items[0],total:'124.99'}]}));await writeFile(join(dir,'original.pdf'),Buffer.from('changed'));await assert.rejects(applyOfficeImport(db.pool,source,plan,preview.identity,dir),/ORIGINAL_FILE_CHANGED/);assert.equal(createHash('sha256').update(await readFile(file)).digest('hex'),source.databaseSha256);
+});
+test('AP21 qualification import enumerates every person and blocks unreviewed dates, owners and missing mappings',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'ap21-quali-'));t.after(()=>rm(dir,{recursive:true,force:true}));const file=join(dir,'old.sqlite'),db=new DatabaseSync(file);db.exec('CREATE TABLE office_json(key TEXT,data_json TEXT);');db.prepare('INSERT INTO office_json VALUES(?,?)').run('qualifikationen',JSON.stringify({entries:{'person-a':{qualification:'Master',einstufung:'C'},'person-b':{qualification:'Ausbildung',einstufung:'A'}}}));db.close();const source=await officeSource(file);assert.equal(source.rows.length,3);assert.equal(source.rows.filter(r=>r.table==='office_qualifications').length,2);assert.throws(()=>validateOfficeImport(source,{id:randomUUID(),sourceIdentity:source.identity,items:[],assets:[],payments:[]}),/UNMAPPED_ROW/);
+ await writeFile(file+'-wal','uncheckpointed');await assert.rejects(officeSource(file),/CONSISTENT_SQLITE_COPY_REQUIRED/);
+});

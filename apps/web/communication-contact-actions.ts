@@ -1,0 +1,10 @@
+import type {AppContext} from '@betreuungsbuero/http-context';
+import type {CommunicationEntry} from '@betreuungsbuero/contracts/communication';
+import {faxPortalUrl} from '@betreuungsbuero/contracts/communication-account';
+import {esc} from './finance-html.ts';
+export async function contactActions(ctx:AppContext,entry:CommunicationEntry){
+ if(entry.deleted||entry.value.kind!=='contact')return '';const c=entry.value.data,numbers:{name:string;number:string}[]=[],add=(name:string,number:string)=>{if(number&&!numbers.some(n=>n.name===name&&n.number===number))numbers.push({name,number});};
+ for(const p of [{...c,name:entry.value.title},...(c.people??[])]){add(p.name,p.fax||[p.faxArea,p.faxNumber].filter(Boolean).join('/'));for(const w of p.contactWays??[])if(w.type==='fax')add(p.name+(w.label?' · '+w.label:''),w.value);}
+ const followup='<p><a href="/organisation?entry=new&contact='+entry.id+'">Rückmeldung vereinbaren</a></p>';if(!numbers.length)return followup;const accounts:CommunicationEntry[]=[];let after='';do{const page=await ctx.communication!.read(ctx.actor,'account',after);accounts.push(...page.entries.filter(a=>!a.deleted&&a.value.data.enabled&&a.value.data.channel==='fax'&&a.value.data.faxPortalUrl));after=page.next??'';}while(after);
+ return followup+'<section data-contact-fax><h2>Fax vorbereiten</h2><p>Nummer im Faxportal einfügen und den Versand dort prüfen. Das Öffnen bestätigt keinen Versand.</p>'+numbers.map(n=>'<p><b>'+esc(n.name)+'</b>: <span>'+esc(n.number)+'</span></p>'+accounts.map(a=>'<p><a data-fax-portal="'+esc(n.number)+'" href="'+esc(faxPortalUrl(a.value.data.faxPortalUrl))+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Fax an '+esc(n.number)+' über '+esc(a.value.title)+' vorbereiten</a></p>').join('')).join('')+(!accounts.length?'<p>Ein berechtigter Verwalter kann die Adresse für „Neues Fax“ an einem Faxkonto hinterlegen.</p>':'')+'<p role="status">Die Nummer bleibt hier zum manuellen Kopieren sichtbar.</p></section>';
+}

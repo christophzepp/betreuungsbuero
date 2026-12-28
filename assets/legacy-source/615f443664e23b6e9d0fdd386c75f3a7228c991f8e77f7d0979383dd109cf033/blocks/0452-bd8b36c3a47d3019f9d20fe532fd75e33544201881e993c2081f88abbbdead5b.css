@@ -1,0 +1,293 @@
+
+html[data-theme="dark"] [data-ai-chat-theme="light"]{
+  color-scheme:light;
+  --blue:#1e5b87;
+  --blue2:#2b79ad;
+  --blue-soft:#eaf3f9;
+  --ink:#203447;
+  --muted:#687b8b;
+  --line:#d4dee6;
+  --paper:#fff;
+  --bg:#f4f7f9;
+  color:#203447!important;
+}
+html[data-theme="dark"] #modal .modal-box[data-ai-chat-theme="light"],
+html[data-theme="dark"] #modal:has(.dc2[data-ai-chat-theme="light"]) .modal-box{
+  background:#fff!important;
+  color:#203447!important;
+  border-color:#d4dee6!important;
+  color-scheme:light;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme="dark"] [data-ai-chat-theme="light"] select,
+html[data-theme="dark"] [data-ai-chat-theme="light"] textarea{
+  background:#fff!important;
+  color:#203447!important;
+  border-color:#d4dee6!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] input::placeholder,
+html[data-theme="dark"] [data-ai-chat-theme="light"] textarea::placeholder{
+  color:#8998a5!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2{
+  background:#fff!important;
+  color:#203447!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-rail{
+  background:#f7fafc!important;
+  border-color:#d4dee6!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-top,
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-composer,
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-foot{
+  background:#fff!important;
+  border-color:#d4dee6!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-welcome,
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .ai-msg.system{
+  background:#f7fafc!important;
+  color:#53697a!important;
+  border-color:#e2e9ef!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-inputrow{
+  background:#fff!important;
+  border-color:#c9d6e0!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .cc2-inputrow textarea{
+  background:transparent!important;
+  border:0!important;
+  color:#203447!important;
+}
+html[data-theme="dark"] .modal-box[data-ai-chat-theme="light"] .ai-prompt-chips .pc{
+  background:#fff!important;
+  color:#546879!important;
+  border-color:#d7e0e7!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-bar{
+  background:#fbfdfe!important;
+  border-color:#eef2f6!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-body{
+  background:#fff!important;
+  border-color:#d8e2ea!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-log{
+  background:#fbfdfe!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-msg.assistant{
+  background:#fff!important;
+  color:#24384a!important;
+  border-color:#dde5eb!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-msg.user{
+  background:#e9f3fb!important;
+  color:#244968!important;
+  border-color:#c7deed!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-inputrow textarea{
+  background:#fff!important;
+  color:#24384a!important;
+  border-color:#cdd9e2!important;
+}
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-empty,
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-hint,
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-busy,
+html[data-theme="dark"] [data-ai-chat-theme="light"] .mx-ai-note{
+  color:#718391!important;
+}
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"]{
+  background:#fff!important;
+  color:#203447!important;
+}
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-bar,
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-steps,
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-main,
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-foot{
+  background:#fff!important;
+  border-color:#d4dee6!important;
+}
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-card,
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-drop,
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-timeline,
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .dc2-log{
+  background:#f6f9fc!important;
+  border-color:#d4dee6!important;
+}
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .cc2-inputrow{
+  background:#fff!important;
+  border-color:#c9d6e0!important;
+}
+html[data-theme="dark"] .dc2-work[data-ai-chat-theme="light"] .cc2-inputrow textarea{
+  background:transparent!important;
+  border:0!important;
+  color:#24384a!important;
+}
+
+/* Chat controls deliberately follow the local chat theme, not the app theme. */
+[data-ai-chat-theme="light"]{
+  --ai-control-bg:#fff;
+  --ai-control-bg-soft:#f3f7fa;
+  --ai-control-hover:#e8f1f7;
+  --ai-control-fg:#25445e;
+  --ai-control-muted:#718391;
+  --ai-control-border:#c9d6e0;
+  --ai-control-primary:#1e5b87;
+  --ai-control-primary-hover:#174b71;
+  --ai-control-primary-fg:#fff;
+  --ai-control-focus:rgba(43,121,173,.24);
+  color-scheme:light;
+}
+[data-ai-chat-theme="dark"]{
+  --ai-control-bg:#17232d;
+  --ai-control-bg-soft:#111b24;
+  --ai-control-hover:#22313d;
+  --ai-control-fg:#dce6ee;
+  --ai-control-muted:#93a6b5;
+  --ai-control-border:#3b4d5b;
+  --ai-control-primary:#2f7fb5;
+  --ai-control-primary-hover:#3b91c7;
+  --ai-control-primary-fg:#fff;
+  --ai-control-focus:rgba(77,155,207,.28);
+  color-scheme:dark;
+}
+html[data-theme] [data-ai-chat-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme] [data-ai-chat-theme] select,
+html[data-theme] [data-ai-chat-theme] textarea{
+  background:var(--ai-control-bg)!important;
+  color:var(--ai-control-fg)!important;
+  border-color:var(--ai-control-border)!important;
+}
+html[data-theme] [data-ai-chat-theme] input::placeholder,
+html[data-theme] [data-ai-chat-theme] textarea::placeholder{
+  color:var(--ai-control-muted)!important;
+  opacity:1!important;
+}
+html[data-theme] [data-ai-chat-theme] input[type="checkbox"],
+html[data-theme] [data-ai-chat-theme] input[type="radio"]{
+  accent-color:var(--ai-control-primary)!important;
+}
+html[data-theme] [data-ai-chat-theme] input:focus,
+html[data-theme] [data-ai-chat-theme] select:focus,
+html[data-theme] [data-ai-chat-theme] textarea:focus{
+  outline:2px solid var(--ai-control-focus)!important;
+  outline-offset:1px!important;
+}
+html[data-theme] [data-ai-chat-theme] .cc2-inputrow textarea{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+}
+html[data-theme] [data-ai-chat-theme] .cc2-inputrow,
+html[data-theme] [data-ai-chat-theme] .mx-ai-inputrow{
+  background:var(--ai-control-bg)!important;
+  border-color:var(--ai-control-border)!important;
+}
+html[data-theme] [data-ai-chat-theme] .cc2-inputrow:focus-within,
+html[data-theme] [data-ai-chat-theme] .mx-ai-inputrow:focus-within{
+  border-color:var(--ai-control-primary)!important;
+  box-shadow:0 0 0 3px var(--ai-control-focus)!important;
+}
+
+html[data-theme] [data-ai-chat-theme] .cc2-icon,
+html[data-theme] [data-ai-chat-theme] .cc2-railcx,
+html[data-theme] [data-ai-chat-theme] .cc2-cbtn:not(.cc2-send):not(.ai-stop-btn),
+html[data-theme] [data-ai-chat-theme] .mx-ai-tic,
+html[data-theme] [data-ai-chat-theme] .mx-ib,
+html[data-theme] [data-ai-chat-theme] .po-ib,
+html[data-theme] [data-ai-chat-theme] .ai-icon-btn,
+html[data-theme] [data-ai-chat-theme] .ai-msg-tools button{
+  background:transparent!important;
+  color:var(--ai-control-muted)!important;
+  border-color:transparent!important;
+}
+html[data-theme] [data-ai-chat-theme] .cc2-icon:hover,
+html[data-theme] [data-ai-chat-theme] .cc2-railcx:hover,
+html[data-theme] [data-ai-chat-theme] .cc2-cbtn:not(.cc2-send):not(.ai-stop-btn):hover,
+html[data-theme] [data-ai-chat-theme] .mx-ai-tic:hover,
+html[data-theme] [data-ai-chat-theme] .mx-ib:hover,
+html[data-theme] [data-ai-chat-theme] .po-ib:hover,
+html[data-theme] [data-ai-chat-theme] .ai-icon-btn:hover,
+html[data-theme] [data-ai-chat-theme] .ai-msg-tools button:hover{
+  background:var(--ai-control-hover)!important;
+  color:var(--ai-control-fg)!important;
+  border-color:var(--ai-control-border)!important;
+}
+
+html[data-theme] [data-ai-chat-theme] .ai-prompt-chips .pc,
+html[data-theme] [data-ai-chat-theme] .mx-ai-quick button,
+html[data-theme] [data-ai-chat-theme] .mx-ai-chip,
+html[data-theme] [data-ai-chat-theme] .cc2-pop button.cc2-mi,
+html[data-theme] [data-ai-chat-theme] .cc2-fallchip,
+html[data-theme] [data-ai-chat-theme] .dc2-chip,
+html[data-theme] [data-ai-chat-theme] .dc2-pill,
+html[data-theme] [data-ai-chat-theme] .btn.light,
+html[data-theme] [data-ai-chat-theme] .btn.secondary,
+html[data-theme] [data-ai-chat-theme] button.secondary{
+  background:var(--ai-control-bg-soft)!important;
+  color:var(--ai-control-fg)!important;
+  border-color:var(--ai-control-border)!important;
+}
+html[data-theme] [data-ai-chat-theme] .ai-prompt-chips .pc:hover,
+html[data-theme] [data-ai-chat-theme] .mx-ai-quick button:hover,
+html[data-theme] [data-ai-chat-theme] .mx-ai-chip:hover,
+html[data-theme] [data-ai-chat-theme] .cc2-pop button.cc2-mi:hover,
+html[data-theme] [data-ai-chat-theme] .cc2-fallchip:hover,
+html[data-theme] [data-ai-chat-theme] .dc2-pill:hover,
+html[data-theme] [data-ai-chat-theme] .btn.light:hover,
+html[data-theme] [data-ai-chat-theme] .btn.secondary:hover,
+html[data-theme] [data-ai-chat-theme] button.secondary:hover{
+  background:var(--ai-control-hover)!important;
+  color:var(--ai-control-fg)!important;
+  border-color:var(--ai-control-primary)!important;
+}
+html[data-theme] [data-ai-chat-theme] .mx-ai-chip button,
+html[data-theme] [data-ai-chat-theme] .mx-ai-bartog,
+html[data-theme] [data-ai-chat-theme] .mx-ai-take{
+  background:transparent!important;
+  color:var(--ai-control-muted)!important;
+  border-color:transparent!important;
+}
+html[data-theme] [data-ai-chat-theme] .mx-ai-chip button:hover,
+html[data-theme] [data-ai-chat-theme] .mx-ai-bartog:hover,
+html[data-theme] [data-ai-chat-theme] .mx-ai-take:hover{
+  color:var(--ai-control-fg)!important;
+}
+
+html[data-theme] [data-ai-chat-theme] .cc2-ws,
+html[data-theme] [data-ai-chat-theme] .mx-ai-web,
+html[data-theme] [data-ai-chat-theme] .mx-ai-web svg,
+html[data-theme] [data-ai-chat-theme] .cc2-subrow,
+html[data-theme] [data-ai-chat-theme] .ai-security-warning{
+  color:var(--ai-control-muted)!important;
+}
+
+html[data-theme] [data-ai-chat-theme] input[type="checkbox"]{
+  accent-color:var(--ai-control-primary)!important;
+}
+
+html[data-theme] [data-ai-chat-theme] .cc2-send,
+html[data-theme] [data-ai-chat-theme] .btn.primary,
+html[data-theme] [data-ai-chat-theme] button.primary{
+  background:var(--ai-control-primary)!important;
+  color:var(--ai-control-primary-fg)!important;
+  border-color:var(--ai-control-primary)!important;
+}
+html[data-theme] [data-ai-chat-theme] .cc2-send:hover,
+html[data-theme] [data-ai-chat-theme] .btn.primary:hover,
+html[data-theme] [data-ai-chat-theme] button.primary:hover{
+  background:var(--ai-control-primary-hover)!important;
+  border-color:var(--ai-control-primary-hover)!important;
+}
+html[data-theme] [data-ai-chat-theme] .cc2-pop button.cc2-mi.on,
+html[data-theme] [data-ai-chat-theme] .ai-msg-tools button.on{
+  background:color-mix(in srgb,var(--ai-control-primary) 18%,var(--ai-control-bg))!important;
+  color:var(--ai-control-primary)!important;
+  border-color:var(--ai-control-primary)!important;
+}
+html[data-theme] [data-ai-chat-theme] .ai-stop-btn,
+html[data-theme] [data-ai-chat-theme] .cc2-pop button.cc2-mi.danger,
+html[data-theme] [data-ai-chat-theme] .ai-msg-tools button.dn{
+  background:color-mix(in srgb,#b94242 14%,var(--ai-control-bg))!important;
+  color:#cf5b5b!important;
+  border-color:#b94242!important;
+}

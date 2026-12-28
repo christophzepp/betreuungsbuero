@@ -1,0 +1,265 @@
+
+/* Version 1.54 – erweiterte Adressbuchansicht und dokumentbezogene Zwischenunterschriften */
+/* CSV-Export-Auswahl (Nutzerwunsch): Checkbox links vom Kartentitel. */
+.addressbook-select{display:inline-flex;align-items:center;flex:0 0 auto;margin-right:2px;cursor:pointer}
+.addressbook-select input{width:auto;margin:0;cursor:pointer}
+.addressbook-toolbar-v154{
+  display:grid;
+  grid-template-columns:minmax(260px,1.7fr) repeat(3,minmax(150px,1fr));
+  gap:9px;
+  align-items:end;
+  padding:11px;
+  background:#f5f8fa;
+  border:1px solid #d2dde5;
+  border-radius:9px;
+  margin-bottom:11px;
+}
+.addressbook-toolbar-v154 .span-2{grid-column:span 2}
+.ab-filter-reset-v154{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:-2px}
+.ab-filter-reset-v154 button{border:0;background:transparent;color:#1f4e78;padding:2px 0;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.ab-filter-reset-v154 button:hover{text-decoration:underline}
+.addressbook-toolbar-v154 label{display:block;font-size:10px;font-weight:800;color:#536775;margin-bottom:4px}
+.addressbook-toolbar-v154 input,.addressbook-toolbar-v154 select{width:100%;height:38px;border:1px solid #afbec9;border-radius:7px;padding:7px 8px;background:#fff;color:#243f53}
+.addressbook-toolbar-v154 .addressbook-count{height:38px;display:flex;align-items:center;justify-content:center;border:1px solid #bfd0dc;border-radius:7px;background:#eaf2f8;color:#1f4e78;font-weight:800;padding:0 10px;white-space:nowrap}
+.addressbook-personline-v154{font-size:11px;color:#425d70;margin:-1px 0 3px;font-weight:700}
+.addressbook-role-v154{font-size:10px;color:#6b7d89;margin-bottom:7px}
+/* Nutzerwunsch: "Alle auswählen"/"Auswahl aufheben" unauffälliger einbauen - als dezente
+   Textlinks unterhalb der Suchbox/Filter und direkt über der Kontaktliste statt als grosse
+   Buttons in der Aktionszeile. */
+.addressbook-select-row{display:flex;align-items:center;gap:8px;margin:2px 0 9px;font-size:11.5px;color:#6b7d89}
+.addressbook-select-row .ab-link-btn{background:none;border:none;padding:0;font-size:11.5px;color:#1f4e78;cursor:pointer;text-decoration:underline;font-weight:600}
+.addressbook-select-row .ab-link-btn:hover{color:#12385e}
+.addressbook-select-row .ab-sep{color:#b3c1cc}
+.ab-letterbar + .addressbook-list{padding-top:8px}
+#modal:has(.addressbook-toolbar-v154) .modal-box{
+  width:min(1640px,calc(100vw - 24px))!important;
+  height:min(860px,calc(100dvh - 24px));
+  max-height:none;
+}
+#modal:has(.addressbook-toolbar-v154) #modalBody{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+}
+#modal:has(.addressbook-toolbar-v154) #modalBody>.ab-case-switcher,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-source-note,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-action-row,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-toolbar-v154,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-select-row,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.ab-letterbar{
+  flex:0 0 auto;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:7px;
+  padding:9px;
+  margin-bottom:8px;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154 .span-2{grid-column:span 2}
+#modal:has(.addressbook-toolbar-v154) .ab-filter-reset-v154{
+  grid-column:auto;
+  align-self:end;
+  justify-content:flex-end;
+  min-width:0;
+  height:34px;
+  margin:0;
+}
+#modal:has(.addressbook-toolbar-v154) .ab-filter-reset-v154 button{
+  width:100%;
+  height:34px;
+  text-align:right;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154 input,
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154 select,
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154 .addressbook-count{height:34px}
+#modal:has(.addressbook-toolbar-v154) .addressbook-select-row{margin:0 0 6px}
+#modal:has(.addressbook-toolbar-v154) .addressbook-action-row{gap:6px;margin-bottom:8px}
+#modal:has(.addressbook-toolbar-v154) .addressbook-action-row .btn{padding:6px 10px;font-size:12px}
+#modal:has(.addressbook-toolbar-v154) .ab-letterbar{
+  position:static;
+  margin:0;
+  padding:7px 10px;
+  box-shadow:none;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-list{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  box-sizing:border-box;
+  gap:6px;
+  padding:8px 4px 4px 0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  scrollbar-gutter:stable;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card{
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  padding:0;
+  border-radius:8px;
+  overflow:hidden;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-empty{flex:0 0 auto}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card-summary{
+  list-style:none;
+  display:grid;
+  grid-template-columns:auto minmax(210px,1.15fr) minmax(280px,1.35fr) auto;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  cursor:pointer;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card-summary::-webkit-details-marker{display:none}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card[open] .addressbook-card-summary{
+  background:#f7fafc;
+  border-bottom:1px solid #e2e9ef;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-spacer{width:16px;height:16px}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-main,
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-preview{min-width:0}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-title{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-title .addressbook-card-title{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-meta{
+  font-size:11px;
+  line-height:1.35;
+  color:#617487;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-preview{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:nowrap;
+  overflow:hidden;
+  color:#314a5d;
+  font-size:11px;
+  line-height:1.35;
+  white-space:nowrap;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-preview span,
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-preview a{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-summary-link{
+  color:#1f4e78;
+  font-weight:800;
+  text-decoration:underline;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-preview-sep{
+  flex:0 0 auto;
+  color:#9cadba;
+  font-weight:600;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-expand-chip{
+  font-size:11px;
+  font-weight:800;
+  color:#1f4e78;
+  background:#eef4f9;
+  border:1px solid #c9d8e4;
+  border-radius:999px;
+  padding:3px 9px;
+  white-space:nowrap;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card[open] .addressbook-expand-chip{
+  color:#fff;
+  background:#1f4e78;
+  border-color:#1f4e78;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card-body{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(240px,300px);
+  gap:12px;
+  padding:9px 10px 10px;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-card-body.view-only{grid-template-columns:1fr}
+#modal:has(.addressbook-toolbar-v154) .addressbook-role-v154{margin-bottom:5px}
+#modal:has(.addressbook-toolbar-v154) .addressbook-details{
+  font-size:11px;
+  line-height:1.45;
+  gap:3px 14px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  min-width:0;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions button{
+  padding:6px 8px;
+  font-size:10.5px;
+  line-height:1.2;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions button.primary{grid-column:1/-1}
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions.current-actions button.secondary-wide,
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions.current-actions button.danger,
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions.case-actions button.fax-wide{
+  grid-column:1/-1;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-actions button.danger{
+  color:#9d302b;
+  background:#fff7f6;
+  border-color:#dfb5b1;
+}
+@media(max-width:1100px){
+  #modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #modal:has(.addressbook-toolbar-v154) .ab-filter-reset-v154{grid-column:span 2}
+}
+@media(max-width:900px){
+  #modal:has(.addressbook-toolbar-v154) .modal-box{
+    width:calc(100vw - 16px)!important;
+    height:calc(100dvh - 16px);
+  }
+  #modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154{grid-template-columns:1fr 1fr}
+  #modal:has(.addressbook-toolbar-v154) .ab-filter-reset-v154{grid-column:1/-1}
+  #modal:has(.addressbook-toolbar-v154) .addressbook-card-summary{grid-template-columns:auto minmax(0,1fr) auto}
+  #modal:has(.addressbook-toolbar-v154) .addressbook-summary-preview{grid-column:2/-1}
+  #modal:has(.addressbook-toolbar-v154) .addressbook-card-body{grid-template-columns:1fr}
+}
+
+/* Zwischenunterschrifts-FELDER im gleichen Gewand wie die Unterschrift am Dokumentende (Nutzerfund
+   „komische Signaturfelder"): dieselben Bausteine .signature-img/.signature-line/.signature-blank-space
+   statt des früheren Eigenbaus mit Kasten und Erklärsatz. Der Wähler (.sig-pick-row) ist no-print. */
+.sig-field-v161{grid-column:1/-1}
+.sig-field-slot-v161{max-width:340px;min-height:74px;display:flex;flex-direction:column;justify-content:flex-end}
+.sig-field-slot-v161 .signature-img{max-height:58px}
+.sig-field-slot-v161 .signature-blank-space{height:52px}
+.sig-field-slot-v161.external-inactive{opacity:.45}
+.sig-ext-toggle-v161{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:#294f69;cursor:pointer}
+.sig-ext-toggle-v161 input{width:16px!important;height:16px!important;min-height:0!important;accent-color:#1f5c87}
+@media(max-width:850px){
+  .addressbook-toolbar-v154{grid-template-columns:1fr 1fr}
+  .addressbook-toolbar-v154 .span-2{grid-column:1/-1}
+}
+@media(max-width:560px){.addressbook-toolbar-v154{grid-template-columns:1fr}.addressbook-toolbar-v154 .span-2{grid-column:auto}}
+@media print{
+  .sig-field-v161 .sig-pick-row{display:none!important}
+  .sig-field-slot-v161{width:82mm;min-height:22mm;margin:8mm 0 5mm}
+  /* Abgeschaltetes Fremd-Feld erscheint in der Ausgabe gar nicht (wie zuvor). */
+  .sig-field-slot-v161.external-inactive{display:none!important}
+}

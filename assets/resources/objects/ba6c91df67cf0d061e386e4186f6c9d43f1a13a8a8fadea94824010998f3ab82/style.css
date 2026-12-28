@@ -1,0 +1,7 @@
+
+/* v1.29 – Startseite und Arbeitsbereich sind strikt gegenseitig exklusiv.
+   Diese Regeln überstimmen die spezifischen Startseiten-Geometrie-Regeln aus v1.28. */
+#startPage.hidden,
+#startPage[hidden],
+#workspace.hidden,
+#workspace[hidden]{display:none!important;}

@@ -1,0 +1,51 @@
+
+/* Im no-case-Zustand (keine Stammdaten geladen) wurde die gesamte linke Sidebar bisher komplett
+   ausgeblendet (siehe .start-layout.no-case .start-sidebar{display:none}, Zeile ~201). Dadurch
+   verschwand auch das Nutzer-Menü (Logout/Passwort ändern/Admin), das seit Phase 5 Teil der
+   Sidebar ist - es gab dann KEINE Möglichkeit mehr, sich abzumelden, solange kein Fall geladen ist
+   (z. B. direkt nach "Alle Inhalte löschen" oder frisch nach dem Login im Lokal-Modus).
+   Fix: eine schlanke, eigenständige (position:fixed) Sidebar-Leiste NUR für diesen Zustand, die
+   ausschließlich das Nutzer-Menü zeigt - bewusst additiv statt Rücknahme der bestehenden
+   .no-case-Breiten-/Display-Regeln (v127/v128/v129/v163), um deren bereits mehrfach nachgebesserte
+   Geometrie für den regulären Willkommensbildschirm nicht erneut anzufassen. Hoehere Spezifitaet
+   durch die zusaetzliche ID #startSidebar stellt sicher, dass diese Regel die aeltere
+   "display:none!important"-Regel zuverlaessig ueberstimmt, unabhaengig von der Regel-Reihenfolge. */
+#startPage.start-layout.no-case #startSidebar{
+  display:flex!important;
+  position:fixed!important;
+  left:0;top:0;
+  width:296px;
+  height:100vh;
+  z-index:10;
+  overflow:hidden;
+  box-shadow:2px 0 16px #0004;
+}
+#startPage.start-layout.no-case #startSidebar>.brand,
+#startPage.start-layout.no-case #startSidebar .case-mini,
+#startPage.start-layout.no-case #startSidebar #startNav{display:none!important}
+#startPage.start-layout.no-case #startSidebar .sidebar-bottom{
+  position:absolute;left:0;right:0;bottom:0;
+}
+/* Runde 7, echter gefundener Bug: diese Regel wurde urspruenglich NUR fuer den Lokal-Modus
+   gedacht (siehe Kommentar oben: "frisch nach dem Login im Lokal-Modus") - dort bedeutet
+   "kein Fall geladen" wirklich "noch nichts zu tun". Im Online-Modus ist "kein Fall geoeffnet"
+   dagegen der GANZ NORMALE Zustand direkt nach jedem Login (Faelle werden erst ueber
+   Falladministration geoeffnet) - die Regel hat dort faelschlich auch Fallverwaltung/Kalender/
+   Aufgaben/Sicherung/Büroorganisation/Einstellungen mitversteckt und damit den einzigen Weg zur
+   Falladministration blockiert (echte Sackgasse: "nach dem Login funktioniert nichts mehr").
+   html:not(.app-mode-online) schliesst den Online-Modus aus (Klasse wird bei jedem appLoginReady
+   gesetzt, siehe app-mode-class-script). */
+html:not(.app-mode-online) #startPage.start-layout.no-case #startSidebar .sidebar-bottom>*:not([data-user-menu]):not([data-ein-datei-einstieg]){display:none!important}
+/* Ausnahme (30.08.2026): Im Datei-Betrieb ohne Konto gibt es KEIN Nutzer-Menü - ohne diese
+   Ausnahme wäre die Startseiten-Leiste dort komplett leer und das Einstellungsmenü (seit dem
+   Standard-Umbau der einzige Weg u. a. zur eigenen Unterschrift) unerreichbar. */
+/* Flash-Fix (Nutzerfund 2026-07-18): Im Online-Modus blitzte beim Start kurz die Lokal-Startseite
+   („1. Dateien einlesen" + Wiederherstellungs-Hinweis) auf, weil der Online-Umbau sie erst spät,
+   nach dem asynchronen Fall-Laden, per JS ausblendet. Die html-Klasse app-mode-online wird dagegen
+   SYNCHRON beim appLoginReady-Dispatch gesetzt (app-mode-class-script) – also noch vor dem ersten
+   Paint. Diese Regel versteckt die Lokal-Karte damit sofort; der JS-Pfad bleibt als Zweitweg. */
+html.app-mode-online #startPage .step-grid{display:none!important}
+@media(max-width:900px){
+  #startPage.start-layout.no-case #startSidebar{display:none!important}
+  #startPage.start-layout.no-case>.start-shell{padding-left:18px!important}
+}

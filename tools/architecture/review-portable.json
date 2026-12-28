@@ -1,0 +1,90 @@
+{
+  "units": [
+    {
+      "id": 328,
+      "purpose": "Portabler Dateistart, verschl\u00fcsselte R\u00fcckdatei und sichere lokale \u00dcbernahme",
+      "files": [
+        "apps/offline/return-file.tsx",
+        "apps/portable/index.html",
+        "apps/portable/style.css",
+        "apps/portable/main.ts",
+        "packages/offline/portable.ts",
+        "tools/build/portable.ts",
+        "packages/offline/store.ts",
+        "tests/startup.browser.ts"
+      ]
+    },
+    {
+      "id": 329,
+      "purpose": "Dateistart-, R\u00fcck\u00fcbernahme-, Frist- und Speicherschutzpr\u00fcfungen",
+      "files": [
+        "tests/ap26-portable.test.ts",
+        "tests/ap26-portable.browser.ts"
+      ]
+    },
+    {
+      "id": 330,
+      "purpose": "Explizite einzelne Portableinstellungen mit getrenntem Download und validierter \u00dcbernahme",
+      "files": [
+        "packages/contracts/portable-settings.ts",
+        "packages/application/settings-export.ts",
+        "apps/web/routes/portable-program.ts",
+        "apps/portable/settings.ts",
+        "tests/ap26-settings.test.ts",
+        "tests/ap26-settings.browser.ts"
+      ]
+    },
+    {
+      "id": 331,
+      "purpose": "Getrennte, gehashte lokale PDF-Erweiterung mit Schrift und expliziter interner Notiz",
+      "files": [
+        "apps/portable/pdf-runtime.ts",
+        "apps/portable/pdf.ts",
+        "tools/build/portable-pdf.ts"
+      ]
+    },
+    {
+      "id": 332,
+      "purpose": "Lokale PDF-Nachweise mit unabh\u00e4ngigem PDF.js-Leser und Dateistart",
+      "files": [
+        "tests/helpers/portable-pdf-reader.ts",
+        "tests/ap26-portable-pdf.test.ts",
+        "tests/ap26-portable-pdf.browser.ts"
+      ]
+    },
+    {
+      "id": 333,
+      "purpose": "Portable review assignments",
+      "files": [
+        "tools/architecture/review-portable.json"
+      ]
+    },
+    {
+      "id": 421,
+      "purpose": "Formularentwürfe aus Gesundheitsnotiz, Dokumentation, Fachbereichen und Fallverwaltung mit Versionsprüfung",
+      "files": [
+        "packages/offline/portable-form.ts",
+        "apps/portable/forms.ts",
+        "apps/portable/preflight.ts",
+        "apps/portable/form-pdf.ts",
+        "apps/portable/transcript.ts"
+      ]
+    },
+    {
+      "id": 422,
+      "purpose": "Dateistart mit Versionsvergleich, neuer Entwurfsfassung, lokaler Audioquelle, Transkript und Rückübernahme",
+      "files": [
+        "tests/ap26-portable-forms.test.ts",
+        "tests/ap26-portable-forms.browser.ts"
+      ]
+    },
+    {
+      "id": 423,
+      "purpose": "Lokale Mitnahme mehrerer einzeln verschlüsselter Arbeitsdateien mit authentifiziertem Inhaltsverzeichnis",
+      "files": [
+        "apps/portable/transport.ts",
+        "apps/portable/transport-panel.ts"
+      ]
+    }
+  ]
+}

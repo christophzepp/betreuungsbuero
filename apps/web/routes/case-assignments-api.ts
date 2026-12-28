@@ -1,0 +1,7 @@
+import type {LoaderFunctionArgs,ActionFunctionArgs} from 'react-router';
+import {appContext,casesContext,publicFailure,readBody,verifyWrite} from '@betreuungsbuero/http-context';
+import {invalid} from '@betreuungsbuero/contracts/cases';
+import {formRevision} from '@betreuungsbuero/contracts/values';
+import {parseJson} from '@betreuungsbuero/contracts/json';
+export async function loader({request,params,context}:LoaderFunctionArgs){const ctx=appContext(context);try{const q=new URL(request.url).searchParams;if([...q.keys()].some(k=>k!=='q'||q.getAll(k).length!==1))throw invalid();return Response.json(await casesContext(ctx).assignments(ctx.actor,params.caseId!,q.get('q')??''));}catch(e){const f=publicFailure(e,ctx);return Response.json(f.body,{status:f.status});}}
+export async function action({request,params,context}:ActionFunctionArgs){const ctx=appContext(context);try{verifyWrite(request,ctx,request.headers.get('x-csrf-token'));if(request.method!=='PATCH'||request.headers.get('content-type')?.split(';')[0]!=='application/json')throw invalid();const match=request.headers.get('if-match');if(!match||!/^"[1-9][0-9]*"$/.test(match))throw invalid();return Response.json(await casesContext(ctx).assign(ctx.actor,{caseId:params.caseId,mutationId:request.headers.get('idempotency-key'),expectedRevision:formRevision(match.slice(1,-1)),value:parseJson(await readBody(request,4096))}));}catch(e){const f=publicFailure(e,ctx);return Response.json(f.body,{status:f.status});}}

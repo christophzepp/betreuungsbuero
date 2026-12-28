@@ -1,0 +1,8 @@
+import {Fault} from '@betreuungsbuero/contracts';import {identityInvalid} from '@betreuungsbuero/contracts/identity';import type {IdentityFieldHistory} from '@betreuungsbuero/contracts/identity-history';
+export type IdentityHistoryReader={fieldHistory?(actor:string,target:string,before?:number):Promise<IdentityFieldHistory[]>};
+export async function identityWorkbookHistory(repo:IdentityHistoryReader,actor:string,targets:string[],revision:number){
+ if(!repo.fieldHistory)throw new Fault(503,'SECRET_UNAVAILABLE','Der Verwaltungsverlauf ist nicht eingerichtet.');let bytes=0,count=0;const selected:Record<string,IdentityFieldHistory[]>={};
+ for(const target of targets){const rows:IdentityFieldHistory[]=[];let before=0;for(;;){const page=await repo.fieldHistory(actor,target,before);if(!Array.isArray(page)||page.length>50)throw identityInvalid('Der Verwaltungsverlauf ist unvollständig.');if(!page.length)break;for(const e of page){if(!Number.isSafeInteger(e.revision)||e.revision<1||e.revision>revision||before&&e.revision>=before||['actor','action','target','at'].some(k=>typeof e[k as keyof typeof e]!=='string')||!Number.isSafeInteger(e.omittedUnknownFields)||e.omittedUnknownFields<0||!e.fields||typeof e.fields!=='object'||Array.isArray(e.fields))throw identityInvalid('Der Verwaltungsverlauf ist verändert oder uneindeutig.');if(++count>10000||(bytes+=Buffer.byteLength(JSON.stringify(e)))>4194304)throw identityInvalid('Der ausgewählte Verwaltungsverlauf überschreitet 10.000 Ereignisse oder 4 MiB. Es wird keine unvollständige Mappe ausgegeben.');rows.push(e);before=e.revision;}}
+  Object.defineProperty(selected,target,{value:rows,enumerable:true,writable:true,configurable:true});
+ }return selected;
+}

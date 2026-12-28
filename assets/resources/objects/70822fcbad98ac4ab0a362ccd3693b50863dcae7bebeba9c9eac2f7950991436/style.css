@@ -1,0 +1,396 @@
+
+/* Dunkelmodus fuer das einheitliche Einstellungsmenue. Die eingebetteten Fachmodule stammen
+   teilweise noch aus eigenen Dialogen und bringen dort feste helle Flaechen und Textfarben mit.
+   Der alte Admin-Dunkelmodus greift hier absichtlich nicht, weil die neue Huelle .set-app statt
+   .admin-shell verwendet. Diese Regeln bleiben deshalb auf genau diesen Wirt beschraenkt. */
+html[data-theme="dark"] #modal:has(.set-app){
+  --set-dm-bg:#17242e;
+  --set-dm-nav:#101c25;
+  --set-dm-panel:#1b2a35;
+  --set-dm-panel-2:#12202a;
+  --set-dm-head:#243846;
+  --set-dm-line:#425768;
+  --set-dm-text:#ecf3f8;
+  --set-dm-muted:#b2c3d0;
+  --set-dm-accent:#69b4e4;
+}
+html[data-theme="dark"] #modal:has(.set-app) :is(.modal-box,#modalBody,.set-app,.set-inhalt){
+  background:var(--set-dm-bg)!important;
+  color:var(--set-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-app{border-color:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-nav{
+  background:var(--set-dm-nav)!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-nav-btn{color:#d4e0e8!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-nav-btn:hover{background:#1d3241!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-nav-btn.aktiv{
+  background:#24445a!important;
+  color:#72bce9!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) :is(.set-nav-gruppe,.set-nav-nuronline,.set-ext){color:#9fb1bf!important}
+html[data-theme="dark"] #modal:has(.set-app) :is(.set-kopf h3,.set-name,#einAusgangskontoWirt.card .set-name){color:var(--set-dm-accent)!important}
+
+/* Gemeinsame Karten, Listen und Modul-Flaechen. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  .card,.section,.section-body,.review-block,.review-card,.ms-card,.form-card,.panel,.box,
+  .accordion,.details-panel,.settings-card,.settings-section,.admin-card,.admin-section,
+  .admin-box,.data-card,.user-card,.user-row,.signature-card,.mcp-card,.local-mode-card,
+  .data-admin-view,.da-section,.prompt-note,.hint,.notice,.info-box,.callout,details,
+  .set-optliste,.set-zusatzschalter,.fntpl-panel,.fntpl-bausteine,
+  .ai-profile-card,.ai-config-grid,.ai-capability-note,
+  .sig-admin-list,.sig-admin-item,.sig-admin-meta,
+  .sreg-left,.sreg-search,.sreg-list,.sreg-field,.sreg-panel,.sreg-head,.sreg-note,
+  .sreg-text-actions,.sreg-group,.sreg-items,.sreg-item,.sreg-chip,.sreg-find,
+  .mx-card,.mx-panel,.mx-row,.mx-hint,.mx-empty,.mx-accrow,.mx-card-foot,.mx-tag,
+  .ds-karte,.ds-tom,.ds-fristfeld,.ds-leer,.ds-wegzeile
+){
+  background:var(--set-dm-panel)!important;
+  color:var(--set-dm-text)!important;
+  border-color:var(--set-dm-line)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  .section-header,.panel-header,.accordion-header,details>summary,.data-table th,table th,
+  .free-rich-toolbar,.sreg-group-head,.mx-card-head
+){
+  background:var(--set-dm-head)!important;
+  color:#e4eef5!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  table,thead,tbody,tfoot,tr,td,.data-table,.data-table tr,.data-table td
+){
+  background:var(--set-dm-panel-2)!important;
+  color:var(--set-dm-text)!important;
+  border-color:var(--set-dm-line)!important;
+}
+
+/* Formulare und Typografie: feste Hellmoduswerte werden auf lesbare Dunkelmodus-Tokens gehoben. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,textarea,[contenteditable="true"]
+){
+  background:#0f1b24!important;
+  color:var(--set-dm-text)!important;
+  border-color:#4b6070!important;
+  color-scheme:dark;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(input,textarea,select)::placeholder{color:#8ca0af!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(input[type="checkbox"],input[type="radio"]){accent-color:#4b9bd0;color-scheme:dark}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  label,p,small,.muted,.help,.subtle,.set-hilfe,.set-nurvorgabe,.set-beispiel,.feld-hilfe,
+  .admin-head-sub,.cf-hinweis,.cf-zaehler
+){color:var(--set-dm-muted)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(h1,h2,h3,h4,h5,strong,b){color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.set-kopf h3,.sreg-head h4){color:var(--set-dm-accent)!important}
+html[data-theme="dark"] #modal:has(.set-app) #modalBody .set-inhalt .set-rolle-fuss .set-rolle-loeschen{
+  background:transparent!important;border-color:transparent!important;color:var(--set-dm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) #modalBody .set-inhalt .set-rolle-fuss .set-rolle-loeschen:hover{
+  border-color:var(--set-dm-line)!important;color:var(--set-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(code,pre){
+  background:#0f1b24!important;color:#dbeaf3!important;border-color:#4b6070!important
+}
+
+/* Mehrere Renderer erzeugen Karten direkt per style-Attribut. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background:#fff"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background: #fff"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background:white"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background: white"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background:#f"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background: #f"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background:#e"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="background: #e"]{
+  background:var(--set-dm-panel)!important;
+  color:var(--set-dm-text)!important;
+  border-color:var(--set-dm-line)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#1"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #1"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#2"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #2"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#3"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #3"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#4"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #4"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#5"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #5"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#6"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #6"]{color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#7"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #7"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#8"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #8"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color:#9"],
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt [style*="color: #9"]{color:var(--set-dm-muted)!important}
+
+/* Knoepfe, Segmente und Statuschips. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  .btn.light,.btn.secondary,button.secondary,.bk2-btn:not(.primary):not(.danger):not(.warn),
+  .sreg-mini,.sreg-toggle
+){background:#223747!important;color:var(--set-dm-text)!important;border-color:#496479!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.danger,.btn.danger,button.danger){
+  background:#963d38!important;color:#fff!important;border-color:#b15b56!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.adm-seg,.adm-colact,.ds-seg){
+  background:var(--set-dm-panel)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.adm-seg button,.adm-colact button,.ds-seg button){
+  background:transparent!important;color:var(--set-dm-text)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.adm-seg button.active,.adm-colact button.active,.ds-seg button.active){
+  background:#3f8fc4!important;color:#fff!important
+}
+
+/* Personen und Unterschriften. Das Vorschaubild bleibt absichtlich papierhell, damit dunkle
+   Tinte und transparente PNGs sichtbar bleiben. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .sig-admin-item img{
+  background:#f8fbfd!important;border-color:#d7e1e8!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .sig-admin-badge{
+  background:#244c67!important;color:#b9e1f7!important;border-color:#477089!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .sig-admin-badge.priv{
+  background:#2b3b47!important;color:#c7d4dd!important
+}
+
+/* Formularkatalog. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-chips button{
+  background:#223747!important;color:#dbeaf3!important;border-color:#496479!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-chips button.an{
+  background:#3f8fc4!important;color:#fff!important;border-color:#3f8fc4!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt tr.cf-eigen{background:#18352c!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-kuerzel{
+  background:#24445a!important;color:#82c7ef!important;border-color:#54768b!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-tag.eigen{
+  background:#183d31!important;color:#9fe0bb!important;border-color:#2f6b4d!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-tag.mit{
+  background:#2a3c49!important;color:#c6d5df!important;border-color:#506574!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-tag.aus{
+  background:#452626!important;color:#f3b7b2!important;border-color:#8a4a45!important
+}
+
+/* Formular-Baukasten: drei klar getrennte dunkle Arbeitsbereiche statt heller Seitenwaende.
+   Die mittlere Vorschau bleibt als Dokumentflaeche erkennbar, blendet aber nicht mehr. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-spalte{
+  background:var(--set-dm-panel)!important;
+  color:var(--set-dm-text)!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-vorschau{
+  background:#0e1820!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-vorschau .paper{
+  background:#192833!important;
+  color:var(--set-dm-text)!important;
+  border-color:#3f5667!important;
+  box-shadow:0 8px 24px rgba(2,8,12,.42)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.cf-leerfeld,.cf-leerhinweis){
+  background:#13232d!important;
+  color:var(--set-dm-muted)!important;
+  border-color:#526b7d!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-leerhinweis .cf-leersymbol{color:#7893a5!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-abschnitt{
+  background:var(--set-dm-panel-2)!important;
+  color:var(--set-dm-text)!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-abschnitt>header{
+  background:#3f8fc4!important;
+  border-color:#3f8fc4!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) #modalBody .set-inhalt .cf-abschnitt>header input{
+  background:transparent!important;
+  color:#fff!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-abschnitt>header button{color:#d8effc!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-feld{border-color:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-feld:hover{background:var(--set-dm-head)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-feld.gewaehlt{
+  background:#24445a!important;box-shadow:inset 3px 0 0 #69b4e4!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-feld .typ{
+  background:#2a3d4a!important;color:#c3d4df!important;border:1px solid #4b6070!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.cf-spalte>h4,.cf-eigenschaften h4){
+  background:var(--set-dm-panel)!important;
+  color:var(--set-dm-accent)!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-palette button{
+  background:#162630!important;
+  color:#cae1ef!important;
+  border-color:#66859a!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-palette button:hover{
+  background:#24445a!important;color:#fff!important;border-color:#69b4e4!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-vorschaufeld:hover{
+  box-shadow:0 0 0 2px #55768b!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-vorschaufeld.gewaehlt,
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-vorschaufeld.cf-ziehen{
+  background:#203747!important;box-shadow:0 0 0 2px #69b4e4!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-schalter{
+  background:#152630!important;
+  color:var(--set-dm-text)!important;
+  border-color:var(--set-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-schalter strong{color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-schalter small{color:var(--set-dm-muted)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-minitabelle th{
+  background:var(--set-dm-head)!important;color:#dbeaf3!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .cf-minitabelle td{
+  background:var(--set-dm-panel-2)!important;color:var(--set-dm-text)!important;border-color:var(--set-dm-line)!important
+}
+
+/* Vorschlagslisten: beide Spalten, Klappgruppen und Eintraege verwenden dieselbe Tiefenstaffelung. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.sreg-field:hover,.sreg-field.active,.sreg-group-head){
+  background:var(--set-dm-head)!important;color:var(--set-dm-text)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.sreg-field small,.sreg-note,.sreg-chip,.sreg-find){
+  color:var(--set-dm-muted)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.sreg-group-head input,.sreg-item input){
+  background:#0f1b24!important;color:var(--set-dm-text)!important;border-color:#4b6070!important
+}
+
+/* Mail-Signatureditoren: nicht nur das Schreibfeld, sondern auch die Werkzeugleiste. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .mx-sigwrap{
+  background:var(--set-dm-panel)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .mx-sigbar{
+  background:var(--set-dm-head)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .mx-sigedit{
+  background:#12202a!important;color:var(--set-dm-text)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .mx-sigedit:empty::before{color:#8ca0af!important}
+
+/* Hinweise behalten ihre Bedeutung, ohne als helle Fremdkoerper zu leuchten. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.set-warnung,.hint,.notice,.info-box,.callout,.ai-capability-note){
+  background:#203545!important;color:#c7d9e7!important;border-color:#3c617b!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  .ai-security-warning,.set-warnklappe,.ds-warnbanner,[style*="color:#8a4d20"]
+){background:#3b321d!important;color:#f4df9c!important;border-color:#927a3d!important}
+
+/* Datenschutz: die vier Registerkarten und ihre Hilfstexte besitzen viele eigene Hellwerte. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.ds-erklaerung,.ds-vorschlag,.ds-ausgabe){
+  background:#203545!important;color:#c7d9e7!important;border-color:#3c617b!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-kopf{background:transparent!important;color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-kopf:hover,
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-karte.offen>.ds-kopf{
+  background:var(--set-dm-head)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.ds-titel,.ds-tomkopf strong,.ds-termin){color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(
+  .ds-mini,.ds-nebentext,.ds-frage,.ds-pfeil,.ds-gruppe>h4,.ds-wegzeile,.ds-ausgabetitel
+){color:var(--set-dm-muted)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-mini.herkunft{color:#8fd0a8!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-mini.offen{color:#f0c98a!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-feld>label{color:#dcecf7!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-feld.achtung textarea{
+  border-color:#c8902f!important;background:#241d10!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.ds-marke,.ds-tomstatus,.ds-zahl){
+  background:#263e4e!important;color:#b8def3!important;border-color:#537084!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-marke.achtung{
+  background:#3b321d!important;color:#f4df9c!important;border-color:#927a3d!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-zahl.rot{
+  background:#452626!important;color:#f3b7b2!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.ds-alarm,.ds-rot){
+  background:#3a2020!important;color:#f3b7b2!important;border-color:#8a4a45!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-rot{background:transparent!important;border:0!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-frist.ok{
+  background:#183d31!important;color:#9fe0bb!important;border-color:#2f6b4d!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-frist.warn{
+  background:#3b321d!important;color:#f4df9c!important;border-color:#927a3d!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-frist.spaet{
+  background:#452626!important;color:#f3b7b2!important;border-color:#8a4a45!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-frist.neutral{
+  background:#263e4e!important;color:#b8def3!important;border-color:#537084!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-karte.warnend{
+  border-color:#927a3d!important;box-shadow:inset 3px 0 #c8902f!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-kartenfuss{border-color:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .ds-kopfleiste .ds-ausgabe{background:none!important}
+
+/* Der KI-Aktionsbalken ist sticky und hatte deshalb noch einen fest weissen Hintergrund. */
+html[data-theme="dark"] #modal:has(.set-app) .ai-config-actions{
+  background:var(--set-dm-bg)!important;border-color:var(--set-dm-line)!important;
+  box-shadow:0 -10px 18px rgba(7,15,21,.28)
+}
+html[data-theme="dark"] #modal:has(.set-app) .modal-footer{
+  background:var(--set-dm-bg)!important;border-color:var(--set-dm-line)!important
+}
+/* Briefkopf-Editor (P2, 06.09.2026): Bedienflächen auf die Menü-Töne; die Seite (.bk-sheet)
+   bleibt bewusst Papier - weiß mit dunkler Tinte wie das PDF (Muster: Unterschriftenvorschau).
+   Die Inline-Farben der Seite laufen über --zf/--zb, deshalb greifen die
+   [style*="color:#…"]-Regeln oben dort nicht; <b>/<i>/<u> in den Zeilen erben die Zeilenfarbe. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-editor{
+  --bk-soft2:#12202d;--bk-hover:#1a2c3c;--bk-btn:#2f6e9f;--bk-sheet-shadow:rgba(0,0,0,.6);
+  border-color:var(--set-dm-line)!important;color:var(--set-dm-text)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.bk-tools,.bk-zeile,.bk-vorgabe){
+  background:var(--set-dm-panel-2)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.bk-rail,.bk-props){
+  background:var(--set-dm-panel)!important;border-color:var(--set-dm-line)!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-stage{background:var(--set-dm-bg)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.bk-btn,.bk-seg,.bk-fmt .bk-ib,.bk-stufe .num,.bk-chip,.bk-status-pill,.bk-fix){
+  background:#223747!important;color:var(--set-dm-text)!important;border-color:#496479!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.bk-btn.primary,.bk-seg button.on,.bk-fmt .bk-ib.on){
+  background:#3f8fc4!important;color:#fff!important;border-color:#3f8fc4!important
+}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-seg button{color:var(--set-dm-text)!important;border-color:#496479!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-seg button.on{color:#fff!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-chips .bk-chip{color:#8dbbe2!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-link{color:#8dbbe2!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-bs{color:#d4e0e8!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-bs:hover{background:#1d3241!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-bs.on{background:#24445a!important;color:#72bce9!important;border-color:#3f8fc4!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.bk-pp-sec,.bk-pp-kopf,.bk-pp-foot,.bk-pp-eigen-oben,.bk-fmt .sep){border-color:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-fmt .sep{background:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt :is(.bk-pp-kopf h4,.bk-zeile-kopf b){color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt label.bk-check{color:var(--set-dm-text)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-farbe button{border-color:var(--set-dm-panel)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-status-pill i{background:var(--ok)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-status-pill.geaendert i{background:var(--warn)!important}
+/* Die Seite bleibt Papier. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-sheet{background:#fff!important;color:#1f2933!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-sheet :is(b,strong,i,u,small,p,label,h4,code){color:inherit!important;background:transparent!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-sheet .bk-tok{background:rgba(47,110,159,.10)!important}
+/* Meine Anpassung (P4): Kasten auf Menü-Töne, die Kopf-Vorschau bleibt Papier. */
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-eigen{background:var(--set-dm-panel-2)!important;border-color:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-eigen .bk-fld input[type=text]{background:#223747!important;color:var(--set-dm-text)!important;border-color:#496479!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-eigen-vorschau{background:#fff!important;color:#1f2933!important;border-color:var(--set-dm-line)!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-eigen-vorschau :is(b,i,u){color:inherit!important;background:transparent!important}
+html[data-theme="dark"] #modal:has(.set-app) .set-inhalt .bk-eigen-vorschau .bk-tok{background:rgba(47,110,159,.10)!important}

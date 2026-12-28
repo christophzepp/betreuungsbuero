@@ -1,0 +1,10 @@
+
+#modalBody[data-accounting-unified="1"] .accu-filterbar{cursor:pointer;user-select:none}
+#modalBody[data-accounting-unified="1"] .accu-filterbar:hover{background:#f4f8fb}
+#modalBody[data-accounting-unified="1"] .accu-filter-panel{display:none;margin-top:7px;padding:10px;border:1px solid #cbd8e0;border-radius:8px;background:#f7fafc;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#modalBody[data-accounting-unified="1"] .accu-filter-panel.open{display:grid}
+#modalBody[data-accounting-unified="1"] .accu-filter-panel label{display:grid;gap:3px;font-size:10px;font-weight:700;color:#52697a}
+#modalBody[data-accounting-unified="1"] .accu-filter-panel input,#modalBody[data-accounting-unified="1"] .accu-filter-panel select{width:100%;height:34px;border:1px solid #afc2cf;border-radius:7px;background:#fff;padding:0 8px}
+#modalBody[data-accounting-unified="1"] .accu-filter-panel .actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+#modalBody[data-accounting-unified="1"] .accu-filter-panel button{border:1px solid #b7cbd9;border-radius:7px;background:#fff;color:#24577a;padding:7px 10px;font-size:11px;font-weight:700}
+@media(max-width:760px){#modalBody[data-accounting-unified="1"] .accu-filter-panel{grid-template-columns:1fr}}

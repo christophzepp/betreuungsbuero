@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {testTitles} from '../../tools/architecture/test-titles.ts';import {literalTestTitles} from '../../tools/architecture/evidence-links.ts';
+test('AP00 test references parse complete literal titles and source lines without inventing comment or generated-prefix tests',()=>{
+ const code=["// test('comment',()=>{});",'const text = "test(\'inside string\',()=>{});";',"test('prefix ' + kind + ' suffix',()=>{});",'test(`generated ${kind}`,()=>{});',"test('actual \\'quoted\\' title',()=>{});",'it(`plain template`,()=>{});',"object.test('member',()=>{});","const fn=(value:string)=><span>{value}</span>;","test(\n 'multiline call', {timeout:100}, async()=>{});"].join('\n');
+ assert.deepEqual(testTitles(code),[{title:"actual 'quoted' title",line:5},{title:'plain template',line:6},{title:'multiline call',line:9}]);assert.deepEqual(literalTestTitles(code),testTitles(code).map(t=>t.title));assert.throws(()=>testTitles("test('unterminated"));
+});

@@ -1,0 +1,5 @@
+
+.mx-nav-solo{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:6px;color:inherit;opacity:.72;flex:0 0 auto;transition:opacity .12s,background .12s}
+.mx-nav-solo:hover{opacity:1;background:rgba(127,150,175,.22)}
+.mx-nav-solo svg{width:15px;height:15px}
+#nav button .mx-nav-solo,#startNav button .mx-nav-solo{margin-left:auto}

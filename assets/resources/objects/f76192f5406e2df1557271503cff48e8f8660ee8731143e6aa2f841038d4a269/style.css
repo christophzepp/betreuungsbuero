@@ -1,0 +1,207 @@
+
+/* Nachgelagerter Dark-Mode-Fix fuer das Admin-Panel: viele Admin-Tabs rendern spaeter
+   Modul-Komponenten mit eigenen Klassen oder hellen Inline-Hintergruenden. Bewusst nur im
+   dunklen Theme und nur im Admin-Modal gescoped, damit der normale helle Modus unveraendert bleibt. */
+html[data-theme="dark"] #modal:has(.admin-shell){
+  --admin-dm-bg:#17242e;
+  --admin-dm-panel:#1b2a35;
+  --admin-dm-panel-2:#12202a;
+  --admin-dm-head:#243846;
+  --admin-dm-line:#425768;
+  --admin-dm-text:#ecf3f8;
+  --admin-dm-muted:#b2c3d0;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .modal-box,
+html[data-theme="dark"] #modal:has(.admin-shell) #modalBody,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-shell,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content{
+  background:var(--admin-dm-bg)!important;
+  color:var(--admin-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  .card,.paper,.section,.section-body,.review-block,.review-card,.ms-card,.form-card,.panel,.box,
+  .accordion,.details-panel,.settings-card,.settings-section,.admin-card,.admin-section,.admin-box,
+  .data-card,.user-card,.user-row,.signature-card,.mcp-card,.local-mode-card,.data-admin-view,
+  .da-section,.prompt-note,.prompt-category,.prompt-section,.prompt-group,.prompt-row,.prompt-entry,
+  .prompt-list,.prompt-item,.template-list,.template-item,.hint,.notice,.info-box,.callout,details,
+  .bk2-panel,.bk2-card,.bk2-hint,.bk2-empty,.bk2-scroll,.bk2-settings-grid,
+  .mx-card,.mx-panel,.mx-row,.mx-hint,.mx-empty,
+  .free-rich-editor,.free-rich-toolbar,.free-rich-content,
+  .acc-account-card,.acc-subsection,.acc-table-wrap,.acc-upload-zone,.acc-source-row,.acc-empty,
+  .acc-warning,.acc-filterbar,.acc-invoice-card,.acc-invoice-bulk,.acc-match-card,.acc-installments,
+  .acc-balance-card,.acc-issue-group,.acc-ai-summary,.acc-ai-last,.acc-ai-finding,.acc-ai-question,
+  .acc-ai-examples,.acc-export-note,.official-template-status,.official-status-item,
+  .official-table-wrap,.archive-item,.ai-profile-card,.kg-package-box,.kg-package-item,
+  .doku-entry-v161,.doku-entry-card-v163,.doku-entry-doc-row-v167,.doku-photo-compact-v166,
+  .doku-photo-item-v166,.doku-doc-icon-v167,.doku-suggestion-box-v161
+){
+  background:var(--admin-dm-panel)!important;
+  color:var(--admin-dm-text)!important;
+  border-color:var(--admin-dm-line)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  .section-header,.panel-header,.accordion-header,.prompt-header,.prompt-category>summary,
+  .prompt-section>summary,details>summary,.data-table th,table th,.bk2-tab th,.bk2-panel-t,
+  .acc-account-card>header,.acc-account-card>footer,.acc-subsection>summary,.acc-table th,
+  .free-rich-toolbar
+){
+  background:var(--admin-dm-head)!important;
+  color:#e4eef5!important;
+  border-color:var(--admin-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  table,thead,tbody,tfoot,tr,td,.data-table,.data-table tr,.data-table td,
+  .bk2-tab,.bk2-tab tr,.bk2-tab td,.acc-table,.acc-table tr,.acc-table td
+){
+  background:var(--admin-dm-panel-2)!important;
+  color:var(--admin-dm-text)!important;
+  border-color:var(--admin-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,textarea,[contenteditable="true"]
+){
+  background:#0f1b24!important;
+  color:var(--admin-dm-text)!important;
+  border-color:#4b6070!important;
+  color-scheme:dark;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(input,textarea,select)::placeholder{color:#7f94a3!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(input[type="checkbox"],input[type="radio"]){accent-color:#4b9bd0;color-scheme:dark}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(label,p,small,.muted,.help,.subtle,.admin-head-sub,.bk2-zweck){
+  color:var(--admin-dm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(h1,h2,h3,h4,h5,strong,b,.bk2-panel-t){
+  color:var(--admin-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.admin-content-head h3,.admin-content-head h4){color:#5fb0e3!important}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.btn.light,.btn.secondary,button.secondary,.bk2-btn:not(.primary):not(.danger):not(.warn)){
+  background:#223747!important;
+  color:var(--admin-dm-text)!important;
+  border-color:#496479!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.bk2-btn.primary,.btn.primary){
+  background:#3f8fc4!important;
+  color:#fff!important;
+  border-color:#3f8fc4!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.danger,.btn.danger,.bk2-btn.warn,button.danger){
+  background:#963d38!important;
+  color:#fff!important;
+  border-color:#b15b56!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.adm-seg,.adm-colact){
+  background:#1b2a35!important;
+  border-color:var(--admin-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.adm-seg button,.adm-colact button){
+  background:transparent!important;
+  color:var(--admin-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.adm-seg button.active,.adm-colact button.active){
+  background:#3f8fc4!important;
+  color:#fff!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:#fff"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background: #fff"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:white"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background: white"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:#f"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background: #f"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background:#e"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="background: #e"]{
+  background:var(--admin-dm-panel)!important;
+  color:var(--admin-dm-text)!important;
+  border-color:var(--admin-dm-line)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#1"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #1"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#2"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #2"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#3"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #3"]{
+  color:var(--admin-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#7"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #7"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#8"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #8"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color:#9"],
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content [style*="color: #9"]{
+  color:var(--admin-dm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content code,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content pre{
+  background:#0f1b24!important;
+  color:#dbeaf3!important;
+  border-color:#4b6070!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  .sig-admin-item,.sig-admin-meta,.sig-admin-list,
+  .aipl,.aipl-intro,.aipl-grp,.aipl-ghead,.aipl-gbody,.aipl-item,.aipl-ihead,
+  .aipl-ibody,.aipl-note,.aiplq-intro,.aiplq-block,.aiplq-list,.aiplq-row,
+  .aiplq-add
+){
+  background:var(--admin-dm-panel)!important;
+  color:var(--admin-dm-text)!important;
+  border-color:var(--admin-dm-line)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.aipl-ghead,.aipl-ihead):hover,
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .aiplq-row:hover{
+  background:var(--admin-dm-head)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.aipl-iname,.aiplq-title,.aipl-note b,.aipl-metarow b){
+  color:var(--admin-dm-text)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.aipl-imeta,.aipl-ghead small,.aipl-metarow,.aiplq-intro,.aiplq-txt){
+  color:var(--admin-dm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.aipl-ta,.aiplq-add input){
+  background:#0f1b24!important;
+  color:var(--admin-dm-text)!important;
+  border-color:#4b6070!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content .sig-admin-item img{
+  background:#f8fbfd!important;
+  border-color:#d7e1e8!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(
+  .sreg-shell,.sreg-left,.sreg-search,.sreg-list,.sreg-field,.sreg-panel,.sreg-head,
+  .sreg-note,.sreg-text-actions,.sreg-group,.sreg-group-head,.sreg-items,.sreg-item,
+  .sreg-chip,.sreg-find,
+  .mx-accrow,.mx-accrow .info,.mx-card-foot,.mx-tag
+){
+  background:var(--admin-dm-panel)!important;
+  color:var(--admin-dm-text)!important;
+  border-color:var(--admin-dm-line)!important;
+  box-shadow:none!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.sreg-field:hover,.sreg-field.active,.sreg-group-head,.mx-card-head){
+  background:var(--admin-dm-head)!important;
+  color:var(--admin-dm-text)!important;
+  border-color:var(--admin-dm-line)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.sreg-field small,.sreg-note,.sreg-chip,.mx-accrow .info span){
+  color:var(--admin-dm-muted)!important;
+}
+html[data-theme="dark"] #modal:has(.admin-shell) .admin-content :is(.sreg-field,.sreg-field small,.sreg-head h4,.sreg-group-head input,.sreg-item input,.mx-accrow .info b){
+  color:var(--admin-dm-text)!important;
+}
+/* v195 – Kompakte Kopfzeilen / aufklappbare Export-/Versandhistorie */
+.phase4-history-controls-v195{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.phase4-history-control-buttons-v195{display:flex;flex-wrap:wrap;gap:7px}
+.phase4-history-control-v195,.phase4-history-toggle-v195{border:1px solid #bcd0df;border-radius:7px;background:#fff;color:#1d4f76;font-weight:700;cursor:pointer;line-height:1.2}
+.phase4-history-control-v195{padding:5px 9px}
+.phase4-history-toggle-v195{display:inline-flex;gap:5px;align-items:center;padding:5px 8px;margin-left:auto;white-space:nowrap;font-size:12px}
+.phase4-history-collapsible-head-v195{cursor:pointer}
+.phase4-history-collapsible-head-v195:focus-visible{outline:3px solid #66afe9;outline-offset:3px;border-radius:7px}
+.phase4-history-collapsed-v195 .phase4-history-head{align-items:center}
+.phase4-history-count-v195{font-size:12px;color:#607587;font-weight:650}
+@media (max-width:650px){.phase4-history-controls-v195{align-items:flex-start;flex-direction:column}.phase4-history-toggle-v195{margin-left:0}}
+html[data-theme="dark"] .phase4-history-control-v195,html[data-theme="dark"] .phase4-history-toggle-v195{background:#203647!important;color:#dbeaf6!important;border-color:#466a82!important}
+html[data-theme="dark"] .phase4-history-control-v195:hover,html[data-theme="dark"] .phase4-history-toggle-v195:hover{background:#2b4b60!important;border-color:#6b9fbc!important}
+html[data-theme="dark"] .phase4-history-count-v195{color:#a9bed0}
+

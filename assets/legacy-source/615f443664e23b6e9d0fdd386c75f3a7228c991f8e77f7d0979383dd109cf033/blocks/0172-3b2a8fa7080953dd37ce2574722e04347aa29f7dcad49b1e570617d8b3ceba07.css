@@ -1,0 +1,114 @@
+
+/* Adressbuchkontakte: neutrale Karten mit goldener Sternmarkierung statt grüner Flächen */
+#modalBody[data-accounting-unified="1"] .accu-contact{
+  background:#fff!important;
+  border:0!important;
+  border-radius:7px!important;
+  margin-bottom:3px!important;
+  padding:8px!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-contact:hover{
+  background:#f7fafc!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-contact strong{
+  color:#234f6e!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-contact strong::first-letter{
+  color:#a77a00;
+}
+
+/* Die drei Signaturoptionen bilden dieselbe saubere, gleich hohe Zeile wie im Standarddialog. */
+#modalBody[data-accounting-unified="1"] .accu-package-grid{
+  grid-template-columns:minmax(220px,1fr) minmax(300px,1.4fr) minmax(220px,1fr)!important;
+  gap:12px!important;
+  align-items:end!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid > div:not(.wide){
+  min-width:0!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid > div:not(.wide) > .accu-check{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:40px!important;
+  min-height:40px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:0!important;
+  padding:0 10px!important;
+  border:1px solid #aebfca!important;
+  border-radius:7px!important;
+  background:#fff!important;
+  color:#4c6271!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid > div:not(.wide) > .accu-check input[type="checkbox"]{
+  width:16px!important;
+  height:16px!important;
+  margin:0!important;
+  flex:0 0 auto!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid > div:not(.wide) > label.caption{
+  min-height:14px!important;
+  margin:0 0 4px!important;
+  display:block!important;
+  text-align:center!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+  color:#83929d!important;
+  font-weight:700!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-package-grid > div:not(.wide) > select,
+#modalBody[data-accounting-unified="1"] .accu-package-grid > div:not(.wide) > input[type="number"]{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:40px!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:7px 10px!important;
+  border:1px solid #aebfca!important;
+  border-radius:7px!important;
+  background:#fff!important;
+}
+
+/* „Anschreiben auf Briefkopf“ als eigene, sauber ausgerichtete Dokumentzeile. */
+#modalBody[data-accounting-unified="1"] .accu-section > .accu-check{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:44px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  margin:12px 0 0!important;
+  padding:8px 10px!important;
+  border:1px solid #d1dde5!important;
+  border-radius:8px!important;
+  background:#fff!important;
+  color:#536d7d!important;
+  font-weight:700!important;
+}
+#modalBody[data-accounting-unified="1"] .accu-section > .accu-check input[type="checkbox"]{
+  width:16px!important;
+  height:16px!important;
+  margin:0!important;
+  flex:0 0 auto!important;
+}
+
+@media(max-width:900px){
+  #modalBody[data-accounting-unified="1"] .accu-package-grid{
+    grid-template-columns:1fr 1fr!important;
+  }
+  #modalBody[data-accounting-unified="1"] .accu-package-grid > div:first-of-type:not(.wide){
+    grid-column:1/-1!important;
+  }
+}
+@media(max-width:620px){
+  #modalBody[data-accounting-unified="1"] .accu-package-grid{
+    grid-template-columns:1fr!important;
+  }
+  #modalBody[data-accounting-unified="1"] .accu-package-grid > div:first-of-type:not(.wide){
+    grid-column:auto!important;
+  }
+}

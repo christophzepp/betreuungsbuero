@@ -1,0 +1,14 @@
+
+/* Version 0.50 – Suchfeld exakt auf Navigationsbreite */
+.nav-search-wrap{
+  margin:0 0 4px !important;
+  padding:0 !important;
+  width:100% !important;
+}
+.nav-search-box,
+.nav-search-input{
+  width:100% !important;
+}
+.nav-search-results{
+  padding:0 0 4px !important;
+}

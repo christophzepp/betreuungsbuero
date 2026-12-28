@@ -1,0 +1,185 @@
+
+/* Der frühere große Software-Hero bleibt als unsichtbare, dynamisch aktualisierte Inhaltsquelle
+   bestehen. So können Bürostammdaten weiterhin Firmenname und Logo einsetzen, ohne dass die Karte
+   auf der Arbeitsseite dauerhaft Platz belegt. Sichtbar wird ihr Inhalt ausschließlich im
+   einmaligen Intro je Nutzer und Modus. */
+#startHeroCard{display:none!important}
+.mode-intro-overlay{
+  position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;
+  padding:28px;background:rgba(8,22,34,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
+}
+.mode-intro-overlay[hidden]{display:none!important}
+.mode-intro-card{
+  width:min(940px,100%);max-height:calc(100dvh - 56px);overflow:auto;background:#fff;color:#24394b;
+  border:1px solid #d7e3ec;border-radius:20px;box-shadow:0 26px 80px rgba(7,26,41,.35)
+}
+.mode-intro-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:28px;padding:34px 36px 28px}
+.mode-intro-copy{min-width:0}
+.mode-intro-mode{
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:14px;padding:5px 10px;border-radius:999px;
+  background:#eaf3fb;color:#1e5f93;font-size:12px;font-weight:750;letter-spacing:.02em
+}
+.mode-intro-mode::before{content:"";width:8px;height:8px;border-radius:50%;background:#2f82c3}
+.mode-intro-card h1{margin:0;color:#173f62;font-size:clamp(23px,3vw,34px);line-height:1.15}
+.mode-intro-card p{margin:16px 0 0;color:#536879;font-size:15px;line-height:1.65}
+.mode-intro-logo{
+  display:flex;align-items:center;justify-content:center;min-height:210px;padding:18px;
+  border:1px solid #d7e3ec;border-radius:16px;background:#f4f8fb
+}
+.mode-intro-logo img{display:block;max-width:100%;max-height:210px;object-fit:contain}
+.mode-intro-monogram{
+  width:92px;height:92px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  background:#2168a9;color:#fff;font-size:34px;font-weight:800;letter-spacing:.02em
+}
+.mode-intro-footer{
+  display:flex;align-items:center;justify-content:flex-end;padding:18px 24px;border-top:1px solid #dbe5ec;
+  background:#f7fafc;border-radius:0 0 20px 20px
+}
+.mode-intro-next{
+  min-width:128px;border:0;border-radius:10px;background:var(--blue);color:#fff;padding:11px 20px;
+  font:700 15px/1.2 inherit;cursor:pointer;box-shadow:0 4px 12px rgba(31,99,153,.2)
+}
+.mode-intro-next:hover{background:var(--blue2)}.mode-intro-next:focus-visible{outline:3px solid #79bdf0;outline-offset:3px}
+.mode-intro-next:disabled{opacity:.7;cursor:wait}
+html[data-theme="dark"] .mode-intro-overlay{background:rgba(3,12,19,.82)}
+html[data-theme="dark"] .mode-intro-card{background:#172630;color:#e7f0f6;border-color:#40596b}
+html[data-theme="dark"] .mode-intro-card h1{color:#b9e1f8}
+html[data-theme="dark"] .mode-intro-card p{color:#b4c5d1}
+html[data-theme="dark"] .mode-intro-mode{background:#203d50;color:#b9dff5}
+html[data-theme="dark"] .mode-intro-logo{background:#10202a;border-color:#40596b}
+html[data-theme="dark"] .mode-intro-footer{background:#1c2d38;border-color:#40596b}
+@media(max-width:700px){
+  .mode-intro-overlay{padding:14px}
+  .mode-intro-card{max-height:calc(100dvh - 28px);border-radius:16px}
+  .mode-intro-content{grid-template-columns:1fr;gap:18px;padding:24px 22px 20px}
+  .mode-intro-logo{min-height:130px;order:-1}.mode-intro-logo img{max-height:130px}
+  .mode-intro-card p{font-size:14px;line-height:1.55}
+  .mode-intro-footer{padding:14px 18px;border-radius:0 0 16px 16px}.mode-intro-next{width:100%}
+}
+
+/* Kompakter Tagesüberblick auf der Startseite. Er ersetzt den früheren großen Hero und verwendet
+   bewusst dieselben Primärfarben wie Navigation und Standard-Schaltflächen der Anwendung. */
+.start-today-overview{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand controls" "metrics quick";
+  align-items:center;column-gap:20px;row-gap:11px;width:100%;min-width:0;margin:0 0 18px;padding:14px 16px;
+  border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);
+  box-shadow:0 7px 22px rgba(23,58,89,.08)
+}
+.mobile-start-case-picker,.mobile-start-quick-actions{display:none}
+.start-today-brand{grid-area:brand;display:flex;align-items:center;gap:11px;min-width:0}
+.start-today-brand-logo{
+  flex:0 0 42px;width:42px;height:42px;border-radius:11px;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;background:var(--blue);color:#fff;font-size:18px;font-weight:800
+}
+.start-today-brand-logo.has-image{
+  flex-basis:72px;width:72px;height:42px;padding:3px;border:1px solid #d4e0e8;border-radius:8px;background:#fff
+}
+.start-today-brand-logo img{width:100%;height:100%;display:block;object-fit:contain}
+.start-today-brand-copy{min-width:0}
+.start-today-brand-copy h2{
+  margin:0;color:var(--blue);font-size:17px;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.start-today-brand-copy p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.2}
+.start-today-controls{grid-area:controls;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.start-today-scope{
+  display:inline-flex;flex:0 0 auto;padding:2px;border:1px solid #bfd0dc;border-radius:9px;background:#f7fafc
+}
+.start-today-scope button{
+  border:0;border-radius:7px;background:transparent;color:var(--blue);padding:8px 11px;
+  font:700 12px/1.1 inherit;cursor:pointer;white-space:nowrap
+}
+.start-today-scope button[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 2px 7px rgba(31,78,120,.2)}
+.start-today-scope button:disabled{opacity:.45;cursor:not-allowed}
+.start-today-date{
+  color:#344d60;font-size:11px;font-weight:700;white-space:nowrap;padding:7px 9px;border-radius:8px;background:#f7fafc
+}
+.start-today-metrics{
+  grid-area:metrics;display:grid;grid-template-columns:repeat(5,minmax(112px,1fr));
+  align-items:stretch;gap:7px;min-width:0
+}
+.start-today-metric{
+  min-width:0;border:1px solid transparent;border-radius:10px;background:#f7fafc;color:#263f52;
+  min-height:50px;display:flex;align-items:stretch;overflow:hidden
+}
+.start-today-metric:hover{border-color:#a9c2d5;background:var(--blue-soft)}
+.start-today-metric-open{
+  min-width:0;flex:1;border:0;background:transparent;color:inherit;padding:8px 10px;
+  display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer
+}
+.start-today-metric-add{display:none}
+.start-today-metric-open:focus-visible,.start-today-metric-add:focus-visible,.start-today-quick button:focus-visible,.start-today-scope button:focus-visible{
+  outline:3px solid rgba(47,110,159,.35);outline-offset:2px
+}
+.start-today-metric-icon{width:20px;height:20px;flex:0 0 20px;color:var(--blue)}
+.start-today-metric-icon svg,.start-today-quick-icon svg{
+  display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round
+}
+.start-today-metric-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.start-today-metric-value{font-size:16px;font-weight:800;line-height:1;color:var(--blue)}
+.start-today-metric-label{font-size:11px;font-weight:700;line-height:1.15;white-space:normal}
+.start-today-quick{
+  grid-area:quick;display:grid;grid-template-columns:repeat(5,62px);gap:7px;padding-left:18px;border-left:1px solid var(--line)
+}
+.start-today-quick button{
+  min-width:0;min-height:50px;border:1px solid #a9c2d5;border-radius:10px;background:#fff;color:var(--blue);
+  padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font:700 10px/1.05 inherit;cursor:pointer
+}
+.start-today-quick button:hover{background:var(--blue-soft);border-color:var(--blue)}
+.start-today-quick button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.start-today-quick button.primary:hover{background:var(--blue2);border-color:var(--blue2)}
+.start-today-quick-icon{display:block;width:21px;height:21px}
+html[data-theme="dark"] .start-today-overview{background:#172630;color:var(--ink);border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+html[data-theme="dark"] .start-today-brand-copy h2{color:#b9e1f8}
+html[data-theme="dark"] .start-today-brand-logo.has-image{background:#edf4f8;border-color:#456478}
+html[data-theme="dark"] .start-today-scope{background:#101b24;border-color:#456478}
+html[data-theme="dark"] .start-today-date{color:#c5d5df;background:#1d303e}
+html[data-theme="dark"] .start-today-metric{background:#1d303e;color:#dbe8f0}
+html[data-theme="dark"] .start-today-metric:hover{background:#29475a;border-color:#638aa3}
+html[data-theme="dark"] .start-today-metric-value{color:#b9e1f8}
+html[data-theme="dark"] .start-today-quick button{background:#1d303e;color:#cce7f7;border-color:#4b6b80}
+html[data-theme="dark"] .start-today-quick button:hover{background:#29475a;border-color:#79b7df}
+html[data-theme="dark"] .start-today-quick button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* Die feste Desktop-Seitenleiste verkleinert den tatsächlich verfügbaren Platz. Bei mittleren
+   Desktopbreiten wechseln die Schnellzugriffe deshalb geschlossen in die zweite Zeile; ein
+   großes Browserfenster behält Kennzahlen und Schnellzugriffe dagegen gemeinsam in einer Zeile. */
+@media(max-width:1280px){
+  .start-today-overview{grid-template-areas:"brand controls" "metrics metrics" "quick quick"}
+  .start-today-quick{
+    grid-template-columns:repeat(5,minmax(0,1fr));padding:10px 0 0;border-left:0;border-top:1px solid var(--line)
+  }
+  .start-today-quick button{min-height:44px;flex-direction:row;font-size:11px}
+}
+@media(max-width:680px){
+  #startPage #startHeroCard{display:none!important}
+  .start-today-overview{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand scope" "date date" "metrics metrics";
+    align-items:center;column-gap:10px;row-gap:11px;padding:14px
+  }
+  .start-today-controls{display:contents}
+  .start-today-scope{grid-area:scope;justify-self:end}
+  .start-today-scope button{padding:7px 9px;font-size:11px}
+  .start-today-date{grid-area:date;justify-self:start;padding:0;background:transparent}
+  .start-today-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .start-today-metric:last-child{grid-column:1/-1}
+  .start-today-metric-open{padding:8px 7px 8px 10px}
+  .start-today-metric-add{
+    display:flex;flex:0 0 42px;align-items:center;justify-content:center;align-self:stretch;
+    border:0;border-left:1px solid #dbe5ec;background:transparent;color:var(--blue);
+    font:800 24px/1 inherit;cursor:pointer
+  }
+  .start-today-metric-add:hover{background:rgba(31,78,120,.08)}
+  .start-today-quick{display:none}
+  html[data-theme="dark"] .start-today-date{background:transparent}
+  html[data-theme="dark"] .start-today-metric-add{border-left-color:#456478;color:#b9e1f8}
+  html[data-theme="dark"] .start-today-metric-add:hover{background:#29475a}
+}
+@media(max-width:420px){
+  .start-today-brand{gap:8px}
+  .start-today-brand-logo.has-image{flex-basis:56px;width:56px}
+  .start-today-brand-copy h2{font-size:15px}
+  .start-today-brand-copy p{font-size:10px}
+  .start-today-scope button{padding:7px 6px;font-size:10px}
+}

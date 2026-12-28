@@ -1,0 +1,17 @@
+import {identityWorkbookHistory,type IdentityHistoryReader} from './identity-history.ts';
+import {Fault} from '@betreuungsbuero/contracts';import {exportChoices} from '@betreuungsbuero/contracts/settings';import {identityId,identityInvalid} from '@betreuungsbuero/contracts/identity';import {portableSettingsChoices} from '@betreuungsbuero/contracts/portable-settings';import type {IdentityWorkbook} from '@betreuungsbuero/contracts/identity-workbook';import type {SettingsPage} from '@betreuungsbuero/contracts/settings';import type {IdentityUser} from '@betreuungsbuero/contracts/identity';import type {PortableSettings} from '@betreuungsbuero/contracts/portable-settings';
+type UsersWorkbookReader=IdentityHistoryReader&{admin(actor:string):Promise<{revision:number;users:IdentityUser[]}>};
+type SettingsWorkbookReader=IdentityHistoryReader&{read(actor:string):Promise<SettingsPage>}&{exportSelected(actor:string,fields:string[]):Promise<PortableSettings>};
+const conflict=()=>new Fault(412,'REVISION_CONFLICT','Angaben oder Exportrechte wurden während der Arbeitsmappenausgabe geändert. Bitte erneut auswählen.');
+export async function settingsWorkbookOutput(service:SettingsWorkbookReader,actor:string,groups:unknown,render:(m:IdentityWorkbook)=>Promise<Uint8Array>,includeHistory=false){
+ if(typeof includeHistory!=='boolean')throw identityInvalid();
+ identityId(actor);if(!Array.isArray(groups)||new Set(groups).size!==groups.length||groups.some(g=>!exportChoices.includes(g)))throw identityInvalid('Exportauswahl prüfen.');const fields=portableSettingsChoices.filter(([f])=>groups.includes(f.split('.')[0])).map(([f])=>f);
+ const snapshot=async():Promise<IdentityWorkbook>=>{const before=await service.read(actor),selection=await service.exportSelected(actor,fields),after=await service.read(actor);if(JSON.stringify(before)!==JSON.stringify(after))throw conflict();return {kind:'settings',revision:before.revision,selection,...(includeHistory?{history:await identityWorkbookHistory(service,actor,groups,before.revision)}:{})};};
+ const before=await snapshot(),bytes=await render(before),after=await snapshot();if(JSON.stringify(before)!==JSON.stringify(after))throw conflict();return bytes;
+}
+export async function usersWorkbookOutput(service:UsersWorkbookReader,actor:string,ids:unknown,render:(m:IdentityWorkbook)=>Promise<Uint8Array>,includeHistory=false){
+ if(typeof includeHistory!=='boolean')throw identityInvalid();
+ identityId(actor);if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length)throw identityInvalid('Ein bis 100 Konten ausdrücklich auswählen.');ids.forEach(identityId);
+ const snapshot=async():Promise<IdentityWorkbook>=>{const page=await service.admin(actor),users=ids.map(id=>{const u=page.users.find(u=>u.id===id);if(!u)throw identityInvalid('Ein gewähltes Konto ist nicht mehr verfügbar.');const {id:identifier,username,displayName,active,onlineAllowed,administrator,permissions,profile,revision,legacy}=u;return {id:identifier,username,displayName,active,onlineAllowed,administrator,permissions,profile,revision,legacy};}).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);return {kind:'users',revision:page.revision,users,...(includeHistory?{history:await identityWorkbookHistory(service,actor,users.map(u=>u.id),page.revision)}:{})};};
+ const before=await snapshot(),bytes=await render(before),after=await snapshot();if(JSON.stringify(before)!==JSON.stringify(after))throw conflict();return bytes;
+}

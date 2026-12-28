@@ -1,0 +1,16 @@
+
+.phase6-menu-button{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+.phase6-menu-badge{min-width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-size:10px;font-weight:800;background:#ffffff18;color:#dcecf6}
+.phase6-menu-badge.has-errors{background:#8f2924;color:#fff}
+.phase6-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.phase6-card{border:1px solid #cfdae2;border-radius:10px;background:#f8fbfd;padding:11px 12px;min-width:0}
+.phase6-card strong{display:block;color:#214f77;margin-bottom:5px}.phase6-card span{font-size:12px;color:#536672;overflow-wrap:anywhere}
+.phase6-ok{color:#237a3b!important}.phase6-warn{color:#9a6500!important}.phase6-bad{color:#a33c35!important}
+.phase6-section{border:1px solid #cfdae2;border-radius:10px;overflow:hidden;margin:12px 0;background:#fff}
+.phase6-section h3{margin:0;padding:9px 11px;background:#eef4f8;color:#214f77;font-size:14px}
+.phase6-table{width:100%;border-collapse:collapse;font-size:11px}.phase6-table th,.phase6-table td{padding:7px 8px;border-top:1px solid #e1e7ec;text-align:left;vertical-align:top}.phase6-table th{background:#fafcfd;color:#526573}
+.phase6-error{padding:9px 11px;border-top:1px solid #e1e7ec}.phase6-error:first-child{border-top:0}.phase6-error-head{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#687985}.phase6-error-msg{margin-top:4px;font-size:12px;color:#263f52;white-space:pre-wrap;overflow-wrap:anywhere}.phase6-error-context{font-size:10px;color:#73838d;margin-top:4px}
+.phase6-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.phase6-toolbar button{border:1px solid #bdd0df;background:#fff;color:#1f4e78;border-radius:7px;padding:7px 10px;font-weight:700}.phase6-toolbar button.primary{background:#1f4e78;color:#fff}.phase6-toolbar button.danger{color:#a33c35;border-color:#d8aaa6}
+.phase6-progress{position:fixed;inset:0;background:#152b3d8a;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}.phase6-progress.hidden{display:none!important}.phase6-progress-box{width:min(520px,94vw);background:#fff;border-radius:13px;padding:20px;box-shadow:0 18px 55px #0005}.phase6-progress-title{font-size:17px;font-weight:800;color:#1f4e78}.phase6-progress-text{font-size:12px;color:#5a6c78;margin-top:6px}.phase6-progress-track{height:10px;background:#e7edf1;border-radius:999px;overflow:hidden;margin:14px 0 10px;border:1px solid #d5e0e7}.phase6-progress-bar{height:100%;width:35%;background:#2f6e9f;border-radius:999px;animation:phase6Pulse 1.2s ease-in-out infinite alternate}.phase6-progress-actions{display:flex;justify-content:flex-end}.phase6-progress-actions button{border:1px solid #c1cdd5;background:#fff;color:#5a6872;border-radius:7px;padding:7px 10px;font-weight:700}
+@keyframes phase6Pulse{from{transform:translateX(-70%)}to{transform:translateX(240%)}}
+@media(max-width:820px){.phase6-grid{grid-template-columns:1fr}.phase6-table{font-size:10px}}

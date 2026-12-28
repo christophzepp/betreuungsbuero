@@ -1,0 +1,44 @@
+
+/* Adressbuch: Trefferzahl rechts oben; Filter scrollen mit, nur die Alphabetleiste bleibt oben stehen. */
+#modal:has(.addressbook-toolbar-v154) #modalBody{
+  display:block;
+  overflow:auto;
+}
+#modal:has(.addressbook-toolbar-v154) #modalBody>.ab-case-switcher,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-source-note,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-action-row,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-toolbar-v154,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.addressbook-select-row,
+#modal:has(.addressbook-toolbar-v154) #modalBody>.ab-letterbar{
+  flex:none;
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>.span-2{order:1}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressStatusV154){order:2}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressRoleV154){order:3}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressCityV154){order:4}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>#phase5AddressCountV154{order:5}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressInstitutionV154){order:6}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressKindV154){order:7}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressSortV154){order:8}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressDirectionV154){order:9}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressNameOrderV154){order:10}
+#modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>.ab-filter-reset-v154{order:11}
+#modal:has(.addressbook-toolbar-v154) .ab-letterbar{
+  position:sticky;
+  top:0;
+  z-index:3;
+  background:#fff;
+  border-bottom:1px solid #e5edf3;
+  box-shadow:0 3px 8px rgba(18,52,78,.06);
+}
+#modal:has(.addressbook-toolbar-v154) .addressbook-list{
+  flex:none;
+  min-height:0;
+  overflow:visible;
+  scrollbar-gutter:auto;
+}
+@media(max-width:1100px){
+  #modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>#phase5AddressCountV154{order:3}
+  #modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressStatusV154){order:4}
+  #modal:has(.addressbook-toolbar-v154) .addressbook-toolbar-v154>div:has(#phase5AddressCityV154){order:5}
+}

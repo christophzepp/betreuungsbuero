@@ -1,0 +1,53 @@
+
+/* KI-Konfiguration: ALLE Optionsschalter einheitlich als blau-graue Karte (Nutzerwunsch
+   2026-07-26). Bis dahin hatte nur die Excel-Option eine Karte - erzeugt von
+   "#modalBody label:has(> #aiCfgSendExcel)" weiter oben, inklusive eines per ::after
+   generierten Erklaertexts. Diese Sonderregel wird hier neutralisiert; die Karte sitzt
+   jetzt am umschliessenden .ai-optbox und umfasst Schalter UND Erklaerung. */
+#modalBody .ai-config-grid .ai-optbox{
+  border:1px solid #c8d7e1;
+  border-radius:9px;
+  background:#f7fafc;
+  padding:12px 14px;
+  margin:2px 0 0;
+}
+/* Das Label ist innerhalb der Karte nur noch eine Zeile - der Rahmen der alten Sonderregel
+   muss ausdruecklich zurueckgenommen werden (dort steht ueberall !important). */
+#modalBody .ai-config-grid .ai-optbox > label{
+  display:flex !important;
+  align-items:flex-start !important;
+  gap:11px !important;
+  width:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:none !important;
+  color:#354f61 !important;
+  font-size:12px !important;
+  font-weight:700 !important;
+  line-height:1.4 !important;
+  cursor:pointer !important;
+}
+/* Der per CSS erzeugte Excel-Hinweis steht jetzt als echtes <small> im Markup. */
+#modalBody .ai-config-grid .ai-optbox > label::after{content:none !important}
+#modalBody .ai-config-grid .ai-optbox > label > input[type=checkbox]{
+  flex:0 0 auto !important;
+  width:19px !important;
+  height:19px !important;
+  margin:1px 0 0 !important;
+  accent-color:#2a648b !important;
+}
+/* Die Erklaerung bringt sonst ihren eigenen Kasten mit - in der Karte waere das Kasten im Kasten. */
+#modalBody .ai-config-grid .ai-optbox > .ai-capability-note{
+  display:block;
+  margin:7px 0 0 30px;
+  padding:0;
+  border:0;
+  background:none;
+  color:#6c7d89;
+  font-size:10.5px;
+  font-weight:400;
+  line-height:1.45;
+}

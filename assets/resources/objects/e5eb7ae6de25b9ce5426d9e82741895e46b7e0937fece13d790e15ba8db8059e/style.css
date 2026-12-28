@@ -1,0 +1,119 @@
+
+/* Dokumenten-KI-Chat (KI-Arbeitsdialog) im Look der KI-Fallbesprechung (cc2, Nutzerwunsch 2026-07-21).
+   Die Ablauflogik bleibt unverändert – nur die Hülle ist neu. Alle von aiSetStage/aiAddActivity/
+   aiAddMessage/aiToggleInput angesprochenen IDs und Klassen (.ai-stage-chip, .ai-activity-item,
+   .ai-activity-dot, .ai-msg, #aiChatInput …) sind bewusst beibehalten und werden hier nur umgestylt. */
+#modal:has(.dc2) .modal-box{width:min(1280px,97vw);max-width:1280px;height:min(940px,93vh);max-height:93vh;overflow:hidden;display:flex;flex-direction:column}
+#modal:has(.dc2) .modal-actions{display:none}
+/* Der weisse Rand im Dunkelmodus kam NICHT vom Dialog selbst: .dc2-dark faerbt nur den Inhalt
+   im #modalBody, die Huelle .modal-box behaelt ihr background:#fff plus 20px Polsterung und
+   schaut daher als heller Rahmen heraus. Bei aktivem Dunkelmodus die Huelle mitfaerben. */
+#modal:has(.dc2-dark) .modal-box{background:#141b22;box-shadow:0 18px 60px #000a}
+/* Titel trägt die eigene Kopfleiste – die Modal-Überschrift sonst doppelt. */
+#modal:has(.dc2) #modalTitle{display:none}
+#modal:has(.dc2) #modalBody{min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.dc2{display:flex;flex-direction:column;min-height:0;flex:1;height:100%;position:relative}
+.dc2-bar{display:flex;align-items:center;gap:9px;padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:0;flex:0 0 auto}
+.dc2-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#22557f;background:#e9f2fb;border:1px solid #cfe0f2;border-radius:20px;padding:4px 11px;max-width:340px;font-weight:500}
+.dc2-chip .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc2-chip svg{flex:none}
+/* ---- Phasen-Stepper ---- */
+.dc2-steps{padding:11px 2px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.dc2-track{height:4px;background:#e8eef4;border-radius:999px;overflow:hidden}
+.dc2-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),#4e9e86);transition:width .45s cubic-bezier(.4,0,.2,1);border-radius:999px}
+.dc2-steprow{display:flex;align-items:center;gap:6px;margin-top:11px;flex-wrap:wrap}
+/* Die Stufen tragen AUCH .ai-stage-chip (Hook-Vertrag) - dessen Pillen-Hintergrund/Radius
+   bleibt bewusst erhalten, deshalb braucht es hier echten Innenabstand. Die Zustandsfarben
+   mit drei Klassen setzen, sonst gewinnt .ai-stage-chip.active/.done (Basis-CSS @398). */
+.dc2-step{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:#8a97a1;background:#f2f6f9;border:1px solid #e4ebf1;border-radius:999px;padding:4px 14px 4px 5px;font-weight:600;white-space:nowrap}
+.ai-stage-chip.dc2-step.active{background:#e9f2fb;border-color:#c6ddf1}
+.ai-stage-chip.dc2-step.done{background:#eaf5f0;border-color:#d0e6dc}
+.dc2-step i{width:20px;height:20px;border-radius:50%;background:#eef2f6;color:#8a97a1;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10.5px;font-weight:700;border:1px solid #e0e7ee;transition:background .25s,color .25s,border-color .25s,box-shadow .25s}
+.dc2-step.active{color:var(--blue)}
+.dc2-step.active i{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 0 3px #e9f2fb}
+.dc2-step.done{color:#3f7a63}
+.dc2-step.done i{background:#e4f1eb;color:#3f7a63;border-color:#c3e0d4}
+.dc2-sep{flex:0 0 12px;height:1px;background:#e0e7ee}
+.dc2-counter{font-size:11.5px;color:#93a4b3;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* ---- Zwei Bereiche ---- */
+.dc2-main{display:grid;grid-template-columns:minmax(220px,.6fr) minmax(380px,1.4fr);gap:16px;min-height:0;flex:1;padding-top:12px}
+.dc2-panel{display:flex;flex-direction:column;min-height:0}
+.dc2-panel-t{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#8a97a1;font-weight:700;padding:0 2px 9px;flex:0 0 auto}
+.dc2-activity{border-right:1px solid var(--line);padding-right:16px}
+/* Arbeitsstand als Zeitstrahl */
+.dc2-timeline{flex:1;overflow-y:auto;min-height:0;padding:0 2px;display:block;border:none;background:transparent}
+.dc2-timeline .ai-activity-item{position:relative;display:flex;gap:11px;align-items:flex-start;font-size:12.2px;color:#5b6b7a;padding:0 0 13px;line-height:1.45}
+.dc2-timeline .ai-activity-item::before{content:'';position:absolute;left:4px;top:14px;bottom:0;width:1px;background:#e2e9ef}
+.dc2-timeline .ai-activity-item:last-child::before{display:none}
+.dc2-timeline .ai-activity-dot{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #c3d2de;margin-top:4px;flex:0 0 auto;position:relative;z-index:1}
+.dc2-timeline .ai-activity-item:last-child .ai-activity-dot{border-color:var(--blue);box-shadow:0 0 0 3px #e9f2fb}
+/* Gespräch */
+/* Spalte statt Block: die Basis-Bubbles (@407-410) steuern ihre Seite ueber align-self,
+   das wirkt NUR im Flex-Container - und der Abstand kommt aus gap (die .ai-msg haben margin:0,
+   im Block-Container klebten sie deshalb aneinander). */
+.dc2-log{flex:1;overflow-y:auto;min-height:0;padding:2px 6px 8px;display:flex;flex-direction:column;gap:10px;border:none;background:transparent;box-shadow:none;border-radius:0}
+.dc2-log>*{flex:0 0 auto}
+.dc2-log .ai-msg{max-width:82%}
+.dc2-log .ai-msg.system{background:transparent;border:none;color:#8a97a1;font-size:12.5px;padding:12px 6px;text-align:center;max-width:560px;margin:0 auto}
+/* Eingabeleiste */
+.dc2-composer{border-top:1px solid var(--line);padding-top:10px;margin-top:6px;flex:0 0 auto}
+.dc2-composer[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.dc2 .cc2-inputrow textarea{flex:1;border:none;background:transparent;resize:none;font-family:inherit;font-size:13.5px;line-height:1.45;padding:7px 0;height:auto;max-height:150px;min-height:24px;outline:none;color:#24384a}
+.dc2-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#647889;background:#f0f4f8;border:1px solid var(--line);border-radius:20px;padding:5px 12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.dc2-pill:hover{border-color:var(--blue);color:var(--blue)}
+.dc2-pill:disabled{opacity:.45;cursor:default}
+/* ---- Startbildschirm (Preflight) ---- */
+.dc2-body{flex:1;overflow-y:auto;min-height:0;padding:16px 2px 4px}
+.dc2-intro{font-size:13.5px;color:#5b6b7a;line-height:1.55;max-width:780px;margin:0 0 17px}
+.dc2-cards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.dc2-card{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:11px 16px;min-width:132px}
+.dc2-card .n{display:block;font-size:18px;font-weight:800;color:var(--blue);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.dc2-card .l{display:block;font-size:11px;color:#8a97a1;margin-top:3px}
+.dc2-sec-t{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#8a97a1;font-weight:700;margin-bottom:9px}
+.dc2-send-list{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:8px}
+.dc2-send-list li{display:flex;gap:9px;align-items:flex-start;font-size:12.8px;color:#5b6b7a;line-height:1.45}
+.dc2-send-list li svg{flex:none;margin-top:2px;color:#4e9e86}
+.dc2-drop{border:1.5px dashed #cfdbe5;border-radius:14px;padding:15px 16px;background:#fbfdfe;transition:border-color .2s,background .2s;margin-bottom:17px}
+.dc2-drop.dragover{border-color:var(--blue);background:#eef5fc}
+.dc2-drop-head{display:flex;align-items:center;gap:13px}
+.dc2-drop-head .ic{width:38px;height:38px;border-radius:11px;background:#e9f2fb;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dc2-drop-head .tx{flex:1;min-width:0}
+.dc2-drop-head .tx strong{display:block;font-size:13px;color:#24384a;font-weight:700}
+.dc2-drop-head .tx small{display:block;font-size:11.5px;color:#8a97a1;margin-top:2px;line-height:1.45}
+.dc2-warn{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#8a6d3b;background:#fdf8ec;border:1px solid #f0e2c4;border-radius:10px;padding:10px 13px;margin-bottom:6px}
+.dc2-warn svg{flex:none;margin-top:1px}
+.dc2-foot{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px;flex:0 0 auto}
+/* Schliessen laeuft ueber das x in der Kopfleiste - solange rechts kein Button sichtbar ist,
+   waere die Fussleiste nur ein leerer Trennstrich. */
+.dc2-foot:not(:has(button:not(.hidden))){display:none}
+/* ---- Dunkelmodus ---- */
+.dc2-dark{background:#141b22;color:#dfe7ee;border-radius:10px;padding:0 12px}
+.dc2-dark .dc2-bar,.dc2-dark .dc2-steps,.dc2-dark .dc2-foot,.dc2-dark .dc2-composer,.dc2-dark .dc2-activity{border-color:#2a3742}
+.dc2-dark .cc2-titletxt{color:#e8eef4}
+.dc2-dark .dc2-panel-t,.dc2-dark .dc2-counter,.dc2-dark .dc2-step{color:#8fa3b5}
+/* Die Stufen sind jetzt echte Pillen - im Dunkelmodus braucht das eigene Flaechen,
+   sonst leuchten die Hellmodus-Toene auf dunklem Grund. */
+.dc2-dark .dc2-step{background:#1b242d;border-color:#2a3742}
+.dc2-dark .dc2-step i{background:#243039;border-color:#33434f;color:#8fa3b5}
+/* Die Zeile darueber wuerde sonst auch die Zustandskreise grau faerben (gleiche Spezifitaet
+   wie .dc2-step.active i, steht aber spaeter) - Zustand muss im Dunkeln sichtbar bleiben. */
+.dc2-dark .dc2-step.active i{background:#2d6ca6;border-color:#3d81bd;color:#fff;box-shadow:0 0 0 3px #1d3247}
+.dc2-dark .dc2-step.done i{background:#24473a;border-color:#2f5a49;color:#8fd0b2}
+.dc2-dark .ai-stage-chip.dc2-step.active{background:#1d3247;border-color:#31506d;color:#7fb5e0}
+.dc2-dark .ai-stage-chip.dc2-step.done{background:#1b2f28;border-color:#2d4c40;color:#7fc0a4}
+.dc2-dark .dc2-card,.dc2-dark .dc2-drop{background:#1b242d;border-color:#2a3742}
+.dc2-dark .dc2-card .n{color:#7fb5e0}
+.dc2-dark .dc2-intro,.dc2-dark .dc2-send-list li{color:#b8c6d3}
+.dc2-dark .dc2-drop-head .tx strong{color:#e8eef4}
+.dc2-dark .dc2-timeline .ai-activity-item{color:#b8c6d3}
+.dc2-dark .dc2-timeline .ai-activity-item::before{background:#2a3742}
+.dc2-dark .dc2-timeline .ai-activity-dot{background:#1b242d;border-color:#3c4d5c}
+.dc2-dark .dc2-track{background:#243039}
+.dc2-dark .cc2-inputrow{background:#1b242d;border-color:#2a3742}
+.dc2-dark .cc2-inputrow textarea{color:#e8eef4}
+.dc2-dark .dc2-log .ai-msg.assistant,.dc2-dark .dc2-log .ai-msg.user{background:#1b242d;border-color:#2a3742;color:#dfe7ee}
+.dc2-dark .dc2-step i{background:#243039;border-color:#2f3d49;color:#8fa3b5}
+.dc2-dark .dc2-pill{background:#1b242d;border-color:#2a3742;color:#b8c6d3}
+.dc2-dark .cc2-icon{color:#8fa3b5}
+.dc2-dark .cc2-icon:hover{background:#243039;color:#e8eef4;border-color:#2f3d49}
+@media(max-width:900px){.dc2-main{grid-template-columns:1fr}.dc2-activity{border-right:none;padding-right:0;max-height:170px}}

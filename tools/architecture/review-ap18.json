@@ -1,0 +1,336 @@
+{
+  "units": [
+    {
+      "id": 184,
+      "purpose": "AP18: Verträge und Kommunikationstypen",
+      "files": [
+        "packages/contracts/communication.ts",
+        "packages/contracts/communication-api.ts"
+      ]
+    },
+    {
+      "id": 185,
+      "purpose": "AP18: Revisionsgesicherte Kommunikation und Datenbankrechte",
+      "files": [
+        "packages/persistence/communication.sql",
+        "packages/persistence/communication.ts"
+      ]
+    },
+    {
+      "id": 186,
+      "purpose": "AP18: Fachdienst, gestreamter Transport und private Konfiguration",
+      "files": [
+        "packages/application/communication.ts",
+        "packages/persistence/communication-gateway.ts",
+        "ops/communication-runtime.ts"
+      ]
+    },
+    {
+      "id": 187,
+      "purpose": "AP18: Native Kommunikationsansichten, Formulare und HTTP-Adapter",
+      "files": [
+        "apps/web/communication-html.ts",
+        "apps/web/routes/communication.ts",
+        "apps/web/routes/communication-api.ts",
+        "apps/web/routes/communication-receipt.ts",
+        "apps/web/routes/communication-attachment.ts"
+      ]
+    },
+    {
+      "id": 188,
+      "purpose": "AP18: Verschlüsselte Entwurfsrettung und wiederverwendbarer Tresorkern",
+      "files": [
+        "apps/web/communication-client.ts",
+        "apps/web/vite-env.d.ts",
+        "packages/offline/crypto.ts",
+        "packages/offline/vault-crypto.ts",
+        "packages/offline/vault-model.ts"
+      ]
+    },
+    {
+      "id": 189,
+      "purpose": "AP18: Geprüfte Altdatenprojektion und atomare Übernahme",
+      "files": [
+        "packages/persistence/communication-import.ts",
+        "packages/persistence/communication-import-cli.ts",
+        "packages/persistence/communication-import.sql"
+      ]
+    },
+    {
+      "id": 190,
+      "purpose": "AP18: Kommunikations-, Migrations-, Transport- und Browserabnahme",
+      "files": [
+        "tests/ap18-communication.test.ts",
+        "tests/ap18-manifest.test.ts",
+        "tests/ap18-migration.test.ts",
+        "tests/ap18-provider.test.ts",
+        "tests/ap18.browser.ts"
+      ]
+    },
+    {
+      "id": 191,
+      "purpose": "AP18: Verlustfreie Manifestdarstellung und Reviewregister",
+      "files": [
+        "tools/build/browser-manifest.ts",
+        "tools/architecture/review-ap18.json"
+      ]
+    },
+    {
+      "id": 192,
+      "purpose": "AP18: Erweiterte Kontakt- und Mailorganisationsverträge",
+      "files": [
+        "packages/contracts/communication-values.ts",
+        "packages/contracts/communication-contact.ts",
+        "packages/contracts/communication-organizer.ts"
+      ]
+    },
+    {
+      "id": 193,
+      "purpose": "AP18: Sichere formatierte Inhalte und strukturierte Kontaktmasken",
+      "files": [
+        "apps/web/communication-content.ts",
+        "apps/web/communication-contact-form.ts"
+      ]
+    },
+    {
+      "id": 194,
+      "purpose": "AP18: Vorlagen, persönliche Vorgaben und Entwurfsvorbereitung",
+      "files": [
+        "apps/web/communication-organizer-form.ts",
+        "apps/web/communication-compose.ts"
+      ]
+    },
+    {
+      "id": 195,
+      "purpose": "AP18: Zentrale Kontaktfortschreibung und Versandplanungsdaten",
+      "files": [
+        "packages/persistence/communication-contacts.sql",
+        "packages/persistence/communication-organizer.sql"
+      ]
+    },
+    {
+      "id": 196,
+      "purpose": "AP18: SMTP-Adapter und separater Versandworker",
+      "files": [
+        "packages/persistence/communication-smtp.ts",
+        "ops/communication-worker.ts"
+      ]
+    },
+    {
+      "id": 197,
+      "purpose": "AP18: Funktions- und SMTP-Erweiterungsregression",
+      "files": [
+        "tests/ap18-extension.test.ts",
+        "tests/ap18-smtp.test.ts",
+        "tests/ap18-extension.browser.ts"
+      ]
+    },
+    {
+      "id": 198,
+      "purpose": "AP18: vCard-Vorschau und verlustfreier eigener Austausch",
+      "files": [
+        "packages/contracts/communication-vcard.ts"
+      ]
+    },
+    {
+      "id": 199,
+      "purpose": "AP18: Postfachverträge und Fachdienst",
+      "files": [
+        "packages/contracts/communication-mail.ts",
+        "packages/application/communication-ports.ts",
+        "packages/application/communication-mail.ts"
+      ]
+    },
+    {
+      "id": 200,
+      "purpose": "AP18: Dauerhafte Postfachcursor, Regeln und bedingte Anbieteraktionen",
+      "files": [
+        "packages/persistence/communication-mail.sql",
+        "packages/persistence/communication-mail-rules.sql",
+        "packages/persistence/communication-mail.ts"
+      ]
+    },
+    {
+      "id": 201,
+      "purpose": "AP18: IMAP, Microsoft Graph und begrenzte Anbieterströme",
+      "files": [
+        "packages/persistence/communication-imap.ts",
+        "packages/persistence/communication-graph.ts",
+        "packages/persistence/communication-http.ts",
+        "packages/persistence/communication-spool.ts"
+      ]
+    },
+    {
+      "id": 202,
+      "purpose": "AP18: Postfachmasken und Eingangsregression",
+      "files": [
+        "apps/web/communication-mail-form.ts",
+        "tests/ap18-mail.test.ts"
+      ]
+    },
+    {
+      "id": 203,
+      "purpose": "AP18: CardDAV-Vergleich, bedingte Übertragung und Wiederanlauf",
+      "files": [
+        "packages/application/communication-carddav.ts",
+        "packages/persistence/communication-carddav.ts",
+        "packages/persistence/communication-carddav.sql",
+        "apps/web/communication-carddav-form.ts"
+      ]
+    },
+    {
+      "id": 204,
+      "purpose": "AP18: Chat-Lesestände, Präsenz und dauerhafte KI-Aufträge",
+      "files": [
+        "packages/application/communication-chat.ts",
+        "packages/persistence/communication-chat.ts",
+        "packages/persistence/communication-chat.sql",
+        "packages/persistence/communication-ai.ts",
+        "apps/web/communication-chat-form.ts"
+      ]
+    },
+    {
+      "id": 205,
+      "purpose": "AP18: Synthetische Anbieter-, Chat- und Kontaktgraph-Regressionsprüfungen",
+      "files": [
+        "tests/ap18-providers-expanded.test.ts",
+        "tests/ap18-chat-carddav.test.ts"
+      ]
+    },
+    {
+      "id": 206,
+      "purpose": "AP18: Kontaktgraph-Undo, historische KI-Projektion, OAuth-Rotation und Versandhinweise",
+      "files": [
+        "packages/persistence/communication-merge.sql",
+        "packages/persistence/communication-import-ai.ts",
+        "packages/persistence/communication-import-model.ts",
+        "packages/persistence/communication-oauth.ts",
+        "packages/application/communication-warnings.ts"
+      ]
+    },
+    {
+      "id": 207,
+      "purpose": "AP18: Geprüfte Anhangübernahme in immutable Falldokumente",
+      "files": [
+        "packages/application/communication-documents.ts",
+        "packages/persistence/communication-documents.ts",
+        "packages/persistence/communication-documents.sql"
+      ]
+    },
+    {
+      "id": 208,
+      "purpose": "AP18: Durchgehende Worker-, OAuth-, Migrations- und Browserabnahme",
+      "files": [
+        "tests/ap18-continuity.test.ts",
+        "tests/ap18-completion.browser.ts",
+        "tools/test-lab/communication-seed.ts"
+      ]
+    },
+    {
+      "id": 209,
+      "purpose": "AP18: Atomarer geprüfter Adressbuch-Sammelimport",
+      "files": [
+        "packages/application/communication-addressbook.ts",
+        "packages/persistence/communication-addressbook.sql"
+      ]
+    },
+    {
+      "id": 210,
+      "purpose": "AP18: Adressbuch-, vCard-, CardDAV- und Ordnerregression",
+      "files": [
+        "tests/ap18-addressbook-completion.test.ts"
+      ]
+    },
+    {
+      "id": 211,
+      "purpose": "AP18: Ausdrückliche und begrenzte KI-Anlagenübertragung",
+      "files": [
+        "packages/persistence/communication-ai-attachments.ts"
+      ]
+    },
+    {
+      "id": 212,
+      "purpose": "AP18: Persönliche Kontaktfavoriten und Nutzung ohne Änderung fremder Kontakte",
+      "files": [
+        "packages/persistence/communication-preferences.sql",
+        "packages/persistence/communication-import-preferences.ts"
+      ]
+    },
+    {
+      "id": 213,
+      "purpose": "AP18: Veränderbare Kontovorgaben und sichere Rückholaufträge",
+      "files": [
+        "packages/contracts/communication-account.ts",
+        "packages/application/communication-mail-return.ts",
+        "packages/persistence/communication-mail-return.sql",
+        "packages/persistence/communication-mail-return.ts",
+        "packages/application/communication-mail-ports.ts"
+      ]
+    },
+    {
+      "id": 214,
+      "purpose": "AP18: Rückholmasken, Kontovorgaben und Altdatenprojektion",
+      "files": [
+        "apps/web/communication-account-form.ts",
+        "apps/web/communication-mail-return-form.ts",
+        "packages/persistence/communication-import-mail.ts",
+        "tests/ap18-mail-return.test.ts"
+      ]
+    },
+    {
+      "id": 215,
+      "purpose": "AP18: Freigegebene Postfachfristen, begrenzter Cache und Löschregression",
+      "files": [
+        "packages/persistence/communication-mail-maintenance.ts",
+        "packages/persistence/communication-mail-maintenance.sql",
+        "tests/ap18-mail-maintenance.test.ts"
+      ]
+    },
+    {
+      "id": 216,
+      "purpose": "AP18: Versionsgebundene Google- und Microsoft-Kontakte mit Neuanlage-Wiederanlauf",
+      "files": [
+        "packages/persistence/communication-cloud-contacts.ts",
+        "packages/persistence/communication-cloud-contact-codec.ts",
+        "tests/ap18-cloud-contacts.test.ts"
+      ]
+    },
+    {
+      "id": 217,
+      "purpose": "AP18: Mehrfachbindungen, private Fallkontakte und geprüfte Altanbieterzuordnung",
+      "files": [
+        "packages/persistence/communication-import-contacts.ts",
+        "tests/ap18-contact-bindings.test.ts"
+      ]
+    },
+    {
+      "id": 218,
+      "purpose": "AP18: Expliziter automatischer Dreiwegeabgleich und Konfliktschutz",
+      "files": [
+        "packages/application/communication-contact-sync.ts",
+        "packages/persistence/communication-contact-sync.sql",
+        "tests/ap18-contact-sync.test.ts"
+      ]
+    },
+    {
+      "id": 219,
+      "purpose": "AP18: Nativer Faxportal-Einstieg mit privaten Quellen und sichtbarer Empfängernummer",
+      "files": [
+        "apps/web/communication-contact-actions.ts",
+        "apps/web/communication-contact-client.ts",
+        "tests/ap18-fax-portal.test.ts"
+      ]
+    },
+    {
+      "id": 220,
+      "purpose": "AP18: Rechtegefilterte Kontakt-Kommunikationsübersicht mit stabiler Fortsetzung",
+      "files": [
+        "packages/contracts/communication-activity.ts",
+        "packages/persistence/communication-activity.ts",
+        "packages/persistence/communication-activity.sql",
+        "apps/web/communication-activity.ts",
+        "tests/ap18-contact-activity.test.ts"
+      ]
+    }
+  ]
+}

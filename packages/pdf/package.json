@@ -1,0 +1,36 @@
+{
+  "name": "@betreuungsbuero/pdf",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "exports": {
+    "./scheduling-workbook": "./scheduling-workbook.ts",
+    "./contact-workbook": "./contact-workbook.ts",
+    "./worker": "./worker.mjs",
+    "./artifacts": "./artifacts.ts",
+    "./render": "./render.mjs",
+    "./finance": "./finance.ts",
+    "./bank-parts": "./bank-parts.ts",
+    "./finance-table": "./finance-table.ts",
+    "./catalog": "./catalog.ts",
+    "./export-store": "./export-store.ts",
+    "./template-render": "./template-render.ts",
+    "./office": "./office.ts",
+    "./text-table": "./text-table.ts",
+    "./legacy-workbook": "./legacy-workbook.ts",
+    "./legacy-care-export": "./legacy-care-export.ts",
+    "./file-annotation-render": "./file-annotation-render.ts",
+    "./page-count": "./page-count.ts",
+    "./office-workbook": "./office-workbook.ts",
+    "./identity-workbook": "./identity-workbook.ts",
+    "./file-workbook": "./file-workbook.ts",
+    "./office-print": "./office-print.ts"
+  },
+  "dependencies": {
+    "@betreuungsbuero/contracts": "0.8.0-dev.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "pdf-lib": "1.17.1",
+    "fast-xml-parser": "5.12.2"
+  }
+}

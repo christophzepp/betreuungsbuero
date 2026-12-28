@@ -1,0 +1,77 @@
+
+/* Version 1.48 – bündige Anlagenaktionen und erweiterte Archivmetadaten */
+.document-attachments-panel-header{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 226px!important;
+  gap:14px!important;
+  align-items:start!important;
+}
+.document-attachments-actions{
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:8px!important;
+  width:226px!important;
+  justify-self:end!important;
+}
+.document-attachments-actions .btn,
+.document-attachments-actions label.btn{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  justify-content:center!important;
+  text-align:center!important;
+  margin:0!important;
+}
+.document-attachments-archive-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 226px!important;
+  gap:14px!important;
+  align-items:stretch!important;
+}
+.document-attachments-archive-row .btn{
+  width:226px!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  justify-self:end!important;
+}
+.archive-list-v148{gap:12px!important}
+.archive-list-v148 .archive-item{
+  grid-template-columns:38px minmax(0,1fr) 165px!important;
+  align-items:start!important;
+  padding:12px!important;
+}
+.archive-editor-v148{min-width:0}
+.archive-editor-v148 label{
+  display:block;
+  margin:0 0 4px;
+  color:#526977;
+  font-size:10px;
+  font-weight:700;
+}
+.archive-name-input-v148,
+.archive-notes-input-v148{
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid #b9c9d4;
+  border-radius:7px;
+  background:#fff;
+  color:#263d4c;
+  font:inherit;
+}
+.archive-name-input-v148{padding:8px 9px;font-weight:700;color:#214f77}
+.archive-notes-input-v148{min-height:68px;resize:vertical;padding:8px 9px;line-height:1.4}
+.archive-meta-v148{margin:6px 0 10px;color:#6b7b86;font-size:10px;line-height:1.45}
+.archive-actions-v148{
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:6px!important;
+  width:165px;
+}
+.archive-actions-v148 button{width:100%;box-sizing:border-box}
+.archive-suggestion-hint-v148{margin-top:5px;color:#758691;font-size:9px;line-height:1.35}
+@media(max-width:760px){
+  .document-attachments-panel-header,.document-attachments-archive-row{grid-template-columns:1fr!important}
+  .document-attachments-actions,.document-attachments-archive-row .btn{width:100%!important}
+  .archive-list-v148 .archive-item{grid-template-columns:34px minmax(0,1fr)!important}
+  .archive-actions-v148{grid-column:2;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

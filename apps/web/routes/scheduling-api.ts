@@ -1,0 +1,6 @@
+import {data,type LoaderFunctionArgs,type ActionFunctionArgs} from 'react-router';
+import {appContext,schedulingContext,publicFailure} from '@betreuungsbuero/http-context';
+import {scheduleInvalid} from '@betreuungsbuero/contracts/scheduling';
+import {financeJson} from '../finance-http.ts';
+export async function loader({request,context}:LoaderFunctionArgs){const ctx=appContext(context);try{const q=new URL(request.url).searchParams;if([...q.keys()].some(k=>!['from','through','caseId','kind','after'].includes(k)||q.getAll(k).length!==1))throw scheduleInvalid();return data(await schedulingContext(ctx).read(ctx.actor,Object.fromEntries(['from','through','caseId','kind','after'].map(k=>[k,q.get(k)??'']))));}catch(e){const f=publicFailure(e,ctx);return data(f.body,f.status);}}
+export async function action({request,context}:ActionFunctionArgs){const ctx=appContext(context);try{const {body,expectedRevision,mutationId}=await financeJson(request,ctx,200000);if(Object.hasOwn(body,'expectedRevision')||Object.hasOwn(body,'mutationId'))throw scheduleInvalid();return data(await schedulingContext(ctx).change(ctx.actor,{...body,expectedRevision,mutationId}));}catch(e){const f=publicFailure(e,ctx);return data(f.body,f.status);}}

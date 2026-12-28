@@ -1,0 +1,6 @@
+input { display: block; width: 100%; font: inherit; padding: .7rem; border: 1px solid #718a83; border-radius: .3rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1rem 0; }
+.actions button { text-align: left; }
+.storage-hint { border-left: 3px solid #b9822c; padding-left: .8rem; }
+[role="status"] { padding: .8rem; background: #e9f1ed; }
+pre, input, section { min-width: 0; overflow-wrap: anywhere; }

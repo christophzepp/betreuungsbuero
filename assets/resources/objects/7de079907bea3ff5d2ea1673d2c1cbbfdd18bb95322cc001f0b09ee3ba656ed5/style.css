@@ -1,0 +1,1035 @@
+
+.mobile-online-shell,
+.mobile-online-sheet,
+.mobile-recording-panel {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  html.mobile-online-active,
+  html.mobile-online-active body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none;
+  }
+
+  html.mobile-online-active body {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Fähigkeiten & Alltag liegt technisch als eigenständiges Overlay außerhalb von #modal.
+     Mobil wird es deshalb wie ein regulärer Arbeitsbereich behandelt: volle Breite/Höhe,
+     ein einziger Inhaltsscroller und eine Sicherheitszone für die feste Navigation. */
+  html.mobile-online-active #functionalProfileHubOverlayV255 {
+    z-index: 2147481500 !important;
+    inset: 0 !important;
+    align-items: stretch !important;
+    padding: 0 !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 > .v255-dialog {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    border-radius: 0 !important;
+  }
+
+  /* Nutzerwunsch 30.08.2026 abends: Das Modul füllt den Schirm, die untere Menüleiste braucht
+     es dabei nicht (sie kam und ging beim Rollen und ließ unten tote Fläche). Solange das
+     Modul offen ist, ist sie weg und die Seite dahinter steht fest; hinaus führt „Schließen“. */
+  html.mobile-online-active.fph-voll-v262 .mobile-online-shell {
+    display: none !important;
+  }
+
+  html.mobile-online-active.fph-voll-v262,
+  html.mobile-online-active.fph-voll-v262 body {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .v255-dialog-head {
+    padding: max(10px, env(safe-area-inset-top, 0px)) 10px 9px !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .v255-dialog-head h2 {
+    font-size: 20px !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .v255-dialog-head > div:first-child > div {
+    display: none !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 #fpHubScrollV255 {
+    min-width: 0 !important;
+    padding: 10px 8px 18px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 #fpHubKartenV255,
+  html.mobile-online-active #functionalProfileHubOverlayV255 [data-fp-hub-card] > div[style*="grid-template-columns"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 [data-fp-hub-card] {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    padding: 10px !important;
+  }
+
+  /* Genau ein vertikaler Scroller fuer das Modul. Geoeffnete Karten und die
+     Bedarfs-Auswahl wachsen mit ihrem Inhalt und erzeugen keine Unter-Scroller. */
+  html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-editor-grid-v255 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-needs-list-v255 {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-card-head-v255 {
+    align-items: flex-start !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-card-actions-v255 {
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-edit-actions-v255 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-edit-actions-v255 .btn {
+    width: 100% !important;
+    min-height: 42px !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 textarea {
+    resize: none !important;
+  }
+
+  /* Nutzerfund 30.08.2026: Kopf, Werkzeuge, Kacheln und Filter klebten oben fest und ließen
+     der Liste nur einen Restspalt. Auf dem Telefon rollt die Übersicht jetzt ALS GANZES -
+     der Dialog selbst ist der Scroller, nur der Titel bleibt stehen. */
+  html.mobile-online-active #functionalProfileHubOverlayV255:not(.fph-lesen-v262) > .v255-dialog {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255 .v255-dialog-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255:not(.fph-lesen-v262) :is(.fph-tools-v260, #fpHubKachelnV255, .fph-subbar-v260, .fph-main-v260) {
+    flex: none !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255:not(.fph-lesen-v262) .fph-main-v260 {
+    display: block !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255:not(.fph-lesen-v262) .fph-list-v260 {
+    max-height: none !important;
+    overflow: visible !important;
+    border-bottom: 0 !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255:not(.fph-lesen-v262) #fpHubScrollV255 {
+    display: none !important;
+  }
+
+  /* Gewählter Bereich: ganzseitig lesen und bearbeiten (Nutzerwunsch 30.08.2026). Übersicht
+     und Liste treten dafür beiseite; zurück geht es über den Pfeil im Bereichskopf. */
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 :is(.fph-tools-v260, #fpHubKachelnV255, .fph-subbar-v260, .fph-list-v260) {
+    display: none !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 .fph-main-v260 {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 #fpHubScrollV255 {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 .fph-back-v262 {
+    display: inline-flex !important;
+  }
+
+  /* Im ganzseitigen Editor blieb unten tote Fläche, während die Textfelder auf 84px klebten.
+     Jetzt füllt die Maske den Schirm: alles Feste behält seine Höhe, die beiden Freitextfelder
+     teilen sich den Rest. Reicht der Platz nicht, rollt der Bereich wie bisher. */
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 [data-fp-hub-card]:has(.fp-hub-editor-grid-v255) {
+    min-height: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 .fp-hub-editor-grid-v255 {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 .fp-hub-editor-grid-v255 > * {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 .fp-hub-editor-grid-v255 > *:has(textarea) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 92px !important;
+  }
+
+  html.mobile-online-active #functionalProfileHubOverlayV255.fph-lesen-v262 .fp-hub-editor-grid-v255 > *:has(textarea) textarea {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  @media (max-width: 430px) {
+    html.mobile-online-active #functionalProfileHubOverlayV255 #fpHubKachelnV255 {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+
+    html.mobile-online-active #functionalProfileHubOverlayV255 #fpHubKachelnV255 > div {
+      min-width: 0 !important;
+    }
+
+    html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-card-head-v255 {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-card-actions-v255 {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      width: 100% !important;
+    }
+
+    html.mobile-online-active #functionalProfileHubOverlayV255 .fp-hub-card-actions-v255 .btn:only-child {
+      grid-column: 1 / -1 !important;
+    }
+  }
+
+  html.mobile-online-active #workspace,
+  html.mobile-online-active #startPage {
+    width: 100% !important;
+    max-width: 100% !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    overflow-x: hidden !important;
+  }
+
+  html.mobile-online-active .sidebar,
+  html.mobile-online-active .start-sidebar {
+    display: none !important;
+  }
+
+  html.mobile-online-active #sbReopen {
+    display: none !important;
+  }
+
+  html.mobile-online-active #startPage .hero {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 18px 16px !important;
+  }
+
+  html.mobile-online-active #startPage .hero-copy h1 {
+    margin: 0 !important;
+    font-size: 22px !important;
+    line-height: 1.2 !important;
+  }
+
+  html.mobile-online-active #startHeroDesc,
+  html.mobile-online-active #heroLogo {
+    display: none !important;
+  }
+
+  html.mobile-online-active .main,
+  html.mobile-online-active .start-shell,
+  html.mobile-online-active .content,
+  html.mobile-online-active .paper {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  html.mobile-online-active .content {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  html.mobile-online-active .mobile-online-shell {
+    position: fixed;
+    z-index: 2147482000;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    display: grid;
+    /* Spaltenzahl folgt der Knopfzahl (bis 8 Favoriten + Mehr, Nutzerwunsch 03.08.2026):
+       auto-flow column mit gleicher Grundbreite teilt die Leiste fuer JEDE Anzahl gleichmaessig -
+       die alte feste Fuenfteilung passte nur fuer genau vier Favoriten. */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    min-height: 60px;
+    padding: 5px;
+    border: 1px solid #b8cbd9;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 10px 30px rgba(20, 45, 65, 0.24);
+    transform: translateY(0);
+    transition: transform 180ms ease, opacity 180ms ease;
+    opacity: 1;
+    isolation: isolate;
+  }
+
+  html.mobile-online-active .mobile-online-shell.is-hidden {
+    transform: translateY(calc(100% + 18px + env(safe-area-inset-bottom, 0px)));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html.mobile-online-active .mobile-nav-action {
+    display: flex;
+    min-width: 0;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #1f4e78;
+    line-height: 1.05;
+  }
+
+  html.mobile-online-active .mobile-nav-action:active,
+  html.mobile-online-active .mobile-nav-action.is-active {
+    background: #e6f0f7;
+  }
+
+  html.mobile-online-active .mobile-nav-action svg {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    stroke: currentColor;
+  }
+
+  html.mobile-online-active .mobile-nav-label {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    color: #234f72;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Dichtestufen der unteren Leiste: ab sechs Knoepfen (5 Favoriten + Mehr) werden Schrift und
+     Symbole gestuft kleiner, damit bis zu neun Knoepfe (8 + Mehr) sauber nebeneinander passen. */
+  html.mobile-online-active .mobile-online-shell:is([data-nav-count="6"], [data-nav-count="7"]) .mobile-nav-label {
+    font-size: 9px;
+  }
+
+  html.mobile-online-active .mobile-online-shell:is([data-nav-count="6"], [data-nav-count="7"]) .mobile-nav-action svg {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+
+  html.mobile-online-active .mobile-online-shell:is([data-nav-count="8"], [data-nav-count="9"]) .mobile-nav-label {
+    font-size: 8px;
+    letter-spacing: -0.1px;
+  }
+
+  html.mobile-online-active .mobile-online-shell:is([data-nav-count="8"], [data-nav-count="9"]) .mobile-nav-action {
+    min-height: 46px;
+    gap: 2px;
+    padding: 3px 1px;
+  }
+
+  html.mobile-online-active .mobile-online-shell:is([data-nav-count="8"], [data-nav-count="9"]) .mobile-nav-action svg {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+
+  /* Live-Vorschau im Anpassen-Dialog: sieht aus wie die echte Leiste, die Knoepfe lassen sich
+     mit dem Finger/der Maus in die gewuenschte Reihenfolge ziehen (touch-action:none haelt
+     waehrenddessen das Mitrollen der Seite an). */
+  html.mobile-online-active .mobile-nav-preview {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 6px;
+    margin: 2px 0 12px;
+    border: 1px solid #b8cbd9;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  html.mobile-online-active .mobile-nav-preview-chip {
+    display: flex;
+    flex: 1 0 56px;
+    max-width: 88px;
+    min-height: 50px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 3px;
+    border: 1px dashed #9fb8cc;
+    border-radius: 6px;
+    background: #f6fafd;
+    color: #1f4e78;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  html.mobile-online-active .mobile-nav-preview-chip svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    stroke: currentColor;
+  }
+
+  /* Der Geist am Finger: die Verschiebung selbst kommt als Inline-Transform aus der Geste
+     (translate + scale + rotate); hier stehen Anhebung, Tiefe und Stapelordnung. transition:none,
+     damit der Knopf dem Finger unmittelbar folgt statt hinterherzugleiten. */
+  html.mobile-online-active .mobile-nav-preview-chip.is-dragging {
+    position: relative;
+    z-index: 5;
+    border-style: solid;
+    border-color: #1f4e78;
+    background: #e6f0f7;
+    box-shadow: 0 10px 22px rgba(20, 45, 65, 0.35);
+    opacity: 0.95;
+    transition: none;
+    cursor: grabbing;
+  }
+
+  /* Waehrend der Geste treten die uebrigen Knoepfe leicht zurueck - der Blick bleibt beim
+     Geist und der Luecke, in die er fallen wird. Die transform-Uebergaenge lassen die
+     Nachbarn beim Umsortieren zur Seite GLEITEN (FLIP in startPreviewDrag). */
+  html.mobile-online-active .mobile-nav-preview.is-reordering .mobile-nav-preview-chip:not(.is-dragging) {
+    opacity: 0.82;
+    transition: transform 140ms ease;
+  }
+
+  html.mobile-online-active .mobile-nav-preview-chip.is-static {
+    border-style: solid;
+    opacity: 0.55;
+    cursor: default;
+    touch-action: auto;
+  }
+
+  html.mobile-online-active .mobile-nav-preview-empty {
+    align-self: center;
+    padding: 4px 6px;
+    color: #5a7183;
+    font-size: 11.5px;
+  }
+
+  html.mobile-online-active .mobile-online-sheet {
+    position: fixed;
+    z-index: 2147483000;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: stretch;
+    background: rgba(16, 33, 48, 0.48);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease;
+  }
+
+  html.mobile-online-active .mobile-online-sheet.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  html.mobile-online-active .mobile-sheet-panel {
+    width: 100%;
+    max-height: min(86dvh, 760px);
+    padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid #c5d4df;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: #fff;
+    box-shadow: 0 -12px 38px rgba(20, 43, 61, 0.28);
+    transform: translateY(22px);
+    transition: transform 180ms ease;
+  }
+
+  html.mobile-online-active .mobile-online-sheet.is-open .mobile-sheet-panel {
+    transform: translateY(0);
+  }
+
+  html.mobile-online-active .mobile-sheet-handle {
+    width: 42px;
+    height: 4px;
+    margin: 0 auto 8px;
+    border-radius: 2px;
+    background: #b6c4ce;
+  }
+
+  html.mobile-online-active .mobile-sheet-head {
+    position: sticky;
+    z-index: 2;
+    top: -8px;
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    background: #fff;
+    border-bottom: 1px solid #d8e2e9;
+  }
+
+  html.mobile-online-active .mobile-sheet-title {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    color: #1f4e78;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  html.mobile-online-active .mobile-icon-button {
+    display: inline-flex;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #bfd0dc;
+    border-radius: 6px;
+    background: #f6fafc;
+    color: #1f4e78;
+  }
+
+  html.mobile-online-active .mobile-icon-button svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+  }
+
+  html.mobile-online-active .mobile-sheet-tools {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 0 4px;
+  }
+
+  html.mobile-online-active .mobile-sheet-command {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border: 1px solid #b9cedc;
+    border-radius: 6px;
+    background: #eef5f9;
+    color: #1f4e78;
+    font-weight: 700;
+  }
+
+  html.mobile-online-active .mobile-sheet-command.primary {
+    border-color: #1f4e78;
+    background: #1f4e78;
+    color: #fff;
+  }
+
+  html.mobile-online-active .mobile-sheet-command.danger {
+    border-color: #d9aaa6;
+    background: #fff5f4;
+    color: #a62b24;
+  }
+
+  html.mobile-online-active .mobile-sheet-command svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+  }
+
+  html.mobile-online-active .mobile-more-grid,
+  html.mobile-online-active .mobile-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 0 4px;
+  }
+
+  html.mobile-online-active .mobile-more-item,
+  html.mobile-online-active .mobile-upload-item {
+    display: flex;
+    min-width: 0;
+    min-height: 82px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px 4px;
+    border: 1px solid #c7d6e1;
+    border-radius: 7px;
+    background: #f8fbfd;
+    color: #214f74;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  html.mobile-online-active .mobile-more-item.is-pinned {
+    border-color: #6e9cbc;
+    background: #e8f2f8;
+  }
+
+  html.mobile-online-active .mobile-more-item svg,
+  html.mobile-online-active .mobile-upload-item svg {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    stroke: currentColor;
+  }
+
+  html.mobile-online-active .mobile-more-item span,
+  html.mobile-online-active .mobile-upload-item span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  html.mobile-online-active .mobile-nav-editor {
+    display: grid;
+    gap: 7px;
+    padding: 10px 0;
+  }
+
+  html.mobile-online-active .mobile-nav-editor-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px 40px;
+    min-height: 48px;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-bottom: 1px solid #dde6ec;
+  }
+
+  html.mobile-online-active .mobile-nav-editor-row .mobile-icon-button {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+  }
+
+  html.mobile-online-active .mobile-pin-toggle[aria-pressed="true"] {
+    border-color: #1f4e78;
+    background: #1f4e78;
+    color: #fff;
+  }
+
+  html.mobile-online-active .mobile-editor-name {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 9px;
+    color: #263f53;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  html.mobile-online-active .mobile-editor-name svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    color: #245b82;
+  }
+
+  html.mobile-online-active .mobile-online-toast {
+    position: fixed;
+    z-index: 2147483646;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 11px 13px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    border-radius: 7px;
+    background: #153f5e;
+    box-shadow: 0 8px 24px rgba(15, 42, 60, 0.24);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
+  }
+
+  html.mobile-online-active .mobile-online-toast.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition-delay: 0s;
+  }
+
+  /* Auch die allgemeinen Anwendungstoasts muessen oberhalb der festen Smartphone-Navigation
+     liegen. Deren Desktop-Z-Index 70 wuerde sie sonst hinter der Leiste verschwinden lassen. */
+  html.mobile-online-active .toast-stack {
+    z-index: 2147483646 !important;
+    right: 12px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    max-height: calc(100dvh - 104px - env(safe-area-inset-bottom, 0px));
+    align-items: stretch !important;
+  }
+
+  html.mobile-online-active .toast-stack .toast {
+    width: min(100%, 460px);
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  html.mobile-online-active .mobile-upload-item:disabled,
+  html.mobile-online-active .mobile-sheet-command:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  html.mobile-online-active .mobile-sheet-note {
+    margin: 8px 0;
+    padding: 9px 10px;
+    border-left: 3px solid #4d84aa;
+    background: #eef5f9;
+    color: #486274;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  html.mobile-online-active .mobile-folder-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 0;
+    color: #587184;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  html.mobile-online-active .mobile-internal-list {
+    display: grid;
+    gap: 5px;
+    padding: 4px 0;
+  }
+
+  html.mobile-online-active .mobile-internal-row {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 28px;
+    min-height: 52px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 5px;
+    border: 0;
+    border-bottom: 1px solid #dce5eb;
+    background: #fff;
+    color: #253f52;
+    text-align: left;
+  }
+
+  html.mobile-online-active .mobile-internal-row svg {
+    width: 23px;
+    height: 23px;
+    justify-self: center;
+    stroke: #2c638c;
+  }
+
+  html.mobile-online-active .mobile-internal-name {
+    min-width: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  html.mobile-online-active .mobile-internal-meta {
+    display: block;
+    margin-top: 2px;
+    color: #718491;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  html.mobile-online-active .mobile-recording-panel {
+    display: grid;
+    place-items: center;
+    gap: 16px;
+    padding: 24px 8px 18px;
+  }
+
+  html.mobile-online-active .mobile-recording-pulse {
+    width: 76px;
+    height: 76px;
+    border: 8px solid #f8d9d6;
+    border-radius: 50%;
+    background: #b3261e;
+    box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.24);
+    animation: mobile-recording-pulse 1.5s infinite;
+  }
+
+  html.mobile-online-active .mobile-recording-time {
+    color: #233f54;
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  @keyframes mobile-recording-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.28); }
+    70% { box-shadow: 0 0 0 18px rgba(179, 38, 30, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0); }
+  }
+
+  html.mobile-online-active #modal {
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html.mobile-online-active #modal > .modal-box {
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 14px 11px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Nutzerfund 30.08.2026 (Archivansicht: „rechts ein leerer Streifen"): Viele Module setzen
+     ihre Fensterbreite über eigene :has()-Regeln, einige mit !important - etwa
+     #modal:has(#archiveViewBody) .modal-box{width:min(900px,96vw)!important} oder
+     #modal:has(.phase4-history-toolbar) …{width:min(980px,96vw)!important}. Solche Selektoren
+     tragen ZWEI ID-Anteile und schlagen damit die Regel direkt darüber; auf dem Telefon blieben
+     so 4 % Breite ungenutzt (bei 375px: 15px Hintergrund am rechten Rand). Der doppelte
+     #modal#modal hebt die Mobilregel über jede dieser Modulregeln, ohne sie einzeln
+     aufzuzählen - Neuzugänge sind damit automatisch mit erfasst. */
+  html.mobile-online-active #modal#modal > .modal-box {
+    width: 100vw !important;
+    max-width: none !important;
+  }
+
+  html.mobile-online-active #modalTitle {
+    margin: 0 0 10px !important;
+    padding-right: 42px;
+    font-size: 22px !important;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  html.mobile-online-active #modalBody,
+  html.mobile-online-active #modalBody > *,
+  html.mobile-online-active #modalBody form,
+  html.mobile-online-active #modalBody section {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  html.mobile-online-active #modalBody {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow-y: visible !important;
+  }
+
+  html.mobile-online-active #modalBody img,
+  html.mobile-online-active #modalBody video,
+  html.mobile-online-active #modalBody audio,
+  html.mobile-online-active #modalBody canvas,
+  html.mobile-online-active #modalBody iframe {
+    max-width: 100% !important;
+  }
+
+  html.mobile-online-active #modalBody pre,
+  html.mobile-online-active #modalBody code {
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  html.mobile-online-active #modalBody input:not([type="checkbox"]):not([type="radio"]),
+  html.mobile-online-active #modalBody select,
+  html.mobile-online-active #modalBody textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 42px;
+  }
+
+  html.mobile-online-active #modalBody button,
+  html.mobile-online-active .modal-actions button {
+    min-height: 42px;
+  }
+
+  html.mobile-online-active .modal-actions {
+    position: sticky;
+    z-index: 4;
+    right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    padding: 9px 0;
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid #d9e3ea;
+  }
+
+  html.mobile-online-active .mobile-stack-grid:not(.calgrid-weekday-row):not(.calgrid-week-row):not(.caltime-header-row):not(.caltime-allday-row):not(.caltime-body) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html.mobile-online-active .mobile-wrap-actions {
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+  }
+
+  html.mobile-online-active .mobile-wrap-actions > button,
+  html.mobile-online-active .mobile-wrap-actions > .btn {
+    flex: 1 1 42px;
+  }
+
+  html.mobile-online-active table.mobile-card-table,
+  html.mobile-online-active table.mobile-card-table tbody,
+  html.mobile-online-active table.mobile-card-table tr,
+  html.mobile-online-active table.mobile-card-table td {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  html.mobile-online-active table.mobile-card-table {
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  html.mobile-online-active table.mobile-card-table thead {
+    display: none !important;
+  }
+
+  html.mobile-online-active table.mobile-card-table tbody {
+    display: grid !important;
+    gap: 8px;
+  }
+
+  html.mobile-online-active table.mobile-card-table tr {
+    padding: 8px 9px;
+    overflow: hidden;
+    border: 1px solid #ccd9e2 !important;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(27, 54, 74, 0.07);
+  }
+
+  html.mobile-online-active table.mobile-card-table td {
+    display: grid !important;
+    grid-template-columns: minmax(86px, 34%) minmax(0, 1fr);
+    gap: 8px;
+    min-height: 31px;
+    align-items: start;
+    padding: 6px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #e5ebef !important;
+    text-align: left !important;
+    overflow-wrap: anywhere;
+  }
+
+  html.mobile-online-active table.mobile-card-table td:last-child {
+    border-bottom: 0 !important;
+  }
+
+  html.mobile-online-active table.mobile-card-table td::before {
+    content: attr(data-mobile-label);
+    color: #5b7181;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  html.mobile-online-active table.mobile-card-table td[data-mobile-label=""]::before {
+    display: none;
+  }
+
+  html.mobile-online-active table.mobile-card-table td[data-mobile-label=""] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html.mobile-online-active [data-mobile-table-scroll],
+  html.mobile-online-active .table-wrap,
+  html.mobile-online-active .table-scroll,
+  html.mobile-online-active .bk2-scroll {
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  html.mobile-online-active [onclick*="openSettings"],
+  html.mobile-online-active [onclick*="Einstellungen"],
+  html.mobile-online-active [data-action*="settings"] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 390px) {
+  html.mobile-online-active .mobile-more-grid,
+  html.mobile-online-active .mobile-upload-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html.mobile-online-active .mobile-nav-label {
+    font-size: 9px;
+  }
+}
+
+

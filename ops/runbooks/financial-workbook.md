@@ -1,0 +1,13 @@
+# Arbeitsmappe einschließlich Finanzangaben
+
+Auf der Arbeitsmappenseite des Falls gibt es neben der reinen Betreuungsmappe den ausdrücklichen Download „Arbeitsmappe einschließlich Finanzangaben herunterladen“. Er setzt Leserechte für sämtliche enthaltenen Betreuungsabschnitte sowie Finanz- und Bankdaten voraus. Er liest ausschließlich bereits im Büro gespeicherte Daten und ruft keinen Bankanbieter auf. Ein fehlendes Recht führt zum Abbruch; es werden keine scheinbar vollständigen leeren Finanzblätter ausgeliefert.
+
+Der Export liest alle Seiten der Finanzabschnitte einschließlich der einzelnen Schuldenzahlungen, lokal gespeicherter Bankbuchungen und der Finanzänderungen. Nach der Dateierstellung liest und vergleicht er die Daten erneut. Zwischenzeitliche Bearbeitung, Listenänderung oder Rechteentzug verhindern den Download. Der Export verändert weder Quelldaten noch Historie und ist keine Zahlungsfreigabe.
+
+Die erhaltenen Vorlagenblätter „Vermögensaufstellung“ und „Kassenbuch“ werden befüllt. Zu kurze Kategorien wachsen für beide Vergleichsseiten gemeinsam; unbekannte Kategorien bleiben unter ihrer ursprünglichen Bezeichnung erhalten. Die alten Summenformeln werden in diesen beiden Blättern durch die vom Server berechneten Werte ersetzt. Unklare Beträge und daraus nicht bestätigte Summen bleiben ausdrücklich ungeklärt. Der Cash-Gesamtsaldo entspricht dem vorhandenen Fachmodell; keine Einzel- oder Eröffnungssalden werden erfunden. Geldwerte oberhalb von 15 signifikanten Ziffern bleiben Text, damit Excel keine Centstellen rundet. Formelähnliche Fachtexte werden ebenfalls als Text gespeichert.
+
+Vier zusätzliche Blätter enthalten Finanzdaten, einen nach Feld und Eintrag gegliederten JSON-Nachweis, Finanzhistorie und Bankbuchungen. Diese Finanzblätter dienen der Ansicht; sie werden nicht durch die Betreuungs-Tabellenübernahme eingelesen. Der bestehende Betreuungsnachweis bleibt unverändert bearbeitbar. Die Mappe hat mit Finanzergänzung 19 Blätter, ohne sie weiterhin 15.
+
+Grenzen: 100 Einträge je Finanzabschnitt oder einzelne Zahlungsliste, 5.000 gespeicherte Bankbuchungen je Konto, 2.000 Finanzänderungen, 50.000 Zeilen je Zusatzblatt und 8 MiB Dateigröße. Überschreitungen brechen sichtbar ab. Nicht enthalten sind unbekannte Rohfelder, Dokumentbytes, gesonderte Bürodaten, sämtliche anderen Fachhistorien und externe Bankdaten, die noch nicht importiert wurden. Die Mappe ersetzt keine Gesamtsicherung. Die unabhängige Sichtprüfung in tatsächlichen Office-Programmen bleibt getrennt.
+
+Prüfungen: `tests/ap15-finance-workbook.test.ts`, `tests/ap15-finance-workbook.browser.ts`, bestehende Betreuungs-Arbeitsmappenprüfungen und der kompilierte Laufzeitnachweis.

@@ -1,0 +1,12 @@
+
+#modalBody .v15720-export-section{border:1px solid #cad8e2;border-radius:10px;background:#f9fbfc;padding:12px;margin-top:12px}
+#modalBody .v15720-export-section>h4{margin:0 0 10px;color:#174e78}
+#modalBody .v15720-attachment-sources{display:grid;gap:9px}
+#modalBody .v15720-source-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#modalBody .v15720-source-row .file-display{height:40px;box-sizing:border-box;border:1px solid #bfd0dc;border-radius:8px;background:#fff;padding:0 11px;display:flex;align-items:center;color:#536b7a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modalBody .v15720-source-row select,#modalBody .v15720-source-row .btn,#modalBody .v15720-source-row label.btn{height:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+#modalBody .v15720-export-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px}
+#modalBody .v15720-export-footer .btn{min-height:40px}
+#modalBody .v15720-package.disabled{opacity:.48;pointer-events:none}
+#modalBody .v15720-addressbook.disabled{opacity:.48;pointer-events:none}
+@media(max-width:760px){#modalBody .v15720-source-row{grid-template-columns:1fr}#modalBody .v15720-source-row .btn,#modalBody .v15720-source-row label.btn{width:100%}}

@@ -1,0 +1,17 @@
+# Installierbare Fallnachschlagehilfe
+
+Der modulare Build erzeugt `build/extension/` und `build/extension-package/betreuungsbuero-extension.zip`, auch im installierten Laufzeitpaket. Der danebenliegende Nachweis nennt alle Dateiprüfsummen und die ZIP-Prüfsumme. Das Paket ist ein lokal installierbarer Chromium-Entwicklungsstand, keine signierte Veröffentlichung im Browserstore. Es ersetzt kein altes Erweiterungspaket automatisch.
+
+ZIP in einen eigenen Ordner entpacken. In der Erweiterungsverwaltung eines Chromium-Browsers den Entwicklermodus aktivieren und diesen Ordner als entpackte Erweiterung laden. Nach einem Versionswechsel den Ordner gezielt ersetzen und die Erweiterung neu laden; die neue Quell-/Paketidentität prüfen. Die tatsächliche Installation in einem unabhängig bedienten Chrome-/Edge-Profil bleibt Teil der Geräteabnahme.
+
+Die Erweiterung zeigt unter „Verbindung einrichten“ ihre genaue Herkunft. Im Büroprogramm einen eigenen Zugang für den Kanal Browsererweiterung mit `cases:read`, den benötigten Fällen und dieser Herkunft anlegen. Keine Schreibrechte sind für die Nachschlagehilfe erforderlich. HTTPS-Büroadresse und Zugang im Erweiterungsfenster eingeben. Die Verbindung nutzt die normale Browser-Herkunftsprüfung (CORS) und die exakt freigegebene Erweiterungsadresse; zusätzliche Hostberechtigungen sind nicht nötig. Die ursprüngliche Browsererweiterung und deren Token werden nicht übernommen.
+
+Nach der Verbindung können auch archivierte freigegebene Fälle gesucht, Seiten fortgesetzt und alle registrierten Betreuungsabschnitte einzeln gelesen werden. Listen werden seitenweise geöffnet. Werte erscheinen als Text; die Markierungsschaltfläche erleichtert das ausdrückliche Kopieren. Die Verknüpfung „Im Büroprogramm öffnen“ führt zum zugehörigen Fachformular, wo eine eigene Anmeldung und die normalen Schreibprüfungen gelten.
+
+Zugang und gelesene Werte werden nicht in Erweiterungsspeichern, lokalen Dateien oder synchronisierten Browsereinstellungen abgelegt. Sie bleiben im Arbeitsspeicher dieses Fensters. Schließen, Neuladen oder Trennen entfernt die Verbindung; auch verspätete Antworten dürfen danach keine alten Angaben anzeigen. Ein Tokenwiderruf im Büro verhindert weitere API-Lesezugriffe. Bereits von der Person kopierte Werte lassen sich dadurch nicht zurückrufen.
+
+Das Paket enthält keine Seitenskripte, keinen Zugriff auf fremde Webseiten oder Zwischenablage und keinen automatischen Versand. Historische Formularprofile, Formularbefüllung, KI-Automation, Dateiupload und direkte Fachänderungen sind nicht als nachgebildet ausgewiesen. Das SP-Installationspaket ist ein eigener noch offener Arbeitsschritt. Diese klar begrenzte Nachschlagehilfe erweitert die tatsächlich installierbaren Clients; sie ist keine vollständige AP23-Funktionsabnahme.
+
+Grundlagen: [Chrome: herkunftsübergreifende Verbindungen](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests), [Playwright: tatsächliche Erweiterungsinstallation in Chromium](https://playwright.dev/docs/chrome-extensions). Die automatisierte Prüfung installiert das erzeugte Paket in einem isolierten persistenten Chromium-Profil; Serverzugriffe nutzen ausschließlich synthetische Daten. Sie ersetzt keine unabhängige Geräteabnahme.
+
+Ein öffentlicher Entwicklungsschlüssel hält die Erweiterungskennung bei einem lokalen Ordnerwechsel stabil. Er ist kein Store-Signaturnachweis; ein späteres signiertes Release wird separat zugeordnet.

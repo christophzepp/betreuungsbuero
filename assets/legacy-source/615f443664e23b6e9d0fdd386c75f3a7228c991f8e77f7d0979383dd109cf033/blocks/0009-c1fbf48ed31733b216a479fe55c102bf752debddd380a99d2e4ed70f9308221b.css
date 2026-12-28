@@ -1,0 +1,19 @@
+
+/* Version 0.53 – einheitliche Breite aller Unterschriftsfelder */
+.signature-row,
+.foreign-signature-row{
+  display:grid !important;
+  grid-template-columns:1fr 1fr !important;
+  gap:32px !important;
+  width:100% !important;
+}
+.signature-row > div,
+.foreign-signature-row > div{
+  width:100% !important;
+  min-width:0 !important;
+}
+.signature-row .signature-line,
+.foreign-signature-row .signature-line{
+  width:100% !important;
+  box-sizing:border-box !important;
+}

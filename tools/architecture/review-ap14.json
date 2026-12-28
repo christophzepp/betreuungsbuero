@@ -1,0 +1,54 @@
+{
+  "units": [
+    {
+      "id": 117,
+      "purpose": "AP14: Fallverträge, Rechteport und dokumentierte HTTP-Schnittstellen",
+      "files": [
+        "packages/contracts/cases.ts",
+        "packages/contracts/case-api.ts",
+        "packages/application/cases.ts"
+      ]
+    },
+    {
+      "id": 118,
+      "purpose": "AP14: Rechtegefilterte Lesemodelle, Cursor und atomare Fallanlage",
+      "files": [
+        "packages/persistence/cases.sql",
+        "packages/persistence/case-create.ts",
+        "packages/persistence/postgres-cases.ts"
+      ]
+    },
+    {
+      "id": 119,
+      "purpose": "AP14: Native Fallliste, Übersicht, Archivverwaltung und getrennte Dokumentationsliste",
+      "files": [
+        "apps/web/case-http.ts",
+        "apps/web/routes/workspace.tsx",
+        "apps/web/routes/overview.tsx",
+        "apps/web/routes/case-manage.tsx",
+        "apps/web/routes/case-documentation.tsx"
+      ]
+    },
+    {
+      "id": 120,
+      "purpose": "AP14: API-Adapter für Suche, Export, Fallmetadaten und Quittungen",
+      "files": [
+        "apps/web/routes/cases-api.ts",
+        "apps/web/routes/case-api.ts",
+        "apps/web/routes/cases-export.ts",
+        "apps/web/routes/case-receipt.ts",
+        "apps/web/routes/case-status.ts"
+      ]
+    },
+    {
+      "id": 121,
+      "purpose": "AP14: Rechte, 2000 Fälle, Atomizität, Nebenläufigkeit und Browserabnahme",
+      "files": [
+        "tests/ap14-cases.test.ts",
+        "tests/ap14-http.test.ts",
+        "tests/ap14.browser.ts",
+        "tools/architecture/review-ap14.json"
+      ]
+    }
+  ]
+}

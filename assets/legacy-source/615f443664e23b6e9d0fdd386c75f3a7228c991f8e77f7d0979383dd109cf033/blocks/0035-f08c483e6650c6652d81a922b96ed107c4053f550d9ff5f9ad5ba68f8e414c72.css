@@ -1,0 +1,30 @@
+
+/* Version 1.31 – Freidokument mit kombinierter Ausgabe */
+.free-document-editor textarea{
+  min-height:520px!important;
+  font-size:15px!important;
+  line-height:1.62!important;
+  padding:18px!important;
+  background:#fff!important;
+  resize:vertical!important;
+}
+.free-document-attachments{
+  margin-top:14px;
+  padding:14px;
+  border:1px solid #cbd8e0;
+  border-radius:10px;
+  background:#f7fafc;
+}
+.free-document-attachments h3{margin:0 0 7px;color:#244f6d;font-size:15px}
+.free-document-attachments p{margin:0 0 10px;color:#657682;font-size:11px;line-height:1.4}
+.free-document-attachment-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.free-document-attachment-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 9px;border:1px solid #d6e0e7;border-radius:8px;background:#fff}
+.free-document-attachment-item strong{display:block;color:#2d5068;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.free-document-attachment-item small{display:block;color:#778690;font-size:10px;margin-top:2px}
+.free-document-attachment-item button{border:1px solid #d6aaa6;background:#fff;color:#9a3a33;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700}
+.free-document-attachment-empty{padding:9px;border:1px dashed #c2d0d9;border-radius:7px;color:#788791;background:#fff;font-size:11px}
+.free-document-attachment-note{margin-top:8px;padding:8px 9px;border-radius:7px;background:#fff8e9;border:1px solid #e2ca93;color:#705927;font-size:10px;line-height:1.4}
+@media print{
+  .free-document-attachments{display:none!important}
+  .free-document-editor textarea{border:0!important;min-height:auto!important;padding:0!important;overflow:visible!important;white-space:pre-wrap!important}
+}

@@ -1,0 +1,9 @@
+# Dokumentdaten als Arbeitsmappe
+
+Bei einer einzelnen Datei, einem Entwurf, einem Formulararchiv oder einem Papierkorbeintrag **Dokumentdaten als Arbeitsmappe** öffnen und **Dokumentnachweis herunterladen** wählen. Die Ausgabe liest ausschließlich diese Datei im ausdrücklich angegebenen Büro- oder Fallbereich. Eine Ordnerauswahl schließt keine Kinder ein.
+
+Sieben Blätter enthalten Dateiangaben, vollständigen verfügbaren Änderungsverlauf, Dateiversionsmetadaten, Anmerkungen einschließlich entfernter Einträge, Vorschläge, die aufbewahrte Importquelle und einen vollständigen JSON-Auswahlnachweis in nummerierten Teilen. Unbekannte Archivfelder und gespeicherte Entwurfstexte bleiben erhalten. Lange Texte werden in vollständige Teile zerlegt; Kennungen und formelähnliche Werte bleiben Text. Die Ausgabe verändert keine Daten, Quittungen oder persönlichen Einstellungen.
+
+Jede Verlaufssammlung wird über ihre eigenen Fortsetzungen vollständig gelesen. Doppelte, zyklische oder unpassende Fortsetzungen brechen ab. Nach der Dateierstellung werden sämtliche Angaben und aktuelle Leserechte erneut geprüft; Änderungen verhindern den Download. Nicht freigegebene Fall-/Chatverweise bleiben wie in der vorhandenen Detailansicht eingeschränkt. Für die native Seite gelten außerdem Dokument- und Explorerberechtigung.
+
+Höchstens 10.000 Verlaufseinträge, 4 MiB Quellnachweis und 8 MiB Ausgabedatei. Grenzen des Tabellenformats führen ebenfalls zu einem sichtbaren Fehler; niemals zu einer still gekürzten Datei. Große Dokumentbestände sind über die gemeinsame Sicherung zu sichern. Originaldateibytes, erzeugte PDF-Anmerkungskopien und ihre gesonderten Exportaufträge sind nicht enthalten. Kein Versandnachweis, kein Importformat und keine Gesamtsicherung. Alte fachliche Posteingangs-/Versandspalten werden nicht aus heute anders bezeichneten Feldern erschlossen; diese historische Formatgleichwertigkeit bleibt gesondert offen.

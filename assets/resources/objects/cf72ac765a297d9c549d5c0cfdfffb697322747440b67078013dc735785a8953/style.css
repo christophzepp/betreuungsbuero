@@ -1,0 +1,37 @@
+
+/* Version 1.57.77 – verfeinerter Versanddialog und Vorschlagsaktionen */
+#modal:has(.v15775-history-preview) .modal-box{width:min(900px,96vw);padding:18px 20px}
+#modal:has(.v15775-history-preview) #modalBody>p:first-child{margin:0 0 10px;line-height:1.4}
+#modal:has(.v15775-history-preview) .export-summary{display:grid;gap:4px;padding:10px 12px;margin:0 0 10px}
+.v15776-detail-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:start;line-height:1.35}
+.v15776-detail-label{font-weight:800;color:#243d50;white-space:nowrap}
+.v15776-detail-value{min-width:0;overflow-wrap:anywhere;color:#263844}
+.v15776-detail-value.v15776-parts{white-space:pre-line}
+.v15775-history-preview{position:relative;margin:10px 0 8px;padding:13px 14px 12px}
+.v15775-history-preview h4{margin:0;color:#244f6d;font-size:14px;padding-right:245px}
+.v15775-history-preview-intro{margin:3px 0 9px;padding-right:245px}
+.v15776-preview-actions{position:absolute;right:12px;top:11px;display:flex;gap:6px;align-items:center}
+.v15776-preview-actions button{border:1px solid #b8cad6;border-radius:7px;background:#fff;color:#285775;padding:6px 9px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.v15776-preview-actions button:hover{background:#eaf3f8;border-color:#7da4bd}
+.v15776-preview-actions button.ai{background:#285f87;color:#fff;border-color:#285f87}
+.v15776-preview-actions button.ai:hover{background:#34759f}
+.v15776-preview-actions button:disabled{opacity:.58;cursor:wait}
+.v15775-history-grid{gap:8px 12px}
+.v15775-history-field label{margin-bottom:3px}
+.v15775-history-field select,.v15775-history-field textarea{padding:6px 8px}
+.v15775-history-field textarea,#modal:has(.v15775-history-preview) textarea#v15775Note{min-height:58px!important;max-height:none!important;resize:vertical!important;overflow-y:hidden;line-height:1.38;box-sizing:border-box}
+.v15775-history-hint{margin-top:6px;padding:6px 8px}
+#modal:has(.v15775-history-preview) .phase4-send-grid{margin:8px 0!important;gap:7px}
+#modal:has(.v15775-history-preview) .phase4-send-grid button{min-height:42px;padding:8px 10px}
+#modal:has(.v15775-history-preview) .phase4-confirm-box{margin:7px 0 0!important;padding:10px 11px!important;border-radius:9px;background:#f7fafc}
+#modal:has(.v15775-history-preview) .phase4-confirm-box h4{margin:0 0 7px!important;color:#244f6d;font-size:13px}
+#modal:has(.v15775-history-preview) .phase4-confirm-actions{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+#modal:has(.v15775-history-preview) .phase4-confirm-actions button{padding:6px 9px;min-height:31px;border-radius:7px}
+#modal:has(.v15775-history-preview) .phase4-route-note{margin-top:6px!important;font-size:9.5px;line-height:1.35}
+#modal:has(.v15775-history-preview) .export-warning{margin-top:8px;padding:7px 9px}
+#modal:has(.v15775-history-preview) .button-row{margin-top:8px!important}
+@media(max-width:760px){
+ .v15775-history-preview h4,.v15775-history-preview-intro{padding-right:0}
+ .v15776-preview-actions{position:static;margin:8px 0 4px;justify-content:flex-start;flex-wrap:wrap}
+ .v15776-detail-row{grid-template-columns:1fr;gap:1px}
+}

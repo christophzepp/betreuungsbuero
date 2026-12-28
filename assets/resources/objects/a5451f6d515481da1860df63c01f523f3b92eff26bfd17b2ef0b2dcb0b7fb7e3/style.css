@@ -1,0 +1,21 @@
+
+/* Version 1.33 – einzeilige, gruppierte Werkzeugleiste des Freitexteditors */
+.free-rich-editor{border:1px solid #aebcc7;border-radius:8px;background:#fff;overflow:hidden;box-shadow:0 1px 2px #00000008}
+.free-rich-toolbar{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;padding:4px 5px;background:#f2f6f9;border-bottom:1px solid #cbd7df;position:sticky;top:0;z-index:2;overflow:hidden;white-space:nowrap}
+.free-rich-toolbar button,.free-rich-toolbar select{flex:0 0 auto;min-width:26px;width:auto!important;max-width:none!important;height:27px;border:1px solid #b9c9d4;border-radius:5px;background:#fff;color:#244f6d;padding:2px 5px;font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.free-rich-toolbar select{min-width:88px!important;max-width:88px!important;padding-right:20px}
+.free-rich-toolbar select.rich-font-select{min-width:118px!important;max-width:128px!important;font-weight:600}
+.free-rich-content{font-family:Arial,Helvetica,sans-serif}
+.free-rich-toolbar button:hover{background:#e7f0f6;border-color:#8eafc4}.free-rich-toolbar .sep{flex:0 0 1px;width:1px;height:18px;background:#aebdca;margin:0 2px}
+.free-rich-content{min-height:430px;padding:18px 20px;outline:none;line-height:1.55;font-size:14px;color:#1f2933;overflow:auto}
+.free-rich-content:empty:before{content:attr(data-placeholder);color:#8a97a1;font-style:italic;pointer-events:none}
+.free-rich-content p{margin:0 0 10px}.free-rich-content h1,.free-rich-content h2,.free-rich-content h3{color:#1f4e78;margin:16px 0 8px}.free-rich-content ul,.free-rich-content ol{margin:8px 0 12px 24px}
+.free-rich-content table{width:100%;border-collapse:collapse;margin:12px 0}.free-rich-content th,.free-rich-content td{border:1px solid #8fa1ad;padding:7px;vertical-align:top}.free-rich-content th{background:#eaf2f8;color:#244f6d}
+.free-rich-content img{display:block;max-width:100%;height:auto;margin:14px auto;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.free-rich-content img[data-align="left"]{margin-left:0;margin-right:auto}.free-rich-content img[data-align="right"]{margin-left:auto;margin-right:0}
+.free-rich-content [data-align="left"]{text-align:left}.free-rich-content [data-align="center"]{text-align:center}.free-rich-content [data-align="right"]{text-align:right}.free-rich-content [data-align="justify"]{text-align:justify}
+.free-rich-content [data-indent="1"]{margin-left:2em}.free-rich-content [data-indent="2"]{margin-left:4em}.free-rich-content [data-indent="3"]{margin-left:6em}.free-rich-content [data-indent="4"]{margin-left:8em}.free-rich-content [data-indent="5"]{margin-left:10em}.free-rich-content [data-indent="6"]{margin-left:12em}
+.free-rich-content [data-page-break="true"]{height:32px;margin:20px 0;position:relative;border-top:2px dashed #9fb0bc;user-select:none;caret-color:transparent}
+.free-rich-content [data-page-break="true"]::after{content:'Seitenumbruch';position:absolute;left:50%;top:-11px;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:#f2f6f9;color:#617583;font-size:10px;font-weight:700}
+.free-document-editor .prompt-note{display:block;margin-top:10px}.free-document-editor>.main-label{margin-bottom:6px}
+@media print{.free-rich-toolbar{display:none!important}.free-rich-editor{border:0;box-shadow:none}.free-rich-content{min-height:0;padding:0;overflow:visible}.free-rich-content [data-page-break="true"]{height:0;margin:0;border:0;break-before:page;page-break-before:always}.free-rich-content [data-page-break="true"]::after{display:none}}

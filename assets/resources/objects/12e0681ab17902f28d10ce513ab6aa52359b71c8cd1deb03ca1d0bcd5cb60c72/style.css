@@ -1,0 +1,122 @@
+
+/* Version 1.21 – Suchtreffer ausschließlich in der Hauptoberfläche stabilisieren */
+.nav-search-results{padding:0 8px 10px!important;overflow-x:hidden!important}
+.nav-search-hit{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 28px!important;
+  gap:6px!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 6px!important;
+}
+.nav-search-hit>button[data-report]{
+  display:grid!important;
+  grid-template-columns:62px minmax(0,1fr) 42px!important;
+  column-gap:10px!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:70px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:9px 8px!important;
+  overflow:hidden!important;
+  text-align:left!important;
+}
+.nav-search-hit>button[data-report]>span:first-child{
+  display:block!important;
+  width:62px!important;
+  min-width:62px!important;
+  max-width:62px!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  font-size:15px!important;
+  line-height:1.05!important;
+  text-align:left!important;
+}
+.nav-search-hit-title{
+  display:block!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+}
+.nav-search-hit-title strong{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:3!important;
+  overflow:hidden!important;
+  margin:0!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  hyphens:auto!important;
+  font-size:12px!important;
+  line-height:1.18!important;
+  font-weight:700!important;
+}
+.nav-search-hit-title small{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  margin-top:3px!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  font-size:9px!important;
+  line-height:1.2!important;
+}
+.nav-search-hit>button[data-report]>.status-dot{
+  display:block!important;
+  position:static!important;
+  justify-self:end!important;
+  align-self:center!important;
+  width:42px!important;
+  min-width:42px!important;
+  max-width:42px!important;
+  margin:0!important;
+  padding:3px 4px!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+.nav-search-hit>.nav-doc-info{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  width:28px!important;
+  min-width:28px!important;
+  height:38px!important;
+  min-height:38px!important;
+  margin:0!important;
+}
+/* Reguläre Dokumentzeilen erhalten dieselbe kollisionsfreie Spaltenlogik. */
+.nav-group-items .nav-doc-row{grid-template-columns:minmax(0,1fr) 26px!important;gap:5px!important;min-width:0!important}
+.nav-group-items .nav-doc-row>button[data-report]{
+  display:grid!important;
+  grid-template-columns:62px minmax(0,1fr) 42px!important;
+  column-gap:10px!important;
+  align-items:center!important;
+  min-width:0!important;
+  width:100%!important;
+  min-height:58px!important;
+  height:auto!important;
+  overflow:hidden!important;
+}
+.nav-group-items .nav-doc-row>button[data-report]>span:first-child{
+  width:62px!important;min-width:62px!important;max-width:62px!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important
+}
+.nav-group-items .nav-doc-row>button[data-report]>span:nth-child(2){
+  min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.18!important
+}
+.nav-group-items .nav-doc-row>button[data-report]>.status-dot{
+  justify-self:end!important;width:42px!important;min-width:42px!important;margin:0!important;white-space:nowrap!important
+}
+@media(max-width:900px){
+  .nav-search-hit>button[data-report],.nav-group-items .nav-doc-row>button[data-report]{grid-template-columns:58px minmax(0,1fr) 40px!important}
+}

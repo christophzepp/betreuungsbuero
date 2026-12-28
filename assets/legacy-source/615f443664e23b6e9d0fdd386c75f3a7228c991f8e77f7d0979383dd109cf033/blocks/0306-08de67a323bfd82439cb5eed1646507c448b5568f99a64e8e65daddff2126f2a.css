@@ -1,0 +1,83 @@
+
+#modal:has(.mileage-view) .modal-box{width:min(1300px,98vw);max-width:1300px}
+.mileage-view .finance-form{margin-bottom:14px}
+.mileage-year-block{margin-bottom:16px}
+.mileage-year-block h4{margin:0 0 6px;color:var(--blue);font-size:13px}
+.mileage-table-wrap{overflow-x:auto;border:1px solid #c9d6df;border-radius:8px;background:#fff}
+.mileage-table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap}
+.mileage-table th,.mileage-table td{border:1px solid #aebbc5;padding:5px;text-align:left}
+.mileage-table th{background:#dceaf4;color:#27475e}
+/* Nutzerwunsch: Tabelle war zu breit - Start/Ziel teilen sich jetzt EINE zweizeilige
+   "Strecke"-Spalte (von/nach untereinander), Fahranlass darf umbrechen. */
+.mileage-route-cell{white-space:normal;min-width:170px;max-width:280px;line-height:1.5}
+.mileage-route-tag{display:inline-block;min-width:32px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mileage-anlass-cell{white-space:normal;max-width:190px}
+.mileage-cal-picker{border:1px solid #c9d6df;border-radius:8px;background:#fff;max-height:220px;overflow-y:auto;margin-top:6px}
+.mileage-cal-entry{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;border-bottom:1px solid #eef2f5;background:transparent;padding:6px 9px;font:inherit;font-size:12px;cursor:pointer}
+.mileage-cal-entry:hover{background:#eaf2f8}
+.mileage-cal-entry .mileage-cal-date{font-weight:600;color:#27475e;margin-right:6px}
+.mileage-cal-entry .mileage-cal-loc{color:var(--muted)}
+/* Fahrtenbuch-Formular-GUI (Nutzerwunsch): saubere SVG-Icons statt uneinheitlicher Emoji,
+   durchgehend gleiche Kontrollhoehe (36px) und einheitliche Abstaende. */
+.mileage-form .review-field{margin-bottom:0}
+.mileage-form .review-grid{margin-bottom:12px}
+.mileage-form .review-field input,.mileage-form .review-field select{height:36px;box-sizing:border-box}
+.mileage-addr-group{display:flex;gap:6px;align-items:stretch}
+.mileage-addr-group input{flex:1;min-width:0}
+.mileage-iconbtn{flex:0 0 36px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:8px;border:1px solid #bdd0df;background:var(--blue-soft);color:var(--blue);cursor:pointer}
+.mileage-iconbtn:hover{background:#dbe7f2}
+.mileage-iconbtn svg{width:16px;height:16px}
+.mileage-tools-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.mileage-textbtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;box-sizing:border-box;font-weight:600}
+.mileage-textbtn svg{width:15px;height:15px;flex:0 0 15px}
+.mileage-km-field{flex:0 0 auto}
+.mileage-km-field input{width:110px}
+.mileage-form-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.mileage-form-footer .btn{height:38px;box-sizing:border-box}
+.mileage-summary-row{background:#f2f6fa;font-weight:600}
+.mileage-status-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:700}
+.mileage-status-entwurf{background:#eef0f2;color:#555}
+.mileage-status-eingereicht{background:#fff2cc;color:#7a5b00}
+.mileage-status-geprueft{background:#dceaf4;color:#27475e}
+.mileage-status-genehmigt{background:#e6f3e9;color:#1a7a3c}
+.mileage-status-ausgezahlt{background:#dcefe0;color:#0f5c28}
+.mileage-status-abgelehnt{background:#fbe4e2;color:#b3261e}
+.mileage-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.mileage-filters .review-field{min-width:150px;margin-bottom:0}
+.mileage-filters select{height:32px}
+/* Aktionsleiste der Fahrten einzeilig halten (Nutzerwunsch): nowrap statt wrap, damit Bearbeiten/
+   Duplizieren/Löschen/Status-Auswahl in EINER Reihe bleiben - die Tabelle (.mileage-table-wrap) scrollt
+   bei Bedarf horizontal. Kompaktere Buttons (weniger Padding/Gap) sparen Breite. */
+.mileage-actions{display:inline-flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.mileage-actions .btn,.mileage-actions select{height:30px;box-sizing:border-box;padding:0 8px;font-size:11px;border-radius:6px;white-space:nowrap}
+.mileage-table td:last-child{white-space:nowrap}
+.mileage-signature-cell{font-size:10.5px;color:var(--muted);line-height:1.5;white-space:normal;min-width:130px}
+.mileage-signature-cell strong{color:#1a7a3c;font-weight:600}
+.mileage-signature-cell .mileage-sig-missing{color:#9aa7b1}
+.vehicle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.vehicle-row:last-child{border-bottom:none}
+.vehicle-row-actions{display:inline-flex;gap:6px;flex:0 0 auto}
+.vehicle-row-actions .btn{height:28px;padding:0 10px;font-size:11px;box-sizing:border-box}
+/* Download-Menüs (Nutzerwunsch 31.08.2026): Pro Jahr standen bisher ALLE Ausfuhrknöpfe
+   nebeneinander - drei je Fahrzeug (Excel/ODS/PDF) und zwei je Fahrer:in. Bei drei Fahrzeugen
+   und zwei Fahrer:innen sind das dreizehn Knöpfe in einer Zeile, und die eigentliche Tabelle
+   rutschte nach unten aus dem Bild. Jetzt führen zwei Knöpfe („nach Fahrzeug", „nach Fahrer:in")
+   je ein Aufklappfeld, in dem eine Zeile je Fahrzeug bzw. Person die drei Formate anbietet.
+   Das Feld haengt absolut im relativ positionierten Knopf-Wrapper, damit es beim Scrollen des
+   Fensters mitwandert und im Mobilraster kein eigenes Gitterfeld belegt. */
+.mileage-dl{position:relative;display:inline-block}
+.mileage-dl-trigger[aria-expanded="true"]{background:var(--blue-soft,#eaf2f8);border-color:var(--blue2,#7ea9c9)}
+.mileage-dl-trigger .mileage-dl-caret{margin-left:5px;font-size:9px;opacity:.75}
+.mileage-dl-panel{position:absolute;z-index:40;top:calc(100% + 4px);right:0;min-width:264px;max-width:min(360px,86vw);
+  background:#fff;border:1px solid #c9d6df;border-radius:9px;box-shadow:0 8px 24px rgba(15,32,48,.16);padding:8px;text-align:left}
+.mileage-dl-panel[hidden]{display:none}
+.mileage-dl-empty{font-size:11px;color:var(--muted);padding:4px 6px}
+.mileage-dl-row{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid #eef3f7}
+.mileage-dl-row:last-child{border-bottom:none}
+.mileage-dl-name{flex:1 1 auto;min-width:0;font-size:11.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mileage-dl-formats{display:inline-flex;gap:4px;flex:0 0 auto}
+.mileage-dl-formats .btn{height:26px;padding:0 8px;font-size:10.5px;border-radius:6px}
+html[data-theme="dark"] .mileage-dl-panel{background:#141c24;border-color:#2a3742;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+html[data-theme="dark"] .mileage-dl-row{border-bottom-color:#233039}
+.mileage-signoff-card{border:1px solid #c9d6df;border-radius:8px;background:#f7fafc;padding:12px;margin-top:8px}
+.mileage-signoff-card p{margin:0 0 8px;font-size:12px;color:var(--ink)}

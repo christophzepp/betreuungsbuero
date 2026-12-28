@@ -1,0 +1,167 @@
+
+/* Spaet erzeugte Ablageauswahl nutzt Inline-Farben und braucht deshalb direkte Regeln. */
+html[data-theme="dark"] #dokExpAblDlg > div{
+  background:#18242e!important;
+  color:#e8f0f5!important;
+  border:1px solid #405563!important;
+  box-shadow:0 20px 70px rgba(0,0,0,.58)!important;
+}
+html[data-theme="dark"] #dokExpAblDlg h3{
+  color:#79bff0!important;
+}
+html[data-theme="dark"] #dokExpAblDlg p{
+  color:#9eb1bd!important;
+}
+html[data-theme="dark"] #dokExpAblDlg select,
+html[data-theme="dark"] #dokExpAblDlg input{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border:1px solid #405563!important;
+  color-scheme:dark;
+}
+html[data-theme="dark"] #dokExpAblDlg button{
+  background:#20313d!important;
+  color:#e8f0f5!important;
+  border:1px solid #4b6070!important;
+}
+html[data-theme="dark"] #dokExpAblDlg button:last-child{
+  background:#3f8fc4!important;
+  color:#fff!important;
+  border-color:#3f8fc4!important;
+}
+
+/* Freidokument: Bedienflaechen dunkel, Dokumentpapier weiterhin hell. */
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .export-dialog-modes,
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .export-summary,
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .export-choice,
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .phase3-box,
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .phase3-preview,
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .phase4-confirm-box,
+html[data-theme="dark"] .v15775-history-preview,
+html[data-theme="dark"] .v15775-history-grid,
+html[data-theme="dark"] .v15775-history-field,
+html[data-theme="dark"] .phase3-box,
+html[data-theme="dark"] .phase3-preview,
+html[data-theme="dark"] .phase4-confirm-box,
+html[data-theme="dark"] .free-attachment-export-panel,
+html[data-theme="dark"] .free-document-attachments,
+html[data-theme="dark"] .inline-mail-ed,
+html[data-theme="dark"] .doc-info-actions,
+html[data-theme="dark"] .v15721-footer,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] .accu-section,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] .accu-source-row,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] .accu-attachment,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] .accu-output label{
+  background:#1d2c37!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+html[data-theme="dark"] #modalBody[data-v15721-export="1"] .export-choice.active,
+html[data-theme="dark"] .export-choice.active,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] .accu-output label.active{
+  background:#1d4660!important;
+  color:#eff8fd!important;
+  border-color:#65a9d6!important;
+}
+html[data-theme="dark"] .phase3-box h3,
+html[data-theme="dark"] .phase4-confirm-box h3,
+html[data-theme="dark"] .inline-mail-ed h3,
+html[data-theme="dark"] .free-attachment-export-panel h3,
+html[data-theme="dark"] .v15775-history-preview h3{
+  color:#79bff0!important;
+}
+html[data-theme="dark"] .phase3-note,
+html[data-theme="dark"] .phase3-preview small,
+html[data-theme="dark"] .v15775-history-preview-intro,
+html[data-theme="dark"] .phase4-route-note,
+html[data-theme="dark"] .inline-mail-ed .ime-subtitle,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] .accu-output small{
+  color:#9eb1bd!important;
+}
+html[data-theme="dark"] .v15775-history-field input,
+html[data-theme="dark"] .v15775-history-field select,
+html[data-theme="dark"] .inline-mail-ed input,
+html[data-theme="dark"] .inline-mail-ed select,
+html[data-theme="dark"] .inline-mail-ed textarea,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] input,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] select,
+html[data-theme="dark"] #modalBody[data-accounting-unified="1"] textarea{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+  color-scheme:dark;
+}
+
+/* Der Mail-Editor gehoert zur Bedienoberflaeche, nicht zum PDF-Papier. */
+html[data-theme="dark"] .inline-mail-ed .ime-rich{
+  background:#0f1b24!important;
+  border-color:#405563!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-toolbar{
+  background:#20313d!important;
+  border-color:#405563!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-content{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-font-select{
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-tb,
+html[data-theme="dark"] .inline-mail-ed .ime-att-nm,
+html[data-theme="dark"] .inline-mail-ed .ime-att-sz{
+  color:#cce0ee!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-att-row{
+  background:#18242e!important;
+  border-color:#405563!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-att-badge{
+  background:#244e68!important;
+  color:#dceefa!important;
+}
+html[data-theme="dark"] .inline-mail-ed .ime-success{
+  background:#173728!important;
+  color:#b7e8c5!important;
+  border-color:#2f6b45!important;
+}
+
+html[data-theme="dark"] .phase3-warning,
+html[data-theme="dark"] .export-warning,
+html[data-theme="dark"] .phase4-route-note{
+  background:#3a301b!important;
+  color:#f3d38a!important;
+  border-color:#80652d!important;
+}
+html[data-theme="dark"] .phase4-confirm-actions button,
+html[data-theme="dark"] .v15776-preview-actions button,
+html[data-theme="dark"] .accu-footer .btn.light,
+html[data-theme="dark"] .doc-info-actions .btn.light,
+html[data-theme="dark"] .button-row .btn.light,
+html[data-theme="dark"] .phase3-footer-actions .btn.light{
+  background:#20313d!important;
+  color:#e8f0f5!important;
+  border-color:#4b6070!important;
+}
+
+/* Nur die sichtbare Dokumentseite bleibt papierweiss. */
+html[data-theme="dark"] .free-rich-editor,
+html[data-theme="dark"] .free-rich-content,
+html[data-theme="dark"] .export-letterhead{
+  background:#fff!important;
+  color:#243744!important;
+}
+
+/* Aeltere Safari-Sonderregeln duerfen die spaeten Exportphasen nicht aufhellen. */
+@supports (-webkit-hyphens:none){
+  html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .modal-box,
+  html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .v15721-footer,
+  html[data-theme="dark"] #modal:has(#modalBody[data-v15721-export="1"]) .doc-info-actions{
+    background:#18242e!important;
+    color:#e8f0f5!important;
+    border-color:#405563!important;
+  }
+}

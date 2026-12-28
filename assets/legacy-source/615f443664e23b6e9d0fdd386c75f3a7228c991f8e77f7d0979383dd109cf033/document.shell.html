@@ -1,0 +1,1155 @@
+<!doctype html>
+<!--
+  Betreuungsbüro - Büroanwendung für rechtliche Betreuungen
+  Copyright (C) 2026 christophzepp
+  SPDX-License-Identifier: AGPL-3.0-or-later
+  Freie Software unter der GNU Affero General Public License v3 oder später,
+  OHNE JEDE GEWÄHRLEISTUNG. Quelltext und Lizenz: siehe LICENSE und docs/lizenzen/NOTICE.md.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script id="remuneration-prefill-rules"><!--AP05-RESOURCE-0000--></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Betreuungsbüro – Dokumentenserver v0.7.12</title>
+<style><!--AP05-RESOURCE-0001--></style>
+
+<style><!--AP05-RESOURCE-0002--></style>
+
+<style><!--AP05-RESOURCE-0003--></style>
+
+
+<style><!--AP05-RESOURCE-0004--></style>
+
+
+<style><!--AP05-RESOURCE-0005--></style>
+
+
+<style><!--AP05-RESOURCE-0006--></style>
+
+
+<style><!--AP05-RESOURCE-0007--></style>
+
+
+<style><!--AP05-RESOURCE-0008--></style>
+
+
+<style><!--AP05-RESOURCE-0009--></style>
+
+
+<style><!--AP05-RESOURCE-0010--></style>
+
+
+<style><!--AP05-RESOURCE-0011--></style>
+
+
+<style><!--AP05-RESOURCE-0012--></style>
+
+
+<style><!--AP05-RESOURCE-0013--></style>
+
+
+<style><!--AP05-RESOURCE-0014--></style>
+
+
+<style><!--AP05-RESOURCE-0015--></style>
+
+
+<style><!--AP05-RESOURCE-0016--></style>
+<style><!--AP05-RESOURCE-0017--></style>
+
+<style><!--AP05-RESOURCE-0018--></style>
+
+<style><!--AP05-RESOURCE-0019--></style>
+
+<style><!--AP05-RESOURCE-0020--></style>
+
+<style id="v120-layout-widths"><!--AP05-RESOURCE-0021--></style>
+
+<style id="v121-sidebar-search-fix"><!--AP05-RESOURCE-0022--></style>
+
+<style id="v123-sidebar-compact"><!--AP05-RESOURCE-0023--></style>
+
+<style id="v127-start-layout-repair"><!--AP05-RESOURCE-0024--></style>
+
+<style id="v128-startpage-hard-fix"><!--AP05-RESOURCE-0025--></style>
+
+<style id="v129-view-switch-fix"><!--AP05-RESOURCE-0026--></style>
+
+<style id="v163-sidebar-scroll-fix"><!--AP05-RESOURCE-0027--></style>
+
+<style id="v165-nocase-usermenu-fix"><!--AP05-RESOURCE-0028--></style>
+<script id="app-login-ready-replay-script-v1"><!--AP05-RESOURCE-0029--></script>
+<script id="contact-social-documentation-script-v255"><!--AP05-RESOURCE-0030--></script>
+<style id="initial-data-domains-style-v255"><!--AP05-RESOURCE-0031--></style>
+
+<script id="initial-data-domains-script-v255"><!--AP05-RESOURCE-0032--></script>
+<script id="app-mode-class-script"><!--AP05-RESOURCE-0033--></script>
+
+<style id="v166-nested-menu-alignment-fix"><!--AP05-RESOURCE-0034--></style>
+
+<style><!--AP05-RESOURCE-0035--></style>
+
+
+<style id="free-rich-editor-v132"><!--AP05-RESOURCE-0036--></style>
+
+<style id="free-attachment-export-v141"><!--AP05-RESOURCE-0037--></style>
+<style id="export-spacing-v138"><!--AP05-RESOURCE-0038--></style>
+
+<style id="v155-free-document-ai-field-fix"><!--AP05-RESOURCE-0039--></style>
+
+<style id="accounting-v157-styles"><!--AP05-RESOURCE-0040--></style>
+
+<style id="accounting-v1577-style"><!--AP05-RESOURCE-0041--></style>
+
+
+<style id="v15711-layout-fixes"><!--AP05-RESOURCE-0042--></style>
+<style id="login-gate-style-v1"><!--AP05-RESOURCE-0043--></style>
+<style id="calendar-todo-style-v1"><!--AP05-RESOURCE-0044--></style>
+<script id="solo-early-v1"><!--AP05-RESOURCE-0045--></script>
+<style id="solo-early-style-v1"><!--AP05-RESOURCE-0046--></style>
+<style id="dark-mode-style-v1"><!--AP05-RESOURCE-0047--></style>
+<script id="theme-controller-v1"><!--AP05-RESOURCE-0048--></script>
+<script id="ai-chat-theme-controller-v1"><!--AP05-RESOURCE-0049--></script>
+</head>
+<body>
+<div id="soloLoader"><div class="sl-spin"></div><div>Wird geladen …</div></div>
+<div id="loginGateOverlay" class="login-gate-overlay"><div class="login-gate-appboot" role="status" aria-live="polite"><div id="loginGateAppBootMark" class="login-gate-appboot-mark" aria-hidden="true">BS</div><strong>Betreuungsbüro wird gestartet</strong><span class="login-gate-appboot-status">Sitzung wird geprüft …</span><span class="login-gate-appboot-progress" aria-hidden="true"></span></div></div>
+<section id="startPage" class="start-layout no-case" hidden>
+  <aside id="startSidebar" class="sidebar start-sidebar" hidden>
+    <div class="brand brand-source-hidden" id="startBrand"></div>
+    <div class="case-mini"><div id="startMiniFoto" class="case-foto" hidden></div><div class="case-mini-txt"><div id="startMiniName" class="name">Unbenannter Fall</div><div id="startMiniMeta" class="meta"></div></div></div>
+    <nav id="startNav" class="nav"></nav>
+    <div class="sidebar-bottom nav-init">
+      <details class="ai-direct-menu no-print" data-group-fallakte>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span><span>Fallakte</span><span class="disclosure-arrow">▸</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="mx-nav-mini" role="button" tabindex="0" aria-label="Fallübersicht in externem Browserfenster öffnen" title="Fallübersicht in externem Browserfenster öffnen" onclick="event.preventDefault();event.stopPropagation();if(window.__moduleSolo)window.__moduleSolo('falluebersicht')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();if(window.__moduleSolo)window.__moduleSolo('falluebersicht')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><line x1="10" y1="14" x2="21" y2="3"></line><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"></path></svg></span><span class="ai-status-indicator" data-group-fallakte-count title="Offene Wiedervorlagen des ausgewählten Falls"></span></span></summary>
+        <div class="ai-direct-body" data-group-body="fallakte"></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-group-fallverwaltung>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span><span>Fallorganisation</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-group-fallverwaltung-count title="Anzahl der Fälle auf dem Server"></span></summary>
+        <div class="ai-direct-body" data-group-body="fallverwaltung"></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-group-verbindungen>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span><span>Einstellungen</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-group-verbindungen-status>•</span></summary>
+        <div class="ai-direct-body" data-group-body="verbindungen"></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-group-buero>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span><span>Büroorganisation</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-group-buero-status>•</span></summary>
+        <div class="ai-direct-body" data-group-body="buero"></div>
+      </details>
+      <button type="button" onclick="showArchiveModal()"><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg></span>Archiv<span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="ai-status-indicator" data-archive-count title="Archivierte Dokumentversionen">•</span></span></button>
+      <details class="ai-direct-menu no-print" data-calendar-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span>Kalender</span><span class="disclosure-arrow">▸</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="mx-nav-mini" role="button" tabindex="0" title="Kalender öffnen" onclick="event.preventDefault();event.stopPropagation();if(window.openCalendarFullView)window.openCalendarFullView()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();if(window.openCalendarFullView)window.openCalendarFullView()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span><span class="mx-nav-mini" role="button" tabindex="0" title="Neuen Termin eintragen" onclick="event.preventDefault();event.stopPropagation();(async()=>{try{await window.openCalendarFullView();if(window.__calendarShowNewForm)window.__calendarShowNewForm()}catch(_e){}})()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();(async()=>{try{await window.openCalendarFullView();if(window.__calendarShowNewForm)window.__calendarShowNewForm()}catch(_e){}})()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span><span class="ai-status-indicator" data-calendar-today-count></span></span></summary>
+        <div class="ai-direct-body calendar-mini-body" data-calendar-body></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-todo-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span><span>Aufgaben</span><span class="disclosure-arrow">▸</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="mx-nav-mini" role="button" tabindex="0" title="Aufgaben öffnen" onclick="event.preventDefault();event.stopPropagation();if(window.openTodoFullView)window.openTodoFullView()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();if(window.openTodoFullView)window.openTodoFullView()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span><span class="mx-nav-mini" role="button" tabindex="0" title="Neue Aufgabe eintragen" onclick="event.preventDefault();event.stopPropagation();(async()=>{try{await window.openTodoFullView();if(window.__todoShowNewForm)window.__todoShowNewForm()}catch(_e){}})()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();(async()=>{try{await window.openTodoFullView();if(window.__todoShowNewForm)window.__todoShowNewForm()}catch(_e){}})()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span><span class="ai-status-indicator" data-todo-overdue-count></span></span></summary>
+        <div class="ai-direct-body todo-mini-body" data-todo-body></div>
+      </details>
+      <details class="ai-direct-menu no-print backup-status-menu" data-backup-status-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span><span>Sicherung</span><span class="disclosure-arrow">▸</span><button type="button" class="backup-status-download" title="Alle geladenen Fälle als ein ZIP herunterladen" onclick="event.preventDefault();event.stopPropagation();window.downloadAllCasesZip?window.downloadAllCasesZip():downloadAllBackupsZip()">⬇</button><span class="ai-status-indicator" data-backup-status>•</span></summary>
+        <div class="ai-direct-body backup-status-body">
+          <details class="folder-zip-menu">
+            <summary>Gesamtsicherung (Ordner/ZIP) öffnen</summary>
+            <div class="folder-zip-menu-body">
+              <button type="button" onclick="event.preventDefault();this.closest('details').removeAttribute('open');chooseFolderPicker()">Ordner auswählen</button>
+              <button type="button" onclick="event.preventDefault();this.closest('details').removeAttribute('open');chooseZipPicker()">ZIP-Datei auswählen</button>
+            </div>
+          </details>
+          <button type="button" onclick="exportProject()">Datensicherung (JSON)</button>
+          <button type="button" onclick="downloadAllBackupsZip()">Fallsicherung (ZIP)</button>
+          <button type="button" onclick="window.downloadAllCasesZip?window.downloadAllCasesZip():downloadAllBackupsZip()">Gesamtsicherung (ZIP)</button>
+        </div>
+      </details>
+      <button type="button" class="service-accounts-btn" onclick="showGlobalServiceSettings()"><span style="display:flex;align-items:center;gap:9px"><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>Export- und Versandkonten</span> <span class="ai-status-indicator" data-service-accounts-status>•</span></button>
+      <details class="ai-direct-menu no-print" data-ai-direct-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><span>KI-Direktverbindung</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-ai-status>•</span></summary>
+        <div class="ai-direct-body">
+          <label>KI-Anbieter</label>
+          <select data-ai-provider onchange="setAIProvider(this.value)">
+            <option value="openai">ChatGPT (OpenAI)</option>
+            <option value="anthropic">Claude (Anthropic)</option>
+            <option value="gemini">Gemini (Google)</option>
+            <option value="poe">Poe</option>
+            <option value="langdock">Langdock</option>
+            <option value="deutschlandgpt">DeutschlandGPT</option>
+            <option value="ollama">Ollama (Self-hosted)</option>
+          </select>
+          <div class="ai-provider-links">
+            <button type="button" onclick="openAIProviderPage('access')" title="API-Zugang beziehungsweise Anbieter-Konsole in einem neuen Tab öffnen">API-Zugang öffnen ↗</button>
+            <button type="button" onclick="openAIProviderPage('docs')" title="Offizielle API-Dokumentation in einem neuen Tab öffnen">API-Dokumentation ↗</button>
+          </div>
+          <div class="ai-connection-line"><span class="ai-status-indicator" data-ai-status>•</span><span data-ai-status-label>Nicht eingerichtet</span></div>
+          <button type="button" onclick="showAISettings()">Zugang konfigurieren</button>
+
+        </div>
+      </details>
+    </div>
+  </aside>
+  <main class="start-shell">
+  <div id="startHeroCard" class="hero hero-with-logo" aria-hidden="true">
+    <div class="hero-copy">
+      <h1>Betreuungsbüro - Betreuungssoftware</h1>
+      <p id="startHeroDesc">Stammdaten und Adressverzeichnis lokal einlesen, prüfen und anschließend alle Formulare (z. B. Anfangsbericht, Jahresberichte, Rechnungslegung, Schlussbericht, Vergütungsantrag) in einer gemeinsamen Offline-Anwendung bearbeiten. Für die Büroorganisation stehen Kalender, Aufgabenverwaltung, ein Fallarchiv und eine automatisch erstellte Betreuungsübersicht fürs Gericht bereit. Die Finanzverwaltung erfasst laufende Einnahmen und Ausgaben, Ausgangsrechnungen und Fahrtkostenerstattungen und erzeugt geprüfte PDF-Exporte für die Rechnungslegung. Optional unterstützt eine direkte KI-Verbindung offene Formularfragen, die Fallbesprechung sowie die automatische Erkennung von Rechnungen, Belegen und Kontoauszügen. Bei geeigneter Konfiguration, sorgfältiger Auswahl des Dienstes und Beachtung der datenschutzrechtlichen Anforderungen ist auch ein DSGVO-konformer Einsatz möglich.</p>
+    </div>
+    <div id="heroLogo" class="hero-logo" aria-label="Betreuungsbüro"></div>
+  </div>
+  <section id="startTodayOverview" class="start-today-overview" aria-labelledby="startTodayOverviewTitle">
+    <div class="start-today-brand">
+      <div id="startTodayBrandLogo" class="start-today-brand-logo" aria-hidden="true">BS</div>
+      <div class="start-today-brand-copy">
+        <h2 id="startTodayOverviewTitle">Betreuungsbüro</h2>
+        <p>Betreuungssoftware</p>
+      </div>
+    </div>
+    <div class="start-today-controls">
+      <div class="start-today-scope" role="group" aria-label="Fallauswahl">
+        <button id="startTodayScopeCase" type="button" data-scope="case" aria-pressed="false">Dieser Fall</button>
+        <button id="startTodayScopeAll" type="button" data-scope="all" aria-pressed="true">Alle Fälle</button>
+      </div>
+      <div id="startTodayDate" class="start-today-date" aria-live="polite"></div>
+    </div>
+    <div id="startTodayMetrics" class="start-today-metrics" aria-live="polite" aria-busy="true"></div>
+    <div class="start-today-quick" aria-label="Schnellzugriffe">
+      <button type="button" data-start-today-open="calendar" title="Neuen Kalendereintrag erfassen">
+        <span class="start-today-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+        <span>Kalender</span>
+      </button>
+      <button type="button" data-start-today-open="task" title="Neue Aufgabe erfassen">
+        <span class="start-today-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+        <span>Aufgabe</span>
+      </button>
+      <button type="button" data-start-today-open="deadline" title="Neue Frist erfassen">
+        <span class="start-today-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2M9 2h6"></path></svg></span>
+        <span>Frist</span>
+      </button>
+      <button type="button" data-start-today-open="followup" title="Neue Wiedervorlage erfassen">
+        <span class="start-today-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg></span>
+        <span>Wiederv.</span>
+      </button>
+      <button type="button" class="primary" data-start-today-open="mail" title="Neue E-Mail im separaten Editor verfassen">
+        <span class="start-today-quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span>
+        <span>E-Mail</span>
+      </button>
+    </div>
+  </section>
+  <section id="mobileStartCasePicker" class="mobile-start-case-picker" aria-labelledby="mobileStartCasePickerLabel">
+    <label id="mobileStartCasePickerLabel" for="mobileStartCaseSelect">Fallauswahl</label>
+    <select id="mobileStartCaseSelect" class="mobile-case-picker-v171" data-mobile-start-case-select aria-label="Fall auswählen"></select>
+  </section>
+  <section id="mobileStartQuickActions" class="mobile-start-quick-actions" aria-labelledby="mobileStartQuickActionsTitle">
+    <h2 id="mobileStartQuickActionsTitle">Schnellaktionen</h2>
+    <div class="mobile-start-quick-grid" data-mobile-start-quick-grid></div>
+  </section>
+  <div class="step-grid single-step">
+    <div class="card">
+      <h2>1. Dateien einlesen</h2>
+      <p>Am bequemsten ist die Ordner-/Zipauswahl. Die Anwendung sucht darin selbst nach den Falldaten, Bürodaten und Datensicherungen.</p>
+      <div class="button-row" id="startImportButtonRow">
+        <button id="startCreateEmptyCaseBtn" class="btn" type="button" onclick="window.__localEmptyCase073?.create()">+ Leeren Fall anlegen</button>
+        <details class="folder-zip-menu">
+          <summary class="btn">Ordner/ZIP auswählen</summary>
+          <div class="folder-zip-menu-body">
+            <button type="button" onclick="event.preventDefault();this.closest('details').removeAttribute('open');chooseFolderPicker()">Ordner auswählen</button>
+            <button type="button" onclick="event.preventDefault();this.closest('details').removeAttribute('open');chooseZipPicker()">ZIP-Datei auswählen</button>
+          </div>
+        </details>
+        <button id="startImportMasterBtn" class="btn light" type="button" onclick="document.getElementById('masterFile').click()">Stammdatenblatt</button>
+        <button id="startImportAddressBtn" class="btn light" type="button" onclick="document.getElementById('addressFile').click()">Adressverzeichnis</button>
+        <button id="startImportCalendarTodoBtn" class="btn light" type="button" onclick="document.getElementById('calendarTodoFileImport').click()">Kalender &amp; Aufgaben</button>
+        <button id="startImportBueroBtn" class="btn light" type="button" onclick="document.getElementById('bueroFileStart').click()">Büroorganisation</button>
+        <button id="startImportBackupBtn" class="btn light" type="button" onclick="document.getElementById('projectFileStart').click()">Datensicherung</button>
+        <button id="startImportCredentialsBtn" class="btn light" type="button" onclick="document.getElementById('credentialsFileStart').click()">Zugangsdaten</button>
+        <button class="btn danger" type="button" style="margin-left:auto" onclick="deleteAllContents()">Alle Inhalte löschen</button>
+        <button id="startWizardNextBtn" class="btn wizard-next" type="button" disabled onclick="window.__startWizardNext()">Weiter</button>
+      </div>
+      <input id="folderFiles" type="file" webkitdirectory directory multiple accept=".xlsx,.xlsm,.ods,.csv,.json,.zip" hidden><input id="folderOrZipFiles" type="file" accept=".zip" hidden>
+      <input id="masterFile" type="file" multiple accept=".xlsx,.xlsm,.csv,.ods" hidden>
+      <input id="addressFile" type="file" multiple accept=".xlsx,.xlsm,.csv,.ods" hidden>
+      <input id="bueroFileStart" type="file" accept=".xlsx,.xlsm,.ods,.csv" multiple hidden>
+      <input id="projectFileStart" type="file" multiple accept=".json" hidden>
+      <input id="credentialsFileStart" type="file" accept=".json" hidden>
+      <input id="calendarTodoFileImport" type="file" accept=".json" hidden>
+      <div id="importStatus" class="status-line">Noch keine Dateien eingelesen. Alle Daten bleiben lokal in diesem Browser.</div>
+    </div>
+  </div>
+  <style id="start-import-row-full-width-v1"><!--AP05-RESOURCE-0050--></style>
+  <div class="card" style="margin-top:18px">
+    <h2 id="caseReviewHeading"><span class="case-review-heading-desktop">2. Erkannte Stammdaten kontrollieren und bearbeiten</span><span class="case-review-heading-mobile">Stammdaten</span></h2>
+    <p id="caseReviewIntro">Nach dem Einlesen der Dateien erscheinen hier die erkannten Stammdaten zur Kontrolle.</p>
+    <div class="review-collapse-toolbar" role="group" aria-label="Stammdatenbereiche auf- oder zuklappen">
+      <span>Ansicht der Datenbereiche</span>
+      <div class="review-collapse-actions">
+        <button type="button" onclick="setAllMasterClustersV156(true)">Alle aufklappen</button>
+        <button type="button" onclick="setAllMasterClustersV156(false)">Alle zuklappen</button>
+      </div>
+    </div>
+    <div id="caseReview" class="review-grid"><div class="review-summary">Nach dem Import erscheinen hier die erkannten Daten.</div></div>
+    <div id="reviewWarnings"></div>
+  </div>
+  <div class="start-footer">
+    <div class="privacy" id="startPrivacyHint">Hinweis: Falldaten sowie Büroorganisationsdaten (Kalender, Aufgaben, Finanzen, Bürostammdaten u. a.) werden ausschließlich lokal in diesem Browser gespeichert und beim Schließen automatisch gelöscht, sobald für den Fall eine aktuelle JSON- und Excel-Sicherung vorliegt – bei offenen Sicherungen warnt die Anwendung vorher.</div>
+    <div class="button-row">
+      
+    </div>
+  </div>
+  </main>
+</section>
+
+<section id="workspace" class="workspace hidden" hidden>
+  <aside class="sidebar">
+    <div class="brand brand-source-hidden" id="workspaceBrandSource"></div>
+    <div class="case-mini"><div id="miniFoto" class="case-foto" hidden></div><div class="case-mini-txt"><div id="miniName" class="name">Kein Fall</div><div id="miniMeta" class="meta"></div></div></div>
+    <nav id="nav" class="nav"></nav>
+    <div class="sidebar-bottom nav-init">
+      <details class="ai-direct-menu no-print" data-group-fallakte>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span><span>Fallakte</span><span class="disclosure-arrow">▸</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="mx-nav-mini" role="button" tabindex="0" aria-label="Fallübersicht in externem Browserfenster öffnen" title="Fallübersicht in externem Browserfenster öffnen" onclick="event.preventDefault();event.stopPropagation();if(window.__moduleSolo)window.__moduleSolo('falluebersicht')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();if(window.__moduleSolo)window.__moduleSolo('falluebersicht')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><line x1="10" y1="14" x2="21" y2="3"></line><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"></path></svg></span><span class="ai-status-indicator" data-group-fallakte-count title="Offene Wiedervorlagen des ausgewählten Falls"></span></span></summary>
+        <div class="ai-direct-body" data-group-body="fallakte"></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-group-fallverwaltung>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></span><span>Fallorganisation</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-group-fallverwaltung-count title="Anzahl der Fälle auf dem Server"></span></summary>
+        <div class="ai-direct-body" data-group-body="fallverwaltung"></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-group-verbindungen>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span><span>Einstellungen</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-group-verbindungen-status>•</span></summary>
+        <div class="ai-direct-body" data-group-body="verbindungen"></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-group-buero>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span><span>Büroorganisation</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-group-buero-status>•</span></summary>
+        <div class="ai-direct-body" data-group-body="buero"></div>
+      </details>
+      <button type="button" onclick="openArchiveView()"><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg></span>Archiv<span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="ai-status-indicator" data-archive-count title="Archivierte Dokumentversionen">•</span></span></button>
+      <details class="ai-direct-menu no-print" data-calendar-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span><span>Kalender</span><span class="disclosure-arrow">▸</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="mx-nav-mini" role="button" tabindex="0" title="Kalender öffnen" onclick="event.preventDefault();event.stopPropagation();if(window.openCalendarFullView)window.openCalendarFullView()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();if(window.openCalendarFullView)window.openCalendarFullView()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span><span class="mx-nav-mini" role="button" tabindex="0" title="Neuen Termin eintragen" onclick="event.preventDefault();event.stopPropagation();(async()=>{try{await window.openCalendarFullView();if(window.__calendarShowNewForm)window.__calendarShowNewForm()}catch(_e){}})()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();(async()=>{try{await window.openCalendarFullView();if(window.__calendarShowNewForm)window.__calendarShowNewForm()}catch(_e){}})()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span><span class="ai-status-indicator" data-calendar-today-count></span></span></summary>
+        <div class="ai-direct-body calendar-mini-body" data-calendar-body></div>
+      </details>
+      <details class="ai-direct-menu no-print" data-todo-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span><span>Aufgaben</span><span class="disclosure-arrow">▸</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span class="mx-nav-mini" role="button" tabindex="0" title="Aufgaben öffnen" onclick="event.preventDefault();event.stopPropagation();if(window.openTodoFullView)window.openTodoFullView()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();if(window.openTodoFullView)window.openTodoFullView()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></span><span class="mx-nav-mini" role="button" tabindex="0" title="Neue Aufgabe eintragen" onclick="event.preventDefault();event.stopPropagation();(async()=>{try{await window.openTodoFullView();if(window.__todoShowNewForm)window.__todoShowNewForm()}catch(_e){}})()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();(async()=>{try{await window.openTodoFullView();if(window.__todoShowNewForm)window.__todoShowNewForm()}catch(_e){}})()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span><span class="ai-status-indicator" data-todo-overdue-count></span></span></summary>
+        <div class="ai-direct-body todo-mini-body" data-todo-body></div>
+      </details>
+      <details class="ai-direct-menu no-print backup-status-menu" data-backup-status-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span><span>Sicherung</span><span class="disclosure-arrow">▸</span><button type="button" class="backup-status-download" title="Alle geladenen Fälle als ein ZIP herunterladen" onclick="event.preventDefault();event.stopPropagation();window.downloadAllCasesZip?window.downloadAllCasesZip():downloadAllBackupsZip()">⬇</button><span class="ai-status-indicator" data-backup-status>•</span></summary>
+        <div class="ai-direct-body backup-status-body">
+          <details class="folder-zip-menu">
+            <summary>Gesamtsicherung (Ordner/ZIP) öffnen</summary>
+            <div class="folder-zip-menu-body">
+              <button type="button" onclick="event.preventDefault();this.closest('details').removeAttribute('open');chooseFolderPicker()">Ordner auswählen</button>
+              <button type="button" onclick="event.preventDefault();this.closest('details').removeAttribute('open');chooseZipPicker()">ZIP-Datei auswählen</button>
+            </div>
+          </details>
+          <button type="button" onclick="exportProject()">Datensicherung (JSON)</button>
+          <button type="button" onclick="downloadAllBackupsZip()">Fallsicherung (ZIP)</button>
+          <button type="button" onclick="window.downloadAllCasesZip?window.downloadAllCasesZip():downloadAllBackupsZip()">Gesamtsicherung (ZIP)</button>
+        </div>
+      </details>
+      <button type="button" class="service-accounts-btn" onclick="showGlobalServiceSettings()"><span style="display:flex;align-items:center;gap:9px"><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>Export- und Versandkonten</span> <span class="ai-status-indicator" data-service-accounts-status>•</span></button>
+      <details class="ai-direct-menu no-print" data-ai-direct-menu>
+        <summary><span class="nav-icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><span>KI-Direktverbindung</span><span class="disclosure-arrow">▸</span><span class="ai-status-indicator" data-ai-status>•</span></summary>
+        <div class="ai-direct-body">
+          <label>KI-Anbieter</label>
+          <select data-ai-provider onchange="setAIProvider(this.value)">
+            <option value="openai">ChatGPT (OpenAI)</option>
+            <option value="anthropic">Claude (Anthropic)</option>
+            <option value="gemini">Gemini (Google)</option>
+            <option value="poe">Poe</option>
+            <option value="langdock">Langdock</option>
+            <option value="deutschlandgpt">DeutschlandGPT</option>
+            <option value="ollama">Ollama (Self-hosted)</option>
+          </select>
+          <div class="ai-provider-links">
+            <button type="button" onclick="openAIProviderPage('access')" title="API-Zugang beziehungsweise Anbieter-Konsole in einem neuen Tab öffnen">API-Zugang öffnen ↗</button>
+            <button type="button" onclick="openAIProviderPage('docs')" title="Offizielle API-Dokumentation in einem neuen Tab öffnen">API-Dokumentation ↗</button>
+          </div>
+          <div class="ai-connection-line"><span class="ai-status-indicator" data-ai-status>•</span><span data-ai-status-label>Nicht eingerichtet</span></div>
+          <button type="button" onclick="showAISettings()">Zugang konfigurieren</button>
+
+        </div>
+      </details>
+      <input id="projectFile" type="file" multiple accept=".json" hidden>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <button type="button" onclick="goStart()">Stammdaten</button>
+      <button type="button" onclick="inheritPrevious(true)">Vorbericht (Archiv)<br>übernehmen</button>
+      <button type="button" onclick="document.getElementById('previousReportFile').click()">Vorbericht (externe Datei)<br>übernehmen</button>
+      <button type="button" onclick="showPrompt()">KI-Prompt (offene Fragen)<br>ausgeben</button>
+      <button type="button" onclick="document.getElementById('aiJsonFile').click()">KI-JSON<br>importieren</button>
+      <button type="button" onclick="prepareDirectAI()">Formular mit KI<br>vervollständigen</button>
+      <button type="button" onclick="reviewAllAI()">KI-Angaben<br>bestätigen</button>
+      <button type="button" onclick="archiveCurrentAndEdit()">Bericht<br>archivieren</button>
+      <button class="primary" type="button" onclick="openExportDialog()">Export</button>
+      <input id="aiJsonFile" type="file" accept=".json" hidden>
+      <input id="previousReportFile" type="file" accept=".json,.txt" hidden>
+    </div>
+    <div class="content"><div id="reportContainer"></div></div>
+  </main>
+</section>
+
+<div id="modal" class="modal hidden"><div class="modal-box"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modal-actions"><button class="btn secondary" type="button" onclick="closeModal()">Schließen</button></div></div></div>
+<div id="toastStack" class="toast-stack"><div id="toast" class="toast hidden"></div></div>
+
+<script><!--AP05-RESOURCE-0051--></script>
+<script id="tpl_ha" type="application/pdf;base64"><!--AP05-RESOURCE-0052--></script>
+<script id="tpl_wba" type="application/pdf;base64"><!--AP05-RESOURCE-0053--></script>
+<script id="tpl_kg1" type="application/pdf;base64"><!--AP05-RESOURCE-0054--></script>
+<script id="tpl_kgan" type="application/pdf;base64"><!--AP05-RESOURCE-0055--></script>
+<script id="tpl_kg11e" type="application/pdf;base64"><!--AP05-RESOURCE-0056--></script>
+<script id="tpl_font_dejavu_regular" type="application/pdf-base64"><!--AP05-RESOURCE-0057--></script>
+<script id="tpl_font_dejavu_bold" type="application/pdf-base64"><!--AP05-RESOURCE-0058--></script>
+<script id="tpl_font_dejavu_oblique" type="application/pdf-base64"><!--AP05-RESOURCE-0059--></script>
+<script id="tpl_font_dejavu_bold_oblique" type="application/pdf-base64"><!--AP05-RESOURCE-0060--></script>
+<script id="embeddedAIConfig" type="application/json"><!--AP05-RESOURCE-0061--></script>
+<script id="embeddedSimpleFaxConfig" type="application/json"><!--AP05-RESOURCE-0062--></script>
+<script id="embeddedEboConfig" type="application/json"><!--AP05-RESOURCE-0063--></script>
+<script id="embeddedMapConfig" type="application/json"><!--AP05-RESOURCE-0064--></script>
+<!-- Aussendienst-Modus: Ziel fuer die eingebetteten Fall- und Bueprodaten. Leer im Auslieferungs-
+     zustand; nur die heruntergeladene Aussendienst-Datei traegt hier Inhalt (deflate-raw + Base64).
+     Gleiche Konvention wie die vier Zugangsdaten-Bloecke darueber. -->
+<script id="embeddedFieldData" type="application/json"><!--AP05-RESOURCE-0065--></script>
+<!-- Rueckweg: traegt die unterwegs entstandenen AENDERUNGEN. Bewusst ein eigener Block, damit die
+     zurueckgegebene Datei ihren urspruenglichen Datenblock behaelt und weiter benutzbar bleibt. -->
+<script id="embeddedFieldReturn" type="application/json"><!--AP05-RESOURCE-0066--></script>
+<script id="aussendienst-2a-v1"><!--AP05-RESOURCE-0067--></script>
+<script><!--AP05-RESOURCE-0068--></script>
+
+<script><!--AP05-RESOURCE-0069--></script>
+
+<style id="phase3-v88-css"><!--AP05-RESOURCE-0070--></style>
+
+<script id="phase3-v88-js"><!--AP05-RESOURCE-0071--></script>
+
+
+<style><!--AP05-RESOURCE-0072--></style>
+<script><!--AP05-RESOURCE-0073--></script>
+
+
+<style><!--AP05-RESOURCE-0074--></style>
+<script><!--AP05-RESOURCE-0075--></script>
+
+<style><!--AP05-RESOURCE-0076--></style>
+<script><!--AP05-RESOURCE-0077--></script>
+
+<style id="v96-status-and-history-fixes"><!--AP05-RESOURCE-0078--></style>
+<script id="v96-status-and-history-fixes"><!--AP05-RESOURCE-0079--></script>
+
+
+<style id="phase5-addressbook-style"><!--AP05-RESOURCE-0080--></style>
+<script id="addressbook-editor-reference-data"><!--AP05-RESOURCE-0081--></script>
+<script id="phase5-addressbook-script"><!--AP05-RESOURCE-0082--></script>
+
+<script id="phase5-live-recipient-header-patch"><!--AP05-RESOURCE-0083--></script>
+
+<script><!--AP05-RESOURCE-0084--></script>
+
+
+<script id="phase5-addressbook-persistence-v101"><!--AP05-RESOURCE-0085--></script>
+<style id="phase5-smart-recipient-style-v103"><!--AP05-RESOURCE-0086--></style>
+<script id="phase5-smart-recipient-script-v102"><!--AP05-RESOURCE-0087--></script>
+
+<script id="tpl_drv_r0100" type="application/pdf-base64"><!--AP05-RESOURCE-0088--></script>
+<script id="drv-r0100-extension-v104"><!--AP05-RESOURCE-0089--></script>
+<script id="drv-r0100-final-v107"><!--AP05-RESOURCE-0090--></script>
+<script id="layout-safety-v108"><!--AP05-RESOURCE-0091--></script><style id="recipient-settings-v109-style"><!--AP05-RESOURCE-0092--></style>
+<script id="recipient-settings-v109"><!--AP05-RESOURCE-0093--></script>
+
+<style><!--AP05-RESOURCE-0094--></style>
+<script><!--AP05-RESOURCE-0095--></script>
+
+
+<script><!--AP05-RESOURCE-0096--></script>
+<style id="bulk-export-v115-style"><!--AP05-RESOURCE-0097--></style>
+<script id="bulk-export-v115-script"><!--AP05-RESOURCE-0098--></script>
+
+<style id="phase6-styles-v116"><!--AP05-RESOURCE-0099--></style>
+<div id="phase6Progress" class="phase6-progress hidden" aria-live="polite" aria-busy="true">
+  <div class="phase6-progress-box">
+    <div class="phase6-progress-title" id="phase6ProgressTitle">Export wird vorbereitet</div>
+    <div class="phase6-progress-text" id="phase6ProgressText">Bitte warten. Große Dokumente können einige Sekunden benötigen.</div>
+    <div class="phase6-progress-track"><div class="phase6-progress-bar"></div></div>
+    <div class="phase6-progress-actions"><button type="button" id="phase6CancelBtn">Nach aktuellem Schritt abbrechen</button></div>
+  </div>
+</div>
+<script id="phase6-v116"><!--AP05-RESOURCE-0100--></script>
+
+<script id="free-rich-editor-v132-js"><!--AP05-RESOURCE-0101--></script>
+<script><!--AP05-RESOURCE-0102--></script>
+
+
+<script><!--AP05-RESOURCE-0103--></script>
+
+<style id="free-attachment-export-v143-fix"><!--AP05-RESOURCE-0104--></style>
+<script id="free-attachment-export-v143-fix-script"><!--AP05-RESOURCE-0105--></script>
+
+<script id="free-document-export-hardfix-v145"><!--AP05-RESOURCE-0106--></script>
+<style id="document-attachments-v147-style"><!--AP05-RESOURCE-0107--></style>
+<script id="document-attachments-v147-script"><!--AP05-RESOURCE-0108--></script>
+
+<style id="archive-enhancements-v148-style"><!--AP05-RESOURCE-0109--></style>
+<script id="archive-enhancements-v148-script"><!--AP05-RESOURCE-0110--></script>
+
+<style id="edge-export-compat-v149-style"><!--AP05-RESOURCE-0111--></style>
+<script id="edge-export-compat-v149-script"><!--AP05-RESOURCE-0112--></script>
+
+
+<style id="archive-ai-v151-style"><!--AP05-RESOURCE-0113--></style>
+<script id="archive-ai-v151-script"><!--AP05-RESOURCE-0114--></script>
+
+
+<style id="archive-collapse-v152-style"><!--AP05-RESOURCE-0115--></style>
+<script id="archive-collapse-v152-script"><!--AP05-RESOURCE-0116--></script>
+
+
+<script id="free-document-archive-template-v153-marker"><!--AP05-RESOURCE-0117--></script>
+
+<style id="v154-addressbook-signatures-style"><!--AP05-RESOURCE-0118--></style>
+
+<style id="v159-addressbook-scroll-and-count-fix"><!--AP05-RESOURCE-0119--></style>
+
+<style id="addressbook-dark-mode-v1"><!--AP05-RESOURCE-0120--></style>
+
+<script id="v154-diagnostics-addressbook-signatures"><!--AP05-RESOURCE-0121--></script>
+
+<script id="addressbook-editor-v160"><!--AP05-RESOURCE-0122--></script>
+
+<script><!--AP05-RESOURCE-0123--></script>
+
+<style id="masterdata-v156-styles"><!--AP05-RESOURCE-0124--></style>
+<script id="masterdata-v156"><!--AP05-RESOURCE-0125--></script>
+
+<script id="social-network-editor-v160"><!--AP05-RESOURCE-0126--></script>
+
+<script id="person-contact-editor-v160"><!--AP05-RESOURCE-0127--></script>
+
+<script id="data-lifecycle-repair-v1561"><!--AP05-RESOURCE-0128--></script>
+
+
+<script id="snapshot-backup-repair-v1563"><!--AP05-RESOURCE-0129--></script>
+
+<script id="openai-structured-output-fix-v1566"><!--AP05-RESOURCE-0130--></script>
+
+
+<script id="accounting-v157-script"><!--AP05-RESOURCE-0131--></script>
+
+<script id="accounting-v1579-semantic-ocr"><!--AP05-RESOURCE-0132--></script>
+
+<script id="v15713-repair-patch"><!--AP05-RESOURCE-0133--></script>
+
+
+<style id="v15714-gui-fixes"><!--AP05-RESOURCE-0134--></style>
+<script id="v15714-functional-fixes"><!--AP05-RESOURCE-0135--></script>
+
+<style id="v15715-fixes"><!--AP05-RESOURCE-0136--></style>
+<script id="v15715-fixes-script"><!--AP05-RESOURCE-0137--></script>
+
+<style id="v15716-export-simplification"><!--AP05-RESOURCE-0138--></style>
+<script id="v15716-export-simplification-script"><!--AP05-RESOURCE-0139--></script>
+
+<style id="v15718-export-layout"><!--AP05-RESOURCE-0140--></style>
+<script id="v15718-export-improvements"><!--AP05-RESOURCE-0141--></script>
+
+<style id="v15719-unified-export-style"><!--AP05-RESOURCE-0142--></style>
+<script id="v15719-unified-export"><!--AP05-RESOURCE-0143--></script>
+
+<style id="v15720-export-order-style"><!--AP05-RESOURCE-0144--></style>
+<script id="v15720-export-dialog-fix"><!--AP05-RESOURCE-0145--></script>
+
+<style id="v15721-export-clean-style"><!--AP05-RESOURCE-0146--></style>
+<script id="v15721-export-cleanup"><!--AP05-RESOURCE-0147--></script>
+
+<style id="v15722-export-hard-clean-style"><!--AP05-RESOURCE-0148--></style>
+<script id="v15722-export-hard-cleanup"><!--AP05-RESOURCE-0149--></script>
+
+<style id="v15724-export-stability-layout"><!--AP05-RESOURCE-0150--></style>
+<script id="v15724-export-stability-script"><!--AP05-RESOURCE-0151--></script>
+
+
+<style id="v15725-export-fixes-style"><!--AP05-RESOURCE-0152--></style>
+<script id="v15725-export-fixes-script"><!--AP05-RESOURCE-0153--></script>
+
+
+<style id="v15726-export-no-jump-style"><!--AP05-RESOURCE-0154--></style>
+<style id="v15801-safari-export-durchschein-fix"><!--AP05-RESOURCE-0155--></style>
+<script id="v15726-export-no-jump-script"><!--AP05-RESOURCE-0156--></script>
+
+
+<style id="v15727-attachment-scroll-fix-style"><!--AP05-RESOURCE-0157--></style>
+<script id="v15727-attachment-scroll-fix-script"><!--AP05-RESOURCE-0158--></script>
+
+
+<style id="v15728-attachment-inplace-style"><!--AP05-RESOURCE-0159--></style>
+<script id="v15728-attachment-inplace-script"><!--AP05-RESOURCE-0160--></script>
+
+
+<style id="v15734-accounting-standard-export-style"><!--AP05-RESOURCE-0161--></style>
+<script id="v15734-accounting-standard-export"><!--AP05-RESOURCE-0162--></script>
+
+
+<!-- v1.57.46: Nur spätere Rechnungslegungs-Erweiterungen aus v1.57.38 -->
+<style id="v15737-accounting-export-fixes"><!--AP05-RESOURCE-0163--></style>
+<script id="v15737-accounting-export-fixes"><!--AP05-RESOURCE-0164--></script>
+
+<style id="v15738-accounting-export-standard-style"><!--AP05-RESOURCE-0165--></style>
+<script id="v15738-accounting-export-standard"><!--AP05-RESOURCE-0166--></script>
+
+
+<style id="v15747-bulk-height-sync-style"><!--AP05-RESOURCE-0167--></style>
+<script id="v15747-bulk-height-sync-script"><!--AP05-RESOURCE-0168--></script>
+
+
+<!-- v1.57.50 – Rechnungslegung nach den vier Ausgabearten 1:1 an Standard-Export angeglichen -->
+<style id="v15748-accounting-unified-export-style"><!--AP05-RESOURCE-0169--></style>
+<script id="v15748-accounting-unified-export-script"><!--AP05-RESOURCE-0170--></script>
+
+
+<!-- v1.57.51 – Rechnungslegung optisch exakt an Standard-Export angeglichen -->
+<style id="v15751-accounting-layout-final"><!--AP05-RESOURCE-0171--></style>
+
+
+<!-- v1.57.52 – Rechnungslegung: Kontaktsterne und Signaturblock exakt wie Standard-Export -->
+<style id="v15752-accounting-contact-signature-fix"><!--AP05-RESOURCE-0172--></style>
+
+
+<!-- v1.57.55 – Rechnungslegung: funktionierender Filterbereich und Standard-Briefkopf -->
+<style id="v15754-accounting-filter-style"><!--AP05-RESOURCE-0173--></style>
+<script id="v15755-accounting-filter-script"><!--AP05-RESOURCE-0174--></script>
+
+
+<!-- v1.57.70 – Rechnungslegung: geprüfte Kontaktart, Sortierung, Reihenfolge und Namensdarstellung -->
+<style id="v15761-accounting-filter-style"><!--AP05-RESOURCE-0175--></style>
+<script id="v15761-accounting-filter"><!--AP05-RESOURCE-0176--></script>
+
+<!-- v1.57.70 – Rechnungslegung: robuste Sammelauswahl im Adressbuch -->
+<script id="v15762-accounting-selection"><!--AP05-RESOURCE-0177--></script>
+
+
+<!-- v1.57.70 – Rechnungslegung: Vorschläge aus zentraler Smart-Candidate-Logik -->
+<script id="v15763-accounting-suggestions"><!--AP05-RESOURCE-0178--></script>
+
+
+<!-- v1.57.70 – Standardexport: zentrale und vollständige Empfängerauflösung -->
+<script id="v15764-standard-export-integrity"><!--AP05-RESOURCE-0179--></script>
+
+
+<!-- v1.57.70 – Standardexport: PDF-Vorschau für Druckansicht, Briefkopf und Paket -->
+<script id="v15765-standard-preview"><!--AP05-RESOURCE-0180--></script>
+
+
+<!-- v1.57.70 – Standard-Bulk-Export: mehrere Einzel-PDFs zuverlässig als ZIP -->
+
+
+<!-- v1.57.70 – Einzel-Bulk-Ausgabe nutzt wieder das erweiterte Versandmenü -->
+
+
+<!-- v1.57.70 – KI-Optionslayout und Dokument-JSON in der Exporthistorie -->
+<style id="v15768-ai-history-style"><!--AP05-RESOURCE-0181--></style>
+
+<script id="v15768-ai-history-json"><!--AP05-RESOURCE-0182--></script>
+
+
+<!-- v1.57.70 – robuste, geschlossene Reihenfolge der unteren Seitenleisten-Menüpunkte -->
+<script id="v15770-sidebar-order"><!--AP05-RESOURCE-0183--></script>
+
+<script id="v15780-group-indicator-aggregation"><!--AP05-RESOURCE-0184--></script>
+
+<script id="buero-group-indicator-v1"><!--AP05-RESOURCE-0185--></script>
+
+
+<script id="secure-session-cleanup-v15772"><!--AP05-RESOURCE-0186--></script>
+
+<script id="addressbook-editor-v160-closing-guard"><!--AP05-RESOURCE-0187--></script>
+
+<script id="stammdaten-editor-v160-closing-guard"><!--AP05-RESOURCE-0188--></script>
+
+<style id="v15775-history-preview-style"><!--AP05-RESOURCE-0189--></style>
+<script id="v15775-history-preview-script"><!--AP05-RESOURCE-0190--></script>
+
+
+<style id="v15776-send-dialog-layout-style"><!--AP05-RESOURCE-0191--></style>
+<script id="v15777-send-dialog-layout-script"><!--AP05-RESOURCE-0192--></script>
+
+
+<style id="v15778-send-dialog-position-style"><!--AP05-RESOURCE-0193--></style>
+<script id="v15778-send-dialog-position-script"><!--AP05-RESOURCE-0194--></script>
+
+<script id="manual-delete-close-fix-v15779"><!--AP05-RESOURCE-0195--></script>
+
+<script id="accounting-v1580-flexible-ocr"><!--AP05-RESOURCE-0196--></script>
+
+
+<style id="v15801-archive-layout-fix"><!--AP05-RESOURCE-0197--></style>
+
+<script id="v15801-cross-platform-close-cleanup"><!--AP05-RESOURCE-0198--></script>
+
+<style id="stammdaten-suggest-v160"><!--AP05-RESOURCE-0199--></style>
+<script id="stammdaten-suggest-v160"><!--AP05-RESOURCE-0200--></script>
+
+
+<style id="v15802-archive-control-height-fix"><!--AP05-RESOURCE-0201--></style>
+<script id="v15803-masterdata-autofill-version"><!--AP05-RESOURCE-0202--></script>
+<script id="tpl_v159_care_application_person" type="application/pdf-base64"><!--AP05-RESOURCE-0203--></script>
+<script id="tpl_v159_care_change_person" type="application/pdf-base64"><!--AP05-RESOURCE-0204--></script>
+<script id="tpl_v159_care_application_zepp" type="application/pdf-base64"><!--AP05-RESOURCE-0205--></script>
+<script id="tpl_v159_care_change_zepp" type="application/pdf-base64"><!--AP05-RESOURCE-0206--></script>
+<script id="tpl_v159_annual_assets" type="application/pdf-base64"><!--AP05-RESOURCE-0207--></script>
+<script id="tpl_v159_initial" type="application/pdf-base64"><!--AP05-RESOURCE-0208--></script>
+<script id="tpl_v159_closing" type="application/pdf-base64"><!--AP05-RESOURCE-0209--></script>
+<script id="tpl_v159_annual_noassets" type="application/pdf-base64"><!--AP05-RESOURCE-0210--></script>
+<script id="tpl_v159_self_management" type="application/pdf-base64"><!--AP05-RESOURCE-0211--></script>
+<script id="tpl_v159_asset_inventory" type="application/pdf-base64"><!--AP05-RESOURCE-0212--></script>
+<script id="tpl_v159_remuneration_pdf" type="application/pdf-base64"><!--AP05-RESOURCE-0213--></script>
+<script id="tpl_v159_accounting" type="application/pdf-base64"><!--AP05-RESOURCE-0214--></script>
+<script id="tpl_v159_discharge" type="application/pdf-base64"><!--AP05-RESOURCE-0215--></script>
+<script id="tpl_v159_funeral_directive" type="application/pdf-base64"><!--AP05-RESOURCE-0216--></script>
+<script id="tpl_v159_power_of_attorney" type="application/pdf-base64"><!--AP05-RESOURCE-0217--></script>
+<script id="tpl_v159_care_register_application" type="application/pdf-base64"><!--AP05-RESOURCE-0218--></script>
+<script id="tpl_v159_care_directive" type="application/pdf-base64"><!--AP05-RESOURCE-0219--></script>
+<script id="tpl_v159_advance_directive" type="application/pdf-base64"><!--AP05-RESOURCE-0220--></script>
+<script id="tpl_v159_rent_certificate" type="application/pdf-base64"><!--AP05-RESOURCE-0221--></script>
+<script id="tpl_v159_rent_offer_certificate" type="application/pdf-base64"><!--AP05-RESOURCE-0222--></script>
+<script id="tpl_v159_housing_benefit_application" type="application/pdf-base64"><!--AP05-RESOURCE-0223--></script>
+<script id="tpl_v159_housing_entitlement_application" type="application/pdf-base64"><!--AP05-RESOURCE-0224--></script>
+<script id="tpl_v159_rent_certificate_jc" type="application/pdf-base64"><!--AP05-RESOURCE-0225--></script>
+<script id="tpl_v159_disability_change_application" type="application/pdf-base64"><!--AP05-RESOURCE-0226--></script>
+<script id="tpl_v159_disability_initial_application" type="application/pdf-base64"><!--AP05-RESOURCE-0227--></script>
+<script id="tpl_v159_pension_application" type="application/pdf-base64"><!--AP05-RESOURCE-0228--></script>
+<script id="tpl_v159_drv_confidentiality_release" type="application/pdf-base64"><!--AP05-RESOURCE-0229--></script>
+<script id="tpl_v159_sgb12_continuation_application" type="application/pdf-base64"><!--AP05-RESOURCE-0230--></script>
+<script id="tpl_v159_sgb12_initial_application" type="application/pdf-base64"><!--AP05-RESOURCE-0231--></script>
+<script id="tpl_v159_sgb12_social_assistance_application" type="application/pdf-base64"><!--AP05-RESOURCE-0232--></script>
+<script id="tpl_v159_sgb12_asset_declaration" type="application/pdf-base64"><!--AP05-RESOURCE-0233--></script>
+<script id="tpl_v159_sgb12_social_assistance_short" type="application/pdf-base64"><!--AP05-RESOURCE-0234--></script>
+<script id="tpl_v159_sgb9_confidentiality_release" type="application/pdf-base64"><!--AP05-RESOURCE-0235--></script>
+<script id="tpl_v159_sgb9_initial_application" type="application/pdf-base64"><!--AP05-RESOURCE-0236--></script>
+<script id="tpl_v159_sgb2_annex_uf" type="application/pdf-base64"><!--AP05-RESOURCE-0237--></script>
+<script id="tpl_v159_sgb2_withdrawal" type="application/pdf-base64"><!--AP05-RESOURCE-0238--></script>
+<script id="tpl_v159_sgb2_annex_vm" type="application/pdf-base64"><!--AP05-RESOURCE-0239--></script>
+<script id="tpl_v159_sgb2_income_certificate" type="application/pdf-base64"><!--AP05-RESOURCE-0240--></script>
+<script id="tpl_v159_sgb2_annex_ek" type="application/pdf-base64"><!--AP05-RESOURCE-0241--></script>
+<script id="tpl_v159_sgb2_annex_se" type="application/pdf-base64"><!--AP05-RESOURCE-0242--></script>
+<script id="tpl_v159_sgb2_annex_sv" type="application/pdf-base64"><!--AP05-RESOURCE-0243--></script>
+<script id="tpl_v159_sgb2_employment_certificate" type="application/pdf-base64"><!--AP05-RESOURCE-0244--></script>
+<script id="tpl_v159_sgb2_annex_uh2" type="application/pdf-base64"><!--AP05-RESOURCE-0245--></script>
+<script id="tpl_v159_sgb2_annex_ki" type="application/pdf-base64"><!--AP05-RESOURCE-0246--></script>
+<script id="tpl_v159_sgb2_annex_uh3" type="application/pdf-base64"><!--AP05-RESOURCE-0247--></script>
+<script id="tpl_v159_sgb2_annex_uh1" type="application/pdf-base64"><!--AP05-RESOURCE-0248--></script>
+<script id="tpl_v159_citizen_benefit_continuation" type="application/pdf-base64"><!--AP05-RESOURCE-0249--></script>
+<script id="tpl_v159_sgb2_annex_hg" type="application/pdf-base64"><!--AP05-RESOURCE-0250--></script>
+<script id="tpl_v159_sgb2_annex_wep" type="application/pdf-base64"><!--AP05-RESOURCE-0251--></script>
+<script id="tpl_v159_citizen_benefit_initial" type="application/pdf-base64"><!--AP05-RESOURCE-0252--></script>
+<script id="tpl_v159_sgb2_annex_meb" type="application/pdf-base64"><!--AP05-RESOURCE-0253--></script>
+<script id="tpl_v159_sgb2_annex_kdu" type="application/pdf-base64"><!--AP05-RESOURCE-0254--></script>
+<script id="tpl_v159_sgb2_annex_bb" type="application/pdf-base64"><!--AP05-RESOURCE-0255--></script>
+<script id="tpl_v159_sgb2_annex_ve" type="application/pdf-base64"><!--AP05-RESOURCE-0256--></script>
+<script id="tpl_v159_sgb2_annex_eks" type="application/pdf-base64"><!--AP05-RESOURCE-0257--></script>
+<script id="tpl_v159_alg1_health_questionnaire" type="application/pdf-base64"><!--AP05-RESOURCE-0258--></script>
+<script id="tpl_v159_alg1_initial_application" type="application/pdf-base64"><!--AP05-RESOURCE-0259--></script>
+<script id="tpl_v159_child_benefit_diversion" type="application/pdf-base64"><!--AP05-RESOURCE-0260--></script>
+<script id="tpl_v159_maintenance_advance_application" type="application/pdf-base64"><!--AP05-RESOURCE-0261--></script>
+<script id="tpl_v159_naturalization_application" type="application/pdf-base64"><!--AP05-RESOURCE-0262--></script>
+<script id="tpl_v159_broadcast_registration" type="application/pdf-base64"><!--AP05-RESOURCE-0263--></script>
+<script id="tpl_v159_broadcast_change_notice" type="application/pdf-base64"><!--AP05-RESOURCE-0264--></script>
+<script id="tpl_v159_broadcast_exemption_application" type="application/pdf-base64"><!--AP05-RESOURCE-0265--></script>
+<script id="tpl_v159_care_extension" type="application/pdf-base64"><!--AP05-RESOURCE-0266--></script>
+<script id="tpl_v159_death_notice_court" type="application/pdf-base64"><!--AP05-RESOURCE-0267--></script>
+<script id="tpl_v159_care_suggestion" type="application/pdf-base64"><!--AP05-RESOURCE-0268--></script>
+<style id="v15900-document-library-style"><!--AP05-RESOURCE-0269--></style>
+<script id="v15900-document-library"><!--AP05-RESOURCE-0270--></script>
+
+<script id="modal-escape-close-v160"><!--AP05-RESOURCE-0271--></script>
+
+<script id="service-accounts-status-v160"><!--AP05-RESOURCE-0272--></script>
+
+<script id="case-registry-v161"><!--AP05-RESOURCE-0273--></script>
+
+<script id="case-switcher-ui-v161"><!--AP05-RESOURCE-0274--></script>
+
+<script id="case-search-v161"><!--AP05-RESOURCE-0275--></script>
+
+<script id="case-multiload-v161"><!--AP05-RESOURCE-0276--></script>
+
+<script id="documentation-module-data-v161"><!--AP05-RESOURCE-0277--></script>
+
+<script id="documentation-module-ui-v161"><!--AP05-RESOURCE-0278--></script>
+
+<script id="case-backup-all-v161"><!--AP05-RESOURCE-0279--></script>
+<script id="login-gate-script-v1"><!--AP05-RESOURCE-0280--></script>
+<script id="online-case-sync-script-v1"><!--AP05-RESOURCE-0281--></script>
+<script id="online-office-credentials-script-v1"><!--AP05-RESOURCE-0282--></script>
+<style id="online-realtime-sync-style-v1"><!--AP05-RESOURCE-0283--></style>
+<script id="online-realtime-sync-script-v1"><!--AP05-RESOURCE-0284--></script>
+<script id="export-name-templates-v1"><!--AP05-RESOURCE-0285--></script>
+<style id="multiwindow-lock-style-v1"><!--AP05-RESOURCE-0286--></style>
+<script id="multiwindow-lock-v1"><!--AP05-RESOURCE-0287--></script>
+
+<style id="admin-panel-style-v2"><!--AP05-RESOURCE-0288--></style>
+<style id="admin-panel-dark-mode-v1"><!--AP05-RESOURCE-0289--></style>
+<script id="admin-panel-script-v1"><!--AP05-RESOURCE-0290--></script>
+<script id="csv-ods-export-script-v1"><!--AP05-RESOURCE-0291--></script>
+<script id="permissions-ui-script-v1"><!--AP05-RESOURCE-0292--></script>
+<script id="calendar-todo-script-v1"><!--AP05-RESOURCE-0293--></script>
+
+<style id="betreuungsuebersicht-style-v1"><!--AP05-RESOURCE-0294--></style>
+<script id="betreuungsuebersicht-script-v1"><!--AP05-RESOURCE-0295--></script>
+
+<style id="ordnergenerator-style-v1"><!--AP05-RESOURCE-0296--></style>
+<script id="ordnergenerator-script-v1"><!--AP05-RESOURCE-0297--></script>
+
+<script id="date-picker-helper-script-v1"><!--AP05-RESOURCE-0298--></script>
+<style id="finance-style-v1"><!--AP05-RESOURCE-0299--></style>
+<script id="finance-script-v1"><!--AP05-RESOURCE-0300--></script>
+
+<style id="finance-belege-style-v1"><!--AP05-RESOURCE-0301--></style>
+
+<style id="finance-progress-style-v1"><!--AP05-RESOURCE-0302--></style>
+<script id="finance-belege-script-v1"><!--AP05-RESOURCE-0303--></script>
+
+<style id="invoice-style-v1"><!--AP05-RESOURCE-0304--></style>
+<script id="invoice-script-v1"><!--AP05-RESOURCE-0305--></script>
+
+<style id="mileage-style-v1"><!--AP05-RESOURCE-0306--></style>
+<script id="mileage-script-v1"><!--AP05-RESOURCE-0307--></script>
+
+<style id="inbox-style-v1"><!--AP05-RESOURCE-0308--></style>
+<script id="inbox-script-v1"><!--AP05-RESOURCE-0309--></script>
+
+<script id="buerverwaltung-export-script-v1"><!--AP05-RESOURCE-0310--></script>
+
+<script id="buero-local-mode-script-v1"><!--AP05-RESOURCE-0311--></script>
+
+<script id="credentials-buero-sync-script-v1"><!--AP05-RESOURCE-0312--></script>
+
+<script id="credentials-buero-closing-guard-v1"><!--AP05-RESOURCE-0313--></script>
+
+<script id="calendar-todo-json-sync-script-v1"><!--AP05-RESOURCE-0314--></script>
+
+<script id="calendar-todo-json-closing-guard-v1"><!--AP05-RESOURCE-0315--></script>
+
+<script id="backup-menu-order-v1"><!--AP05-RESOURCE-0316--></script>
+
+<script id="bueroorg-workbook-script-v1"><!--AP05-RESOURCE-0317--></script>
+
+<style id="data-admin-style-v1"><!--AP05-RESOURCE-0318--></style>
+<script id="data-admin-script-v1"><!--AP05-RESOURCE-0319--></script>
+
+<script id="office-profile-script-v1"><!--AP05-RESOURCE-0320--></script>
+
+<script id="map-settings-script-v1"><!--AP05-RESOURCE-0321--></script>
+
+<script id="office-branding-wiring-script-v1"><!--AP05-RESOURCE-0322--></script>
+
+<script id="remuneration-invoice-bridge-script-v1"><!--AP05-RESOURCE-0323--></script>
+
+<script id="mail-settings-shortcut-script-v1"><!--AP05-RESOURCE-0324--></script>
+
+<script id="office-profile-shortcut-script-v1"><!--AP05-RESOURCE-0325--></script>
+
+<script id="calendar-connections-shortcut-script-v1"><!--AP05-RESOURCE-0326--></script>
+
+<script id="map-settings-shortcut-script-v1"><!--AP05-RESOURCE-0327--></script>
+
+<script id="settings-submenu-status-indicators-v1"><!--AP05-RESOURCE-0328--></script>
+
+<script id="local-defaults-apply-script-v1"><!--AP05-RESOURCE-0329--></script>
+
+<script id="start-wizard-done-tracking-script-v1"><!--AP05-RESOURCE-0330--></script>
+
+<script id="ai-router-script-v1"><!--AP05-RESOURCE-0331--></script>
+
+<script id="case-switcher-modals-v1"><!--AP05-RESOURCE-0332--></script>
+
+<script id="online-startpage-copy-v1"><!--AP05-RESOURCE-0333--></script>
+
+<style id="ext-token-style-v1"><!--AP05-RESOURCE-0334--></style>
+<script id="ext-token-script-v1"><!--AP05-RESOURCE-0335--></script>
+
+<script id="bank-connections-style-v1"><!--AP05-RESOURCE-0336--></script>
+<style><!--AP05-RESOURCE-0337--></style>
+<!-- FinTS/Bankverbindungen entfernt (Nutzerwunsch: nicht mehr umgesetzt) -->
+
+<script><!--AP05-RESOURCE-0338--></script>
+<style><!--AP05-RESOURCE-0339--></style>
+
+<style id="archive-dropbar-style-v159"><!--AP05-RESOURCE-0340--></style>
+<script id="archive-dropbar-script-v159"><!--AP05-RESOURCE-0341--></script>
+
+<style id="handkasse-style-v1"><!--AP05-RESOURCE-0342--></style>
+<script id="handkasse-script-v1"><!--AP05-RESOURCE-0343--></script>
+
+<script id="curated-templates-v1"><!--AP05-RESOURCE-0344--></script>
+<style id="fin-combo-style-v1"><!--AP05-RESOURCE-0345--></style>
+<script id="fin-combo-v1"><!--AP05-RESOURCE-0346--></script>
+<style id="suggestion-registry-style-v1"><!--AP05-RESOURCE-0347--></style>
+<script id="suggestion-registry-v1"><!--AP05-RESOURCE-0348--></script>
+<style id="vermoegen-style-v1"><!--AP05-RESOURCE-0349--></style>
+<script id="vermoegen-script-v1"><!--AP05-RESOURCE-0350--></script>
+<script id="schuldenregulierung-script-v1"><!--AP05-RESOURCE-0351--></script>
+<script id="lebensunterhalt-script-v1"><!--AP05-RESOURCE-0352--></script>
+
+<script id="fin-report-link-v1"><!--AP05-RESOURCE-0353--></script>
+
+<style id="healthinfo-style-v1"><!--AP05-RESOURCE-0354--></style>
+<script id="healthinfo-script-v1"><!--AP05-RESOURCE-0355--></script>
+
+<style id="fristen-style-v1"><!--AP05-RESOURCE-0356--></style>
+<script id="fristen-script-v1"><!--AP05-RESOURCE-0357--></script>
+
+<style id="approvals-style-v1"><!--AP05-RESOURCE-0358--></style>
+<script id="excel-va-lu-writeback-v1"><!--AP05-RESOURCE-0359--></script>
+<script id="approvals-script-v1"><!--AP05-RESOURCE-0360--></script>
+
+<style id="mail-inline-style-v160"><!--AP05-RESOURCE-0361--></style>
+<script id="mail-inline-script-v160"><!--AP05-RESOURCE-0362--></script>
+
+<script id="master-zusatzblaetter-v255"><!--AP05-RESOURCE-0363--></script>
+
+<script id="nav-count-indicators-v1"><!--AP05-RESOURCE-0364--></script>
+
+
+<style id="bueroaddress-style-v1"><!--AP05-RESOURCE-0365--></style>
+<script id="bueroaddress-script-v1"><!--AP05-RESOURCE-0366--></script>
+
+<style id="caseintake-style-v1"><!--AP05-RESOURCE-0367--></style>
+<script id="caseintake-script-v1"><!--AP05-RESOURCE-0368--></script>
+
+<style id="caseouttake-style-v1"><!--AP05-RESOURCE-0369--></style>
+<script id="caseouttake-script-v1"><!--AP05-RESOURCE-0370--></script>
+
+<script id="buerodocs-script-v1"><!--AP05-RESOURCE-0371--></script>
+
+<style id="my-settings-style-v1"><!--AP05-RESOURCE-0372--></style>
+<script id="signatures-store-v1"><!--AP05-RESOURCE-0373--></script>
+<style id="signatures-style-v1"><!--AP05-RESOURCE-0374--></style>
+<script id="my-settings-script-v1"><!--AP05-RESOURCE-0375--></script>
+
+<style id="my-settings-dark-style-v1"><!--AP05-RESOURCE-0376--></style>
+
+<style id="einstellungen-online-style-v1"><!--AP05-RESOURCE-0377--></style>
+
+<style id="sidebar-toggle-style"><!--AP05-RESOURCE-0378--></style>
+<script id="sidebar-toggle-script"><!--AP05-RESOURCE-0379--></script>
+
+<script id="ui-feinheiten-v162"><!--AP05-RESOURCE-0380--></script>
+
+<style id="mailx-style"><!--AP05-RESOURCE-0381--></style>
+<style id="mailx-dark-theme-v1"><!--AP05-RESOURCE-0382--></style>
+<script id="mailx-client-v1"><!--AP05-RESOURCE-0383--></script>
+
+<style id="kontaktmonitor-style-v1"><!--AP05-RESOURCE-0384--></style>
+<script id="kontaktmonitor-script-v1"><!--AP05-RESOURCE-0385--></script>
+
+<style id="dashboard-style-v1"><!--AP05-RESOURCE-0386--></style>
+<script id="dashboard-script-v1"><!--AP05-RESOURCE-0387--></script>
+
+
+<script id="module-case-switcher-v160"><!--AP05-RESOURCE-0388--></script>
+<script id="module-defaults-script-v1"><!--AP05-RESOURCE-0389--></script>
+<script id="ai-streaming-script-v1"><!--AP05-RESOURCE-0390--></script>
+
+<script id="ai-chat-extras-v1"><!--AP05-RESOURCE-0391--></script>
+
+<style id="ai-chat-extras2-css"><!--AP05-RESOURCE-0392--></style>
+<script id="ai-chat-extras2-v1"><!--AP05-RESOURCE-0393--></script>
+
+<style id="case-chat-redesign-css"><!--AP05-RESOURCE-0394--></style>
+
+<script data-block="ai-prompt-library-v1"><!--AP05-RESOURCE-0395--></script>
+<style data-block="ai-prompt-library-css"><!--AP05-RESOURCE-0396--></style>
+
+<script data-block="ai-prompt-defaults-v1"><!--AP05-RESOURCE-0397--></script>
+<style id="solo-window-style-v1"><!--AP05-RESOURCE-0398--></style>
+<script id="dokumente-modul-v1"><!--AP05-RESOURCE-0399--></script>
+<style id="case-file-finance-dark-mode-v1"><!--AP05-RESOURCE-0400--></style>
+<style id="documents-reader-toolbar-v1"><!--AP05-RESOURCE-0401--></style>
+<style id="documents-dark-mode-v1"><!--AP05-RESOURCE-0402--></style>
+<script id="dok-ablage-v1"><!--AP05-RESOURCE-0403--></script>
+<script id="dok-settings-shortcut-v1"><!--AP05-RESOURCE-0404--></script>
+
+
+<script id="solo-window-script-v1"><!--AP05-RESOURCE-0405--></script>
+<script id="solo-modal-guard-v1"><!--AP05-RESOURCE-0406--></script>
+<style id="responsive-fixes-v1"><!--AP05-RESOURCE-0407--></style>
+<script id="mx-responsive-v1"><!--AP05-RESOURCE-0408--></script>
+
+
+<style id="solo-nav-enhance-style-v1"><!--AP05-RESOURCE-0409--></style>
+<script id="solo-nav-enhance-v1"><!--AP05-RESOURCE-0410--></script>
+
+
+<style id="qualimanager-style-v1"><!--AP05-RESOURCE-0411--></style>
+<script id="qualimanager-script-v1"><!--AP05-RESOURCE-0412--></script>
+<script id="qm-datenadmin-betreuer-v1"><!--AP05-RESOURCE-0413--></script>
+<style id="doc-chat-cc2-css"><!--AP05-RESOURCE-0414--></style>
+<script id="doc-chat-cc2-v1"><!--AP05-RESOURCE-0415--></script>
+
+
+<script id="aussendienst-0-v1"><!--AP05-RESOURCE-0416--></script>
+
+<script id="aussendienst-6-v1"><!--AP05-RESOURCE-0417--></script>
+
+<script id="aussendienst-1-v1"><!--AP05-RESOURCE-0418--></script>
+<script id="aussendienst-mail-v1"><!--AP05-RESOURCE-0419--></script>
+<style id="aussendienst-1-style-v1"><!--AP05-RESOURCE-0420--></style>
+
+<style id="aussendienst-dark-style-v1"><!--AP05-RESOURCE-0421--></style>
+
+<script id="aussendienst-2b-v1"><!--AP05-RESOURCE-0422--></script>
+<style id="aussendienst-fallsperre-style-v1"><!--AP05-RESOURCE-0423--></style>
+<script id="aussendienst-fallsperre-v1"><!--AP05-RESOURCE-0424--></script>
+<script id="aussendienst-einstellungen-v1"><!--AP05-RESOURCE-0425--></script>
+
+<style id="aussendienst-kompat-style-v1"><!--AP05-RESOURCE-0426--></style>
+
+<script id="aussendienst-kompat-v1"><!--AP05-RESOURCE-0427--></script>
+
+<script id="aussendienst-3-v1"><!--AP05-RESOURCE-0428--></script>
+<style id="aussendienst-3-style-v1"><!--AP05-RESOURCE-0429--></style>
+
+<script id="aussendienst-local-review-v1"><!--AP05-RESOURCE-0430--></script>
+
+<script id="aussendienst-4-v1"><!--AP05-RESOURCE-0431--></script>
+<style id="aussendienst-4-style-v1"><!--AP05-RESOURCE-0432--></style>
+<script id="aussendienst-5-v1"><!--AP05-RESOURCE-0433--></script>
+<script id="aussendienst-7-v1"><!--AP05-RESOURCE-0434--></script>
+
+<script id="ai-toast-token-costs-v1"><!--AP05-RESOURCE-0435--></script>
+
+<style id="case-overview-style-v1"><!--AP05-RESOURCE-0436--></style>
+
+<script id="case-overview-script-v1"><!--AP05-RESOURCE-0437--></script>
+
+<style id="sidebar-indicator-shape-v1"><!--AP05-RESOURCE-0438--></style>
+
+<script id="sidebar-indicator-shape-script-v1"><!--AP05-RESOURCE-0439--></script>
+
+<style id="goal-decision-planning-styles-v1"><!--AP05-RESOURCE-0440--></style>
+
+<style id="goal-decision-planning-layout-v2"><!--AP05-RESOURCE-0441--></style>
+
+<script id="goal-decision-planning-script-v1"><!--AP05-RESOURCE-0442--></script>
+
+
+<style id="banking-style-v1"><!--AP05-RESOURCE-0443--></style>
+<script id="banking-modul-v1"><!--AP05-RESOURCE-0444--></script>
+
+<style id="sidebar-icon-color-fix-v1"><!--AP05-RESOURCE-0445--></style>
+
+<style id="ai-optbox-style-v1"><!--AP05-RESOURCE-0446--></style>
+
+<script id="mcp-admin-v1"><!--AP05-RESOURCE-0447--></script>
+
+<style id="mobile-online-shell-v1-css"><!--AP05-RESOURCE-0448--></style>
+<style id="mobile-phone-curation-v2"><!--AP05-RESOURCE-0449--></style>
+
+<style id="mobile-case-organization-v1-css"><!--AP05-RESOURCE-0450--></style>
+
+<script id="mobile-online-shell-v1-js"><!--AP05-RESOURCE-0451--></script>
+
+<style id="ai-chat-theme-boundary-v1"><!--AP05-RESOURCE-0452--></style>
+
+<style id="dark-operational-surfaces-v1"><!--AP05-RESOURCE-0453--></style>
+
+<style id="dark-operational-surfaces-v2"><!--AP05-RESOURCE-0454--></style>
+
+<style id="dark-operational-surfaces-v3"><!--AP05-RESOURCE-0455--></style>
+
+<style id="dark-documentation-surfaces-v1"><!--AP05-RESOURCE-0456--></style>
+
+<style id="free-rich-editor-view-v1"><!--AP05-RESOURCE-0457--></style>
+<script id="free-rich-editor-view-v1-js"><!--AP05-RESOURCE-0458--></script>
+
+<script id="upload-strom-v1"><!--AP05-RESOURCE-0459--></script>
+
+<!-- ===================== Export-Ablage (export-ablage-v1, 2026-07-27) =====================
+     Jeder Export, der einen Historieneintrag erzeugt, landet im Dokumentenspeicher; der
+     Eintrag traegt danach einen VERWEIS (Dateikennung + SHA-256 + Groesse + Seitenzahl)
+     statt einer zweiten Kopie. Nutzerentscheid woertlich:
+       "Zuerst landen Exporte im Speicher, dort wo alles andere auch liegt. Dann verweist der
+        Historieneintrag darauf, statt eine zweite Kopie zu tragen. ... Der Schnappschuss ist
+        eingefroren, die Datei im Speicher ist es nicht. Ersetzt jemand sie spaeter, weisst du
+        nicht mehr, was tatsaechlich hinausging. Das loesen wir mit einer Pruefsumme am
+        Historieneintrag - die kostet 64 Zeichen statt 456 KB und beweist dasselbe."
+
+     WARUM DAS HIER ETWAS ANDERES IST ALS DIE DREI GESCHEITERTEN ANLAEUFE
+     (siehe den ausfuehrlichen Kommentar bei downloadPdfBytes):
+       Frueher hat der Browser GERATEN, ob eine Datei entstanden ist - ueber eine fensterlokale
+       Anmeldung, die 250-700 ms spaeter mit einem Historieneintrag zusammengefuehrt wurde.
+       Jetzt SCHICKT der Browser die Bytes an /api/documents/export-ablage; der Server schreibt
+       sie, bildet die Pruefsumme selbst und antwortet mit dem Beleg. Der Verweis, den der
+       Eintrag traegt, ist ausschliesslich das, was der SERVER geantwortet hat. Es gibt keine
+       Anmeldung, kein Zeitfenster, kein Rendezvous - und keinen Zustand, den ein zweites
+       Fenster ueberschreiben koennte, ohne dass es auffaellt: die Statusabfrage prueft beim
+       Server nach, ob diese Datei ueberhaupt zu diesem Eintrag gehoert (doc_module_import).
+       Ein erfundener Verweis kann deshalb NIE als "unveraendert" erscheinen.
+
+     DREI TORE vor dem Hochladen (alle drei muessen offen sein, sonst kein Verweis und der
+     Schnappschuss bleibt vollstaendig stehen):
+       1. VERBRAUCH   - die Bytes eines Exports werden hoechstens EINMAL verwendet.
+       2. FRISCHE     - hoechstens 30 s zwischen Export und Historieneintrag.
+       3. IDENTITAET  - der Dateiname des Eintrags muss exakt der Name der geschriebenen
+                        Datei sein UND (wenn beide gesetzt sind) reportId des Exports gleich
+                        reportId des Eintrags.
+     Tor 3 erledigt genau die zwei gemessenen Fehlfaelle von heute frueh:
+       - Druckausgabe (Befund A/N2a): der Eintrag heisst dann ohne Endung, die Datei mit -
+         kein Treffer, kein Verweis.
+       - Dokumentwechsel im 700-ms-Fenster des Altpfads (Befund B): die reportId weicht ab -
+         kein Treffer, kein Verweis. Aus einer stillen Falschaussage wird ein Nicht-Ereignis.
+     ZIP-Wege (Export mit Anlagen, Anlagen-ZIP, Rechnungslegungspaket) laufen ueber
+     triggerDownload/downloadZip und nicht ueber downloadPdfBytes - sie erzeugen also gar
+     keine Bytes an dieser Stelle und bleiben bewusst ohne Verweis.
+======================================================================================== -->
+<style id="export-ablage-css-v1"><!--AP05-RESOURCE-0460--></style>
+<script id="export-ablage-v1"><!--AP05-RESOURCE-0461--></script>
+<style id="admin-panel-dark-mode-v2"><!--AP05-RESOURCE-0462--></style>
+
+<style id="einstellungen-dark-mode-v2"><!--AP05-RESOURCE-0463--></style>
+
+<style id="mode-intro-style-v1"><!--AP05-RESOURCE-0464--></style>
+<script id="mode-intro-script-v1"><!--AP05-RESOURCE-0465--></script>
+
+<script id="buerofinanzen-shell-v1"><!--AP05-RESOURCE-0466--></script>
+<style id="document-info-select-height-v218"><!--AP05-RESOURCE-0467--></style>
+<style id="document-info-dark-mode-v2"><!--AP05-RESOURCE-0468--></style>
+<style id="deferred-document-signature-v219-style"><!--AP05-RESOURCE-0469--></style>
+<script id="deferred-document-signature-v219-script"><!--AP05-RESOURCE-0470--></script>
+<script id="care-application-person-document-defaults-v221"><!--AP05-RESOURCE-0471--></script>
+<script id="care-application-caregiver-document-defaults-v222"><!--AP05-RESOURCE-0472--></script>
+<script id="care-application-person-print-default-v223"><!--AP05-RESOURCE-0473--></script>
+<script id="care-application-caregiver-defaults-v224"><!--AP05-RESOURCE-0474--></script>
+<script id="care-application-caregiver-curated-fields-v226"><!--AP05-RESOURCE-0475--></script>
+<script id="care-application-caregiver-pdf-export-v229"><!--AP05-RESOURCE-0476--></script>
+<script id="unified-document-print-layout-v230"><!--AP05-RESOURCE-0477--></script>
+<script id="unified-signature-sheet-layout-v231"><!--AP05-RESOURCE-0478--></script>
+<script id="care-change-person-curated-fields-v232"><!--AP05-RESOURCE-0479--></script>
+<script id="care-change-caregiver-curated-fields-v240"><!--AP05-RESOURCE-0480--></script>
+<script id="initial-report-document-information-v252"><!--AP05-RESOURCE-0481--></script>
+<script id="flat-original-overlay-v253"><!--AP05-RESOURCE-0482--></script>
+<style id="functional-profile-dark-style-v255"><!--AP05-RESOURCE-0483--></style>
+<script id="functional-planning-profile-script-v255"><!--AP05-RESOURCE-0484--></script>
+
+<style id="document-export-dark-mode-v4"><!--AP05-RESOURCE-0485--></style>
+<!-- mobile-document-editor-v1: reuse the live document controls and export pipeline. -->
+<style id="mobile-document-editor-style-v1"><!--AP05-RESOURCE-0486--></style>
+<style id="desktop-case-wizard-v1-css"><!--AP05-RESOURCE-0487--></style>
+<script id="desktop-case-wizard-v1"><!--AP05-RESOURCE-0488--></script>
+<style id="mobile-case-wizard-v1-css"><!--AP05-RESOURCE-0489--></style>
+<script id="mobile-case-wizard-v1"><!--AP05-RESOURCE-0490--></script>
+<script id="mobile-document-editor-v1"><!--AP05-RESOURCE-0491--></script>
+
+<!-- mobile-document-library-v1: shared document registry, separate from the file explorer. -->
+<style id="mobile-document-library-style-v1"><!--AP05-RESOURCE-0492--></style>
+<script id="mobile-document-library-v1"><!--AP05-RESOURCE-0493--></script>
+
+
+<style id="calendar-modern-design-v1"><!--AP05-RESOURCE-0494--></style>
+<style id="todo-workspace-design-v1"><!--AP05-RESOURCE-0495--></style>
+<style id="fristen-workspace-style-v1"><!--AP05-RESOURCE-0496--></style>
+<style id="followup-workspace-style-v1"><!--AP05-RESOURCE-0497--></style>
+<script id="followup-workspace-v1"><!--AP05-RESOURCE-0498--></script>
+<style id="module-headers-css"><!--AP05-RESOURCE-0499--></style>
+<script id="module-headers-js"><!--AP05-RESOURCE-0500--></script>
+<style id="remuneration-prefill-style"><!--AP05-RESOURCE-0501--></style>
+<script id="remuneration-prefill-ui"><!--AP05-RESOURCE-0502--></script>
+
+</body>
+</html>

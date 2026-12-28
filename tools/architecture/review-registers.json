@@ -1,0 +1,176 @@
+{
+  "units": [
+    {
+      "id": 350,
+      "purpose": "Four original office registers: typed metadata, current capabilities and additive storage upgrade",
+      "files": [
+        "packages/contracts/office-register.ts",
+        "packages/persistence/office-register.sql",
+        "packages/persistence/office-register-identity.sql",
+        "ops/office-register-install.ts"
+      ]
+    },
+    {
+      "id": 351,
+      "purpose": "Original register sheets, retained full text, native and database acceptance",
+      "files": [
+        "packages/pdf/office-workbook-registers.ts",
+        "tests/ap15-office-registers.test.ts",
+        "tests/ap15-office-register-rights.test.ts",
+        "tests/ap15-office-registers.browser.ts"
+      ]
+    },
+    {
+      "id": 352,
+      "purpose": "Explicit original office-register projection and atomic reviewed import",
+      "files": [
+        "packages/persistence/office-register-import.ts",
+        "ops/migrate-office-registers.ts",
+        "tests/ap15-office-register-import.test.ts",
+        "packages/persistence/office-register-name.ts"
+      ]
+    },
+    {
+      "id": 353,
+      "purpose": "Prüfzuordnung der vier Büroregister",
+      "files": [
+        "tools/architecture/review-registers.json"
+      ]
+    },
+    {
+      "id": 354,
+      "purpose": "Kompiliertes Registerpaket und gemeinsame Wiederherstellung",
+      "files": [
+        "tools/build/office-register-smoke.mjs",
+        "tests/helpers/office-register-backup.ts"
+      ]
+    },
+    {
+      "id": 355,
+      "purpose": "AP00 vollständige literale Prüftitel durch Syntaxanalyse statt Texttreffern",
+      "files": [
+        "tools/architecture/test-titles.ts",
+        "tests/architecture/test-titles.test.ts"
+      ]
+    },
+    {
+      "id": 356,
+      "purpose": "AP11/AP28 ausdrücklich konfigurierte Linux-Prozessgruppenbudgets",
+      "files": [
+        "ops/supervision/service-resources.ts",
+        "tests/ap28-service-resources.test.ts",
+        "tools/build/service-runtime.ts"
+      ]
+    },
+    {
+      "id": 357,
+      "purpose": "Ausdrücklich gewählte frühere Bürofeldwerte mit heutigen Rechten und ursprünglichen Werten",
+      "files": [
+        "packages/contracts/office-field-history.ts",
+        "packages/persistence/office-field-history.ts",
+        "packages/application/office-field-history.ts",
+        "packages/pdf/office-field-history.ts",
+        "tests/ap15-office-field-history.test.ts",
+        "tests/ap15-office-field-history.browser.ts"
+      ]
+    },
+    {
+      "id": 358,
+      "purpose": "Ausdrücklich gewählte entfernte Büroeinträge, getrennte Nachweise und aktuelle Rechte",
+      "files": [
+        "packages/pdf/office-workbook-removed.ts",
+        "tests/ap15-office-removed-workbook.test.ts",
+        "tests/ap15-office-removed-workbook.browser.ts"
+      ]
+    },
+    {
+      "id": 359,
+      "purpose": "Lesbare Büro-Druckausgabe mit unveränderten Originaltabellen, vollständigem Text und erneuter Rechteprüfung",
+      "files": [
+        "packages/pdf/office-print.ts",
+        "tests/ap15-office-print.test.ts",
+        "tests/ap15-office-print.browser.ts"
+      ]
+    },
+    {
+      "id": 360,
+      "purpose": "Ausdrücklich gewählte Organisationsfeldhistorien und entfernte Einträge mit heutigen Rechten und Wiederherstellung",
+      "files": [
+        "packages/contracts/scheduling-field-history.ts",
+        "packages/persistence/scheduling-field-history.ts",
+        "packages/application/scheduling-field-history.ts",
+        "packages/pdf/scheduling-workbook-history.ts",
+        "tests/ap15-scheduling-field-history.test.ts",
+        "tests/ap15-scheduling-field-history.browser.ts",
+        "tests/helpers/scheduling-history-backup.ts",
+        "tools/build/scheduling-history-smoke.mjs"
+      ]
+    },
+    {
+      "id": 361,
+      "purpose": "Ausdrücklich gewählte verlustfreie historische Jahresberichtsanlage ohne erfundene Originalzuordnung",
+      "files": [
+        "packages/contracts/pdf-history.ts",
+        "packages/domain/pdf-history.ts",
+        "packages/pdf/annual-history-print.ts",
+        "tests/ap20-historical-supplement.test.ts",
+        "tests/ap20-historical-supplement.browser.ts",
+        "tests/helpers/annual-history-backup.ts",
+        "tools/build/annual-history-smoke.mjs"
+      ]
+    },
+    {
+      "id": 362,
+      "purpose": "Ausdrücklich gewählte Verwaltungsfeldhistorien, eingeschränktes Upgrade, unabhängige Exportgrenzen und verschlüsselte Wiederherstellung",
+      "files": [
+        "packages/contracts/identity-history.ts",
+        "packages/persistence/identity-history.ts",
+        "packages/persistence/identity-history.sql",
+        "packages/application/identity-history.ts",
+        "packages/pdf/identity-history.ts",
+        "ops/identity-history-install.ts",
+        "tests/ap15-identity-history.test.ts",
+        "tests/ap15-identity-history-backup.test.ts",
+        "tools/build/identity-history-smoke.mjs"
+      ]
+    },
+    {
+      "id": 363,
+      "purpose": "Ausdrücklich ausgewählter vollständiger Quellenfeldverlauf mit früherer Privatsphäre und heutigen Organisationsrechten",
+      "files": [
+        "packages/contracts/scheduling-source-history.ts",
+        "packages/application/scheduling-source-history.ts",
+        "packages/persistence/scheduling-source-history.ts",
+        "packages/pdf/scheduling-source-history.ts",
+        "tests/ap15-scheduling-source-history.test.ts",
+        "tests/ap15-scheduling-source-history.browser.ts"
+      ]
+    },
+    {
+      "id": 364,
+      "purpose": "Eigene gespeicherte Erinnerungsbestätigungen und getrennte Historie ohne neue Bestätigung, mit aktuellen Rechten und begrenzter Fortsetzung",
+      "files": [
+        "packages/contracts/scheduling-reminder-export.ts",
+        "packages/application/scheduling-reminder-export.ts",
+        "packages/persistence/scheduling-reminder-export.ts",
+        "packages/pdf/scheduling-reminder-export.ts",
+        "tests/ap15-scheduling-reminder-export.test.ts",
+        "tests/ap15-scheduling-reminder-export.browser.ts",
+        "tools/build/scheduling-reminder-smoke.mjs"
+      ]
+    },
+    {
+      "id": 365,
+      "purpose": "Eigene gespeicherte Quellenauswahl und Standardquellen mit unverfälschtem Verlauf, heutigen Leserechten und gemeinsamem Exportbudget",
+      "files": [
+        "packages/contracts/scheduling-personal-export.ts",
+        "packages/application/scheduling-personal-export.ts",
+        "packages/persistence/scheduling-personal-export.ts",
+        "packages/pdf/scheduling-personal-export.ts",
+        "tests/ap15-scheduling-personal-export.test.ts",
+        "tests/ap15-scheduling-personal-export.browser.ts",
+        "tools/build/scheduling-personal-smoke.mjs"
+      ]
+    }
+  ]
+}

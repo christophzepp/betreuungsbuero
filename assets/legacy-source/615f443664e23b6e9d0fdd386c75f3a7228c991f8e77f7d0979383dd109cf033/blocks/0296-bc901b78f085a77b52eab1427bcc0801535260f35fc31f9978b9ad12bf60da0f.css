@@ -1,0 +1,32 @@
+
+.og-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef2f5}
+.og-caret{width:18px;height:18px;flex:0 0 18px;border:none;background:none;cursor:pointer;font-size:11px;color:#5b6b76;padding:0}
+.og-caret-spacer{display:inline-block;width:18px;flex:0 0 18px}
+.og-badge{font-size:9px;font-weight:700;border-radius:4px;padding:2px 6px;white-space:nowrap;flex:0 0 auto}
+.og-badge-template{background:#eef3f7;color:#4a5b66}
+.og-badge-data{background:#e7f3ec;color:#256a44}
+.og-badge-ai{background:#eef1fb;color:#39449a}
+.og-badge-manual{background:#fdf3e3;color:#96660c}
+.og-name-input{flex:1;font-size:11px;padding:5px 7px;border:1px solid #d5e0e7;border-radius:5px;min-width:120px}
+.og-row-actions{display:flex;gap:5px;flex-shrink:0}
+.og-btn-sm{font-size:10px;padding:5px 8px}
+.og-tree{border:1px solid #d5e0e7;border-radius:8px;padding:8px 10px;max-height:420px;overflow:auto;background:#fafcfd}
+/* Ordnergenerator hat einen eigenen Footer (ZIP-Download links + Schließen rechts in EINER Zeile) -
+   der generische Schließen-Button des Modals wird ausgeblendet, damit er nicht doppelt/versetzt
+   darunter erscheint (Nutzerfeedback: "Schließen zu weit unten / zu wenig Weiß"). */
+#modal:has(.og-footer) > .modal-box > .modal-actions{display:none}
+.og-ai-suggestions{margin-top:14px;border:1px solid #b9cedc;border-radius:8px;padding:10px 12px;background:#f7fafc}
+.og-ai-suggestions h4{margin:0 0 8px;font-size:13px}
+.og-ai-suggestion-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #e5edf1}
+.og-ai-suggestion-row small{display:block;color:#647582;margin-top:2px}
+.og-tree-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.og-tree-toolbar .button-row{margin:0}
+.og-checkbox{flex:0 0 auto;margin:0;cursor:pointer}
+.og-move-btns{display:flex;flex-direction:column;gap:0;flex:0 0 auto}
+.og-move-btn{width:16px;height:12px;border:none;background:none;cursor:pointer;font-size:8px;line-height:1;color:#8393a0;padding:0}
+.og-move-btn:hover{color:#1f4e78}
+.og-move-btn:disabled{color:#cfd8de;cursor:default}
+.og-row[draggable="true"]{cursor:grab}
+.og-row.og-drag-over{background:#e7f0f8;outline:1px dashed #6f9dc4;outline-offset:-2px}
+.og-tree.og-drag-over-root{outline:2px dashed #6f9dc4;outline-offset:-3px}
+.og-row.og-selected{background:#fdf6e3}

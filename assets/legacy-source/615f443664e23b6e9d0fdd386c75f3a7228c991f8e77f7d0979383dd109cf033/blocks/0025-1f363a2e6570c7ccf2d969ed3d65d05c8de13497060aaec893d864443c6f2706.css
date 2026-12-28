@@ -1,0 +1,42 @@
+
+/* v1.29: robuste Startseitengeometrie – bewusst nur global, nicht in Vorschaufenstern */
+#startPage.start-layout{
+  width:100%!important;
+  min-width:0!important;
+  min-height:100vh!important;
+  display:grid!important;
+  grid-template-columns:296px minmax(0,1fr)!important;
+  align-items:start!important;
+  background:var(--bg)!important;
+}
+#startPage.start-layout>.start-sidebar{
+  grid-column:1!important;
+  min-width:0!important;
+}
+#startPage.start-layout>.start-shell{
+  grid-column:2!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:1320px!important;
+  margin:0 auto!important;
+  padding:28px 20px 50px!important;
+}
+#startPage.start-layout.no-case{
+  display:block!important;
+}
+#startPage.start-layout.no-case>.start-shell{
+  display:block!important;
+  width:min(100%,1500px)!important;
+  max-width:1500px!important;
+  margin:0 auto!important;
+  padding:28px 24px 50px 336px!important;
+}
+#startPage .hero{width:100%!important;min-width:0!important;}
+#startPage .step-grid,#startPage .review-grid{min-width:0!important;}
+@media(max-width:900px){
+  #startPage.start-layout,#startPage.start-layout.no-case{display:block!important;}
+  #startPage.start-layout>.start-sidebar{display:none!important;}
+  #startPage.start-layout>.start-shell,#startPage.start-layout.no-case>.start-shell{
+    width:100%!important;max-width:none!important;padding:18px 14px 38px!important;
+  }
+}

@@ -1,0 +1,24 @@
+
+/* Einheitliche Dropdown-Hoehe im Dialog "Dokumenteninformationen". Safari stellt
+   native Selects ohne feste Hoehe sonst je nach umgebender Regel unterschiedlich dar.
+
+   28.08.2026 EINGEGRENZT: Der Selektor lautete `#modal:has(.doc-info-actions) select` und traf
+   damit JEDES Dropdown im geteilten Modal - mit !important obendrauf. Denn .doc-info-actions
+   ist laengst KEIN Erkennungsmerkmal dieses Dialogs mehr, sondern die allgemeine Klasse fuer
+   klebende Fusszeilen: fuenf Dialoge tragen sie (Vorlageninformation, globale Versandkonten,
+   Adressbuch-Editor, Fall-Vorbelegung, Dokumenteninformationen). Im Einstellungsmenue bekamen
+   dadurch fremde Bausteine 38px, weisse Fuellung und einen anderen Rahmen, sobald irgendwo auf
+   der Seite eine solche Fusszeile lag (gemeldet: ungleiche Feldhoehen, gemessen 38px statt der
+   34px der Zeile). Jetzt benannt, was gemeint war: die Karten und Raster, in denen DIESER
+   Dialog seine Dropdowns baut. Vierter Uebergriff dieser Bauart im geteilten Modal; Merksatz:
+   `#modal:has(X) Y` ist fast immer zu weit gegriffen - X markiert selten nur den einen Dialog. */
+#modal .export-options-card select,#modal .export-config-grid select,
+#modal .doc-options-card select,#modal #recipientContactArea select{
+  height:38px !important;
+  min-height:38px !important;
+  box-sizing:border-box !important;
+  background-color:#fff !important;
+  color:var(--ink,#1f2933) !important;
+  border:1px solid #bdcad3 !important;
+  border-radius:7px !important;
+}

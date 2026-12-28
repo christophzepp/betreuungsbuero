@@ -1,0 +1,31 @@
+
+.ap-view{font-size:13px}
+.ap-hint{background:#eef4f9;border:1px solid #cddcea;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;color:#33455a}
+.ap-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ap-table th{text-align:left;border-bottom:1px solid var(--line);padding:6px 6px;color:#43617a;white-space:nowrap}
+.ap-table td{border-bottom:1px solid #eef2f6;padding:4px 6px;vertical-align:middle}
+.ap-table input,.ap-table select{border:1px solid #c9d3dc;border-radius:6px;padding:4px 6px;font-size:12.5px;box-sizing:border-box;width:100%;font-family:inherit;height:32px}
+.ap-table textarea{border:1px solid #c9d3dc;border-radius:6px;padding:5px 7px;font-size:12.5px;box-sizing:border-box;width:100%;font-family:inherit;resize:vertical;min-height:34px}
+.ap-table input[type=date]{width:130px}
+.ap-note-row td{padding:0 6px 8px}
+.ap-note-row label{display:block;font-size:11px;color:#6a7b8a;margin:0 0 2px}
+/* KI-Notizfeld: klein starten und dynamisch mitwachsen (überschreibt die globale .modal-box textarea{height:420px}-Regel). */
+#modal:has(.ap-view) .ap-note-row textarea{height:38px;min-height:38px;max-height:none;overflow-y:auto;line-height:1.42;resize:vertical}
+.ap-main td{border-bottom:none}
+.ap-actions{white-space:nowrap;text-align:right}
+.ap-usedoc{border:1px solid #b9cfe4;background:#eaf2fb;color:#1f4e78;border-radius:6px;padding:0 11px;font-size:11.5px;font-weight:600;cursor:pointer;margin-right:6px;height:32px;box-sizing:border-box;vertical-align:middle}
+.ap-usedoc:hover{background:#dcebf9}
+.ap-del{border:none;background:#e6bcbc;color:#7a1f1f;border-radius:6px;width:32px;height:32px;font-size:15px;line-height:1;cursor:pointer;vertical-align:middle;box-sizing:border-box}
+.ap-ai-upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eef4f9;border:1px solid #cddcea;border-radius:8px;padding:9px 12px;margin:2px 0 10px}
+.ap-ai-upload .ap-ai-hint{font-size:12px;color:#5f7688;flex:1;min-width:160px}
+.ap-ai-q{border:1px solid #c1d0de;border-radius:7px;padding:7px 9px;font-size:12.5px;font-family:inherit;background:#fff;flex:1 1 240px;min-width:200px;box-sizing:border-box}
+.ap-ai-upload button:disabled{opacity:.6;cursor:default}
+.ap-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ap-st{display:inline-block;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.02em;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.ap-st-erwogen{background:#8794a1}
+.ap-st-beantragt{background:#2f6fb0}
+.ap-st-genehmigt{background:#2f8f4e}
+.ap-st-abgelehnt{background:#c0392b}
+.ap-st-erledigt{background:#5b7284}
+.ap-st-nicht_erforderlich{background:#a9b4bf}
+#modal:has(.ap-view) .modal-box{max-width:1520px;width:min(1520px,97vw)}

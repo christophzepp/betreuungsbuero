@@ -1,0 +1,592 @@
+{
+  "source": "AP-03 checked experiment, retained unchanged",
+  "transformations": [
+    "Workspace import paths and namespace only",
+    "Report selection moved to domain; reusable forms moved to ui",
+    "Font resource moved to assets/fonts"
+  ],
+  "independentReviewer": null,
+  "files": [
+    {
+      "source": "experiments/server-first/apps/web/routes.ts",
+      "target": "apps/web/routes.ts",
+      "sourceSha256": "793af084980086a17291bdb6d471aca169d4d474a0b7dd3028359e22a095a321",
+      "initialTargetSha256": "793af084980086a17291bdb6d471aca169d4d474a0b7dd3028359e22a095a321",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/web/documentation-form.tsx",
+      "target": "packages/ui/documentation-form.tsx",
+      "sourceSha256": "6bbcbca34ad0c1087bc0a0703712dc72bc1f02152a910ca35b27cd8c092a5851",
+      "initialTargetSha256": "4ce5f2e0c2f2c82f9e2c95f4f358518bc30dad11d87efe29b93dec48d9d90fbf",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/root.tsx",
+      "target": "apps/web/root.tsx",
+      "sourceSha256": "9604af0a2888d1e3036b53266eddb04b0b853d94188127da8aa9e1b8d38c2826",
+      "initialTargetSha256": "9604af0a2888d1e3036b53266eddb04b0b853d94188127da8aa9e1b8d38c2826",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/web/style.css",
+      "target": "packages/ui/style.css",
+      "sourceSha256": "34716fa839f3d5d014c3d9c49ad963e400a437d69dcc07fbfa81ea7d0747cb30",
+      "initialTargetSha256": "34716fa839f3d5d014c3d9c49ad963e400a437d69dcc07fbfa81ea7d0747cb30",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/web/native-note.tsx",
+      "target": "packages/ui/native-note.tsx",
+      "sourceSha256": "7c5456dda579c1b6a1af55962057134c81811d53b524d8ecd5bde889ab793b06",
+      "initialTargetSha256": "7c5456dda579c1b6a1af55962057134c81811d53b524d8ecd5bde889ab793b06",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/documentation.tsx",
+      "target": "apps/web/routes/documentation.tsx",
+      "sourceSha256": "7d0e6d43e043422483f144d30c857f10a3cc16df844a095dd39bea4e18d2a004",
+      "initialTargetSha256": "62b8901766897c36efe16c1263eac896240c1ea789df9617321e1627bd0df7ec",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/reports.tsx",
+      "target": "apps/web/routes/reports.tsx",
+      "sourceSha256": "d72989c43400fabff3748b35a32031a9e1aa57c7aec36a9d8cf0f98b56ff0e9c",
+      "initialTargetSha256": "2a54a15f93c439473d9514baed55854512d5f0eb0895d57cca6dc8be31ccac9a",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/health.tsx",
+      "target": "apps/web/routes/health.tsx",
+      "sourceSha256": "8d21772b9fb3849e34fedd1821b78b44de6345b8fe1d5f58fb2a69e9c77d4194",
+      "initialTargetSha256": "3e0df3f6492233b628c63da571b5809909f01ac8618bbf3550a60d58317154e6",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/documentation-receipt.ts",
+      "target": "apps/web/routes/documentation-receipt.ts",
+      "sourceSha256": "5921098677725c7c4e0b072b634e5de164253b5d56bb472793bdcd1da81b7472",
+      "initialTargetSha256": "fd32b0bef31c5697f5479ed3a135006275d48b860ff477f1eaf547329482679b",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/receipt-api.ts",
+      "target": "apps/web/routes/receipt-api.ts",
+      "sourceSha256": "6b1910506b4ca53867d402e5f6e26a56dae190d21542a2d42710cf9e01ba77e6",
+      "initialTargetSha256": "000cfe81146007d459ab785880698536375e636733823404661d9d7c34cf9ee1",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/note-api.ts",
+      "target": "apps/web/routes/note-api.ts",
+      "sourceSha256": "a6fced624935f790aab7b00d9b3be354379300b15b2c7f554fb09acc07996ed3",
+      "initialTargetSha256": "40f0ab09dd0605051b6ae588f42a82365277422a296e053dd1a7c8483cbf7ba2",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/documentation-api.ts",
+      "target": "apps/web/routes/documentation-api.ts",
+      "sourceSha256": "d9d122f5166a6a2ffc41890f7fefc0ac595890e0c9fd6f6b31cff0514143f662",
+      "initialTargetSha256": "b071e3d60d5e36fee0b81f90ed4b5f02a854084f9543ae8f9507918f994bf85c",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/editor-probe.tsx",
+      "target": "apps/web/routes/editor-probe.tsx",
+      "sourceSha256": "3bfff8e925b6205094e3e58666e645f5aa589c5c1a39bb769713c2f0e8ec244f",
+      "initialTargetSha256": "b2fa64cbee8bdba22161c0e745c4657e7dc7b6f8fcf497dec9f5fc64f9fe7375",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/web/routes/report-download.ts",
+      "target": "apps/web/routes/report-download.ts",
+      "sourceSha256": "5b6311fc9a7b2151a9801eec0b71c07e92f4db83df3ef11df8f7ed3443f65084",
+      "initialTargetSha256": "ff3e1c17448cb5b7c4c4f736c3d05cc314f9d8852de30c4c38b6099055e9de0f",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/server/server.ts",
+      "target": "apps/server/server.ts",
+      "sourceSha256": "7a342a44e35842747e639211e43fef0deb9255a672ad6cdf0722ab7e613edfe0",
+      "initialTargetSha256": "16994bf14774305fd9f5eea20139332baa0df2e48cd981f33c1889bd6a8e3703",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/probe/index.html",
+      "target": "apps/probe/index.html",
+      "sourceSha256": "d1ccedbf7f165f99d28e92aefd2a1f518005282db559cb98c156b7856e89cd3c",
+      "initialTargetSha256": "d1ccedbf7f165f99d28e92aefd2a1f518005282db559cb98c156b7856e89cd3c",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/editor/index.html",
+      "target": "apps/editor/index.html",
+      "sourceSha256": "bb0231494ab8da0ef5f4e853a97ccd2d04f625ae782afba8e99de9033c4d12c3",
+      "initialTargetSha256": "bb0231494ab8da0ef5f4e853a97ccd2d04f625ae782afba8e99de9033c4d12c3",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/editor/main.js",
+      "target": "apps/editor/main.js",
+      "sourceSha256": "471be1b2a26541fd1f493a9e6aaa6eaaa5821922e7654a86939d0a796c441e39",
+      "initialTargetSha256": "15ffc74827242787c3b559a19e94beabec2c6b2e776fd5f3aaa77070edc6d4ef",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/offline/documentation.tsx",
+      "target": "apps/offline/documentation.tsx",
+      "sourceSha256": "c526c3979006cbcad6647550819eda6afe417db4ef2aeca271aba289ac76c8cc",
+      "initialTargetSha256": "e0a7b203f2d95adb45cf77a608427678d0a621f123826f7d5bbf152a8f408029",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/offline/main.tsx",
+      "target": "apps/offline/main.tsx",
+      "sourceSha256": "05a8622ab1c6423d9e41069cd0b56a52ab51a0c5c94cd6ca8640588529181b2c",
+      "initialTargetSha256": "a10330aea4b7a016abbd7108413215374858604107b80392606258d0e8e669de",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/apps/offline/index.html",
+      "target": "apps/offline/index.html",
+      "sourceSha256": "0a0d8fa86b1c5b06fa87c85ed3634fc101a56939d93da234d8d9ec89cb3fcd9c",
+      "initialTargetSha256": "0a0d8fa86b1c5b06fa87c85ed3634fc101a56939d93da234d8d9ec89cb3fcd9c",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/offline/style.css",
+      "target": "apps/offline/style.css",
+      "sourceSha256": "f87d0dd7dd32689f369636c38578a9e178bd66f660f88801759a4cfd026e5156",
+      "initialTargetSha256": "f87d0dd7dd32689f369636c38578a9e178bd66f660f88801759a4cfd026e5156",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/apps/offline/service-worker.js",
+      "target": "apps/offline/service-worker.js",
+      "sourceSha256": "153637f72f9ba3b0537a6a8f06352faa5f4ed65e8bda2b506021c717feae41e8",
+      "initialTargetSha256": "153637f72f9ba3b0537a6a8f06352faa5f4ed65e8bda2b506021c717feae41e8",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/http-context/context.ts",
+      "target": "packages/http-context/context.ts",
+      "sourceSha256": "b5e290823e95feeccb3d5df30b24adfc5e1d3941ab3d42c82ac7294bdce36617",
+      "initialTargetSha256": "5f05d10dd4c2be28df30dedc52a450037a24519efcd5bb3a2bd426104a324bee",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/contracts/report.ts",
+      "target": "packages/contracts/report.ts",
+      "sourceSha256": "8d7cea976022159039b7e188781ee8d20de291fa6f0d221d842820be0a8eff82",
+      "initialTargetSha256": "8d7cea976022159039b7e188781ee8d20de291fa6f0d221d842820be0a8eff82",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/contracts/health-note.ts",
+      "target": "packages/contracts/health-note.ts",
+      "sourceSha256": "ce313ef63588cf38b7e857536ce0c85eff86e9e3509cd16e1f469c5cf228cf6e",
+      "initialTargetSha256": "ce313ef63588cf38b7e857536ce0c85eff86e9e3509cd16e1f469c5cf228cf6e",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/contracts/documentation.ts",
+      "target": "packages/contracts/documentation.ts",
+      "sourceSha256": "965a1f0b65d7b61acea454c615714927316ce0b48c6a14b165bd5667e8d5defa",
+      "initialTargetSha256": "965a1f0b65d7b61acea454c615714927316ce0b48c6a14b165bd5667e8d5defa",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/pdf/worker.mjs",
+      "target": "packages/pdf/worker.mjs",
+      "sourceSha256": "330687a78bf3084df553aebce2a58ddbbef39d2b51aa92254f31a6aa072228e3",
+      "initialTargetSha256": "330687a78bf3084df553aebce2a58ddbbef39d2b51aa92254f31a6aa072228e3",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/pdf/artifacts.ts",
+      "target": "packages/pdf/artifacts.ts",
+      "sourceSha256": "f53784a6c8eb61ac928cbae6cb606436cd52a6a73e79b20193a0dd184f499cbd",
+      "initialTargetSha256": "eb6491ecf417e015fc11b2009e1f2fa85ee791e1d6b9db9266ca6ba0f268db88",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/pdf/render.mjs",
+      "target": "packages/pdf/render.mjs",
+      "sourceSha256": "0eb4630b9485b8c73448f1a987d627a4cb89f23e00af7cdaf0cf9aceb537547e",
+      "initialTargetSha256": "7a34e472447dbfaff81a2ac0d5a1e3a7c67ea0265143da529905b389f2f996b3",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/pdf/fonts/LICENSE",
+      "target": "assets/fonts/LICENSE",
+      "sourceSha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
+      "initialTargetSha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/pdf/fonts/DejaVuSans.ttf",
+      "target": "assets/fonts/DejaVuSans.ttf",
+      "sourceSha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+      "initialTargetSha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/legacy/provenance.json",
+      "target": "packages/legacy/provenance.json",
+      "sourceSha256": "a969cda1f3c24b8ea8bd67281f80e56cbeed7d85fb563103ee92f691bbf5fff1",
+      "initialTargetSha256": "a969cda1f3c24b8ea8bd67281f80e56cbeed7d85fb563103ee92f691bbf5fff1",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/legacy/editor.js",
+      "target": "packages/legacy/editor.js",
+      "sourceSha256": "d96cba2b8b51578ac8ceec7cf988ddd342c28c4626db4d2437295152042a462b",
+      "initialTargetSha256": "d96cba2b8b51578ac8ceec7cf988ddd342c28c4626db4d2437295152042a462b",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/persistence/postgres-documentation.ts",
+      "target": "packages/persistence/postgres-documentation.ts",
+      "sourceSha256": "457eb00f3c4255f30646f96a45ed4a8bcc57701b9a96dbabb6ab7b22ed91f2c6",
+      "initialTargetSha256": "452f02033c0682ae1d77978294e297deab1738858204d2785441df3e898a37a7",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/persistence/schema.sql",
+      "target": "packages/persistence/schema.sql",
+      "sourceSha256": "adcf97e7393f07b73a736e88a39670c01c12a77c93c5d788c7744a50c247f6f3",
+      "initialTargetSha256": "adcf97e7393f07b73a736e88a39670c01c12a77c93c5d788c7744a50c247f6f3",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/persistence/postgres-report.ts",
+      "target": "packages/persistence/postgres-report.ts",
+      "sourceSha256": "a9e159de0f6dbd769a0b018c807e9a3666c1e3a9d073efc20b9d1bb1e08c2698",
+      "initialTargetSha256": "664e64309050da82524f80151184797f0512cb26f3931feb28f8b4399d786e3d",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/persistence/postgres-note.ts",
+      "target": "packages/persistence/postgres-note.ts",
+      "sourceSha256": "684d163daecbc114321dcc3256f915a5c92b09686d6c700f43ae344d22201cda",
+      "initialTargetSha256": "b33760aefff1e35175d8531d48d0bd8807b5826c3064571796f97a13008876a3",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/persistence/mutation.ts",
+      "target": "packages/persistence/mutation.ts",
+      "sourceSha256": "c4f66c525c59fce9fd3ea87741fe1c82bdf35cfc55bf67f101cfa16c5010c5c0",
+      "initialTargetSha256": "85cc175641e318a310ee34fa1c9aa95cd8187c6eb531689a6055ae5db5cc45da",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/persistence/report-jobs.ts",
+      "target": "packages/persistence/report-jobs.ts",
+      "sourceSha256": "3b0858c3887104a62153063ab161927e37ae78d2871b1e83e7c8be21c7fe652c",
+      "initialTargetSha256": "f18660e94048144769d2248fb699f2aaae6e48f64c8bac20f9becbbc33530a0c",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/application/reports.ts",
+      "target": "packages/application/reports.ts",
+      "sourceSha256": "ebaa332bf10db22b125526fd3b06325643b2cd3ade8d06bf538b0d1cb41fe855",
+      "initialTargetSha256": "82137093c5d66bf7041c30a64771e9e5405cbc2415c0c63270bc24493773cbcf",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/application/report-worker.ts",
+      "target": "packages/application/report-worker.ts",
+      "sourceSha256": "5ff195fd38abf5ba954c55c1fb814a565ea6f79983d68c93ec12ab88b8e19be2",
+      "initialTargetSha256": "43da1a6c32aaa4931c3ca87fd5a08d9326c3ae076aa05ec42bc258159e42cee3",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/application/health-note.ts",
+      "target": "packages/application/health-note.ts",
+      "sourceSha256": "7747f40ced782da79d81137503d110437a5cbdb37bafdaac1426dc3bd29926d2",
+      "initialTargetSha256": "eef612044b2a87f9a3fea06fc350745223bd2f2999ad1137ecd2471f386ec51d",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/application/documentation.ts",
+      "target": "packages/application/documentation.ts",
+      "sourceSha256": "8fe9cd56b8a415b4886e089b6fb76c49ec7b935dcc6a84747b4d2e52b55bd68b",
+      "initialTargetSha256": "7c4ba7f66ff3324ac09df46daa4289d8afb402e1f643abcdde102cd531f604b8",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/application/report-selection.ts",
+      "target": "packages/domain/report-selection.ts",
+      "sourceSha256": "b410d37278f750ebbda1a9f3de9b60e8f3a1b2a0e6772079b0e85bb208f18b0d",
+      "initialTargetSha256": "6bcb08dc78a1c77d4e6d7ddc45e3053a91bfdcfd1e9ecc2df313e92fc441b82d",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/offline/crypto.ts",
+      "target": "packages/offline/crypto.ts",
+      "sourceSha256": "210b52ccba0b9a05f14eb31faedd23947b0e9eb9e4ae3119eb8a10ff0b10a377",
+      "initialTargetSha256": "018ee7ee9dfb033e3c05fa3924740f6a4de2d7168c3f5a26799e175bc1330315",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/offline/model.ts",
+      "target": "packages/offline/model.ts",
+      "sourceSha256": "fa124961e7fef194797be9f8438fcf18fa4334321dfa2889d6fa39cd9df8003e",
+      "initialTargetSha256": "67f9048dd108a6616f6189d9d4725296c7efcbca34c4276bc002ef650b34c515",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/offline/session.ts",
+      "target": "packages/offline/session.ts",
+      "sourceSha256": "76c1484316070504b76202b8e9bbcd0dba5f7acdb1e6ee9a2e5f05c1182e01a0",
+      "initialTargetSha256": "76c1484316070504b76202b8e9bbcd0dba5f7acdb1e6ee9a2e5f05c1182e01a0",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/offline/shell.ts",
+      "target": "packages/offline/shell.ts",
+      "sourceSha256": "07d91dead25816960dc61336edc8bac0951713b804233f395952650200bb5b9c",
+      "initialTargetSha256": "07d91dead25816960dc61336edc8bac0951713b804233f395952650200bb5b9c",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/offline/documentation.ts",
+      "target": "packages/offline/documentation.ts",
+      "sourceSha256": "2baddce1014ecf7838118b05ca729ed0e23dff682d90d904196934088d94281c",
+      "initialTargetSha256": "32da00ed237e7c661a02f917bd141a1c11fb982c4f84aa4b2c37dba331946925",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/packages/offline/store.ts",
+      "target": "packages/offline/store.ts",
+      "sourceSha256": "7c4eeb5b457330141f20f0c9531465dd7190c5af62a306cf4be57544dcb82891",
+      "initialTargetSha256": "7c4eeb5b457330141f20f0c9531465dd7190c5af62a306cf4be57544dcb82891",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/packages/offline/sync.ts",
+      "target": "packages/offline/sync.ts",
+      "sourceSha256": "5de633c39e24d38b7bf07d3e21798d3f72931dab47f99c1de6a26818f88f6929",
+      "initialTargetSha256": "5de633c39e24d38b7bf07d3e21798d3f72931dab47f99c1de6a26818f88f6929",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/report-worker-child.ts",
+      "target": "tests/report-worker-child.ts",
+      "sourceSha256": "e1b9d32cfb75a3168b9ff5be36e6c3542d6e6302e364438289f0357c38efd69e",
+      "initialTargetSha256": "2933719e51388c3e5369beeca16a46758fbcca07b9f5a167ffefd81b805e9184",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/reports.test.ts",
+      "target": "tests/reports.test.ts",
+      "sourceSha256": "32499d4db986857fb887b579a6656330a5902fd04220a23cc7bddd3b9391166d",
+      "initialTargetSha256": "8dc85139736d7d092f595dfee16175e8603646b2066402114fc00c2c888e2b74",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/documentation-offline.browser.ts",
+      "target": "tests/documentation-offline.browser.ts",
+      "sourceSha256": "e0b5d628a3a4ffe9ca0eab11516bb74c06f5955b921e312e9cdfbc8b1435be09",
+      "initialTargetSha256": "b532f2579993ac389db37b9801f3398eed1845381ed86226b467a6f34be6e5b7",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/http.test.ts",
+      "target": "tests/http.test.ts",
+      "sourceSha256": "f20e31632230cb00cdcb09d3b2839c7cbcbc2fe8262cfa4e0d74ccd2d39e0f45",
+      "initialTargetSha256": "d94450b191ca9c1d8dab5860059fefb31cb7454bb82140960d8c352d445dcf8e",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/documentation.test.ts",
+      "target": "tests/documentation.test.ts",
+      "sourceSha256": "1916fbc83e9457a7d834311ddbd72a389687e7d75fc7583dd76eb8108ab98932",
+      "initialTargetSha256": "74de63c5ea614983af9a197fdc45e6494e51781c8dcad0627d3a61290fc57c05",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/startup.browser.ts",
+      "target": "tests/startup.browser.ts",
+      "sourceSha256": "c751a1bd2411e7932fb69de9df23b95251088b1619d07364117316356bcbccac",
+      "initialTargetSha256": "c751a1bd2411e7932fb69de9df23b95251088b1619d07364117316356bcbccac",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/offline-crypto.test.ts",
+      "target": "tests/offline-crypto.test.ts",
+      "sourceSha256": "78b25d85d7bc9cf92a32fe5ef5aa872c8f7fd3262b9c502b89b1d934873b7f7e",
+      "initialTargetSha256": "366c8691e95124bdc6074ee6a4c8cc8889ef83778cad310293fe6eb15e850863",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/write-child.ts",
+      "target": "tests/write-child.ts",
+      "sourceSha256": "bd63c443617481bc9923c6a42633fac875f5e3e4d62700f57436d796db77119a",
+      "initialTargetSha256": "f389e6a9b70145a8eb3cc18e6a6f29e24beea9e79e752507a39ec6d5daf2a567",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/reports-http.test.ts",
+      "target": "tests/reports-http.test.ts",
+      "sourceSha256": "8806bb87921a700b9dcd64c268041d9bdd3e2ab6ef2e45d05316a70af856f29f",
+      "initialTargetSha256": "d2e2480801788f09ded769c29c6c83d29a5dcb204f09eaf0bf1f4164a4d23257",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/documentation-http.test.ts",
+      "target": "tests/documentation-http.test.ts",
+      "sourceSha256": "9d1fe90cfac1e2ad4c0461883c528e60bfa86fe824ff8114438c10b7fcd02f8a",
+      "initialTargetSha256": "28ca222dd7898875223ff0346ed492379dcc47500dd8094fa5d58ec6bbceedb8",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/offline.browser.ts",
+      "target": "tests/offline.browser.ts",
+      "sourceSha256": "8e39977605784892916034dd1ae9ce700e171c435e9017403902952c263964d6",
+      "initialTargetSha256": "217e3291f18c44b9ee8bceff639dbcc532493966bafa252ee90b7bfa9be345b7",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/hydration.browser.ts",
+      "target": "tests/hydration.browser.ts",
+      "sourceSha256": "e85ed70404c4dbb76e31fdb3e6002057e3734e616786d8dc42c73c8aedf594a7",
+      "initialTargetSha256": "e85ed70404c4dbb76e31fdb3e6002057e3734e616786d8dc42c73c8aedf594a7",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/documentation-offline.test.ts",
+      "target": "tests/documentation-offline.test.ts",
+      "sourceSha256": "83a9156d70fdd8b041b39e043b9845ea2aadc23114da8c5c26f8215d155a30e1",
+      "initialTargetSha256": "ee932bfeb852610320ee2a4174f1f6831e0590ea3e2fc5dbc8de18fa90efb867",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/report-jobs.test.ts",
+      "target": "tests/report-jobs.test.ts",
+      "sourceSha256": "9dfbcfcce5d84add29a246c1030f7199bf0fcca67e33cbefea7b8a58697a5bce",
+      "initialTargetSha256": "1c2d1a1095bc42b086a7e77ca6273a0ea4bbc6b5524ea935b1e3694fb77a77c9",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/editor.browser.ts",
+      "target": "tests/editor.browser.ts",
+      "sourceSha256": "14cf102f8616e69aedde090932005386fdb6c775468c34f53664e09eeaa62b7b",
+      "initialTargetSha256": "14cf102f8616e69aedde090932005386fdb6c775468c34f53664e09eeaa62b7b",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/postgres.test.ts",
+      "target": "tests/postgres.test.ts",
+      "sourceSha256": "596ae7569ac7ee10b986e337b4d3d188b0d156cbe87514a61eb738e1aa64c5cd",
+      "initialTargetSha256": "1a99cb567271134a2975c7d838d06dfa1a71e687d98a9f57bd047a96a8e55b26",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/native-selection.browser.ts",
+      "target": "tests/native-selection.browser.ts",
+      "sourceSha256": "49314936711d6e2983f2ca9cba8d3aa0bd535dfe9f3fe2ae130012394dff8ed1",
+      "initialTargetSha256": "49314936711d6e2983f2ca9cba8d3aa0bd535dfe9f3fe2ae130012394dff8ed1",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/documentation.browser.ts",
+      "target": "tests/documentation.browser.ts",
+      "sourceSha256": "a9f54b7480580b186e5e2f157ea61cf8baa870886b3942dc5dcb71f407f681d2",
+      "initialTargetSha256": "a9f54b7480580b186e5e2f157ea61cf8baa870886b3942dc5dcb71f407f681d2",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/reports.browser.ts",
+      "target": "tests/reports.browser.ts",
+      "sourceSha256": "d788607f80466c789f7a624f495fb816181332a40001e4f6293681e64ba4e166",
+      "initialTargetSha256": "d788607f80466c789f7a624f495fb816181332a40001e4f6293681e64ba4e166",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/contracts.test.ts",
+      "target": "tests/contracts.test.ts",
+      "sourceSha256": "514649d7bfb5d151965f1b0a3a7ea76ca0624a4373d7b49885057e3631e622d3",
+      "initialTargetSha256": "67a6fdb79355a3e438b8c019bcc8f5c761f3a12b8ade0e3439e26dbc91c7eaa1",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tests/health.browser.ts",
+      "target": "tests/health.browser.ts",
+      "sourceSha256": "279fe10bc913b209249aad08333d44ecd13f56fc8869893308c156fe69352a81",
+      "initialTargetSha256": "279fe10bc913b209249aad08333d44ecd13f56fc8869893308c156fe69352a81",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tests/helpers/offline-browser.ts",
+      "target": "tests/helpers/offline-browser.ts",
+      "sourceSha256": "729cc215441aa24e6a09b826d0bd0a19d1e94d52d1be77250499d661e419de7c",
+      "initialTargetSha256": "729cc215441aa24e6a09b826d0bd0a19d1e94d52d1be77250499d661e419de7c",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tools/fixture.ts",
+      "target": "tools/test-lab/fixture.ts",
+      "sourceSha256": "f91bc0884771502f4fd8fe1daa38a2bdd3a63dafcca6b449b06b6ed223e4e857",
+      "initialTargetSha256": "7453a2d9abe449c04534568ac7fab9edbe8d4cb8f35bcefe9c057d1cb9c9a1b7",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tools/documentation-fixture.ts",
+      "target": "tools/test-lab/documentation-fixture.ts",
+      "sourceSha256": "6b2f814564352e5a4df63a907fa12d1eff6e792b8766863b86f25ad679e86e4a",
+      "initialTargetSha256": "6b2f814564352e5a4df63a907fa12d1eff6e792b8766863b86f25ad679e86e4a",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/tools/demo.ts",
+      "target": "tools/test-lab/demo.ts",
+      "sourceSha256": "d306081965a10d33d42c8fc8fada830ba698e754b81d246dcb2da0010c746ada",
+      "initialTargetSha256": "cc1d3bb2533a9249c013147adee23a9db498a43e9cb8ad90e1ded7ebbb9d148d",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tools/pdf-proof.ts",
+      "target": "tools/test-lab/pdf-proof.ts",
+      "sourceSha256": "63f2fee9b9439a2680f99a2fce926d000dd2d9743b6959c189c53e6c75a0c5c4",
+      "initialTargetSha256": "59a747d64e057348cef251daf613f8f48017c8d981c101abc92ab6297b62c7cf",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/tools/capacity-proof.ts",
+      "target": "tools/test-lab/capacity-proof.ts",
+      "sourceSha256": "d2ea603b0d5086881f8e68da7168799e070b33c348fb17bd732acfdab3ebdebc",
+      "initialTargetSha256": "c143bb1a21266a70b9d319143b3e38c2d4ece991febe591661f4d96333893eac",
+      "byteIdentical": false
+    },
+    {
+      "source": "experiments/server-first/vite.config.ts",
+      "target": "vite.config.ts",
+      "sourceSha256": "fc8c27691b9234e2fa4dbb0d987249d4c0403ecfbab128c45b16294becd7a64e",
+      "initialTargetSha256": "fc8c27691b9234e2fa4dbb0d987249d4c0403ecfbab128c45b16294becd7a64e",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/react-router.config.ts",
+      "target": "react-router.config.ts",
+      "sourceSha256": "954eefeed83dc4320d3ba2bafc542eebda80432f71f36ae84c614b67f028b7e4",
+      "initialTargetSha256": "954eefeed83dc4320d3ba2bafc542eebda80432f71f36ae84c614b67f028b7e4",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/vite.offline.config.ts",
+      "target": "vite.offline.config.ts",
+      "sourceSha256": "8e942667de810e260265b7111007aab8070afce37afe3ff96d393362ae3096d3",
+      "initialTargetSha256": "8e942667de810e260265b7111007aab8070afce37afe3ff96d393362ae3096d3",
+      "byteIdentical": true
+    },
+    {
+      "source": "experiments/server-first/playwright.config.ts",
+      "target": "playwright.config.ts",
+      "sourceSha256": "59e3180e5d16fd97b0e5e1701565f5d0697625f5914e396ada832a4846482729",
+      "initialTargetSha256": "59e3180e5d16fd97b0e5e1701565f5d0697625f5914e396ada832a4846482729",
+      "byteIdentical": true
+    }
+  ]
+}

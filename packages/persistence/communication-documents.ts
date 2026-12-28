@@ -1,0 +1,5 @@
+import type {Pool} from 'pg';
+import type {CommunicationFileAdoption} from '@betreuungsbuero/application/communication-documents';
+import {assertOccRole,databaseFault} from './occ.ts';
+import {Fault} from '@betreuungsbuero/contracts';
+export function communicationDocumentCommit(pool:Pool){return async(actor:string,c:CommunicationFileAdoption)=>{const db=await pool.connect();try{await db.query('BEGIN');await db.query('SET LOCAL synchronous_commit=on');await assertOccRole(db);const r=await db.query('SELECT public.poc_comm_copy_document($1,$2) receipt',[actor,c]);await db.query('COMMIT');return r.rows[0].receipt;}catch(e){await db.query('ROLLBACK').catch(()=>{});const code=(e as {code:string}).code;if(code==='P0412')throw new Fault(412,'REVISION_CONFLICT','Dokumentversion ist gesichert; Kommunikationsstand neu prüfen und dieselbe Dokumentkennung beibehalten.');if(code==='P0480'||code==='23505')throw new Fault(409,'COMMUNICATION_CONFLICT','Dokumentzuordnung steht im Konflikt.');throw databaseFault(e);}finally{db.release();}};}

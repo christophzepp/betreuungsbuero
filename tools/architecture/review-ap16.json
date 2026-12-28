@@ -1,0 +1,282 @@
+{
+  "units": [
+    {
+      "id": 151,
+      "purpose": "AP16: Finanzfelder, Geld-, Bank- und API-Verträge",
+      "files": [
+        "packages/contracts/finance-fields.ts",
+        "packages/contracts/finance.ts",
+        "packages/contracts/finance-bank.ts",
+        "packages/contracts/finance-api.ts",
+        "packages/contracts/finance-report.ts"
+      ]
+    },
+    {
+      "id": 152,
+      "purpose": "AP16: Exakte Beträge, Kalenderregeln und Schuldenableitungen",
+      "files": [
+        "packages/domain/finance-money.ts",
+        "packages/domain/finance-ledger.ts"
+      ]
+    },
+    {
+      "id": 153,
+      "purpose": "AP16: Fachservice und lesender Hibiscus-Port",
+      "files": [
+        "packages/application/finance.ts",
+        "packages/application/hibiscus-reader.ts"
+      ]
+    },
+    {
+      "id": 154,
+      "purpose": "AP16: Geschützte Speicherung, Katalog und schmale Lesemodelle",
+      "files": [
+        "packages/persistence/finance.sql",
+        "packages/persistence/finance-catalog.sql",
+        "packages/persistence/finance-read.ts",
+        "packages/persistence/postgres-finance.ts",
+        "packages/persistence/finance-documentation.sql",
+        "packages/persistence/finance-documentation.ts"
+      ]
+    },
+    {
+      "id": 155,
+      "purpose": "AP16: Eindeutige Bankzuordnung und Buchungsimport",
+      "files": [
+        "packages/persistence/finance-bank.sql",
+        "packages/persistence/finance-bank.ts"
+      ]
+    },
+    {
+      "id": 156,
+      "purpose": "AP16: Unveränderliche Schnappschüsse, Serien und PDF-Ausgabe",
+      "files": [
+        "packages/persistence/finance-snapshots.sql",
+        "packages/persistence/finance-series.ts",
+        "packages/persistence/finance-report.ts",
+        "packages/pdf/finance.ts"
+      ]
+    },
+    {
+      "id": 157,
+      "purpose": "AP16: Native Finanzformulare und sichtbare Konflikte",
+      "files": [
+        "apps/web/finance-html.ts",
+        "apps/web/finance-http.ts",
+        "apps/web/routes/finance.ts",
+        "apps/web/routes/finance-style.ts"
+      ]
+    },
+    {
+      "id": 158,
+      "purpose": "AP16: HTTP-Adapter und Quittungsabruf",
+      "files": [
+        "apps/web/routes/finance-api.ts",
+        "apps/web/routes/finance-bank.ts",
+        "apps/web/routes/finance-receipt.ts",
+        "apps/web/routes/finance-snapshot.ts",
+        "apps/web/routes/finance-snapshots.ts"
+      ]
+    },
+    {
+      "id": 159,
+      "purpose": "AP16: Betrags-, Rechte-, Parallelitäts- und Rollbackreferenzen",
+      "files": [
+        "tests/ap16-finance.test.ts",
+        "tests/ap16-integrity.test.ts",
+        "tests/ap16-attachments.test.ts"
+      ]
+    },
+    {
+      "id": 160,
+      "purpose": "AP16: Browser- und PDF-Abnahmefälle",
+      "files": [
+        "tests/ap16.browser.ts",
+        "tests/ap16-pdf.test.ts",
+        "tools/architecture/review-ap16.json"
+      ]
+    },
+    {
+      "id": 161,
+      "purpose": "AP16: Begrenzter XML-RPC-/TLS-Transport und private Bankkonfiguration",
+      "files": [
+        "packages/persistence/hibiscus-http.ts",
+        "packages/persistence/hibiscus-xml.ts",
+        "ops/finance-runtime.ts",
+        "tests/ap16-hibiscus.test.ts",
+        "tests/fixtures/ap16-synthetic-tls.json"
+      ]
+    },
+    {
+      "id": 162,
+      "purpose": "AP16: Auswahl-, Übernahme- und Zuordnungsverträge",
+      "files": [
+        "packages/contracts/finance-query.ts",
+        "packages/contracts/finance-import.ts",
+        "packages/application/finance-ports.ts",
+        "packages/application/finance-assignment.ts"
+      ]
+    },
+    {
+      "id": 163,
+      "purpose": "AP16: Gefilterte Projektionen und ausdrücklich bestätigte Kontozuordnung",
+      "files": [
+        "packages/domain/finance-filter.ts",
+        "packages/persistence/finance-assignment.ts",
+        "packages/persistence/finance-overview.ts",
+        "apps/web/finance-assignment-html.ts",
+        "apps/web/finance-overview-html.ts"
+      ]
+    },
+    {
+      "id": 164,
+      "purpose": "AP16: Exakte Tabellenexporte aus unveränderlichen Finanzständen",
+      "files": [
+        "packages/pdf/table-zip.ts",
+        "packages/pdf/finance-table.ts",
+        "tests/ap16-table.test.ts",
+        "tools/test-lab/finance-table-verify.py"
+      ]
+    },
+    {
+      "id": 165,
+      "purpose": "AP16: Atomare Übernahme bestehender Vermögensschulden",
+      "files": [
+        "packages/persistence/finance-debt-import.ts",
+        "packages/persistence/finance-debt-import.sql",
+        "apps/web/finance-debt-import-html.ts"
+      ]
+    },
+    {
+      "id": 166,
+      "purpose": "AP16: Geprüfte Übernahme historischer Banktabellen",
+      "files": [
+        "packages/persistence/finance-bank-import-project.ts",
+        "packages/persistence/finance-bank-import.ts",
+        "packages/persistence/finance-bank-import.sql",
+        "packages/persistence/finance-bank-import-cli.ts"
+      ]
+    },
+    {
+      "id": 167,
+      "purpose": "AP16: Erweiterte Fach-, Migrations- und Browserabnahme",
+      "files": [
+        "tests/ap16-finalization.test.ts",
+        "tests/ap16-bank-import.test.ts",
+        "tests/ap16-finalization.browser.ts",
+        "tests/ap16-http.test.ts"
+      ]
+    },
+    {
+      "id": 168,
+      "purpose": "AP16: Zahlungsdateien und GiroCode mit exakten Beträgen",
+      "files": [
+        "packages/contracts/finance-payment.ts",
+        "packages/domain/finance-payment.ts",
+        "packages/domain/finance-qr.ts",
+        "apps/web/routes/finance-payment.ts",
+        "tests/ap16-payment.test.ts"
+      ]
+    },
+    {
+      "id": 169,
+      "purpose": "AP16: Atomare Fristen-, Aufgaben- und Kalenderfolgen",
+      "files": [
+        "packages/domain/finance-deadlines.ts",
+        "packages/persistence/finance-deadlines.sql",
+        "tests/ap16-deadlines.test.ts"
+      ]
+    },
+    {
+      "id": 170,
+      "purpose": "AP16: Strikte CAMT-/MT940-Dateiübernahme mit Originalarchiv",
+      "files": [
+        "packages/contracts/finance-statement.ts",
+        "packages/domain/finance-xml.ts",
+        "packages/domain/finance-statement.ts",
+        "packages/persistence/finance-statement.sql",
+        "packages/persistence/finance-statement.ts",
+        "apps/web/finance-upload.ts",
+        "apps/web/routes/finance-statement.ts",
+        "apps/web/routes/finance-statement-api.ts",
+        "tests/ap16-statement.test.ts"
+      ]
+    },
+    {
+      "id": 171,
+      "purpose": "AP16: Dauerhafte Zahlungsaufträge, Serien und unsichere Bankwirkung",
+      "files": [
+        "packages/contracts/finance-orders.ts",
+        "packages/application/finance-orders.ts",
+        "packages/persistence/finance-orders.ts",
+        "packages/persistence/finance-orders.sql",
+        "packages/persistence/finance-order-series.ts",
+        "packages/persistence/hibiscus-payment.ts",
+        "tests/ap16-orders.test.ts"
+      ]
+    },
+    {
+      "id": 172,
+      "purpose": "AP16: Zahlungsoberfläche und versionierter Auftragsadapter",
+      "files": [
+        "apps/web/routes/finance-orders.ts",
+        "apps/web/routes/finance-orders-api.ts"
+      ]
+    },
+    {
+      "id": 173,
+      "purpose": "AP16: Geprüfte Dokumentvorschläge und feste Vorlagendaten",
+      "files": [
+        "packages/contracts/finance-proposal.ts",
+        "packages/domain/finance-proposal.ts",
+        "apps/web/routes/finance-proposal.ts",
+        "packages/contracts/finance-template.ts",
+        "packages/domain/finance-template.ts",
+        "packages/persistence/finance-template.ts",
+        "tests/ap16-projections.test.ts"
+      ]
+    },
+    {
+      "id": 174,
+      "purpose": "AP16: Durchgängige Abschlussprüfungen",
+      "files": [
+        "tests/ap16-completion.browser.ts",
+        "tests/ap16-hibiscus-orders.test.ts",
+        "tools/test-lab/finance-qr-verify.py",
+        "tests/ap16-completion.test.ts"
+      ]
+    },
+    {
+      "id": 400,
+      "purpose": "AP16 Ratenende, Schuldenart und Folgebuchungen mit ungeklärter Währung",
+      "files": ["tests/ap16-schedule-consistency.test.ts"]
+    },
+    {
+      "id": 453,
+      "purpose": "AP16 Einzelprüfung mehrdeutiger Kassenaltwerte, laufender Saldo und Rechnungslegung",
+      "files": ["tests/ap16-cash-review.test.ts"]
+    },
+    {"id": 1601, "purpose": "Direktes Onlinebanking, kontogebundene Dialoge und Buchungsabgleich", "files": ["packages/application/fints.ts", "packages/application/fints-input.ts", "packages/application/fints-sync.ts"]},
+    {"id": 1602, "purpose": "FinTS-Prozess und dauerhaft gesicherte Bankaufträge", "files": ["packages/persistence/fints-process.ts", "packages/persistence/fints-journal.ts", "packages/persistence/fints-journal.sql"]},
+    {"id": 1603, "purpose": "FinTS-Oberfläche und TAN-Dialoge", "files": ["apps/web/finance-fints-html.ts", "apps/web/finance-fints-style.ts", "apps/web/routes/finance-fints.ts"]},
+    {"id": 1604, "purpose": "Prüfung der Bankabläufe und der Oberfläche", "files": ["tests/ap16-fints.test.ts", "tests/ap16-fints-ui.test.ts"]},
+    {"id": 1605, "purpose": "Prüfung von Bankrechten und Daueraufträgen", "files": ["tests/ap16-fints-journal.test.ts", "tests/ap16-fints-http.test.ts"]},
+    {"id": 1610, "purpose": "Buchungsidentitäten zwischen Auszügen und FinTS sowie SEPA-Zahlungsreferenzen", "files": ["packages/persistence/finance-bank-file.sql", "packages/persistence/finance-file-match.ts", "packages/persistence/finance-bank-references.sql", "tests/ap16-bank-links.test.ts"]},
+    {"id": 1611, "purpose": "Konten und Zugriffsrechte der Bürofinanzen", "files": ["packages/persistence/office-bank.sql"]},
+    {"id": 1612, "purpose": "Bürobanking mit eigenem Datenzugriff", "files": ["packages/application/office-bank.ts", "packages/persistence/office-bank.ts"]},
+    {"id": 1613, "purpose": "Bürobanking und gemeinsamer Rechnungs- und Exportdialog", "files": ["apps/web/office-bank-html.ts", "apps/web/routes/office-bank.ts", "apps/web/bank-invoice.ts", "apps/web/bank-export.ts"]},
+    {"id": 1614, "purpose": "Bürobanking mit Buchungsabgleich und Zahlungsrechten prüfen", "files": ["tests/ap16-office-bank.test.ts"]},
+    {"id": 1615, "purpose": "Schulden, Raten und dokumentierte Bankbuchungen", "files": ["packages/persistence/finance-bank-debt.sql", "packages/persistence/finance-bank-documentation.sql", "packages/persistence/finance-bank-debt.ts", "packages/application/finance-bank-debt.ts"]},
+    {"id": 1616, "purpose": "Ratenprüfung und Zuordnung im Fall", "files": ["apps/web/routes/finance-bank-debt.ts", "tests/ap16-bank-debt.test.ts"]},
+    {"id": 1617, "purpose": "Historische Bankstände und Belege in der Rechnungslegung", "files": ["packages/application/finance-bank-report.ts", "packages/contracts/finance-bank-report.ts", "packages/domain/finance-bank-report.ts", "packages/persistence/finance-bank-report.sql", "packages/persistence/finance-bank-report.ts"]},
+    {"id": 1618, "purpose": "Auswahl und Prüfung von Rechnungslegung und Vermögensverzeichnis", "files": ["apps/web/finance-bank-report-html.ts", "apps/web/routes/finance-bank-report.ts", "tests/ap16-bank-report.test.ts"]},
+    {"id": 1620, "purpose": "Berechtigte Konten, Zugänge und Abrufprotokoll", "files": ["packages/persistence/banking-center.sql", "packages/persistence/banking-monitor.sql", "packages/persistence/banking-center.ts"]},
+    {"id": 1621, "purpose": "Buchungsprüfung, Monatsmuster, Raten und Deckung", "files": ["packages/contracts/banking-center.ts", "packages/domain/banking-center.ts", "packages/application/banking-center.ts"]},
+    {"id": 1622, "purpose": "Banking-Zentrale und barrierearme Navigation", "files": ["apps/web/banking-html.ts", "apps/web/routes/banking-style.ts", "apps/web/routes/banking.ts"]},
+    {"id": 1623, "purpose": "Kontoverwaltung, Hinweise und Zeitraumausgabe prüfen", "files": ["tests/ap16-banking-center.test.ts", "tests/ap16-fints-directory.test.ts"]},
+    {"id": 1624, "purpose": "Hibiscus-Wechsel mit archivierten Bürodaten", "files": ["apps/web/finance-bank-restore.ts", "packages/persistence/finance-bank-restore.sql", "tests/ap16-bank-restore.test.ts"]},
+    {"id": 1625, "purpose": "Gemeinsam freigegebene Bankaufträge", "files": ["apps/web/finance-orders-batch.ts"]},
+    {"id": 1626, "purpose": "Bankdialoge und Datentypen für Bankrückfragen", "files": ["packages/application/fints-ports.ts"]},
+    {"id": 1627, "purpose": "Lange Umsatzlisten vollständig als Teilberichte ausgeben", "files": ["packages/pdf/bank-parts.ts", "tests/ap16-bank-parts.test.ts"]}
+  ]
+}

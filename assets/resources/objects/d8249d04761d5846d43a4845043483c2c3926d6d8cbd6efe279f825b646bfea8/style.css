@@ -1,0 +1,50 @@
+
+/* Version 1.58.01 – Archivdialog über die vollständige Breite ausrichten */
+#modal:has(#archiveViewBody) .modal-box{
+  width:min(900px,96vw)!important;
+}
+#modal:has(#archiveViewBody) #modalBody{
+  width:100%!important;
+  min-width:0!important;
+}
+#modal:has(#archiveViewBody) .archive-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:end!important;
+  gap:12px!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0 0 14px!important;
+  padding:12px!important;
+  box-sizing:border-box!important;
+}
+#modal:has(#archiveViewBody) .archive-toolbar>div{
+  min-width:0!important;
+  width:100%!important;
+}
+#modal:has(#archiveViewBody) .archive-toolbar select{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+}
+#modal:has(#archiveViewBody) .archive-toolbar .btn{
+  width:auto!important;
+  min-width:220px!important;
+  white-space:nowrap!important;
+  align-self:end!important;
+}
+#modal:has(#archiveViewBody) .archive-empty,
+#modal:has(#archiveViewBody) .archive-list{
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:680px){
+  #modal:has(#archiveViewBody) .archive-toolbar{
+    grid-template-columns:1fr!important;
+  }
+  #modal:has(#archiveViewBody) .archive-toolbar .btn{
+    width:100%!important;
+    min-width:0!important;
+  }
+}

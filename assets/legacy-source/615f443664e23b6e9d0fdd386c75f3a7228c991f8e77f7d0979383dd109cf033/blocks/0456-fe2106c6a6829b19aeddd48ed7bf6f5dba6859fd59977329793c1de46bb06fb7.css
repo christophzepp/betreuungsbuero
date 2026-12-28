@@ -1,0 +1,860 @@
+
+/* Falldokumentation und Erfassungsdialog im globalen Dark-Mode */
+html[data-theme="dark"] .doku-toolbar-v161 label,
+html[data-theme="dark"] .doku-filter-grid-v162 label,
+html[data-theme="dark"] .doku-photo-head-v166 label,
+html[data-theme="dark"] .doku-photo-docs-title-v167 {
+  color:#9eb1bd!important;
+}
+
+html[data-theme="dark"] .doku-toolbar-v161 select,
+html[data-theme="dark"] .doku-search-row-v162 input,
+html[data-theme="dark"] .doku-filter-grid-v162 select {
+  background:#0f1b24!important;
+  color:#e8f0f5!important;
+  border-color:#405563!important;
+  color-scheme:dark;
+}
+
+html[data-theme="dark"] .doku-search-row-v162 input::placeholder {
+  color:#8296a3!important;
+}
+
+html[data-theme="dark"] .doku-result-chip-v162 {
+  background:#244e68!important;
+  border-color:#4c7187!important;
+  color:#e8f0f5!important;
+}
+
+html[data-theme="dark"] .doku-filter-details-v162 {
+  background:#20313d!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .doku-filter-details-v162 summary,
+html[data-theme="dark"] .doku-filter-reset-v162 button,
+html[data-theme="dark"] .doku-collapse-actions-v162 button,
+html[data-theme="dark"] .doku-entry-toggle-v163:before {
+  color:#79bff0!important;
+}
+
+html[data-theme="dark"] .doku-filter-reset-v162 button:hover,
+html[data-theme="dark"] .doku-collapse-actions-v162 button:hover {
+  color:#b9dff6!important;
+}
+
+html[data-theme="dark"] .doku-entry-card-v163 {
+  background:#1d2c37!important;
+  border-color:#405563!important;
+  box-shadow:none!important;
+}
+
+html[data-theme="dark"] .doku-entry-card-v163.is-open .doku-entry-body-v162,
+html[data-theme="dark"] .doku-entry-docs-v167,
+html[data-theme="dark"] .doku-photo-docs-v167 {
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .doku-entry-actor-v162,
+html[data-theme="dark"] .doku-entry-doc-row-v167 strong,
+html[data-theme="dark"] .doku-photo-meta-v166 strong {
+  color:#e8f0f5!important;
+}
+
+html[data-theme="dark"] .doku-entry-sub-v161,
+html[data-theme="dark"] .doku-entry-doc-row-v167 span,
+html[data-theme="dark"] .doku-photo-meta-v166,
+html[data-theme="dark"] .doku-photo-empty-v166,
+html[data-theme="dark"] .doku-empty-v161,
+html[data-theme="dark"] .doku-entry-textbox-label-v164 {
+  color:#9eb1bd!important;
+}
+
+html[data-theme="dark"] .doku-entry-tag-v162 {
+  background:#20313d!important;
+  color:#c5d4dd!important;
+  border:1px solid #405563!important;
+}
+
+html[data-theme="dark"] .doku-entry-contact-v162 {
+  background:#244e68!important;
+  color:#dceefa!important;
+}
+
+html[data-theme="dark"] .doku-entry-textbox-v164,
+html[data-theme="dark"] .doku-suggestion-box-v161 {
+  background:#162630!important;
+  border-color:#405563!important;
+  color:#e8f0f5!important;
+}
+
+html[data-theme="dark"] .doku-entry-free-v164 {
+  background:#0f1b24!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .doku-entry-actions-v161 button,
+html[data-theme="dark"] .doku-collapse-actions-v162 .doku-bulk-export-v166,
+html[data-theme="dark"] .doku-entry-doc-row-v167 a,
+html[data-theme="dark"] .doku-photo-add-v166,
+html[data-theme="dark"] .doku-photo-actions-v166 button {
+  background:#20313d!important;
+  color:#e8f0f5!important;
+  border:1px solid #405563!important;
+}
+
+html[data-theme="dark"] .doku-entry-actions-v161 button:hover,
+html[data-theme="dark"] .doku-collapse-actions-v162 .doku-bulk-export-v166:hover,
+html[data-theme="dark"] .doku-entry-doc-row-v167 a:hover,
+html[data-theme="dark"] .doku-photo-add-v166:hover,
+html[data-theme="dark"] .doku-photo-actions-v166 button:hover {
+  background:#29485b!important;
+  color:#fff!important;
+  border-color:#5b7584!important;
+}
+
+html[data-theme="dark"] .doku-photo-compact-v166 {
+  background:#18242e!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .doku-photo-item-v166,
+html[data-theme="dark"] .doku-entry-doc-row-v167,
+html[data-theme="dark"] .doku-photo-thumb-v166 {
+  background:#0f1b24!important;
+  border-color:#405563!important;
+}
+
+html[data-theme="dark"] .doku-doc-icon-v167 {
+  background:#20313d!important;
+  color:#79bff0!important;
+}
+
+/* Vorschlagslisten der Dokumentation */
+html[data-theme="dark"] .fincombo-panel,
+html[data-theme="dark"] .doku-suggest-box-v161.case-switcher-panel {
+  background:#18242e!important;
+  border-color:#405563!important;
+  color:#e8f0f5!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.45)!important;
+}
+
+html[data-theme="dark"] .fincombo-head {
+  background:#20313d!important;
+  border-color:#405563!important;
+  color:#9eb1bd!important;
+}
+
+html[data-theme="dark"] .fincombo-opt,
+html[data-theme="dark"] .doku-suggest-box-v161 .case-switcher-item {
+  background:#18242e!important;
+  border-color:#30434f!important;
+  color:#e8f0f5!important;
+}
+
+html[data-theme="dark"] .fincombo-opt:hover,
+html[data-theme="dark"] .fincombo-opt.active,
+html[data-theme="dark"] .doku-suggest-box-v161 .case-switcher-item:hover {
+  background:#29475a!important;
+  color:#fff!important;
+}
+
+html[data-theme="dark"] .fincombo-opt mark {
+  color:#9fd4f4!important;
+}
+
+html[data-theme="dark"] .fincombo-empty {
+  color:#9eb1bd!important;
+}
+
+/* ===== Falldokumentation – Dreispalt, Lesebereich, Formular-Bauteil und Mobil-Ebenen (Umbau 09/2026, P4).
+   Alle fd-*-Klassen aus mailx-style und mobile-phone-curation-v2 im globalen Dark-Mode; Flächen und Linien über die
+   --ui-dark-*-Variablen (dark-operational-surfaces-v1), Akzente über die dunklen App-Token. Die lokalen --fd-*-Töne
+   werden an beiden Wurzeln (.fd-shell und .fd-form-solo) umbelegt; Eingaben bekommen color-scheme:dark. ===== */
+html[data-theme="dark"] #modal .modal-box:has(.fd-shell),
+html[data-theme="dark"] #modal .modal-box:has(.fd-form-solo),
+html[data-theme="dark"] #modal #modalBody:has(.fd-shell),
+html[data-theme="dark"] #modal #modalBody:has(.fd-form-solo) {
+  background:var(--ui-dark-panel)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell,
+html[data-theme="dark"] .fd-form-solo {
+  --fd-soft2:var(--ui-dark-panel-2)!important;
+  --fd-row-hover:var(--ui-dark-panel-3)!important;
+  --fd-ok-bg:#153322!important;
+  --fd-warn-bg:#3a2b0e!important;
+  --fd-bad-bg:#3a1a18!important;
+  --fd-tag-bg:#1d2d3b!important;
+  --fd-tag-ink:#b7c5d0!important;
+  --fd-shadow:rgba(0,0,0,.6)!important;
+  --fd-vid:#0d1820!important;
+  --fd-m-top:#102c40!important;
+  --fd-m-top-ink:#e8f0f5!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) :is(input,select,textarea) {
+  color-scheme:dark!important;
+}
+
+/* Kopf: Titel, Fallwechsler, Suche, Excel-Stand, Exportmenü */
+html[data-theme="dark"] .fd-shell .fd-head h3 {
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .fd-case,
+html[data-theme="dark"] .fd-shell .fd-search,
+html[data-theme="dark"] .fd-shell .fd-list-top select,
+html[data-theme="dark"] .fd-shell .fd-fld select,
+html[data-theme="dark"] .fd-shell .fd-fld input {
+  background-color:var(--ui-dark-input)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-search input {
+  background:transparent!important;
+  border:0!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-search svg,
+html[data-theme="dark"] .fd-shell .fd-search input::placeholder {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .sync {
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .sync i {
+  background:var(--ok)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .sync.offen i {
+  background:var(--warn)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .menu-list {
+  background:var(--ui-dark-panel)!important;
+  border-color:var(--ui-dark-line)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.6)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .menu-list button {
+  background:transparent!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .menu-list button:hover {
+  background:var(--ui-dark-panel-3)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .menu-list button svg {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-head .menu-list hr {
+  border-top-color:var(--ui-dark-line)!important;
+}
+
+/* Knöpfe, Symbolknöpfe, Links (beide Behälter) */
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-btn {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-btn:hover {
+  background:var(--ui-dark-panel-3)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-btn.primary {
+  background:var(--blue)!important;
+  border-color:var(--blue)!important;
+  color:#fff!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-btn.primary:hover {
+  background:var(--blue2)!important;
+  border-color:var(--blue2)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-btn.danger {
+  color:var(--bad)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-ib {
+  background:transparent!important;
+  border-color:transparent!important;
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-ib:hover {
+  background:var(--ui-dark-panel-3)!important;
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) .fd-link {
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.fd-form) :focus-visible {
+  outline-color:var(--ui-dark-accent)!important;
+}
+
+/* Dreispalt und Schiene */
+html[data-theme="dark"] .fd-shell .fd-app {
+  background:var(--ui-dark-panel)!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-rail {
+  background:var(--ui-dark-panel-2)!important;
+  border-right-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-list {
+  border-right-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-read {
+  background:var(--ui-dark-panel)!important;
+}
+
+/* Kalender */
+html[data-theme="dark"] .fd-shell .fd-cal-head strong {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-wd,
+html[data-theme="dark"] .fd-shell .fd-cal-cell,
+html[data-theme="dark"] .fd-shell .fd-cal-foot,
+html[data-theme="dark"] .fd-shell .fd-legend,
+html[data-theme="dark"] .fd-shell .fd-rail-h {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell:hover {
+  background:var(--ui-dark-panel-3)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.hat {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.zukunft {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.heute {
+  border-color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.pers {
+  box-shadow:inset 0 0 0 2px var(--ok)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.aktiv {
+  background:var(--blue)!important;
+  color:#fff!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-dots i,
+html[data-theme="dark"] .fd-shell .fd-legend i.dot {
+  background:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.zukunft .fd-cal-dots i,
+html[data-theme="dark"] .fd-shell .fd-legend i.hohl {
+  background:transparent!important;
+  box-shadow:inset 0 0 0 1px var(--warn)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-cal-cell.aktiv .fd-cal-dots i {
+  background:#fff!important;
+  box-shadow:none!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-legend i.ring {
+  box-shadow:inset 0 0 0 2px var(--ok)!important;
+}
+
+/* Filter: Chips und Felder (Schiene und mobiles Filterblatt) */
+html[data-theme="dark"] .fd-shell .fd-chip {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-chip .n {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-chip.on,
+html[data-theme="dark"] .fd-shell .fd-chip.on .n {
+  background:var(--blue-soft)!important;
+  border-color:var(--ui-dark-accent)!important;
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-chip.on .n {
+  background:transparent!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-fld label {
+  color:var(--ui-dark-muted)!important;
+}
+
+/* Liste */
+html[data-theme="dark"] .fd-shell .fd-list-top {
+  border-bottom-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-list-top strong {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-aktiv-chips {
+  background:var(--ui-dark-panel-2)!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-achip {
+  background:var(--blue-soft)!important;
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-achip button {
+  background:transparent!important;
+  color:inherit!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-grp {
+  background:var(--ui-dark-panel-2)!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-row {
+  background:transparent!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+  border-left-color:transparent!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-row:hover {
+  background:var(--ui-dark-panel-3)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-row.plan {
+  border-left-color:var(--warn)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-row.is-sel,
+html[data-theme="dark"] .fd-shell .fd-row.is-sel.plan {
+  background:var(--blue-soft)!important;
+  border-left-color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-row.ghost .fd-row-actor {
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-row-date small,
+html[data-theme="dark"] .fd-shell .fd-row-contact,
+html[data-theme="dark"] .fd-shell .fd-row-l3,
+html[data-theme="dark"] .fd-shell .fd-leer-liste {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tag {
+  background:var(--fd-tag-bg)!important;
+  color:var(--fd-tag-ink)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tag.plan,
+html[data-theme="dark"] .fd-shell .fd-pill.plan {
+  background:var(--fd-warn-bg)!important;
+  color:var(--warn)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tag.pers,
+html[data-theme="dark"] .fd-shell .fd-pill.pers {
+  background:var(--fd-ok-bg)!important;
+  color:var(--ok)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tag.ber,
+html[data-theme="dark"] .fd-shell .fd-tag.edit,
+html[data-theme="dark"] .fd-shell .fd-pill.ber {
+  background:var(--blue-soft)!important;
+  color:var(--ui-dark-accent)!important;
+}
+
+/* Lesebereich */
+html[data-theme="dark"] .fd-shell .fd-read-head,
+html[data-theme="dark"] .fd-shell .fd-read-foot {
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-read-date,
+html[data-theme="dark"] .fd-shell .fd-read-sub,
+html[data-theme="dark"] .fd-shell .fd-read-foot,
+html[data-theme="dark"] .fd-shell .fd-lbl,
+html[data-theme="dark"] .fd-shell .fd-lbl .tog,
+html[data-theme="dark"] .fd-shell .fd-leer-lese,
+html[data-theme="dark"] .fd-shell .fd-text.leer,
+html[data-theme="dark"] .fd-shell details.fd-roh summary,
+html[data-theme="dark"] .fd-shell details.fd-roh .fd-text {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-lbl .tog:hover {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-pill {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-pill:is(.plan,.pers,.ber) {
+  border-color:transparent!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-read-head h2,
+html[data-theme="dark"] .fd-shell .fd-read-sub b,
+html[data-theme="dark"] .fd-shell .fd-text {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell details.fd-roh .fd-text {
+  border-left-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-leer-lese svg {
+  color:var(--ui-dark-line)!important;
+}
+
+/* Anlagen */
+html[data-theme="dark"] .fd-shell .fd-tile,
+html[data-theme="dark"] .fd-shell .fd-audio {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tile:hover {
+  border-color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tile .fd-pic {
+  background:var(--blue-soft)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tile .fd-pic.vid {
+  background:var(--fd-vid)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tile .fd-pic-leer {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-tile .fd-cap small,
+html[data-theme="dark"] .fd-shell .fd-audio .t,
+html[data-theme="dark"] .fd-shell .fd-audio-l3,
+html[data-theme="dark"] .fd-shell .fd-audio-l3 svg,
+html[data-theme="dark"] .fd-shell .fd-att svg,
+html[data-theme="dark"] .fd-shell .fd-att small {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-audio .play {
+  background:var(--blue)!important;
+  color:#fff!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-prog {
+  background:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-prog i {
+  background:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-att,
+html[data-theme="dark"] .fd-shell .fd-att-dl {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-att:hover {
+  border-color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-att-dl {
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-att-dl:hover {
+  background:var(--ui-dark-panel-3)!important;
+}
+
+/* Excel-Streifen */
+html[data-theme="dark"] :is(.fd-shell,.doku-entry-form-shell-v170) .fd-excel {
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.doku-entry-form-shell-v170) .fd-excel-h {
+  background:var(--ui-dark-panel-2)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.doku-entry-form-shell-v170) .fd-excel-h b {
+  color:var(--ok)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.doku-entry-form-shell-v170) .fd-excel-h svg {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.doku-entry-form-shell-v170) .fd-excel th {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] :is(.fd-shell,.doku-entry-form-shell-v170) .fd-excel td {
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+/* Formular als Bauteil (beide Behälter) */
+html[data-theme="dark"] .fd-form {
+  background:var(--ui-dark-panel)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-form.fd-form-solo {
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-form-bar {
+  background:var(--blue-soft)!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-form-bar-text b,
+html[data-theme="dark"] .fd-form .fd-form-bar .fd-ib {
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-form-bar-text span {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-frage {
+  background:var(--fd-warn-bg,#3a2b0e)!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+  color:var(--warn)!important;
+}
+
+html[data-theme="dark"] .fd-form .doku-entry-form-grid-v170 > .addressbook-editor-section.fd-fsec {
+  background:transparent!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fsec .fd-fsec-note,
+html[data-theme="dark"] .fd-form .fd-fld > label,
+html[data-theme="dark"] .fd-form .fd-fld .hilfe,
+html[data-theme="dark"] .fd-form .fd-vorschlag .erg,
+html[data-theme="dark"] .fd-form .fd-form-f .status,
+html[data-theme="dark"] .fd-form .fd-form-f .kbd,
+html[data-theme="dark"] .fd-form .doku-photo-head-v166 label {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fld input:not([type="checkbox"]):not([type="hidden"]),
+html[data-theme="dark"] .fd-form .fd-fld select,
+html[data-theme="dark"] .fd-form .fd-fld textarea,
+html[data-theme="dark"] .fd-form .addressbook-editor-grid #dokuFormCaseSelect {
+  background-color:var(--ui-dark-input)!important;
+  border-color:var(--ui-dark-line)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+/* Nutzerhinweis 06.09.2026 („zu viele Pfeile nach unten“): Die globale Regel
+   html[data-theme="dark"] select{background:#111c25!important} ist die KURZSCHREIBWEISE und setzt
+   damit Bild, Wiederholung, Lage und Groesse des Auswahlpfeils zurueck (background-repeat wird
+   wieder `repeat`). Im Formular der Falldokumentation, das den Pfeil selbst mitbringt und die
+   native Bedienflaeche abschaltet, verschwand er dadurch im Dunkelmodus - in Safari kachelte er
+   quer ueber das Feld. Deshalb hier alle vier Angaben erneut, mit hellerem Strich. */
+html[data-theme="dark"] .fd-shell .fd-head .fd-case,
+html[data-theme="dark"] .fd-form .fd-fld select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ea3b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;
+  background-position:right 10px center!important;
+  background-size:14px 14px!important;
+}
+html[data-theme="dark"] .fd-shell .fd-head .fd-case{background-position:right 9px center!important}
+
+html[data-theme="dark"] .fd-form .fd-fld input::placeholder,
+html[data-theme="dark"] .fd-form .fd-fld textarea::placeholder {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fld textarea.roh {
+  background-color:var(--ui-dark-panel-2)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fall-text,
+html[data-theme="dark"] .fd-form .fd-fld label.check {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fld label.check input {
+  accent-color:var(--ui-dark-accent)!important;
+  background-color:transparent!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fld.fd-soll-leer input,
+html[data-theme="dark"] .fd-form .fd-fld.fd-soll-leer select {
+  border-color:var(--warn)!important;
+  box-shadow:0 0 0 2px var(--fd-warn-bg,#3a2b0e)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-fld.fd-soll-leer > label {
+  color:var(--warn)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-vorschlag .fd-btn.ki {
+  color:#c39ae0!important;
+  border-color:#c39ae0!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-anl-btns .fd-btn.rec {
+  color:var(--bad)!important;
+  border-color:var(--bad)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-anl-btns .fd-btn.rec i {
+  background:var(--bad)!important;
+}
+
+html[data-theme="dark"] .fd-form .doku-photo-compact-v166 {
+  background:var(--ui-dark-panel-2)!important;
+  border-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-form .fd-form-f {
+  background:var(--ui-dark-panel-2)!important;
+  border-top-color:var(--ui-dark-line)!important;
+}
+
+/* Mobil-Ebenen */
+html[data-theme="dark"] .fd-shell .fd-m-top,
+html[data-theme="dark"] .fd-shell.fd-mobil-liste.fd-m-suche > .fd-head,
+html[data-theme="dark"] .fd-shell.fd-mobil-liste.fd-m-fall-offen > .fd-head,
+html.mobile-online-active[data-theme="dark"] .fd-form .fd-form-bar {
+  background:var(--fd-m-top,#102c40)!important;
+}
+
+html.mobile-online-active[data-theme="dark"] .fd-form .fd-form-bar-text b,
+html.mobile-online-active[data-theme="dark"] .fd-form .fd-form-bar .fd-ib {
+  color:var(--ui-dark-text)!important;
+}
+
+html.mobile-online-active[data-theme="dark"] .fd-form .fd-form-bar-text span {
+  color:rgba(232,240,245,.8)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-m-top,
+html[data-theme="dark"] .fd-shell .fd-m-top h4,
+html[data-theme="dark"] .fd-shell .fd-m-top .fd-m-fall,
+html[data-theme="dark"] .fd-shell .fd-m-top .fd-ib {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-m-top .fd-ib:hover,
+html[data-theme="dark"] .fd-shell .fd-m-top .fd-ib[aria-pressed="true"] {
+  background:rgba(255,255,255,.14)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-strip {
+  background:var(--ui-dark-panel)!important;
+  border-bottom-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-wd,
+html[data-theme="dark"] .fd-shell .fd-wd b,
+html[data-theme="dark"] .fd-shell .fd-strip-foot {
+  color:var(--ui-dark-muted)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-wd.hat b {
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-wd.heute {
+  border-color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-wd.aktiv {
+  background:var(--blue)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-wd.aktiv b,
+html[data-theme="dark"] .fd-shell .fd-wd.aktiv small {
+  color:#fff!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-fab {
+  background:var(--blue)!important;
+  color:#fff!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.6)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-m-bar {
+  background:var(--ui-dark-panel)!important;
+  border-top-color:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-m-bar button {
+  color:var(--ui-dark-accent)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-m-bar button.danger {
+  color:var(--bad)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-sheet {
+  background:rgba(0,0,0,.62)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-sheet-in {
+  background:var(--ui-dark-panel)!important;
+  color:var(--ui-dark-text)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-sheet .grab {
+  background:var(--ui-dark-line)!important;
+}
+
+html[data-theme="dark"] .fd-shell .fd-sheet h5 {
+  color:var(--ui-dark-text)!important;
+}
+
+/* Fußleiste des mobilen Formulars und dunkle Modalschale hinter beiden Wurzeln */
+html[data-theme="dark"] .fd-form .doku-entry-form-actions-v170.fd-form-f {
+  background:var(--ui-dark-panel-2)!important;
+  border-top-color:var(--ui-dark-line)!important;
+}

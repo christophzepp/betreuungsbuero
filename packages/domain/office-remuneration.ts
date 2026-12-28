@@ -1,0 +1,12 @@
+import {remunerationInput,type RemunerationInput} from '@betreuungsbuero/contracts/office-remuneration';
+import {decimal,rounded} from './finance-money.ts';
+// Exact original table, not a newly asserted statutory schedule. Source block 0068, REM_RATES.
+export const remunerationRates:Readonly<Record<string,number>>=Object.freeze({'1|NM|S|EARLY':233,'1|NM|S|LATE':115,'1|NM|A|EARLY':325,'1|NM|A|LATE':192,'1|M|S|EARLY':208,'1|M|S|LATE':98,'1|M|A|EARLY':247,'1|M|A|LATE':144,'2|NM|S|EARLY':305,'2|NM|S|LATE':155,'2|NM|A|EARLY':427,'2|NM|A|LATE':250,'2|M|S|EARLY':275,'2|M|S|LATE':130,'2|M|A|EARLY':324,'2|M|A|LATE':190});
+const date=(day:string)=>new Date(day+'T00:00:00Z');
+function boundary(day:string,n:number){const d=date(day),wanted=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);const last=new Date(d);last.setUTCMonth(last.getUTCMonth()+1);last.setUTCDate(0);if(wanted>last.getUTCDate())d.setUTCMonth(d.getUTCMonth()+1);else d.setUTCDate(wanted);return d;}
+function factor(from:string,through:string){const end=date(through);end.setUTCDate(end.getUTCDate()+1);let full=0;while(full<600&&boundary(from,full+1)<=end)full++;return BigInt(full*30+Math.max(0,Math.round((+end-+boundary(from,full))/86400000)));}
+export function remunerationCalculation(input:unknown){const c=remunerationInput(input),parts:{from:string;through:string;duration:string;factorThirtieths:string;rate:string;amount:string}[]=[];let total=0n;
+ const calculate=(r:RemunerationInput['rows'][number],duration:'EARLY'|'LATE')=>{const rate=BigInt(remunerationRates[c.stage+'|'+r.asset+'|'+r.housing+'|'+duration])*100n,units=factor(r.from,r.through),amount=rounded(rate*units,30n);total+=amount;parts.push({from:r.from,through:r.through,duration,factorThirtieths:String(units),rate:decimal(rate),amount:decimal(amount)});};
+ for(const r of c.rows){if(r.duration!=='AUTO'){calculate(r,r.duration);continue;}const late=boundary(c.careStart,12).toISOString().slice(0,10);if(r.through<late)calculate(r,'EARLY');else if(r.from>=late)calculate(r,'LATE');else{const previous=date(late);previous.setUTCDate(previous.getUTCDate()-1);calculate({...r,through:previous.toISOString().slice(0,10)},'EARLY');calculate({...r,from:late},'LATE');}}
+ return {rule:c.rule,source:'legacy block 0068 / REM_RATES and remRowAmountV1592',input:c,parts,total:decimal(total),lines:parts.map(p=>({description:`Vergütung ${p.from} bis ${p.through} · Stufe ${c.stage} · Satz ${p.rate} EUR · Faktor ${p.factorThirtieths}/30`,quantity:'1.00',unitPrice:p.amount}))};
+}

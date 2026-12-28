@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {fixture,caseId} from '../tools/test-lab/fixture.ts';
+import {care} from '@betreuungsbuero/application/care';
+import {postgresCare} from '@betreuungsbuero/persistence/postgres-care';
+import {careFormChanges,careFormValues,careModuleSelection} from '../packages/contracts/care-form.ts';
+import {careChanges} from '../apps/web/care-http.ts';
+import type {CarePage} from '../packages/contracts/care.ts';
+test('AP15 links: native checkbox values preserve deselection and reject duplicate scalar fields',()=>{
+ const page:CarePage={caseId,title:'Test',revision:1,section:'planning',canWrite:true,items:[],next:null,total:0,record:{entry:'0',legacyId:'old',origins:{},extraFields:0,values:{links:['task']}}};
+ const form=new URLSearchParams('revision=1&action=change&field.links=&field.links=doku&field.links=approval');
+ assert.deepEqual(careFormValues('planning',form),{links:'doku\napproval'});assert.deepEqual(careChanges(form,page),{links:['doku','approval']});
+ form.append('field.links','');assert.throws(()=>careChanges(form,page));form.delete('field.links');form.set('field.links','');assert.deepEqual(careChanges(form,page),{links:[]});form.append('field.title','A');form.append('field.title','B');assert.throws(()=>careChanges(form,page));
+ assert.deepEqual(careFormChanges('planning',{links:'doku\napproval'},{links:''}),{links:['doku','approval']});
+ assert.deepEqual(careModuleSelection([{module:'task',extra:1},{module:'future'},{module:'task'}],['doku','task']),['task']);assert.deepEqual(careModuleSelection(null,['doku']),{unsupported:true});
+});
+test('AP15 links: structured module shortcuts retain legacy metadata, unsupported relationships and archive removed values',{timeout:90000},async t=>{
+ const db=await fixture();t.after(()=>db.close());const service=care(postgresCare(db.writerPool));
+ const retained={module:'doku',label:'Eigene Bezeichnung',metadata:{private:'RETENTION_ONLY'}},removed={module:'task',label:'Altaufgabe',extra:0},unknown={module:'extension',metadata:{x:false}};
+ const original=[retained,removed,unknown,'old-string-id',null];
+ await db.pool.query('UPDATE poc_cases SET data=$1 WHERE id=$2',[{healthInfo:{notes:''},goalDecisionPlanning:{records:[{id:'old-plan',type:'wish',title:'Plan',links:original,linkedEntries:[{targetModule:'todo',targetId:'old-task',extra:true}]}]}},caseId]);
+ const stored=async()=>(await db.pool.query('SELECT data FROM poc_cases WHERE id=$1',[caseId])).rows[0].data;
+ const command=async(links:string[])=>({caseId,section:'planning',entry:'0',action:'change',changes:{links},mutationId:randomUUID(),expectedRevision:(await service.read('editor',caseId,'planning','0')).revision});
+ const read=await service.read('reader',caseId,'planning','0');assert.deepEqual(read.record!.values.links,['doku','task']);assert.doesNotMatch(JSON.stringify(read),/RETENTION_ONLY/);assert.deepEqual((await stored()).goalDecisionPlanning.records[0].links,original);
+ const c=await command(['doku','approval']),r=await service.change('editor',c);assert.deepEqual(await service.change('editor',c),r);
+ const saved=(await stored()).goalDecisionPlanning.records[0];assert.deepEqual(saved.links,[retained,unknown,'old-string-id',null,{module:'approval',label:'Genehmigungen'}]);assert.deepEqual(saved.linkedEntries,[{targetModule:'todo',targetId:'old-task',extra:true}]);
+ assert.deepEqual((await db.pool.query('SELECT before_value FROM poc_care_history WHERE mutation_id=$1',[c.mutationId])).rows[0].before_value.links,original);
+ await assert.rejects(service.change('reader',await command([])),e=>(e as {status:number}).status===403);
+ await assert.rejects(service.change('editor',await command(['foreign-module'])),e=>(e as {status:number}).status===422);
+ await service.change('editor',await command([]));assert.deepEqual((await stored()).goalDecisionPlanning.records[0].links,[unknown,'old-string-id',null]);
+ await db.pool.query("UPDATE poc_cases SET data=jsonb_set(data,'{goalDecisionPlanning,records,0,links}','null') WHERE id=$1",[caseId]);const before=await stored();await assert.rejects(service.change('editor',await command(['doku'])));assert.deepEqual(await stored(),before);
+});

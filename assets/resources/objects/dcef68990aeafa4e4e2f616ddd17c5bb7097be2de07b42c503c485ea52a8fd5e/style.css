@@ -1,0 +1,18 @@
+
+/* Version 0.55 – KI-Direktverbindung exakt an übrige untere Menüpunkte angepasst */
+.ai-direct-menu summary{
+  color:#fff !important;
+  font-family:inherit !important;
+  font-size:inherit !important;
+  font-weight:400 !important;
+  line-height:normal !important;
+  opacity:1 !important;
+  -webkit-font-smoothing:antialiased;
+}
+.ai-direct-menu summary::before{
+  color:#fff !important;
+  opacity:1 !important;
+}
+.ai-direct-menu .ai-status-dot{
+  flex:0 0 auto;
+}

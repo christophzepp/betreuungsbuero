@@ -1,0 +1,4 @@
+import {fileObject,fileId,fileScope,fileInvalid,type FileReceipt} from './files.ts';
+export type PageCountCommand={scope:string;id:string;versionId:string;mutationId:string;expectedRevision:number};
+export interface PageCountRepository{save(actor:string,c:PageCountCommand,pages:number,sha256:string):Promise<FileReceipt>;}
+export function pageCountCommand(raw:unknown):PageCountCommand{const c=fileObject(raw);if(Object.keys(c).sort().join()!=='expectedRevision,id,mutationId,scope,versionId'||!Number.isSafeInteger(c.expectedRevision)||c.expectedRevision<1||c.expectedRevision>=2147483647)throw fileInvalid('Dateiversion und Ausgangsstand prüfen.');return {scope:fileScope(c.scope),id:fileId(c.id),versionId:fileId(c.versionId),mutationId:fileId(c.mutationId),expectedRevision:c.expectedRevision};}

@@ -1,0 +1,41 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {identityFixture} from './helpers/identity-fixture.ts';
+import {caseId,otherCaseId} from '../tools/test-lab/fixture.ts';
+import {cases} from '@betreuungsbuero/application/cases';
+import {postgresCases} from '@betreuungsbuero/persistence/postgres-cases';
+import {caseQuery} from '@betreuungsbuero/contracts/cases';
+import {emptyPermissions} from '@betreuungsbuero/contracts/identity';
+test('AP01–23 responsibilities retain history, use whole-case OCC and never imply access',async t=>{
+ const f=await identityFixture(t),s=cases(postgresCases(f.db.writerPool));await f.db.pool.query("INSERT INTO poc_access VALUES('100',$1,true)",[caseId]);
+ await f.user('7',{displayName:'Sachbearbeitung Muster'});await f.user('8',{displayName:'Vertretung Muster'});
+ const command={caseId,expectedRevision:1,mutationId:randomUUID(),value:{owner:'7',carer:'100',substitute:'8'}};
+ const receipt=await s.assign('100',command);assert.deepEqual(await s.assign('100',command),receipt);assert.deepEqual((await s.assignments('100',caseId)).value,command.value);
+ assert.equal((await f.db.pool.query("SELECT count(*) FROM poc_access WHERE actor IN ('7','8')")).rows[0].count,'0');
+ assert.equal((await f.db.pool.query('SELECT value FROM poc_case_assignment_history WHERE case_id=$1',[caseId])).rows[0].value.owner,'');
+ await assert.rejects(s.assign('100',{...command,mutationId:randomUUID(),value:{...command.value,owner:'8'}}),(e:any)=>e.status===412);
+ for(const owner of ['missing','office'])await assert.rejects(s.assign('100',{...command,expectedRevision:2,mutationId:randomUUID(),value:{...command.value,owner}}),(e:any)=>e.status===422);
+ await f.user('7',{active:false});await s.assign('100',{...command,mutationId:randomUUID(),expectedRevision:2});assert.equal((await s.read('100',caseId)).revision,3);
+ await assert.rejects(s.assign('100',{...command,expectedRevision:3,mutationId:randomUUID(),value:{owner:'100',carer:'7',substitute:''}}),(e:any)=>e.status===422);
+ await assert.rejects(s.assignments('100',otherCaseId),(e:any)=>e.status===404);
+ await assert.rejects(f.db.writerPool.query("UPDATE poc_case_assignments SET owner_id='8'"),(e:any)=>e.code==='42501');
+});
+test('AP01–23 filter counts and cursors honor responsibilities, master/content permissions and explicit unknowns',async t=>{
+ const f=await identityFixture(t),s=cases(postgresCases(f.db.writerPool));await f.db.pool.query("INSERT INTO poc_access VALUES('100',$1,true)",[caseId]);await f.user('7',{displayName:'Visible responsible'});
+ await s.assign('100',{caseId,expectedRevision:1,mutationId:randomUUID(),value:{owner:'7',carer:'',substitute:''}});
+ for(const q of ['q=Visible','responsible=Visible'])assert.equal((await s.list('100',caseQuery(new URLSearchParams(q)))).total,1);
+ assert.equal((await s.list('reader',caseQuery(new URLSearchParams('responsible=notassigned')))).total,0);
+ const count=async(q:string)=>(await s.list('100',caseQuery(new URLSearchParams(q)))).total;
+ assert.equal(await count('master=missing'),1);assert.equal(await count('master=filled'),0);assert.equal(await count('content=filled'),1);assert.equal(await count('content=empty'),0);
+ await f.db.pool.query("UPDATE poc_cases SET data=data||'{\"person\":{\"firstName\":\"Synthetic\"},\"reports\":false}' WHERE id=$1",[caseId]);
+ assert.equal(await count('master=filled'),1);assert.equal(await count('content=unknown'),1);assert.equal(await count('content=filled'),0);
+ await f.user('8',{onlineAllowed:true,permissions:{...emptyPermissions(),viewCases:true}});await f.db.pool.query("INSERT INTO poc_access VALUES('8',$1,false)",[caseId]);
+ await assert.rejects(s.list('8',caseQuery(new URLSearchParams('master=filled'))),(e:any)=>e.status===403);await assert.rejects(s.list('8',caseQuery(new URLSearchParams('content=filled'))),(e:any)=>e.status===403);
+});
+test('AP01–23 losing case-management permission also blocks cached assignment and metadata replays',async t=>{
+ const f=await identityFixture(t),s=cases(postgresCases(f.db.writerPool)),permissions={...emptyPermissions(),viewCases:true,editCases:true,caseManagement:true};await f.user('7',{onlineAllowed:true,permissions});await f.db.pool.query("INSERT INTO poc_access VALUES('7',$1,true)",[caseId]);
+ const c={caseId,expectedRevision:1,mutationId:randomUUID(),value:{owner:'7',carer:'',substitute:''}};await s.assign('7',c);const meta={caseId,expectedRevision:2,mutationId:randomUUID(),fields:{title:'Synthetic renamed',fileNumber:''},archived:false};await s.change('7',meta);
+ await f.user('7',{onlineAllowed:true,permissions:{...permissions,caseManagement:false}});
+ for(const p of [s.assign('7',c),s.change('7',meta)])await assert.rejects(p,(e:any)=>e.status===403);
+});

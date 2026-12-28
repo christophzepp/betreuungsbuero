@@ -1,0 +1,194 @@
+
+/* Dokumenteninformationen: spaete, bewusst eng begrenzte Dark-Mode-Schicht.
+   Der Dialog setzt sich aus mehreren historisch getrennten Bausteinen zusammen. Einige davon
+   erzwingen noch nach den allgemeinen Dark-Mode-Regeln weisse Karten und native Select-Farben.
+   Das Erkennungsmerkmal ist deshalb die Exportkarte IM Modal; die Vorlagenuebersicht erhaelt
+   einen eigenen, strukturellen Selektor und zieht keine anderen .doc-info-note-Nutzer mit. */
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .modal-box,
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) .modal-box{
+  --doc-info-bg:#17242e;
+  --doc-info-panel:#1d2d38;
+  --doc-info-panel-2:#14242e;
+  --doc-info-line:#425867;
+  --doc-info-line-strong:#526e80;
+  --doc-info-text:#e8f0f5;
+  --doc-info-muted:#a8bac6;
+  --doc-info-accent:#69b4e4;
+  background:var(--doc-info-bg)!important;
+  color:var(--doc-info-text)!important;
+  border-color:var(--doc-info-line)!important;
+  color-scheme:dark;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) #modalBody,
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) #modalBody{
+  background:var(--doc-info-bg)!important;
+  color:var(--doc-info-text)!important;
+  scrollbar-color:#607787 var(--doc-info-bg);
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) #modalTitle,
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) #modalTitle{
+  color:var(--doc-info-accent)!important;
+}
+
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-badge{
+  background:#21445a!important;
+  color:#c8e9fb!important;
+  border:1px solid #47718a!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-grid dt{
+  color:var(--doc-info-muted)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-grid dd{
+  color:var(--doc-info-text)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-template-download{
+  color:#8fd2f7!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-template-download:hover{
+  color:#c4eaff!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-note,
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) .doc-info-note{
+  background:#203746!important;
+  color:#d9e7ef!important;
+  border-color:#486474!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-note strong,
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) .doc-info-note strong{
+  color:#f2f7fa!important;
+}
+
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(.export-options-card,.doc-options-card){
+  background:var(--doc-info-panel)!important;
+  color:var(--doc-info-text)!important;
+  border-color:var(--doc-info-line)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.16)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(.export-options-card,.doc-options-card) > h3{
+  color:var(--doc-info-accent)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .export-mode-check{
+  background:var(--doc-info-panel-2)!important;
+  color:var(--doc-info-text)!important;
+  border-color:var(--doc-info-line)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .export-mode-check:has(input:checked){
+  background:#20394a!important;
+  border-color:#5684a0!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .export-mode-check:has(input:disabled){
+  background:#182630!important;
+  border-color:#344956!important;
+  opacity:.68!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .export-mode-check strong{
+  color:#edf5f9!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .export-mode-check small{
+  color:var(--doc-info-muted)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .export-mode-check input{
+  accent-color:#4fa5d8;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .template-status{
+  background:#28556e!important;
+  color:#d8f1ff!important;
+  border-color:#477992!important;
+}
+
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(.export-config-grid label,.recipient-settings-panel label,.doc-option-row > label){
+  color:#dce8ee!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(.doc-option-row small,.recipient-smart-note,.recipient-preview-title){
+  color:var(--doc-info-muted)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-option-row{
+  border-color:var(--doc-info-line)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(.recipient-settings-panel,.phase5-smart-hint){
+  background:#192c37!important;
+  color:#d7e5ed!important;
+  border-color:var(--doc-info-line-strong)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(.recipient-preview,.phase5-recipient-preview){
+  background:#10212b!important;
+  color:#dce9f0!important;
+  border-color:#4c6676!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .recipient-export-note,
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .phase5-recipient-warning{
+  background:#3a301e!important;
+  color:#f2d48f!important;
+  border-color:#806a38!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) #phase5RecipientSummary,
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) #phase5RecipientSummary small{
+  background:#192c37!important;
+  color:#d7e5ed!important;
+  border-color:var(--doc-info-line-strong)!important;
+}
+
+/* Steht absichtlich hinter document-info-select-height-v218: Hoehe und Radius bleiben,
+   dessen feste weisse Fuellung darf den Dark Mode aber nicht wieder aufhellen. */
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(
+  .export-config-grid input:not([type="checkbox"]):not([type="radio"]),
+  .export-config-grid select,
+  .export-config-grid textarea,
+  .doc-options-card input:not([type="checkbox"]):not([type="radio"]),
+  .doc-options-card select,
+  .doc-options-card textarea,
+  .recipient-settings-panel input:not([type="checkbox"]):not([type="radio"]),
+  .recipient-settings-panel select,
+  .recipient-settings-panel textarea
+){
+  background:#0f1b24!important;
+  color:var(--doc-info-text)!important;
+  border-color:#4b6272!important;
+  color-scheme:dark;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(input,textarea)::placeholder{
+  color:#8196a4!important;
+  opacity:1!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(select,input,textarea):focus{
+  border-color:#69b4e4!important;
+  box-shadow:0 0 0 2px rgba(105,180,228,.18)!important;
+  outline:none!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) :is(select,input,textarea):disabled{
+  background:#1a2933!important;
+  color:#8fa3af!important;
+  opacity:1!important;
+}
+
+html[data-theme="dark"] #modal:has(#modalBody .export-options-card) .doc-info-actions,
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) .doc-info-actions{
+  background:var(--doc-info-bg)!important;
+  color:var(--doc-info-text)!important;
+  border-color:var(--doc-info-line)!important;
+  box-shadow:0 -8px 18px rgba(10,18,24,.32)!important;
+}
+
+/* Die aus dem Informationsdialog erreichbare Gesamtuebersicht besitzt Inline-Tabellenstile.
+   Nur deren Farben werden angeglichen; die kompakten Abstaende bleiben unveraendert. */
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) table{
+  color:var(--doc-info-text)!important;
+  background:var(--doc-info-panel)!important;
+  border:1px solid var(--doc-info-line)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) thead{
+  background:#203746!important;
+  color:#dcebf3!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) :is(th,td){
+  border-color:var(--doc-info-line)!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) tbody tr:nth-child(even){
+  background:#192a34!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) td a{
+  color:#8fd2f7!important;
+}
+html[data-theme="dark"] #modal:has(#modalBody > .doc-info-note + .button-row):has(#modalBody > .doc-info-actions) td span[style*="color:#b23"]{
+  color:#ffaaa0!important;
+}

@@ -1,0 +1,7 @@
+
+#modal:has(.bu-table) .modal-box{width:min(1420px,98vw);max-width:1420px}
+.bu-table-wrap{overflow-x:auto;border:1px solid #c9d6df;border-radius:8px;background:#fff}
+.bu-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+.bu-table th,.bu-table td{border:1px solid #aebbc5;padding:5px;vertical-align:top}
+.bu-table th{background:#dceaf4;color:#27475e;position:sticky;top:0}
+.bu-table td select,.bu-table td input{width:100%;border:1px solid #c9d6df;border-radius:5px;padding:3px 5px;font:inherit;background:#fff}

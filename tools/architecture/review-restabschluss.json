@@ -1,0 +1,185 @@
+{
+  "units": [
+    {
+      "id": 259,
+      "purpose": "AP01–23: Bereichsrechte für Betreuung, SQL-Grenzen und Quittungswiederholung",
+      "files": [
+        "packages/contracts/care-permissions.ts",
+        "packages/persistence/care-guard.ts",
+        "packages/persistence/care-permissions.ts",
+        "packages/persistence/identity-care-guards.sql",
+        "ops/care-permissions-install.ts",
+        "tests/ap01-23-rights.test.ts"
+      ]
+    },
+    {
+      "id": 260,
+      "purpose": "AP01–23: Getrennte Kalender-, Aufgaben- und Fristenrechte und additive Nachrüstung",
+      "files": [
+        "packages/persistence/identity-organization-guards.sql",
+        "tests/ap01-23-organization-rights.test.ts"
+      ]
+    },
+    {
+      "id": 261,
+      "purpose": "AP01–23: Gemeinsame verschlüsselte Entwurfsoberfläche und Fallmetadaten-Protokoll",
+      "files": [
+        "apps/web/drafts/workbench.tsx",
+        "apps/web/drafts/case-tools.tsx",
+        "packages/offline/case-draft-transport.ts",
+        "packages/offline/case-draft.ts"
+      ]
+    },
+    {
+      "id": 262,
+      "purpose": "AP01–23: Fallentwürfe: Wiederherstellung, verlorene Antwort, Dreiwegvergleich",
+      "files": [
+        "tests/ap01-23-case-drafts.browser.ts",
+        "tests/ap01-23-case-drafts.test.ts"
+      ]
+    },
+    {
+      "id": 263,
+      "purpose": "AP01–23: Zuständigkeiten ohne implizite Fallrechte, Historie und additive Installation",
+      "files": [
+        "ops/case-assignments-install.ts",
+        "packages/persistence/case-assignments.sql",
+        "packages/persistence/case-assignments.ts",
+        "apps/web/routes/case-assignments-api.ts",
+        "apps/web/routes/case-assignments.ts",
+        "tests/ap01-23-case-assignments.test.ts"
+      ]
+    },
+    {
+      "id": 264,
+      "purpose": "AP01–23: Native Sammelaktionen, Filter, Fallchronik und stabile berechtigte Seiten",
+      "files": [
+        "apps/web/case-batch.ts",
+        "apps/web/case-list-html.ts",
+        "packages/contracts/case-chronicle.ts",
+        "packages/persistence/case-chronicle.ts",
+        "apps/web/routes/case-chronicle.ts",
+        "tests/ap01-23-case-catalogue.test.ts",
+        "tests/ap01-23-chronicle.test.ts",
+        "tests/ap01-23-case-catalogue.browser.ts"
+      ]
+    },
+    {
+      "id": 265,
+      "purpose": "AP01–23: Fachaktionen, Adressbuchkopie, Übersichtsexporte und Browserabnahme",
+      "files": [
+        "apps/web/care-shortcuts.ts",
+        "apps/web/case-quick-actions.ts",
+        "apps/web/routes/care-contacts.ts",
+        "apps/web/routes/care-dashboard-export.ts",
+        "packages/application/care-dashboard-export.ts",
+        "ops/care-runtime.ts",
+        "tests/ap01-23-care-actions.browser.ts"
+      ]
+    },
+    {
+      "id": 266,
+      "purpose": "AP01–23: Versionsgebundener Excel-Rundlauf, begrenzter Parser und atomare Feldübernahme",
+      "files": [
+        "packages/contracts/care-table.ts",
+        "packages/pdf/text-table.ts",
+        "apps/web/routes/care-table.ts",
+        "tests/ap01-23-care-table.test.ts"
+      ]
+    },
+    {
+      "id": 267,
+      "purpose": "AP01–23: Browserbudget durch verlustfrei gepackte statische Kataloge erhalten",
+      "files": [
+        "packages/contracts/care-report-catalog.ts",
+        "packages/contracts/care-catalogue.ts",
+        "tools/build/care-catalog.ts",
+        "tools/build/data-codec.ts",
+        "tests/ap01-23-catalogue.test.ts"
+      ]
+    },
+    {
+      "id": 268,
+      "purpose": "AP01–23: Prüfbarer Restabschlussplan",
+      "files": [
+        "tools/architecture/review-restabschluss.json"
+      ]
+    },
+    {
+      "id": 269,
+      "purpose": "AP01–23: Begrenzter Originalarbeitsmappenimport, geprüfte Zuordnungen und native Übernahme",
+      "files": [
+        "packages/pdf/legacy-workbook.ts",
+        "packages/contracts/care-legacy-map.ts",
+        "packages/contracts/care-legacy-table.ts",
+        "apps/web/routes/care-legacy-table.ts",
+        "apps/web/table-upload.ts",
+        "tests/ap01-23-legacy-workbook.test.ts",
+        "tests/ap01-23-native-rest.browser.ts"
+      ]
+    },
+    {
+      "id": 270,
+      "purpose": "AP01–23: Mikrofonaufnahme, Vorschau, Rettungsdownload und wiederholbare Übertragung",
+      "files": [
+        "apps/web/file-recorder.ts",
+        "tests/ap01-23-recorder.browser.ts"
+      ]
+    },
+    {
+      "id": 271,
+      "purpose": "AP01–23: Rechtegefilterte Bestandschronik mit unbekannten Datumswerten",
+      "files": [
+        "packages/persistence/case-chronicle-stock.ts",
+        "tests/ap01-23-stock-chronicle.test.ts",
+        "packages/persistence/case-chronicle-original.ts",
+        "apps/web/routes/case-chronicle-original.ts"
+      ]
+    },
+    {
+      "id": 272,
+      "purpose": "AP01–23: Sitzungsgebundene Arbeitsfälle ohne gespeicherte Fallinhalte",
+      "files": [
+        "apps/web/open-cases.ts",
+        "apps/web/routes/open-cases.ts",
+        "tests/ap01-23-open-cases.test.ts"
+      ]
+    },
+    {
+      "id": 273,
+      "purpose": "AP01–23: Unveränderlicher historischer Zahlungsstand mit exakten Beträgen und Bereichsrechten",
+      "files": [
+        "packages/contracts/finance-legacy-orders.ts",
+        "packages/persistence/finance-legacy-order-project.ts",
+        "packages/persistence/finance-legacy-orders.ts",
+        "packages/persistence/finance-legacy-orders.sql",
+        "ops/bank-history-install.ts",
+        "apps/web/routes/finance-legacy-orders.ts",
+        "tests/ap01-23-legacy-orders.test.ts"
+      ]
+    },
+    {
+      "id": 274,
+      "purpose": "AP01–23: Formatwahrender Originalvorlagenexport mit sichtbarem Umfang und konsistenten Fachwerten",
+      "files": [
+        "packages/pdf/legacy-sheet-editor.ts",
+        "packages/pdf/legacy-care-export.ts",
+        "packages/contracts/care-legacy-export.ts",
+        "packages/application/care-workbook.ts",
+        "apps/web/routes/care-workbook.ts",
+        "tests/ap01-23-original-export.test.ts",
+        "tests/ap01-23-original-export.browser.ts"
+      ]
+    },
+    {
+      "id": 275,
+      "purpose": "AP01–23: Revisionsgebundener Nachweisblatt-Rundlauf über atomare Fachbefehle mit typisierten Zusatzfeldern",
+      "files": [
+        "packages/contracts/care-workbook-proof.ts",
+        "apps/web/routes/care-workbook-proof.ts",
+        "tests/ap01-23-workbook-proof.test.ts",
+        "tests/ap01-23-workbook-proof.browser.ts"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {pdfCatalog} from '@betreuungsbuero/pdf/catalog';
+import {templateRender} from '@betreuungsbuero/pdf/template-render';
+import {pdfSnapshotFixture,assetFixture,syntheticSignature} from '../../tests/helpers/pdf-fixture.ts';
+import {accountingSections} from '@betreuungsbuero/domain/pdf-payload';
+import {pdfHash} from '@betreuungsbuero/pdf/export-store';
+const dir='test-results/ap20/corpus';await mkdir(dir,{recursive:true});const templates=await pdfCatalog(),font=await readFile('assets/fonts/DejaVuSans.ttf'),results:Record<string,unknown>[]=[];
+async function make(name:string,template:typeof templates[number],snapshot:ReturnType<typeof pdfSnapshotFixture>){try{const source=template.resource?await readFile('assets/resources/'+template.resource.file):null,result=await templateRender(snapshot,template,source,font);await writeFile(dir+'/'+name+'.pdf',result.bytes);await writeFile(dir+'/'+name+'.snapshot.json',JSON.stringify(snapshot));results.push({name,templateId:template.id,templateHash:template.resource?.sha256??null,pages:result.pages,bytes:result.bytes.length,sha256:pdfHash(result.bytes)});console.log(name+': '+result.pages+' Seiten');}catch(e){results.push({name,error:String(e)});console.log(name+': FEHLER '+String(e));}}
+for(const template of templates){const values={...Object.fromEntries(template.fields.filter(f=>f.type!=='signature').map(f=>[f.id,f.type==='checkbox'?true:f.options?.length?f.options[0]:f.type==='date'?'2026-10-03':f.type==='number'?'10':template.mode==='coordinate'?(f.id==='care_level'?'2':'Wert'):'Prüfwert Äöü ß'])),...template.defaults};await make(template.id,template,template.mode==='asset'?assetFixture(template):pdfSnapshotFixture(template,values));}
+const asset=templates.find(t=>t.mode==='asset')!,long=assetFixture(asset,true);await make('asset-long',asset,long);
+await make('asset-name',asset,{...long,payload:{...long.payload,signature:{mode:'name',value:'Erika Muster – synthetische Namenswiedergabe'}}});
+await make('asset-image',asset,{...long,payload:{...long.payload,signature:{mode:'image',value:syntheticSignature}}});
+const accounting=templates.find(t=>t.reportId==='accounting')!,snapshot=pdfSnapshotFixture(accounting);snapshot.payload.sections=accountingSections({accounts:Array.from({length:30},(_,i)=>({id:'account-'+i,name:'Prüfkonto '+(i+1),currency:'EUR',openingBalance:'0.00',closingBalance:'0.25',transactions:[{bookingDate:'2026-09-01',counterparty:'Beispiel',purpose:'Einnahme',amount:'0.10',balance:'0.10',currency:'EUR'},{bookingDate:'2026-09-02',purpose:'Zweite Einnahme '+('Langtext ').repeat(i===5?400:1),amount:'0.20',balance:'0.30',currency:'EUR'},{bookingDate:'2026-09-03',purpose:'Ausgabe',amount:'-0.05',balance:'0.25',currency:'EUR'}]}))});await make('accounting-many',accounting,snapshot);
+await make('missing-values',asset,pdfSnapshotFixture(asset));
+await writeFile('test-results/ap20/corpus.json',JSON.stringify({schemaVersion:1,node:process.version,syntheticOnly:true,results},null,2)+'\n');if(results.some(r=>r.error))process.exitCode=1;

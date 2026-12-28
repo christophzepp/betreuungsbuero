@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__"><title>Arbeitsdatei · Betreuungsbüro</title><style>__STYLE__</style></head>
+<body><header>Betreuungsbüro · 0.8</header><main><h1>Arbeitsdatei unterwegs bearbeiten</h1>
+<p id="startup-notice">Das Programm ist noch nicht gestartet. Dieser Dateistart benötigt JavaScript und die Verschlüsselungsfunktionen des Browsers.</p>
+<p>Gesundheitsnotiz, Dokumentation oder einen verschlüsselten Formularentwurf aus der Fallverwaltung oder einem Fachbereich öffnen. Das Programm enthält keine Fallangaben. Es verbindet sich nicht mit dem Server.</p>
+<p>Die Arbeit liegt bis zum Download nur im Arbeitsspeicher. Bewahren Sie Ausgangsdatei und neue Datei getrennt auf. Eine Kopie auf diesem Gerät schützt nicht vor Geräteverlust.</p>
+<p role="alert" id="error" hidden></p><p role="status" id="status">Noch keine Arbeitsdatei geöffnet.</p>
+<details id="settings"><summary>Separate Einstellungen ausdrücklich öffnen</summary><p>Nur ausgewählte Büro-/Briefkopfangaben und Darstellung. Keine Anmeldung, Serverrechte oder Gerätefreigaben. Beim Schließen der Programmdatei werden die Einstellungen verworfen.</p><label for="settings-file">Einstellungsdatei</label><input id="settings-file" type="file" accept=".json,application/json"><p id="settings-status">Blankes Programm. Keine Einstellungen übernommen.</p><dl id="settings-values"></dl><button id="settings-clear" disabled>Einstellungen leeren</button></details><section id="opening"><label for="password">Offline-Passphrase</label><input id="password" type="password" autocomplete="off" minlength="12" maxlength="256">
+<details><summary>Vor einem Programmwechsel Dateien prüfen</summary>
+<p>Oben die gemeinsame Passphrase eintragen und bis zu zehn Arbeitsdateien oder ein Transportpaket auswählen. Für den Vergleich nach einem Paketwechsel gemeinsam das Ausgangspaket und die neue Fassung wählen. Dabei werden auch die bisherigen Anhänge und ihre Zuordnungen geprüft. Die Reihenfolge entspricht der Auswahl. Dateien und bisheriges Programm getrennt aufbewahren. Die Prüfung bestätigt keine Serverübernahme.</p>
+<label for="inspect">Arbeitsdateien zur Prüfung</label><input id="inspect" type="file" multiple accept=".bbpack,.bbdata,.json,application/json,application/octet-stream">
+<ol id="results"></ol></details>
+<details><summary>Verschlüsselte Arbeitsdateien gemeinsam mitnehmen</summary>
+<fieldset id="package-controls"><legend>Transportpaket</legend>
+<p>Oben die gemeinsame Passphrase eingeben. Bis zu zehn vorbereitete Einzeldateien desselben Büros und Nutzers mit insgesamt höchstens 16 MiB auswählen. Die einzelnen Arbeitsdateien können unterschiedliche Stände haben. Sobald Sie das gespeicherte Paket geprüft haben, können Sie den Einträgen Anhänge zuordnen.</p>
+<label for="package-create">Dateien für neues Paket auswählen</label><input id="package-create" type="file" multiple accept=".bbdata,.json">
+<label for="package-open">Paket prüfen und auflisten</label><input id="package-open" type="file" accept=".bbpack">
+<p id="package-info" aria-live="polite"></p>
+<p>Zum Öffnen einer einzelnen Datei die Passphrase erneut eingeben. Die Liste schließt sich dabei. Geänderte Dateien einzeln speichern und im Büro jeweils gesondert übernehmen. Das Paket selbst bleibt unverändert.</p>
+<p>Gespeicherte Anhänge sind außerhalb des Pakets unverschlüsselt. Nur Dateien aus vertrauenswürdiger Quelle verwenden. Das Programm prüft die Vollständigkeit und führt die Anhänge nicht aus.</p>
+<ol id="package-list"></ol>
+<div id="package-edit" hidden>
+<h3>Paket mit Anhängen speichern</h3>
+<p>Je Eintrag oben die passenden Dateien auswählen. Bis zu zehn Anhänge mit zusammen 20 MiB sind möglich. Bereits enthaltene Anhänge bleiben erhalten. Sie können auch ein Paket im Format 1 ohne neue Anhänge in Format 2 übernehmen.</p>
+<p id="package-count" aria-live="polite"></p>
+<label class="choice"><input type="checkbox" id="package-review">Ich habe die Zuordnung zu den Fällen und Einträgen geprüft.</label>
+<p>Oben die gemeinsame Passphrase erneut eingeben. Die neue Datei im Format 2 benötigt diese oder eine neuere Programmfassung.</p>
+<button id="package-upgrade">Neue Paketfassung verschlüsselt herunterladen</button>
+</div>
+<button id="package-clear">Paketliste leeren</button>
+</fieldset></details>
+<label for="input">Verschlüsselte Arbeitsdatei öffnen</label><input id="input" type="file" accept=".bbdata,.json,application/json,application/octet-stream"></section>
+<section id="working" hidden><h2 id="title"></h2><p id="scope"></p><p id="phase"></p><p id="lease"></p>
+<fieldset id="fields"><legend>Inhalt bearbeiten</legend><div id="form-fields" hidden></div><div id="note-fields"><label for="note">Gesundheitsnotiz</label><textarea id="note" rows="10" maxlength="8000"></textarea></div>
+<div id="document-fields" hidden><label for="detail">Vorgangstext</label><textarea id="detail" rows="10" maxlength="8000"></textarea>
+<label for="internal-note">Interne Notiz</label><textarea id="internal-note" rows="5" maxlength="8000"></textarea>
+<label class="choice"><input id="relevant" type="checkbox">In Berichten verwenden</label>
+<fieldset id="topics"><legend>Themen</legend></fieldset><fieldset id="targets"><legend>Berichtszuordnung</legend></fieldset></div>
+<details id="transcript" hidden><summary>Sprachmemo und Transkript prüfen</summary>
+<p>Eine vorhandene Aufnahme anhören und ein gesondertes Transkript als Text prüfen. Es gibt keine automatische Spracherkennung. Die Aufnahme bleibt separat. Ein Wechsel der Quelle verwirft die Vorschau.</p>
+<label for="audio-file">Audiodatei auswählen (optional, bis 20 MiB)</label><input id="audio-file" type="file" accept="audio/*">
+<audio hidden controls id="source-player"></audio><pre id="source-hash"></pre>
+<label class="choice"><input type="checkbox" id="time-mark">Aktuelle Position der Aufnahme als Zeitmarke übernehmen</label>
+<label for="transcript-file">Transkript als UTF-8-Text auswählen</label><input type="file" id="transcript-file" accept=".txt,text/plain">
+<pre id="transcript-preview"></pre><p id="source-status" aria-live="polite"></p>
+<label class="choice"><input type="checkbox" id="audio-review">Ich habe Quelle, Fall und Wortlaut geprüft.</label>
+<div class="actions"><button id="append-transcript">An Notiz anhängen</button><button id="clear-source">Quelle und Vorschau leeren</button></div>
+</details></fieldset>
+<div class="actions"><button id="download">Verschlüsselte Arbeitsdatei herunterladen</button><button id="lock">Schließen und Angaben leeren</button></div>
+<label for="verify">Heruntergeladene Datei zur Leseprüfung auswählen</label><input id="verify" type="file" accept=".bbdata,.json,application/json,application/octet-stream">
+<details id="pdf-output"><summary>Lokale PDF-Arbeitskopie erstellen</summary><p>Öffnen Sie einmalig die zur Programmdatei gehörende PDF-Erweiterung. Sie enthält nur Programm und Schrift. Das PDF kennzeichnet den lokalen Stand und ersetzt keine Serverübertragung. Zuerst geänderte Arbeit als verschlüsselte Datei herunterladen und zurücklesen.</p><label for="pdf-resource">PDF-Erweiterung öffnen</label><input id="pdf-resource" type="file" accept=".bbpdf,application/octet-stream"><p id="pdf-status">PDF-Erweiterung noch nicht geöffnet.</p><fieldset id="pdf-form" hidden><legend>Felder dieser PDF-Arbeitskopie</legend><p>Nur angekreuzte Werte werden als unverschlüsseltes PDF ausgegeben. Büroadresse, Nutzer, Fallkennung, Eintrag, Versionsangaben und Prüfsumme sind immer enthalten.</p><div id="pdf-fields"></div></fieldset><label id="pdf-internal-choice" class="choice" hidden><input id="pdf-internal" type="checkbox">Interne Notiz ausdrücklich in diese PDF-Ausgabe aufnehmen</label><button id="pdf-download">Lokale PDF-Arbeitskopie herunterladen</button></details><details><summary>Gespeicherte Ausgangswerte</summary><pre id="baseline"></pre></details>
+<p id="form-help" hidden>Im Büro dasselbe Formular öffnen, bei neuen Einträgen die ursprüngliche Entwurfsadresse verwenden. Unter „Verschlüsselte Entwurfssicherung und Rettung“ die JSON-Datei als Rettungsdatei importieren, Änderungen prüfen und gesondert speichern. Bereits vorhandene lokale Kopien werden nicht überschrieben.</p>
+<p id="return-help">Zur Rückübertragung öffnen Sie den Außendienst an Ihrer Büroadresse. Dort wird die Datei nach Entsperren der Ausgangskopie geprüft und ausdrücklich übernommen. Der Server prüft Anmeldung, Rechte und Versionskonflikte erneut.</p></section>
+<noscript>Ohne JavaScript kann diese Arbeitsdatei nicht entschlüsselt werden. Die Datei wird nicht verändert.</noscript>
+</main><script>__SCRIPT__</script></body></html>

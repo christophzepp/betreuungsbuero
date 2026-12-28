@@ -1,0 +1,25 @@
+
+#modal:has(.finance-view) .modal-box{width:min(1200px,98vw);max-width:1200px}
+.finance-block-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+@media(max-width:900px){.finance-block-grid{grid-template-columns:1fr}}
+.finance-block h4{margin:0 0 6px;color:var(--blue);font-size:13px}
+/* Punkt 4 (Stufe 2): Aus vier Tabellen werden zwei. Die Richtung, die dadurch aus den
+   Tabellenkoepfen verschwindet, steht jetzt als Marke in der Spalte „Art". */
+.finance-planung-block{margin-bottom:14px}
+.finance-planung-kopf{display:flex;align-items:center;gap:10px;margin:0 0 6px;flex-wrap:wrap}
+.finance-planung-kopf h4{margin:0}
+.finance-planung-hinweis{font-size:11.5px;color:var(--muted,#5f7385);font-weight:400}
+.finance-art-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600;white-space:nowrap}
+.finance-art-ausgabe{background:#fdecea;color:#a3302a}
+.finance-art-einnahme{background:#e3f3e6;color:#1a7a3c}
+.finance-block table{width:100%;border-collapse:collapse;font-size:11.5px}
+.finance-block th,.finance-block td{border:1px solid #aebbc5;padding:5px;text-align:left}
+.finance-block th{background:#dceaf4;color:#27475e}
+.finance-balance-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#f2f6fa;border:1px solid #c9d6df;border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:12.5px;font-weight:600;color:#27475e}
+.finance-form{border:1px solid #c9d6df;border-radius:8px;padding:12px;margin-bottom:14px;background:#f9fbfd}
+/* Nutzerwunsch: Fall-Dropdown im Rechnungs-/Finanzen-/Fahrtkosten-Formular soll exakt gleich hoch wie
+   die Textfelder daneben sein - .review-field select erbt zwar dasselbe Padding, native
+   Select-Widgets rendern browserabhaengig trotzdem oft mit leicht abweichender Innenhoehe. Bewusst
+   NUR hier (.finance-form select) und nicht app-weit an der gemeinsamen .review-field-Regel gesetzt,
+   um keine Nebenwirkungen auf die an vielen anderen Stellen genutzte Klasse zu riskieren. */
+.finance-form select{height:32px}

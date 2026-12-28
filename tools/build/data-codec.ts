@@ -1,0 +1,9 @@
+// Fixed-Huffman/stored DEFLATE decoder shared by generated, data-only build assets.
+export function inflateFixed(b:Uint8Array,n:number){
+ const output=new Uint8Array(n),symbols=new Uint16Array(512),lengths=new Uint8Array(512);let bit=0,offset=0;
+ const read=(count:number)=>{let value=0;for(let i=0;i<count;i++,bit++)value|=((b[bit>>3]>>(bit&7))&1)<<i;return value;};
+ for(let symbol=0;symbol<288;symbol++){const length=symbol<144?8:symbol<256?9:symbol<280?7:8,code=symbol<144?symbol+48:symbol<256?symbol+256:symbol<280?symbol-256:symbol-88;let reversed=0;for(let i=0;i<length;i++)reversed=(reversed<<1)|((code>>i)&1);for(let k=reversed;k<512;k+=1<<length){symbols[k]=symbol;lengths[k]=length;}}
+ let last=0;do{last=read(1);const type=read(2);if(type===0){bit=(bit+7)&~7;const length=read(16);if((length^read(16))!==65535||offset+length>n)throw Error('Manifest block');for(let i=0;i<length;i++)output[offset++]=read(8);}
+ else if(type===1){for(;;){const index=read(9),length=lengths[index],symbol=symbols[index];bit-=9-length;if(bit>b.length*8||!length)throw Error('Manifest bits');if(symbol===256)break;if(symbol<256){if(offset>=n)throw Error('Manifest size');output[offset++]=symbol;continue;}const x=symbol-257;if(x>28)throw Error('Manifest code');const extra=x<8||x===28?0:(x-4)>>2,count=x===28?258:x<8?x+3:((4+(x&3))<<extra)+3+read(extra);let distanceCode=0;for(let i=0;i<5;i++)distanceCode=(distanceCode<<1)|read(1);if(distanceCode>29)throw Error('Manifest distance');const distanceBits=distanceCode<4?0:(distanceCode>>1)-1,distance=distanceCode<4?distanceCode+1:((2+(distanceCode&1))<<distanceBits)+1+read(distanceBits);if(distance>offset||offset+count>n)throw Error('Manifest range');for(let i=0;i<count;i++){output[offset]=output[offset-distance];offset++;}}}
+ else throw Error('Manifest compression');if(bit>b.length*8)throw Error('Manifest truncated');}while(!last);if(offset!==n)throw Error('Manifest length');return output;
+}

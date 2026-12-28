@@ -1,0 +1,2 @@
+import type {FinanceRecord} from './finance.ts';import type {BankTransaction} from './finance-bank.ts';
+export type FinanceWorkbook={caseId:string;revision:number;sections:{id:string;parent:string;records:FinanceRecord[];totals:Record<string,string|null>}[];history:{revision:number;section:string;entry:string;reason:string;actor:string;at:string;changes:{label:string;before:unknown;after:unknown}[]}[];transactions:{entry:string;records:BankTransaction[]}[]};

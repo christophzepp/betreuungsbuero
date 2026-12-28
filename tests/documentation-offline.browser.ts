@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fixture } from '../tools/test-lab/fixture.ts';
+import { startServer } from './harness/server.ts';
+import { healthNotes } from '@betreuungsbuero/application/health-note';
+import { postgresNotes } from '@betreuungsbuero/persistence/postgres-note';
+import { documentationEntries } from '@betreuungsbuero/application/documentation';
+import { postgresDocumentation } from '@betreuungsbuero/persistence/postgres-documentation';
+import { reports } from '@betreuungsbuero/application/reports';
+import { postgresReports } from '@betreuungsbuero/persistence/postgres-report';
+import { reportJobs } from '@betreuungsbuero/persistence/report-jobs';
+import { reportWorker } from '@betreuungsbuero/application/report-worker';
+import { reportArtifacts, renderReport } from '@betreuungsbuero/pdf/artifacts';
+import { openVault } from '@betreuungsbuero/offline/crypto';
+import { parseDocumentWork } from '@betreuungsbuero/offline/documentation';
+import { login, envelope, passphrase, caseId } from './helpers/offline-browser.ts';
+const entryId = '33333333-3333-4333-8333-333333333333';
+test('documentation survives offline restart, resolves a conflict explicitly and reaches the queued PDF', async ({ playwright, browserName }, info) => {
+  const db = await fixture(), entries = documentationEntries(postgresDocumentation(db.writerPool));
+  const artifacts = reportArtifacts(db.artifactDirectory), worker = reportWorker(reportJobs(db.writerPool), artifacts, renderReport); worker.start();
+  const app = await startServer(healthNotes(postgresNotes(db.writerPool)), 0, entries, reports(postgresReports(db.writerPool), artifacts));
+  const profile = await mkdtemp(join(tmpdir(), 'sf-documentation-browser-'));
+  const options = { baseURL: app.origin, viewport: info.project.use.viewport, isMobile: info.project.use.isMobile };
+  let context = await playwright[browserName].launchPersistentContext(profile, options);
+  try {
+    let page = await context.newPage(); await login(page); await page.goto('/aussendienst/#dokumentation');
+    await page.getByLabel('Offline-Passphrase', { exact: true }).fill(passphrase); await page.getByRole('button', { name: 'Dokumentation vorbereiten', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('lokal gespeichert'); await app.pause();
+    await page.getByLabel('Offline-Vorgangstext').fill('Eigener Offline-Gesprächsverlauf');
+    await page.getByLabel('Offline-interne Notiz').fill('Intern bleibt intern'); await page.getByLabel('In Berichten verwenden', { exact: true }).check();
+    await page.getByRole('button', { name: 'Dokumentation verschlüsselt speichern', exact: true }).click(); await expect(page.getByRole('status')).toContainText('lokal gespeichert');
+    await context.close(); context = await playwright[browserName].launchPersistentContext(profile, options);
+    page = await context.newPage(); expect((await page.goto('/aussendienst/#dokumentation'))!.fromServiceWorker()).toBe(true);
+    await page.getByLabel('Offline-Passphrase', { exact: true }).fill(passphrase); await page.getByRole('button', { name: 'Dokumentation entsperren' }).click();
+    await expect(page.getByLabel('Offline-Vorgangstext')).toHaveValue('Eigener Offline-Gesprächsverlauf');
+    const initial = await entries.read('editor', caseId, entryId);
+    await entries.change('editor', { schemaVersion: 1, caseId, entryId, mutationId: crypto.randomUUID(), expectedRevision: initial.revision, changes: { ...initial.fields, freeDetail: 'Zwischenzeitlicher Servertext' } });
+    await app.resume(); const renewed = await context.newPage(); await login(renewed); await renewed.close();
+    await page.getByRole('button', { name: 'Dokumentation übertragen', exact: true }).click(); await expect(page.getByRole('status')).toContainText('Konflikt');
+    await page.getByRole('button', { name: 'Serverstand zum Abgleich laden' }).click();
+    await page.getByLabel('Abgeglichener Vorgangstext').fill('Zusammengeführter bestätigter Verlauf');
+    await page.getByRole('button', { name: 'Abgleich auf neuer Basis speichern' }).click(); await expect(page.getByRole('status')).toContainText('lokal gespeichert');
+    const copy = await openVault(await envelope(page), passphrase, app.origin, parseDocumentWork);
+    expect(copy.work.history[0].changes.freeDetail).toBe('Eigener Offline-Gesprächsverlauf');
+    await page.getByRole('button', { name: 'Dokumentation übertragen', exact: true }).click(); await expect(page.getByRole('status')).toContainText('Auf dem Server bestätigt');
+    expect((await entries.read('editor', caseId, entryId)).reportSummary).toBe('Zusammengeführter bestätigter Verlauf');
+    await page.goto(`/faelle/${caseId}/auszuege`); await page.getByLabel('Von', { exact: true }).fill('2026-09-01'); await page.getByLabel('Bis', { exact: true }).fill('2026-09-30');
+    const requestedExport=await page.locator('input[name=exportId]').inputValue();
+    await page.getByRole('button', { name: 'PDF aus Serverstand erstellen' }).click();
+    await page.waitForURL(url=>url.searchParams.get('auszug')===requestedExport);
+    await expect.poll(async () => { await page.reload(); return page.getByRole('status').textContent(); }).toContain('PDF auf dem Server bestätigt');
+    const url = await page.getByRole('link', { name: 'Nachweis herunterladen' }).getAttribute('href'); const record = await (await page.request.get(url!)).json();
+    expect(record.snapshot.entries[0].text).toBe('Zusammengeführter bestätigter Verlauf'); expect(JSON.stringify(record)).not.toContain('Intern bleibt intern');
+  } finally { await context.close(); await app.close(); await worker.stop(); await db.close(); await rm(profile, { recursive: true, force: true }); }
+});
+test('AP07: preparing documentation rejects a response for another stable entry ID', async ({ page }) => {
+  await page.goto('/'); await page.getByRole('button', { name: 'Versuch öffnen' }).click(); await page.goto('/aussendienst/#dokumentation');
+  await page.getByLabel('Offline-Passphrase', { exact: true }).fill('Synthetische-Passphrase-2026');
+  await page.route('**/api/v2/cases/*/documentation/*', async route => {
+    const response = await route.fetch(), view = await response.json();
+    await route.fulfill({ json: { ...view, entryId: '44444444-4444-4444-8444-444444444444' } });
+  });
+  await page.getByRole('button', { name: 'Dokumentation vorbereiten' }).click();
+  await expect(page.getByRole('alert')).toContainText('anderen Eintrag');
+  await expect(page.getByLabel('Offline-Vorgangstext')).toHaveCount(0);
+});

@@ -1,0 +1,6 @@
+
+/* Version 1.50 – Edge-Druck, Navigation und Diagnosebereinigung */
+@media print{
+  #phase6Progress,.phase6-progress,.phase6-progress-box,.phase6-progress-actions{display:none!important}
+  html[data-print-export="1"] #phase6Progress{display:none!important}
+}

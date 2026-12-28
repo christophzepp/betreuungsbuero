@@ -1,0 +1,11 @@
+
+/* Version 1.57.78 – Versanddialog stets oben und vollständig sichtbar öffnen */
+#modal:has(.v15775-history-preview){
+  align-items:flex-start!important;
+  padding-top:10px!important;
+  padding-bottom:10px!important;
+}
+#modal:has(.v15775-history-preview) .modal-box{
+  max-height:calc(100vh - 20px)!important;
+  margin:0 auto!important;
+}

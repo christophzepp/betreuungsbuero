@@ -1,0 +1,7 @@
+{
+  "name": "@betreuungsbuero/probe",
+  "version": "0.8.0-dev.1",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later"
+}

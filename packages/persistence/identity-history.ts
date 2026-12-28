@@ -1,0 +1,3 @@
+import {identityId,identityInvalid} from '@betreuungsbuero/contracts/identity';import {identityHistoryFields,type IdentityFieldHistory} from '@betreuungsbuero/contracts/identity-history';
+export function identityHistoryArguments(actor:string,target:string,before=0){identityId(actor);identityId(target);if(!Number.isSafeInteger(before)||before<0||before>2147483647)throw identityInvalid();return [actor,target,before];}
+export function identityHistoryRows(rows:any[]):IdentityFieldHistory[]{if(!Array.isArray(rows)||rows.length>50)throw identityInvalid();return rows.map(e=>({revision:e.revision,actor:e.actor,action:e.action,target:e.target,at:new Date(e.at).toISOString(),...identityHistoryFields(e.action,e.target,e.value)}));}

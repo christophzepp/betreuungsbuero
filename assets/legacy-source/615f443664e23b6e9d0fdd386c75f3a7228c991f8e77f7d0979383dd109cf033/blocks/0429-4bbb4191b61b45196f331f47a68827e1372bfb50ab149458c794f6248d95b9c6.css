@@ -1,0 +1,7 @@
+
+.ad-vorschau{margin-top:10px;overflow-x:auto}
+.ad-vorschau table{width:100%;border-collapse:collapse;font-size:12px}
+.ad-vorschau th{text-align:left;font-weight:600;color:#5a6b7a;border-bottom:1px solid #dbe4ec;padding:4px 8px 5px}
+.ad-vorschau td{padding:4px 8px;border-bottom:1px solid #eef2f6;vertical-align:top}
+.ad-vorschau .ad-alt{color:#9a6a5c;text-decoration:line-through}
+.ad-vorschau .ad-neu{color:#24384a;font-weight:600}

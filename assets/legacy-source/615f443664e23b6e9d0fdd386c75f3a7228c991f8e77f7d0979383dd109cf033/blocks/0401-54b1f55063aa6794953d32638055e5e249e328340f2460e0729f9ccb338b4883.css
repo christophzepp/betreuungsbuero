@@ -1,0 +1,5 @@
+
+/* Die Anmerkungswerkzeuge bleiben als zusammengehörige Gruppe in einer Zeile.
+   Falls der Platz nicht reicht, wechselt die gesamte Gruppe statt nur „Formen“. */
+#modal .dok-lkopf .dok-werkzeuggruppe{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap}
+#modal .dok-lkopf .dok-werkzeuggruppe>.dok-btn{flex:0 0 auto}

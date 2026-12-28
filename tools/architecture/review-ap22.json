@@ -1,0 +1,88 @@
+{
+  "units": [
+    {
+      "id": 249,
+      "purpose": "AP22: identity-http, identity-policy, identity-admin-html, identity-html, identity-account, identity-admin, identity-api, letterhead, secrets, settings-logo, settings, settings-html, identity-admin, identity-config, identity-install, identity-runtime, migrate-identity, server-main, server-runtime, identity, secrets, settings, identity-api, identity-permissions",
+      "files": [
+        "apps/server/identity-http.ts",
+        "apps/server/identity-policy.ts",
+        "apps/web/identity-admin-html.ts",
+        "apps/web/identity-html.ts",
+        "apps/web/routes/identity-account.ts",
+        "apps/web/routes/identity-admin.ts",
+        "apps/web/routes/identity-api.ts",
+        "apps/web/routes/letterhead.ts",
+        "apps/web/routes/secrets.ts",
+        "apps/web/routes/settings-logo.ts",
+        "apps/web/routes/settings.ts",
+        "apps/web/settings-html.ts",
+        "ops/identity-admin.ts",
+        "ops/identity-config.ts",
+        "ops/identity-install.ts",
+        "ops/migrate-identity.ts",
+        "ops/server-main.ts",
+        "ops/server-runtime.ts",
+        "packages/application/identity.ts",
+        "packages/application/secrets.ts",
+        "packages/application/settings.ts",
+        "packages/contracts/identity-api.ts",
+        "packages/contracts/identity-permissions.ts"
+      ]
+    },
+    {
+      "id": 250,
+      "purpose": "AP22: identity, secrets, settings, policy, identity-change, identity-crypto, identity-grants, identity-guards, identity-import-plan, identity-import-source, identity-import, identity-read, identity, identity, secret-resolve, secrets, secrets",
+      "files": [
+        "packages/contracts/identity.ts",
+        "packages/contracts/secrets.ts",
+        "packages/contracts/settings.ts",
+        "packages/offline/policy.ts",
+        "packages/persistence/identity-change.sql",
+        "packages/persistence/identity-crypto.ts",
+        "packages/persistence/identity-grants.sql",
+        "packages/persistence/identity-guards.sql",
+        "packages/persistence/identity-import-plan.ts",
+        "packages/persistence/identity-import-source.ts",
+        "packages/persistence/identity-import.ts",
+        "packages/persistence/identity-read.sql",
+        "packages/persistence/identity.sql",
+        "packages/persistence/identity.ts",
+        "packages/persistence/secret-resolve.sql",
+        "packages/persistence/secrets.sql",
+        "packages/persistence/secrets.ts"
+      ]
+    },
+    {
+      "id": 251,
+      "purpose": "AP22: settings, settings, ap22-http.test, ap22-identity.test, ap22-migration.test, ap22-offline.test, ap22-settings.test, ap22.browser, identity-fixture, identity-http-fixture, review-ap22",
+      "files": [
+        "packages/persistence/settings.sql",
+        "packages/persistence/settings.ts",
+        "tests/ap22-http.test.ts",
+        "tests/ap22-identity.test.ts",
+        "tests/ap22-migration.test.ts",
+        "tests/ap22-offline.test.ts",
+        "tests/ap22-settings.test.ts",
+        "tests/ap22.browser.ts",
+        "tests/helpers/identity-fixture.ts",
+        "tests/helpers/identity-http-fixture.ts",
+        "tools/architecture/review-ap22.json"
+      ]
+    },
+    {
+      "id": 252,
+      "purpose": "AP22: Offline-Sitzung mit r\u00fcckw\u00e4rtskompatibler, authentisierter Frist",
+      "files": [
+        "packages/offline/session.ts"
+      ]
+    },
+    {
+      "id": 253,
+      "purpose": "AP22: Produktive Komposition ausschlie\u00dflich aus kompiliertem Paket pr\u00fcfen",
+      "files": [
+        "tools/build/identity-runtime.mjs",
+        "packages/persistence/identity-finance-guards.sql"
+      ]
+    }
+  ]
+}

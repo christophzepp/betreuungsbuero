@@ -1,0 +1,6 @@
+
+.remuneration-prefill-hint{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:6px;min-width:0;font-size:12px;line-height:1.45;color:var(--muted,#64748b);overflow-wrap:anywhere}
+.remuneration-prefill-hint p{margin:0}
+.remuneration-prefill-hint button{font:inherit;color:var(--accent,#245c7c);background:transparent;border:1px solid var(--border,#cbd5e1);border-radius:6px;padding:5px 8px;text-align:left;cursor:pointer;white-space:normal}
+.remuneration-prefill-hint button:disabled{opacity:.55;cursor:default}
+[data-theme="dark"] .remuneration-prefill-hint button{color:var(--text,#e2e8f0)}

@@ -1,0 +1,16 @@
+{
+  "name": "Betreuungsbüro · Büroaufgaben",
+  "id": "betreuungsbuero-aufgaben-v2",
+  "manifestVersion": 1,
+  "version": "0.1.0",
+  "minSupVersion": "20.4.0",
+  "description": "Ausgewählte Aufgaben aus dem eigenen Büro übernehmen und einzeln als erledigt bestätigen.",
+  "hooks": [],
+  "permissions": ["getTasks", "getAllProjects", "addTask", "persistDataSynced"],
+  "dataSharing": [{
+    "recipient": "Eigener Betreuungsbüro-Server",
+    "userServer": true,
+    "data": ["credentials", "ids", "taskStatus", "taskTitles", "taskSchedule"]
+  }],
+  "iFrame": false
+}
